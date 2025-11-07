@@ -1,0 +1,73 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../../domain/repositories/cliente_repository.dart';
+import '../../models/cliente.dart';
+
+/// Implementación de [ClienteRepository] que utiliza Firebase
+/// Firestore como backend.  Cada cliente se almacena como un
+/// documento en la colección `clientes`.  Los métodos realizan
+/// operaciones CRUD básicas y aprovechan los helpers `fromJson` y
+/// `toJson` del modelo [Cliente] para la conversión entre objetos
+/// Dart y mapas de Firestore.
+class ClienteRepositoryFirestore implements ClienteRepository {
+  final CollectionReference<Map<String, dynamic>> _coleccion =
+      FirebaseFirestore.instance.collection('clientes');
+
+  @override
+  Future<List<Cliente>> obtenerClientes() async {
+    try {
+      final snapshot = await _coleccion.get();
+      return snapshot.docs
+          .map((doc) => Cliente.fromJson(doc.data()..['id'] = doc.id))
+          .toList();
+    } catch (e) {
+      // En un entorno real se debería manejar el error de manera
+      // apropiada, como enviar un mensaje al ViewModel.
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> agregarCliente(Cliente cliente) async {
+    try {
+      await _coleccion.add(cliente.toJson());
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> actualizarCliente(Cliente cliente) async {
+    if (cliente.id.isEmpty) return;
+    try {
+      await _coleccion.doc(cliente.id).update(cliente.toJson());
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> inactivarCliente(String id) async {
+    try {
+      await _coleccion.doc(id).update({'activo': false});
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  @override
+  Future<List<Cliente>> buscarClientes(String consulta) async {
+    try {
+      // Búsqueda simple por nombre que filtra el rango de texto.
+      final snapshot = await _coleccion
+          .where('nombre', isGreaterThanOrEqualTo: consulta)
+          .where('nombre', isLessThanOrEqualTo: '$consulta\uf8ff')
+          .get();
+      return snapshot.docs
+          .map((doc) => Cliente.fromJson(doc.data()..['id'] = doc.id))
+          .toList();
+    } catch (e) {
+      rethrow;
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "backend_genkit",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "genkit.js",
+  "scripts": {
+    "dev": "genkit start",
+    "start": "genkit start",
+    "ui": "genkit ui"
+  },
+  "dependencies": {
+    "@genkit-ai/core": "^1.22.0",
+    "@genkit-ai/dotprompt": "^0.9.12",
+    "@genkit-ai/google-genai": "^1.22.0",
+    "@genkit-ai/googleai": "^1.22.0",
+    "genkit": "^1.22.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}

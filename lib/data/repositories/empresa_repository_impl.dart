@@ -1,0 +1,30 @@
+import '../../domain/repositories/empresa_repository.dart';
+import '../../models/empresa.dart';
+
+/// Implementación en memoria del repositorio de empresa.
+///
+/// Esta clase almacena una única instancia de [Empresa] y permite
+/// obtenerla y actualizarla. Se utiliza en ausencia de un backend
+/// persistente y se puede sustituir fácilmente por una
+/// implementación que utilice Firestore u otra base de datos.
+class EmpresaRepositoryImpl implements EmpresaRepository {
+  Empresa? _empresa;
+
+  /// Obtiene la empresa actualmente almacenada o `null` si no se
+  /// ha establecido ninguna.  El valor se devuelve envuelto en un
+  /// [Future] para conservar la compatibilidad con APIs asíncronas.
+  @override
+  Future<Empresa?> obtenerEmpresa() async {
+    return _empresa;
+  }
+
+  /// Actualiza la empresa almacenada con la nueva [empresa].  Si no
+  /// existía anteriormente una empresa, simplemente se asigna.  No
+  /// se generan identificadores adicionales; el [id] de [empresa]
+  /// debe proporcionarse desde la capa de presentación si se desea
+  /// persistir o sincronizar.
+  @override
+  Future<void> actualizarEmpresa(Empresa empresa) async {
+    _empresa = empresa;
+  }
+}

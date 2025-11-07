@@ -1,0 +1,250 @@
+import 'package:flutter/material.dart';
+
+import 'package:anubis_gpt_logo/views/settings/user_settings_page.dart';
+import 'package:provider/provider.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/reportes_viewmodel.dart';
+import 'package:fl_chart/fl_chart.dart';
+
+/// Page summarizing financial performance such as income,
+/// expenses and net balance over a selected period.  This simple
+/// implementation uses static numbers and a dropdown to select
+/// time ranges.  A real implementation would include charts and
+/// dynamic data retrieval.
+class BalancePage extends StatefulWidget {
+  const BalancePage({
+    super.key,
+    required this.userName,
+    required this.role,
+  });
+  final String userName;
+  final String role;
+  /// Optional report controller.  If not provided a new
+  /// controller will be created using default job and expenses
+  /// controllers.
+  /// Controlador opcional para calcular los reportes.  Si no se
+  /// proporciona, se utilizará la instancia global en español
+  /// [ControladoresApp.reportes], de tipo [ControladorReportes].
+  // El controlador de reportes se gestiona ahora a través del
+  // ReportesViewModel y Provider.  Por compatibilidad se elimina
+  // esta propiedad.
+  // final ControladorReportes? reportController;
+
+  @override
+  State<BalancePage> createState() => _BalancePageState();
+}
+
+class _BalancePageState extends State<BalancePage> {
+  String _selectedRange = 'Este Mes';
+  final List<String> _ranges = ['Este Mes', 'Último Mes', 'Último Año'];
+  @override
+  void initState() {
+    super.initState();
+    // Ejecutar el cálculo inicial después del primer frame para
+    // asegurar que el contexto esté disponible.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _runCalculo();
+    });
+  }
+
+  /// Calcula los reportes para el rango seleccionado utilizando
+  /// el ReportesViewModel.  Determina el rango de fechas según
+  /// [_selectedRange] y solicita el cálculo al view model.
+  void _runCalculo() {
+    final now = DateTime.now();
+    DateTime inicio;
+    DateTime fin;
+    if (_selectedRange == 'Este Mes') {
+      inicio = DateTime(now.year, now.month, 1);
+      fin = DateTime(now.year, now.month + 1, 0);
+    } else if (_selectedRange == 'Último Mes') {
+      final lastMonth = DateTime(now.year, now.month - 1, 1);
+      inicio = DateTime(lastMonth.year, lastMonth.month, 1);
+      fin = DateTime(lastMonth.year, lastMonth.month + 1, 0);
+    } else {
+      // Último Año
+      inicio = DateTime(now.year - 1, now.month, now.day);
+      fin = now;
+    }
+    // Solicitar el cálculo al view model
+    final vm = context.read<ReportesViewModel>();
+    vm.calcular(inicio, fin);
+  }
+
+  /// Compute the initials of the current user's name.
+  String _initials() {
+    final parts = widget.userName.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty) return '';
+    if (parts.length == 1) {
+      return parts.first.substring(0, 1).toUpperCase();
+    }
+    return (parts.first[0] + parts.last[0]).toUpperCase();
+  }
+  @override
+  Widget build(BuildContext context) {
+    // Obtenemos los datos calculados del view model.  Los valores
+    // cambiarán cuando se ejecuta [_runCalculo], lo que provoca
+    // una notificación a través de Provider.
+    final reportes = context.watch<ReportesViewModel>();
+    final incomes = reportes.ingresos;
+    final expenses = reportes.gastos;
+    final balance = reportes.balance;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Balance'),
+        actions: [
+          GestureDetector(
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => UserSettingsPage(
+                    userName: widget.userName,
+                    role: widget.role,
+                  ),
+                ),
+              );
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: CircleAvatar(
+                radius: 16,
+                backgroundColor: Colors.blue,
+                child: Text(
+                  _initials(),
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            DropdownButton<String>(
+              value: _selectedRange,
+              items: _ranges
+                  .map((r) => DropdownMenuItem(value: r, child: Text(r)))
+                  .toList(),
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() {
+                    _selectedRange = value;
+                  });
+                  // Recalcular con el nuevo rango
+                  _runCalculo();
+                }
+              },
+            ),
+            const SizedBox(height: 16),
+            _SummaryCard(
+              label: 'Ingresos',
+              amount: incomes,
+              color: Colors.green,
+            ),
+            const SizedBox(height: 12),
+            _SummaryCard(
+              label: 'Gastos',
+              amount: expenses,
+              color: Colors.red,
+            ),
+            const SizedBox(height: 12),
+            _SummaryCard(
+              label: 'Balance Neto',
+              amount: balance,
+              color: Colors.blue,
+            ),
+            const SizedBox(height: 24),
+            // Display a pie chart summarizing incomes and expenses.  If
+            // both values are zero we show a placeholder instead.
+            if (incomes > 0 || expenses > 0)
+              SizedBox(
+                height: 200,
+                child: PieChart(
+                  PieChartData(
+                    sections: [
+                      PieChartSectionData(
+                        color: Colors.green,
+                        value: incomes,
+                        title: 'Ingresos\n\$${incomes.toStringAsFixed(2)}',
+                        radius: 60,
+                        titleStyle: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                      PieChartSectionData(
+                        color: Colors.red,
+                        value: expenses,
+                        title: 'Gastos\n\$${expenses.toStringAsFixed(2)}',
+                        radius: 60,
+                        titleStyle: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                    sectionsSpace: 2,
+                    centerSpaceRadius: 40,
+                  ),
+                ),
+              )
+            else
+              const Text(
+                'No hay datos de ingresos o gastos para el periodo seleccionado.',
+                style: TextStyle(color: Colors.grey),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryCard extends StatelessWidget {
+  const _SummaryCard({
+    required this.label,
+    required this.amount,
+    required this.color,
+  });
+  final String label;
+  final double amount;
+  final Color color;
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          const BoxShadow(
+            // Use RGBO for semi‑transparent black shadow
+            color: Color.fromRGBO(0, 0, 0, 0.05),
+            blurRadius: 4,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label,
+              style: const TextStyle(
+                  fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(
+            '\$${amount.toStringAsFixed(2)}',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

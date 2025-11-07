@@ -1,0 +1,221 @@
+import 'package:flutter/material.dart';
+import 'package:anubis_gpt_logo/models/cliente.dart';
+import 'package:provider/provider.dart';
+import 'package:anubis_gpt_logo/views/clients/client_edit_page.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
+import 'package:anubis_gpt_logo/models/job.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
+
+/// Detail page for a single client.  Displays all available
+/// information about the [client] and provides actions to edit or
+/// delete the record.  Deletion is confirmed via a dialog to
+/// prevent accidental removals.  Any modifications are
+/// propagated through the provided [controller].
+class ClientDetailPage extends StatelessWidget {
+  const ClientDetailPage({
+    super.key,
+    required this.client,
+  });
+  final Cliente client;
+  // Ya no se recibe el controlador; se utilizará Provider para
+  // acceder al ViewModel
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(client.nombre)),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Nombre: ${client.nombre}',
+                style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Text('Razón social: ${client.razonSocial}'),
+            const SizedBox(height: 8),
+            Text('Persona de contacto: ${client.personaContacto}'),
+            const SizedBox(height: 8),
+            Text('Correo: ${client.correo}'),
+            const SizedBox(height: 8),
+            Text('Teléfono: ${client.telefono}'),
+            const SizedBox(height: 8),
+            Text('Dirección: ${client.direccion}'),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                ElevatedButton(
+                  onPressed: () async {
+                    // Capturar el ViewModel antes de navegar
+                    final clientesVM = context.read<ClientesViewModel>();
+                    // Navegar a la página de edición.  Al regresar recargar los datos del cliente.
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => ClientEditPage(
+                          client: client,
+                        ),
+                      ),
+                    );
+                    await clientesVM.cargarClientes();
+                    // Cerrar la vista solo si el context sigue montado
+                    if (!context.mounted) return;
+                    Navigator.of(context).pop();
+                  },
+                  child: const Text('Editar'),
+                ),
+                const SizedBox(width: 16),
+                ElevatedButton(
+                  onPressed: () async {
+                    // Capturar el ViewModel y el Navigator al inicio
+                    final clientesVM = context.read<ClientesViewModel>();
+                    final navigator = Navigator.of(context);
+                    final confirm = await showDialog<bool>(
+                      context: context,
+                      builder: (dialogContext) {
+                        return AlertDialog(
+                          title: const Text('Eliminar cliente'),
+                          content: const Text(
+                              '¿Está seguro de que desea eliminar este cliente?'),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(dialogContext, false),
+                              child: const Text('Cancelar'),
+                            ),
+                            ElevatedButton(
+                              onPressed: () => Navigator.pop(dialogContext, true),
+                              child: const Text('Eliminar'),
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                    if (!context.mounted) return;
+                    if (confirm ?? false) {
+                      await clientesVM.eliminar(client.id);
+                      navigator.pop();
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
+                  ),
+                  child: const Text('Eliminar'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            // Botón para asignar trabajos existentes a este cliente.
+            // Al pulsar se abre un diálogo con lista de trabajos para
+            // seleccionar.  Cuando se confirma se actualiza cada
+            // trabajo añadiendo el nombre del cliente a su lista de
+            // clientes asignados.
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => _assignJobsToClient(context),
+                icon: const Icon(Icons.assignment_add),
+                label: const Text('Asignar trabajos'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Abre un diálogo permitiendo seleccionar trabajos existentes
+  /// para asignarlos al cliente actual.  Los trabajos se cargan
+  /// desde el [TrabajosViewModel].  Al confirmar la selección se
+  /// actualiza la lista de clientes asignados de cada trabajo y se
+  /// guarda mediante el ViewModel.
+  void _assignJobsToClient(BuildContext context) async {
+    final trabajosVM = context.read<TrabajosViewModel>();
+    final trabajos = List<Trabajo>.from(trabajosVM.trabajos);
+    final tempSelected = <String>{};
+    await showDialog<void>(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setStateDialog) {
+            return AlertDialog(
+              title: const Text('Asignar trabajos al cliente'),
+              content: SizedBox(
+                width: double.maxFinite,
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final t in trabajos)
+                      CheckboxListTile(
+                        title: Text(t.titulo),
+                        subtitle: Text(
+                            'Clientes asignados: ${t.clientesAsignados.isEmpty ? t.cliente : t.clientesAsignados.join(', ')}'),
+                        value: tempSelected.contains(t.id),
+                        onChanged: (checked) {
+                          setStateDialog(() {
+                            if (checked == true) {
+                              tempSelected.add(t.id);
+                            } else {
+                              tempSelected.remove(t.id);
+                            }
+                          });
+                        },
+                      ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Cancelar'),
+                ),
+                ElevatedButton(
+                  onPressed: () async {
+                    // Capturar dependencias antes de operaciones asíncronas
+                    final navigator = Navigator.of(context);
+                    final scaffoldMessenger = ScaffoldMessenger.of(context);
+                    // Asignar el cliente seleccionado a los trabajos
+                    for (final id in tempSelected) {
+                      final jobIndex = trabajos.indexWhere((j) => j.id == id);
+                      if (jobIndex == -1) continue;
+                      final trabajo = trabajos[jobIndex];
+                      // Crear una copia del trabajo con la lista de clientes
+                      final nuevosClientes = List<String>.from(trabajo.clientesAsignados);
+                      if (!nuevosClientes.contains(client.nombre)) {
+                        nuevosClientes.add(client.nombre);
+                      }
+                      final actualizado = Trabajo(
+                        id: trabajo.id,
+                        titulo: trabajo.titulo,
+                        cliente: trabajo.cliente,
+                        fechaInicio: trabajo.fechaInicio,
+                        fechaFin: trabajo.fechaFin,
+                        estado: trabajo.estado,
+                        descripcion: trabajo.descripcion,
+                        ubicacion: trabajo.ubicacion,
+                        latitud: trabajo.latitud,
+                        longitud: trabajo.longitud,
+                        costo: trabajo.costo,
+                        empleadosAsignados: trabajo.empleadosAsignados,
+                        clientesAsignados: nuevosClientes,
+                      );
+                      await trabajosVM.actualizar(actualizado);
+                    }
+                    // Recargar trabajos y cerrar diálogo
+                    await trabajosVM.cargarTrabajos();
+                    // Utilizar navigator y scaffoldMessenger capturados para no usar context después del await
+                    navigator.pop();
+                    scaffoldMessenger.showSnackBar(
+                      const SnackBar(
+                        content: Text('Trabajos asignados correctamente.'),
+                      ),
+                    );
+                  },
+                  child: const Text('Asignar'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+}
