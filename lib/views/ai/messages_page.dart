@@ -1,20 +1,18 @@
 import 'package:flutter/material.dart';
 
 import 'package:anubis_gpt_logo/views/settings/user_settings_page.dart';
-import 'package:anubis_gpt_logo/models/mensaje.dart';
 import 'package:provider/provider.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/mensajes_ia_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
+import 'package:anubis_gpt_logo/models/job.dart';
+import 'package:anubis_gpt_logo/models/mensaje.dart';
 
 /// Page for reviewing AI‑generated messages before sending.  In
 /// this example the messages are static and the approve action
 /// merely shows a snackbar.  Real logic would persist approval
 /// state and perhaps send notifications.
 class MessagesPage extends StatefulWidget {
-  const MessagesPage({
-    super.key,
-    required this.userName,
-    required this.role,
-  });
+  const MessagesPage({super.key, required this.userName, required this.role});
 
   final String userName;
   final String role;
@@ -90,27 +88,158 @@ class _MessagesPageState extends State<MessagesPage> {
               final mensaje = mensajes[index];
               return _MessageItem(
                 mensaje: mensaje,
-                onApprove: () {
-                  viewModel.aprobar(mensaje.id, widget.userName);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Mensaje aprobado.')),
-                  );
+                onApprove: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  try {
+                    await viewModel.aprobar(mensaje.id, widget.userName);
+                    if (!mounted) return;
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('Mensaje aprobado.')),
+                    );
+                  } catch (e) {
+                    if (!mounted) return;
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text('No se pudo aprobar el mensaje: $e'),
+                      ),
+                    );
+                  }
                 },
-                onReject: () {
-                  viewModel.rechazar(mensaje.id, widget.userName);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Mensaje rechazado.')),
-                  );
+                onReject: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  try {
+                    await viewModel.rechazar(mensaje.id, widget.userName);
+                    if (!mounted) return;
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('Mensaje rechazado.')),
+                    );
+                  } catch (e) {
+                    if (!mounted) return;
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text('No se pudo rechazar el mensaje: $e'),
+                      ),
+                    );
+                  }
                 },
               );
             },
           );
         },
       ),
+      // Botón flotante para generar nuevos mensajes mediante IA.
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _showCreateReminderDialog(context),
+        icon: const Icon(Icons.add),
+        label: const Text('Generar recordatorio'),
+      ),
+    );
+  }
+
+  /// Muestra un diálogo que permite seleccionar un trabajo y generar un
+  /// recordatorio mediante IA.  Este diálogo obtiene la lista de trabajos
+  /// del [TrabajosViewModel] y, al confirmar, construye un objeto
+  /// [MensajeIA] con los datos seleccionados y lo agrega a través del
+  /// [MensajesIAViewModel].
+  void _showCreateReminderDialog(BuildContext context) {
+    final trabajosVM = context.read<TrabajosViewModel>();
+    final mensajesVM = context.read<MensajesIAViewModel>();
+    final trabajos = trabajosVM.trabajos;
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        Trabajo? selectedTrabajo = trabajos.isNotEmpty ? trabajos.first : null;
+        String canal = 'email';
+        return StatefulBuilder(
+          builder: (context, setState) {
+            return AlertDialog(
+              title: const Text('Generar recordatorio IA'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Selector de trabajo
+                  DropdownButton<Trabajo>(
+                    isExpanded: true,
+                    value: selectedTrabajo,
+                    items: trabajos.map((trabajo) {
+                      return DropdownMenuItem(
+                        value: trabajo,
+                        child: Text(trabajo.titulo),
+                      );
+                    }).toList(),
+                    onChanged: (nuevo) {
+                      setState(() {
+                        selectedTrabajo = nuevo;
+                      });
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  // Campo de canal (por defecto 'email')
+                  TextField(
+                    decoration: const InputDecoration(
+                      labelText: 'Canal (por ejemplo, email)',
+                    ),
+                    controller: TextEditingController(text: canal),
+                    onChanged: (value) {
+                      setState(() {
+                        canal = value;
+                      });
+                    },
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Cancelar'),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    if (selectedTrabajo != null) {
+                      final nuevo = MensajeIA(
+                        id: '',
+                        empresaId: 'empresa_predeterminada',
+                        clienteId: selectedTrabajo!.cliente,
+                        trabajoId: selectedTrabajo!.id,
+                        fechaEnvio: DateTime.now(),
+                        textoSugerido: 'Generando mensaje...',
+                        canal: canal,
+                        estado: 'pendiente',
+                      );
+                      final navigator = Navigator.of(context);
+                      final messenger = ScaffoldMessenger.of(this.context);
+                      try {
+                        await mensajesVM.agregar(nuevo);
+                        if (!context.mounted || !mounted) return;
+                        navigator.pop();
+                        messenger.showSnackBar(
+                          const SnackBar(
+                            content: Text('Recordatorio generado y en cola'),
+                          ),
+                        );
+                      } catch (e) {
+                        if (!context.mounted || !mounted) return;
+                        messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'No se pudo generar el recordatorio: $e',
+                            ),
+                          ),
+                        );
+                      }
+                    }
+                  },
+                  child: const Text('Generar'),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 }
-
 
 class _MessageItem extends StatelessWidget {
   const _MessageItem({
@@ -120,8 +249,8 @@ class _MessageItem extends StatelessWidget {
   });
 
   final MensajeIA mensaje;
-  final VoidCallback onApprove;
-  final VoidCallback onReject;
+  final Future<void> Function() onApprove;
+  final Future<void> Function() onReject;
 
   @override
   Widget build(BuildContext context) {
@@ -134,10 +263,7 @@ class _MessageItem extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Mostrar el texto sugerido del mensaje
-            Text(
-              mensaje.textoSugerido,
-              style: const TextStyle(fontSize: 14),
-            ),
+            Text(mensaje.textoSugerido, style: const TextStyle(fontSize: 14)),
             const SizedBox(height: 8),
             // Mostrar la fecha de envío y el canal
             Row(
@@ -165,21 +291,52 @@ class _MessageItem extends StatelessWidget {
                 backgroundColor: mensaje.estado == 'pendiente'
                     ? Colors.orange
                     : mensaje.estado == 'aprobado'
-                        ? Colors.green
-                        : Colors.red,
+                    ? Colors.green
+                    : Colors.red,
               ),
             ),
+            if (mensaje.destinatarios.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: mensaje.destinatarios.map((dest) {
+                  final estado = dest.estado.toLowerCase();
+                  final Color baseColor;
+                  if (estado == 'enviado') {
+                    baseColor = Colors.green;
+                  } else if (estado == 'error') {
+                    baseColor = Colors.red;
+                  } else {
+                    baseColor = Colors.blueGrey;
+                  }
+                  final rol = dest.rol.isNotEmpty
+                      ? dest.rol[0].toUpperCase() + dest.rol.substring(1)
+                      : 'Destinatario';
+                  final label = dest.email.isNotEmpty
+                      ? '$rol (${dest.email})'
+                      : rol;
+                  return Chip(
+                    backgroundColor: baseColor.withValues(alpha: 0.12),
+                    label: Text(
+                      '$label • ${dest.estado}',
+                      style: TextStyle(color: baseColor),
+                    ),
+                  );
+                }).toList(),
+              ),
+            ],
             const SizedBox(height: 8),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton(
-                  onPressed: onApprove,
+                  onPressed: () async => onApprove(),
                   child: const Text('Aprobar'),
                 ),
                 const SizedBox(width: 8),
                 TextButton(
-                  onPressed: onReject,
+                  onPressed: () async => onReject(),
                   child: const Text('Rechazar'),
                 ),
               ],

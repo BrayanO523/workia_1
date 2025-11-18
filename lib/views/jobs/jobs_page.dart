@@ -105,6 +105,7 @@ class _JobsPageState extends State<JobsPage> {
                         final job = lista[index];
                         return _JobListItem(
                           job: job,
+                          role: widget.role,
                           onTap: () async {
                             // Capturar el ViewModel antes de navegar para evitar usar context después del await
                             final trabajosVM = context.read<TrabajosViewModel>();
@@ -517,9 +518,15 @@ class _JobsPageState extends State<JobsPage> {
 /// the status.  Tapping the tile triggers the provided [onTap]
 /// callback.
 class _JobListItem extends StatelessWidget {
-  const _JobListItem({required this.job, required this.onTap});
+  const _JobListItem({
+    required this.job,
+    required this.onTap,
+    required this.role,
+  });
   final Job job;
   final VoidCallback onTap;
+  final String role;
+
   @override
   Widget build(BuildContext context) {
     Color statusColor(String status) {
@@ -534,16 +541,49 @@ class _JobListItem extends StatelessWidget {
           return Colors.blue;
       }
     }
+
+    final bool canEdit = role != 'PERF_TEC';
+    final bool showCost = role != 'PERF_TEC' && job.costo > 0;
+
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         leading: const CircleAvatar(child: Icon(Icons.work)),
         title: Text(job.titulo),
-        subtitle: Text('${job.cliente} • ${job.rangoFechas}'),
-        trailing: Chip(
-          label: Text(job.estado),
-          backgroundColor: statusColor(job.estado),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${job.cliente} • ${job.rangoFechas}'),
+            if (showCost)
+              Text(
+                'Costo: \$${job.costo.toStringAsFixed(2)}',
+                style: const TextStyle(fontSize: 12, color: Colors.black87),
+              ),
+          ],
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Chip(
+              label: Text(job.estado),
+              backgroundColor: statusColor(job.estado),
+            ),
+            if (canEdit)
+              IconButton(
+                icon: const Icon(Icons.edit),
+                tooltip: 'Editar trabajo',
+                onPressed: () async {
+                  final trabajosVM = context.read<TrabajosViewModel>();
+                  await Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => JobFormPage(job: job, role: role),
+                    ),
+                  );
+                  await trabajosVM.cargarTrabajos();
+                },
+              ),
+          ],
         ),
         onTap: onTap,
       ),

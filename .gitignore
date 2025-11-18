@@ -1,0 +1,54 @@
+# .gitignore para proyecto Flutter
+# Ignora archivos y carpetas generados, IDEs y secretos
+
+# Flutter / Dart
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Outputs de compilación
+build/
+**/build/
+
+# Android
+.android/
+local.properties
+*.keystore
+.gradle/
+*/.gradle/
+**/captures/
+
+# iOS / Xcode / macOS
+ios/Pods/
+ios/.symlinks/
+ios/Flutter/Generated.xcconfig
+ios/Runner.xcworkspace/
+*.xcworkspace
+*.xcuserdata
+*.xcuserstate
+DerivedData/
+*.app
+*.ipa
+macos/Flutter/ephemeral/
+
+# IDEs y editores
+.idea/
+.vscode/
+*.iml
+
+# Logs, temporales y sistema
+*.log
+*.tmp
+*.swp
+*.lock
+.DS_Store
+Thumbs.db
+
+# Cobertura y reportes
+coverage/
+lcov.info
+
+# Archivos de entorno / secretos
+.env
+.env.*

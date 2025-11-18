@@ -6,9 +6,14 @@
 // @dart = 3.9
 
 import 'dart:io'; // flutter_ignore: dart_io_import.
+import 'package:google_maps_flutter_android/google_maps_flutter_android.dart';
+import 'package:google_sign_in_android/google_sign_in_android.dart';
 import 'package:url_launcher_android/url_launcher_android.dart';
+import 'package:google_maps_flutter_ios/google_maps_flutter_ios.dart';
+import 'package:google_sign_in_ios/google_sign_in_ios.dart';
 import 'package:url_launcher_ios/url_launcher_ios.dart';
 import 'package:url_launcher_linux/url_launcher_linux.dart';
+import 'package:google_sign_in_ios/google_sign_in_ios.dart';
 import 'package:url_launcher_macos/url_launcher_macos.dart';
 import 'package:url_launcher_windows/url_launcher_windows.dart';
 
@@ -19,6 +24,24 @@ class _PluginRegistrant {
   static void register() {
     if (Platform.isAndroid) {
       try {
+        GoogleMapsFlutterAndroid.registerWith();
+      } catch (err) {
+        print(
+          '`google_maps_flutter_android` threw an error: $err. '
+          'The app may not function as expected until you remove this plugin from pubspec.yaml'
+        );
+      }
+
+      try {
+        GoogleSignInAndroid.registerWith();
+      } catch (err) {
+        print(
+          '`google_sign_in_android` threw an error: $err. '
+          'The app may not function as expected until you remove this plugin from pubspec.yaml'
+        );
+      }
+
+      try {
         UrlLauncherAndroid.registerWith();
       } catch (err) {
         print(
@@ -28,6 +51,24 @@ class _PluginRegistrant {
       }
 
     } else if (Platform.isIOS) {
+      try {
+        GoogleMapsFlutterIOS.registerWith();
+      } catch (err) {
+        print(
+          '`google_maps_flutter_ios` threw an error: $err. '
+          'The app may not function as expected until you remove this plugin from pubspec.yaml'
+        );
+      }
+
+      try {
+        GoogleSignInIOS.registerWith();
+      } catch (err) {
+        print(
+          '`google_sign_in_ios` threw an error: $err. '
+          'The app may not function as expected until you remove this plugin from pubspec.yaml'
+        );
+      }
+
       try {
         UrlLauncherIOS.registerWith();
       } catch (err) {
@@ -48,6 +89,15 @@ class _PluginRegistrant {
       }
 
     } else if (Platform.isMacOS) {
+      try {
+        GoogleSignInIOS.registerWith();
+      } catch (err) {
+        print(
+          '`google_sign_in_ios` threw an error: $err. '
+          'The app may not function as expected until you remove this plugin from pubspec.yaml'
+        );
+      }
+
       try {
         UrlLauncherMacOS.registerWith();
       } catch (err) {

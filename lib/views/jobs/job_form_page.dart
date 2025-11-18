@@ -1,21 +1,24 @@
+import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
 import 'package:anubis_gpt_logo/models/job.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
+// Se eliminan las importaciones de ViewModels y modelos de
+// asignaciones.  La selección de clientes y técnicos ya no se
+// realiza desde este formulario.  Las asignaciones se gestionan
+// desde la vista de listados.
 
 /// Form page for creating a new job or editing an existing one.
 /// When [job] is null a new job is added; otherwise the existing
 /// job is updated.  The form collects title, client, start and
 /// end dates and status.
 class JobFormPage extends StatefulWidget {
-  const JobFormPage({
-    super.key,
-    this.job,
-    required this.role,
-  });
+  const JobFormPage({super.key, this.job, required this.role});
   final Job? job;
+
   /// Rol del usuario que edita o crea el trabajo.  Esto se utiliza
   /// para determinar si puede ver o editar campos como el costo y
   /// para ajustar la interfaz.
@@ -26,167 +29,59 @@ class JobFormPage extends StatefulWidget {
 }
 
 class _JobFormPageState extends State<JobFormPage> {
+  /// Clave para validar el formulario.
   final _formKey = GlobalKey<FormState>();
+
+  /// Controlador del campo de título.
   late TextEditingController _titleController;
-  late TextEditingController _locationController;
-  late TextEditingController _latController;
-  late TextEditingController _lngController;
-  // Controller for the job cost.  This allows the user to specify
-  // how much the job will earn once completed.  A cost of 0 is
-  // interpreted as zero revenue.
+
+  /// Controlador del campo de costo.  Si el valor no es numérico
+  /// se interpretará como 0.0.
   late TextEditingController _costController;
-  DateTime? _startDate;
-  DateTime? _endDate;
-  String _status = 'Pendiente';
 
-  // Lists to hold selected employees and clients for the job.  When
-  // editing an existing job these lists are initialized from the
-  // provided [Trabajo] instance.  Employees correspond to users with
-  // perfilId "PERF_TEC" and are stored by their nombre.  Clients
-  // correspond to the nombre of the [Cliente] entity.  At save time
-  // these lists are assigned to the job’s empleadosAsignados y
-  // clientesAsignados properties.
-  List<String> _selectedEmployees = [];
-  List<String> _selectedClients = [];
+  /// Indica si el trabajo se repetirá periódicamente.  Cuando es
+  /// verdadero se habilita la selección de frecuencia.
+  bool _isCyclic = false;
 
-  @override
-  void initState() {
-    super.initState();
-    final j = widget.job;
-    _titleController = TextEditingController(text: j?.titulo ?? '');
-    _locationController =
-        TextEditingController(text: j?.ubicacion ?? '');
-    final latVal = j?.latitud;
-    final lngVal = j?.longitud;
-    _latController =
-        TextEditingController(text: latVal != null ? latVal.toString() : '');
-    _lngController =
-        TextEditingController(text: lngVal != null ? lngVal.toString() : '');
-    _startDate = j?.fechaInicio;
-    _endDate = j?.fechaFin;
-    _status = j?.estado ?? 'Pendiente';
-    _costController = TextEditingController(
-        text: j?.costo != null ? j!.costo.toString() : '');
+  /// Frecuencia de repetición del trabajo cíclico (mensual, trimestral, anual).
+  String _frequency = 'mensual';
 
-    // Initialize selected employees and clients from the job if
-    // provided.  If no clients are specified in the job (legacy
-    // support) fall back to the single cliente field.
-    _selectedEmployees = List<String>.from(j?.empleadosAsignados ?? []);
-    if (j != null) {
-      if (j.clientesAsignados.isNotEmpty) {
-        _selectedClients = List<String>.from(j.clientesAsignados);
-      } else {
-        _selectedClients = [j.cliente];
-      }
-    }
+  /// Descripción del trabajo.
+  String _description = '';
 
-    // Ensure users and clients are loaded after the first frame.  This
-    // will populate the lists used for multi‑select dialogs without
-    // triggering setState in build.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final usuariosVM = context.read<UsuariosViewModel>();
-      if (usuariosVM.usuarios.isEmpty) {
-        usuariosVM.cargarUsuarios();
-      }
-      final clientesVM = context.read<ClientesViewModel>();
-      if (clientesVM.clientes.isEmpty) {
-        clientesVM.cargarClientes();
-      }
-    });
-  }
+  /// Conjuntos de identificadores de clientes y técnicos seleccionados
+  /// para asignar este trabajo.  Estos sets se utilizan tanto al
+  /// crear un trabajo nuevo como al editar uno existente.  En el
+  /// modo de edición se inicializan con los identificadores de
+  /// clientes y técnicos que ya tienen asignaciones activas para el
+  /// trabajo.
+  final Set<String> _selectedClientIds = <String>{};
+  final Set<String> _selectedTechnicianIds = <String>{};
 
-  @override
-  void dispose() {
-    _titleController.dispose();
-    _locationController.dispose();
-    _latController.dispose();
-    _lngController.dispose();
-    _costController.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    if (_startDate == null || _endDate == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Seleccione las fechas de inicio y fin')),
-      );
-      return;
-    }
-    // Parse latitude/longitude from the text fields.  If parsing
-    // fails or the field is empty the value will remain null.
-    double? lat;
-    double? lng;
-    final latStr = _latController.text.trim();
-    if (latStr.isNotEmpty) {
-      lat = double.tryParse(latStr);
-    }
-    final lngStr = _lngController.text.trim();
-    if (lngStr.isNotEmpty) {
-      lng = double.tryParse(lngStr);
-    }
-    // Parse cost from the cost controller.  If parsing fails set to zero.
-    double costo = 0.0;
-    final costStr = _costController.text.trim();
-    if (costStr.isNotEmpty) {
-      final costParsed = double.tryParse(costStr);
-      if (costParsed != null) {
-        costo = costParsed;
-      }
-    }
-    // Use the first selected client as the primary cliente field for
-    // backward compatibility.  The full list of clients is stored
-    // separately in clientesAsignados.  If no clients were selected
-    // assign an empty string as cliente.
-    final primaryClient = _selectedClients.isNotEmpty
-        ? _selectedClients.first
-        : '';
-    final nuevoTrabajo = Trabajo(
-      id: widget.job?.id ?? '',
-      titulo: _titleController.text.trim(),
-      cliente: primaryClient,
-      fechaInicio: _startDate!,
-      fechaFin: _endDate!,
-      estado: _status,
-      ubicacion: _locationController.text.trim().isEmpty
-          ? null
-          : _locationController.text.trim(),
-      latitud: lat,
-      longitud: lng,
-      costo: costo,
-      empleadosAsignados: _selectedEmployees,
-      clientesAsignados: _selectedClients,
-    );
-    final viewModel = context.read<TrabajosViewModel>();
-    if (widget.job == null) {
-      viewModel.agregar(nuevoTrabajo);
-    } else {
-      viewModel.actualizar(nuevoTrabajo);
-    }
-    Navigator.of(context).pop();
-  }
-
-  /// Opens a dialog allowing the user to select one or more
-  /// technicians (employees) for this job.  Only users with the
-  /// role of technician (perfilId = 'PERF_TEC') are shown.  The
-  /// selection is saved to [_selectedEmployees] when confirmed.
+  /// Permite al usuario seleccionar uno o más técnicos desde un diálogo.
+  /// Se cargan los usuarios con perfil de técnico desde el view model
+  /// [UsuariosViewModel].  Las selecciones se guardan en
+  /// [_selectedTechnicianIds].  Durante la edición de un trabajo se
+  /// inicializan previamente con las asignaciones vigentes.
   Future<void> _selectEmployees() async {
     final usuariosVM = context.read<UsuariosViewModel>();
+    // Filtrar únicamente técnicos
     final tecnicos = usuariosVM.usuarios
         .where((u) => u.perfilId == 'PERF_TEC')
         .toList();
-    var tempSelected = List<String>.from(_selectedEmployees);
+    // Copiar selección actual a una lista temporal
+    var tempSelected = List<String>.from(_selectedTechnicianIds);
     String search = '';
     await showDialog<void>(
       context: context,
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setStateDialog) {
+            // Filtrar técnicos por búsqueda
             final filtered = tecnicos
-                .where((u) =>
-                    u.nombre
-                        .toLowerCase()
-                        .contains(search.toLowerCase()))
+                .where(
+                  (u) => u.nombre.toLowerCase().contains(search.toLowerCase()),
+                )
                 .toList();
             return AlertDialog(
               title: const Text('Seleccionar técnicos'),
@@ -195,7 +90,7 @@ class _JobFormPageState extends State<JobFormPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Campo de búsqueda para filtrar técnicos
+                    // Campo de búsqueda
                     TextField(
                       decoration: const InputDecoration(
                         labelText: 'Buscar técnico',
@@ -215,19 +110,20 @@ class _JobFormPageState extends State<JobFormPage> {
                         children: [
                           for (final u in filtered)
                             CheckboxListTile(
-                              value: tempSelected.contains(u.nombre),
+                              value: tempSelected.contains(u.id),
                               title: Text(u.nombre),
                               onChanged: (checked) {
                                 setStateDialog(() {
                                   if (checked == true) {
-                                    if (!tempSelected.contains(u.nombre)) {
-                                      tempSelected.add(u.nombre);
+                                    if (!tempSelected.contains(u.id)) {
+                                      tempSelected.add(u.id);
                                     }
                                   } else {
-                                    tempSelected.remove(u.nombre);
+                                    tempSelected.remove(u.id);
                                   }
-                                  // Forzar reconstrucción clonando la lista
-                                  tempSelected = List<String>.from(tempSelected);
+                                  tempSelected = List<String>.from(
+                                    tempSelected,
+                                  );
                                 });
                               },
                             ),
@@ -245,7 +141,9 @@ class _JobFormPageState extends State<JobFormPage> {
                 ElevatedButton(
                   onPressed: () {
                     setState(() {
-                      _selectedEmployees = List<String>.from(tempSelected);
+                      _selectedTechnicianIds
+                        ..clear()
+                        ..addAll(tempSelected);
                     });
                     Navigator.of(context).pop();
                   },
@@ -259,13 +157,14 @@ class _JobFormPageState extends State<JobFormPage> {
     );
   }
 
-  /// Opens a dialog allowing the user to select one or more clients
-  /// for this job.  The clients are loaded from the [ClientesViewModel].
-  /// The selection is saved to [_selectedClients] when confirmed.
+  /// Permite al usuario seleccionar uno o más clientes desde un diálogo.
+  /// Los clientes se cargan desde [ClientesViewModel].  Las
+  /// selecciones se guardan en [_selectedClientIds].  Durante la
+  /// edición se inicializan previamente con las asignaciones activas.
   Future<void> _selectClients() async {
     final clientesVM = context.read<ClientesViewModel>();
     final listaClientes = clientesVM.clientes;
-    var tempSelected = List<String>.from(_selectedClients);
+    var tempSelected = List<String>.from(_selectedClientIds);
     String search = '';
     await showDialog<void>(
       context: context,
@@ -273,9 +172,9 @@ class _JobFormPageState extends State<JobFormPage> {
         return StatefulBuilder(
           builder: (context, setStateDialog) {
             final filtered = listaClientes
-                .where((c) => c.nombre
-                    .toLowerCase()
-                    .contains(search.toLowerCase()))
+                .where(
+                  (c) => c.nombre.toLowerCase().contains(search.toLowerCase()),
+                )
                 .toList();
             return AlertDialog(
               title: const Text('Seleccionar clientes'),
@@ -303,18 +202,20 @@ class _JobFormPageState extends State<JobFormPage> {
                         children: [
                           for (final c in filtered)
                             CheckboxListTile(
-                              value: tempSelected.contains(c.nombre),
+                              value: tempSelected.contains(c.id),
                               title: Text(c.nombre),
                               onChanged: (checked) {
                                 setStateDialog(() {
                                   if (checked == true) {
-                                    if (!tempSelected.contains(c.nombre)) {
-                                      tempSelected.add(c.nombre);
+                                    if (!tempSelected.contains(c.id)) {
+                                      tempSelected.add(c.id);
                                     }
                                   } else {
-                                    tempSelected.remove(c.nombre);
+                                    tempSelected.remove(c.id);
                                   }
-                                  tempSelected = List<String>.from(tempSelected);
+                                  tempSelected = List<String>.from(
+                                    tempSelected,
+                                  );
                                 });
                               },
                             ),
@@ -332,7 +233,9 @@ class _JobFormPageState extends State<JobFormPage> {
                 ElevatedButton(
                   onPressed: () {
                     setState(() {
-                      _selectedClients = List<String>.from(tempSelected);
+                      _selectedClientIds
+                        ..clear()
+                        ..addAll(tempSelected);
                     });
                     Navigator.of(context).pop();
                   },
@@ -346,29 +249,253 @@ class _JobFormPageState extends State<JobFormPage> {
     );
   }
 
-  Future<void> _pickStartDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _startDate ?? DateTime.now(),
-      firstDate: DateTime(DateTime.now().year - 1),
-      lastDate: DateTime(DateTime.now().year + 2),
+  /// Indica si ya se inicializaron las selecciones de clientes y
+  /// técnicos a partir de las asignaciones existentes.  Se utiliza
+  /// para evitar re‑inicializar en cada reconstrucción de la vista.
+  bool _initSelections = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final j = widget.job;
+    _titleController = TextEditingController(text: j?.titulo ?? '');
+    _costController = TextEditingController(
+      text: j?.costo != null ? j!.costo.toString() : '',
     );
-    if (picked != null) {
-      setState(() => _startDate = picked);
+
+    // Inicializar campos de ciclo a partir del trabajo si se está editando.
+    _isCyclic = j?.esCiclico ?? false;
+    _frequency = j?.frecuenciaCiclico ?? 'mensual';
+
+    // Inicializar la descripción del trabajo.
+    _description = j?.descripcion ?? '';
+
+    // Las listas de técnicos y clientes asignados se gestionan en las
+    // asignaciones.  No es necesario inicializarlas ni cargar usuarios
+    // o clientes aquí.
+
+    // Cargar usuarios, clientes y asignaciones después del primer frame
+    // para disponer de las listas al momento de construir el formulario.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final clientesVM = context.read<ClientesViewModel>();
+      final usuariosVM = context.read<UsuariosViewModel>();
+      final asignadosVM = context.read<TrabajosAsignadosViewModel>();
+      // Cargar listas si están vacías
+      if (clientesVM.clientes.isEmpty) {
+        await clientesVM.cargarClientes();
+      }
+      if (usuariosVM.usuarios.isEmpty) {
+        await usuariosVM.cargarUsuarios();
+      }
+      if (asignadosVM.trabajos.isEmpty) {
+        await asignadosVM.cargarTrabajosAsignados();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _costController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Inicializar selecciones sólo una vez en modo edición
+    if (!_initSelections && widget.job != null) {
+      final asignadosVM = context.read<TrabajosAsignadosViewModel>();
+      // Buscar asignaciones activas del trabajo actual
+      final asignaciones = asignadosVM.trabajos
+          .where((a) => a.trabajoId == widget.job!.id && a.activo)
+          .toList();
+      for (final a in asignaciones) {
+        _selectedClientIds.add(a.clienteId);
+        _selectedTechnicianIds.addAll(a.tecnicosAsignados);
+      }
+      _initSelections = true;
     }
   }
 
-  Future<void> _pickEndDate() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _endDate ?? _startDate ?? DateTime.now(),
-      firstDate: DateTime(DateTime.now().year - 1),
-      lastDate: DateTime(DateTime.now().year + 2),
+  Future<void> _save() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    // Ya no se requieren fechas de inicio y fin para crear un trabajo.
+    // Parse cost from the cost controller.  If parsing fails set to zero.
+    double costo = 0.0;
+    final costStr = _costController.text.trim();
+    if (costStr.isNotEmpty) {
+      final costParsed = double.tryParse(costStr);
+      if (costParsed != null) {
+        costo = costParsed;
+      }
+    }
+    // Calcular la próxima fecha en trabajos cíclicos según la frecuencia
+    // aunque no se persiste en la colección de trabajos.  Se utiliza
+    // un cálculo simple basado en la fecha actual.
+    DateTime? nextDate;
+    if (_isCyclic) {
+      final baseDate = DateTime.now();
+      switch (_frequency) {
+        case 'mensual':
+          nextDate = DateTime(baseDate.year, baseDate.month + 1, baseDate.day);
+          break;
+        case 'trimestral':
+          nextDate = DateTime(baseDate.year, baseDate.month + 3, baseDate.day);
+          break;
+        case 'anual':
+          nextDate = DateTime(baseDate.year + 1, baseDate.month, baseDate.day);
+          break;
+        default:
+          nextDate = DateTime(baseDate.year, baseDate.month + 1, baseDate.day);
+      }
+    }
+    // Normalizar la fecha actual a mediodía para satisfacer los
+    // campos obligatorios de fecha en el modelo.  Aunque las
+    // fechas no se persisten en Firestore para el catálogo de
+    // trabajos, el objeto debe crearse con valores válidos.
+    final normalizedStart = DateTime(
+      DateTime.now().year,
+      DateTime.now().month,
+      DateTime.now().day,
+      12,
     );
-    if (picked != null) {
-      setState(() => _endDate = picked);
+    final normalizedEnd = normalizedStart;
+    // Generar el identificador del trabajo.  Si se está editando un
+    // trabajo existente se conserva su id.  De lo contrario se usa
+    // una convención similar a la del repositorio Firestore: se
+    // antepone "TRB_" al título normalizado (sin espacios y en
+    // mayúsculas) para evitar colisiones.  Esto nos permite
+    // construir asignaciones que referencian el trabajo antes de
+    // persistirlo.
+    final jobId = widget.job?.id.isNotEmpty == true
+        ? widget.job!.id
+        : 'TRB_' +
+              _titleController.text
+                  .trim()
+                  .replaceAll(RegExp(r'\s+'), '_')
+                  .toUpperCase();
+    // Crear o actualizar el trabajo en la colección de trabajos.
+    // No almacenamos técnicos ni clientes asignados en el catálogo,
+    // ya que esa información pertenece a la colección
+    // trabajosAsignados.
+    final nuevoTrabajo = Trabajo(
+      id: jobId,
+      titulo: _titleController.text.trim(),
+      // Cliente y clienteId ya no se asignan al catálogo de trabajos.
+      cliente: '',
+      clienteId: '',
+      // Utilizar la fecha actual como fechaInicio y fechaFin para
+      // satisfacer los campos obligatorios del modelo.  Estas fechas
+      // no se persistirán en Firestore.
+      fechaInicio: normalizedStart,
+      fechaFin: normalizedEnd,
+      // El estado del trabajo se omite en la base de datos; se deja
+      // vacío aquí.
+      estado: '',
+      descripcion: _description.trim(),
+      costo: costo,
+      // Limpiar listas de asignados para que no se guarden en trabajos.
+      empleadosAsignados: const [],
+      clientesAsignados: const [],
+      esCiclico: _isCyclic,
+      frecuenciaCiclico: _isCyclic ? _frequency : null,
+      proximaFecha: _isCyclic ? nextDate : null,
+      // Empresa y auditoría se manejan en el repositorio.
+      empresaId: widget.job?.empresaId ?? '',
+      fechaCreacion: widget.job?.fechaCreacion ?? DateTime.now(),
+      fechaActualizacion: DateTime.now(),
+      creadoPor: widget.job?.creadoPor ?? '',
+      actualizadoPor: widget.job?.actualizadoPor ?? '',
+    );
+    final trabajosVM = context.read<TrabajosViewModel>();
+    // Guardar el trabajo en el catálogo
+    if (widget.job == null) {
+      await trabajosVM.agregar(nuevoTrabajo);
+    } else {
+      await trabajosVM.actualizar(nuevoTrabajo);
+    }
+    // Gestionar asignaciones: permitir asignar clientes y técnicos
+    // seleccionados desde este formulario.  Las asignaciones se
+    // almacenan en la colección `trabajosAsignados` y no se
+    // guardan en el catálogo de trabajos.
+    final asignadosVM = context.read<TrabajosAsignadosViewModel>();
+    for (final clientId in _selectedClientIds) {
+      final existentes = asignadosVM.trabajos.where(
+        (a) =>
+            a.trabajoId == nuevoTrabajo.id &&
+            a.clienteId == clientId &&
+            a.activo,
+      );
+      final tecnicosList = _selectedTechnicianIds.toList();
+      DateTime? proxima;
+      if (nuevoTrabajo.esCiclico) {
+        final now = DateTime.now();
+        switch (nuevoTrabajo.frecuenciaCiclico) {
+          case 'mensual':
+            proxima = DateTime(now.year, now.month + 1, now.day);
+            break;
+          case 'trimestral':
+            proxima = DateTime(now.year, now.month + 3, now.day);
+            break;
+          case 'anual':
+            proxima = DateTime(now.year + 1, now.month, now.day);
+            break;
+          default:
+            proxima = DateTime(now.year, now.month + 1, now.day);
+        }
+      }
+      if (existentes.isEmpty) {
+        final nuevaAsignacion = TrabajoAsignado(
+          id: '',
+          trabajoId: nuevoTrabajo.id,
+          tituloTrabajo: nuevoTrabajo.titulo,
+          precioBase: nuevoTrabajo.costo,
+          precioFinal: nuevoTrabajo.costo,
+          clienteId: clientId,
+          estado: 'Pendiente',
+          fechaInicio: DateTime.now(),
+          fechaFin: DateTime.now(),
+          proximaFecha: proxima,
+          esCiclico: nuevoTrabajo.esCiclico,
+          frecuenciaCiclico: nuevoTrabajo.frecuenciaCiclico,
+          tecnicosAsignados: tecnicosList,
+          empresaId: nuevoTrabajo.empresaId,
+          activo: true,
+          fechaCreacion: DateTime.now(),
+          fechaActualizacion: DateTime.now(),
+          creadoPor: widget.job?.creadoPor ?? '',
+          actualizadoPor: widget.job?.actualizadoPor ?? '',
+        );
+        await asignadosVM.agregar(nuevaAsignacion);
+      } else {
+        final existente = existentes.first;
+        final newTechSet = <String>{
+          ...existente.tecnicosAsignados,
+          ..._selectedTechnicianIds,
+        };
+        final actualizado = existente.copyWith(
+          tecnicosAsignados: newTechSet.toList(),
+          precioBase: nuevoTrabajo.costo,
+          precioFinal: nuevoTrabajo.costo,
+          esCiclico: nuevoTrabajo.esCiclico,
+          frecuenciaCiclico: nuevoTrabajo.frecuenciaCiclico,
+          proximaFecha: proxima,
+          fechaActualizacion: DateTime.now(),
+        );
+        await asignadosVM.actualizar(actualizado);
+      }
+    }
+    // Regresar a la vista anterior
+    if (mounted) {
+      Navigator.of(context).pop();
     }
   }
+
+  // Las funciones de selección de empleados y clientes se definen
+  // arriba para permitir elegir técnicos y clientes desde un diálogo.
+  // Las fechas de ejecución ya no se editan desde este formulario; se
+  // gestionan en el flujo de asignaciones.
 
   @override
   Widget build(BuildContext context) {
@@ -382,177 +509,193 @@ class _JobFormPageState extends State<JobFormPage> {
         child: Form(
           key: _formKey,
           child: SingleChildScrollView(
-            child: Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              elevation: 3,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    TextFormField(
-                      controller: _titleController,
-                      decoration: const InputDecoration(
-                        labelText: 'Título',
-                        prefixIcon: Icon(Icons.title),
-                      ),
-                      validator: (value) => value == null || value.trim().isEmpty
-                          ? 'Requerido'
-                          : null,
-                    ),
-                    const SizedBox(height: 12),
-                    // Multi‑select field for clients.  Shows the list of
-                    // selected clients or a placeholder.  Tapping opens a
-                    // dialog to choose clients.
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Clientes asignados'),
-                      subtitle: Text(
-                        _selectedClients.isEmpty
-                            ? 'Ninguno'
-                            : _selectedClients.join(', '),
-                      ),
-                      trailing: const Icon(Icons.people),
-                      onTap: _selectClients,
-                    ),
-                    const SizedBox(height: 12),
-                    // Location and coordinate fields: allow the user to enter a
-                    // human‑readable location description and optional latitude
-                    // and longitude.
-                    TextFormField(
-                      controller: _locationController,
-                      decoration: const InputDecoration(
-                        labelText: 'Ubicación (nombre, dirección, etc.)',
-                        prefixIcon: Icon(Icons.location_on_outlined),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _latController,
-                      decoration: const InputDecoration(
-                        labelText: 'Latitud (opcional)',
-                        prefixIcon: Icon(Icons.my_location_outlined),
-                      ),
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                        signed: true,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextFormField(
-                      controller: _lngController,
-                      decoration: const InputDecoration(
-                        labelText: 'Longitud (opcional)',
-                        prefixIcon: Icon(Icons.my_location),
-                      ),
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                        signed: true,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    // Campo para ingresar el costo del trabajo.  Este campo
-                    // sólo se muestra si el usuario no es un técnico.
-                    if (widget.role != 'PERF_TEC') ...[
-                      TextFormField(
-                        controller: _costController,
-                        decoration: const InputDecoration(
-                          labelText: 'Costo (ingreso) del trabajo',
-                          prefixIcon: Icon(Icons.attach_money),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Sección de información general
+                Card(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 3,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'Información del trabajo',
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                    ],
-                    GestureDetector(
-                      onTap: _pickStartDate,
-                      child: AbsorbPointer(
-                        child: TextFormField(
+                        const SizedBox(height: 8),
+                        TextFormField(
+                          controller: _titleController,
                           decoration: const InputDecoration(
-                            labelText: 'Fecha de inicio',
-                            suffixIcon: Icon(Icons.calendar_today),
-                            prefixIcon: Icon(Icons.play_arrow),
+                            labelText: 'Título',
+                            prefixIcon: Icon(Icons.title),
                           ),
-                          controller: TextEditingController(
-                            text: _startDate == null
-                                ? ''
-                                : '${_startDate!.day}/${_startDate!.month}/${_startDate!.year}',
-                          ),
+                          validator: (value) =>
+                              value == null || value.trim().isEmpty
+                              ? 'Requerido'
+                              : null,
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    GestureDetector(
-                      onTap: _pickEndDate,
-                      child: AbsorbPointer(
-                        child: TextFormField(
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          initialValue: _description,
                           decoration: const InputDecoration(
-                            labelText: 'Fecha de fin',
-                            suffixIcon: Icon(Icons.calendar_today),
-                            prefixIcon: Icon(Icons.stop),
+                            labelText: 'Descripción',
+                            prefixIcon: Icon(Icons.description),
                           ),
-                          controller: TextEditingController(
-                            text: _endDate == null
-                                ? ''
-                                : '${_endDate!.day}/${_endDate!.month}/${_endDate!.year}',
-                          ),
+                          maxLines: 3,
+                          onChanged: (val) {
+                            _description = val;
+                          },
                         ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      initialValue: _status,
-                      decoration: const InputDecoration(
-                        labelText: 'Estado',
-                        prefixIcon: Icon(Icons.flag),
-                      ),
-                      items: const [
-                        DropdownMenuItem(
-                            value: 'Pendiente', child: Text('Pendiente')),
-                        DropdownMenuItem(
-                            value: 'En Progreso',
-                            child: Text('En Progreso')),
-                        DropdownMenuItem(
-                            value: 'Completo', child: Text('Completo')),
-                        DropdownMenuItem(
-                            value: 'Cancelado', child: Text('Cancelado')),
+                        const SizedBox(height: 12),
+                        if (widget.role != 'PERF_TEC') ...[
+                          TextFormField(
+                            controller: _costController,
+                            decoration: const InputDecoration(
+                              labelText: 'Costo (ingreso) del trabajo',
+                              prefixIcon: Icon(Icons.attach_money),
+                            ),
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+                        ],
                       ],
-                      onChanged: (value) {
-                        if (value != null) {
-                          setState(() => _status = value);
-                        }
-                      },
                     ),
-                    const SizedBox(height: 12),
-                    // Multi‑select field for technicians.  Shows selected
-                    // employee names or a placeholder.
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: const Text('Técnicos asignados'),
-                      subtitle: Text(
-                        _selectedEmployees.isEmpty
-                            ? 'Ninguno'
-                            : _selectedEmployees.join(', '),
-                      ),
-                      trailing: const Icon(Icons.engineering),
-                      onTap: _selectEmployees,
-                    ),
-                    const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: _save,
-                        icon: const Icon(Icons.save),
-                        label: const Text('Guardar'),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
+                // Sección de configuración cíclica
+                Card(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 3,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'Repetición',
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        SwitchListTile(
+                          title: const Text('Trabajo cíclico'),
+                          value: _isCyclic,
+                          onChanged: (val) {
+                            setState(() {
+                              _isCyclic = val;
+                            });
+                          },
+                        ),
+                        if (_isCyclic) ...[
+                          DropdownButtonFormField<String>(
+                            value: _frequency,
+                            decoration: const InputDecoration(
+                              labelText: 'Frecuencia',
+                              prefixIcon: Icon(Icons.repeat),
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: 'mensual',
+                                child: Text('Mensual'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'trimestral',
+                                child: Text('Trimestral'),
+                              ),
+                              DropdownMenuItem(
+                                value: 'anual',
+                                child: Text('Anual'),
+                              ),
+                            ],
+                            onChanged: (val) {
+                              if (val != null) {
+                                setState(() {
+                                  _frequency = val;
+                                });
+                              }
+                            },
+                          ),
+                          const SizedBox(height: 12),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                // Sección de asignación con estilo minimalista: se
+                // muestran sólo los nombres de clientes y técnicos
+                // seleccionados.  Al tocar se abre un diálogo para
+                // escoger más elementos.  Si no hay selección se
+                // muestra "Ninguno".
+                Consumer<ClientesViewModel>(
+                  builder: (context, cliVM, _) {
+                    // Obtener nombres de clientes seleccionados según IDs
+                    final selectedNames = cliVM.clientes
+                        .where((c) => _selectedClientIds.contains(c.id))
+                        .map((c) => c.nombre)
+                        .toList();
+                    return Column(
+                      children: [
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Clientes asignados'),
+                          subtitle: Text(
+                            selectedNames.isEmpty
+                                ? 'Ninguno'
+                                : selectedNames.join(', '),
+                          ),
+                          trailing: const Icon(Icons.people),
+                          onTap: _selectClients,
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                    );
+                  },
+                ),
+                Consumer<UsuariosViewModel>(
+                  builder: (context, usuariosVM, _) {
+                    final selectedTechNames = usuariosVM.usuarios
+                        .where((u) => u.perfilId == 'PERF_TEC')
+                        .where((u) => _selectedTechnicianIds.contains(u.id))
+                        .map((u) => u.nombre)
+                        .toList();
+                    return Column(
+                      children: [
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: const Text('Técnicos asignados'),
+                          subtitle: Text(
+                            selectedTechNames.isEmpty
+                                ? 'Ninguno'
+                                : selectedTechNames.join(', '),
+                          ),
+                          trailing: const Icon(Icons.engineering),
+                          onTap: _selectEmployees,
+                        ),
+                        const SizedBox(height: 24),
+                      ],
+                    );
+                  },
+                ),
+                // Botón Guardar
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: _save,
+                    icon: const Icon(Icons.save),
+                    label: const Text('Guardar'),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

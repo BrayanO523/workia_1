@@ -20,6 +20,25 @@ class Cliente {
   /// Optional longitude of the client's location.
   final double? lng;
 
+  /// Identificador de la empresa a la que pertenece este cliente.  Este
+  /// campo se utiliza para filtrar clientes por empresa en la base
+  /// de datos.  Si no se especifica se asume una cadena vacía.
+  final String empresaId;
+
+  /// Fecha de creación del cliente en la base de datos.  Puede ser
+  /// nula si el registro aún no ha sido persistido.
+  final DateTime? fechaCreacion;
+
+  /// Fecha de última actualización del cliente.  Se actualiza cada
+  /// vez que se modifica el registro.
+  final DateTime? fechaActualizacion;
+
+  /// Usuario responsable de la creación del registro.
+  final String creadoPor;
+
+  /// Usuario responsable de la última actualización del registro.
+  final String actualizadoPor;
+
   const Cliente({
     this.id = '',
     required this.nombre,
@@ -31,6 +50,11 @@ class Cliente {
     this.activo = true,
     this.lat,
     this.lng,
+    this.empresaId = '',
+    this.fechaCreacion,
+    this.fechaActualizacion,
+    this.creadoPor = '',
+    this.actualizadoPor = '',
   });
 
   /// Devuelve una copia del cliente con algunos campos modificados.
@@ -49,6 +73,11 @@ class Cliente {
     bool? activo,
     double? lat,
     double? lng,
+    String? empresaId,
+    DateTime? fechaCreacion,
+    DateTime? fechaActualizacion,
+    String? creadoPor,
+    String? actualizadoPor,
   }) {
     return Cliente(
       id: id ?? this.id,
@@ -61,6 +90,11 @@ class Cliente {
       activo: activo ?? this.activo,
       lat: lat ?? this.lat,
       lng: lng ?? this.lng,
+      empresaId: empresaId ?? this.empresaId,
+      fechaCreacion: fechaCreacion ?? this.fechaCreacion,
+      fechaActualizacion: fechaActualizacion ?? this.fechaActualizacion,
+      creadoPor: creadoPor ?? this.creadoPor,
+      actualizadoPor: actualizadoPor ?? this.actualizadoPor,
     );
   }
 
@@ -71,26 +105,68 @@ class Cliente {
       razonSocial: json['razonSocial'] as String? ?? '',
       personaContacto: json['personaContacto'] as String? ?? '',
       telefono: json['telefono'] as String? ?? '',
-      correo: json['correo'] as String? ?? '',
+      // Aceptar tanto "correo" como "email".  Internamente el
+      // modelo utiliza la propiedad `correo` para representar el
+      // correo electrónico.  Si no se encuentra ningún valor se
+      // utiliza una cadena vacía.
+      correo: json['correo'] as String? ?? json['email'] as String? ?? '',
       direccion: json['direccion'] as String? ?? '',
       activo: json['activo'] as bool? ?? true,
-      lat: json['lat'] != null ? (json['lat'] as num).toDouble() : null,
-      lng: json['lng'] != null ? (json['lng'] as num).toDouble() : null,
+      // Convertir coordenadas geográficas a valores de doble.  Se
+      // aceptan tanto "latitud" y "longitud" como "lat" y "lng".
+      lat: json['latitud'] != null
+          ? (json['latitud'] as num).toDouble()
+          : (json['lat'] != null
+              ? (json['lat'] as num).toDouble()
+              : null),
+      lng: json['longitud'] != null
+          ? (json['longitud'] as num).toDouble()
+          : (json['lng'] != null
+              ? (json['lng'] as num).toDouble()
+              : null),
+      empresaId: json['empresaId'] as String? ?? '',
+      fechaCreacion: _parseDate(json['fechaCreacion']),
+      fechaActualizacion: _parseDate(json['fechaActualizacion']),
+      creadoPor: json['creadoPor'] as String? ?? '',
+      actualizadoPor: json['actualizadoPor'] as String? ?? '',
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {
+    final data = <String, dynamic>{
       'id': id,
       'nombre': nombre,
       'razonSocial': razonSocial,
       'personaContacto': personaContacto,
       'telefono': telefono,
-      'correo': correo,
+      // Guardar el correo bajo la clave "email" para Firestore.
+      'email': correo,
       'direccion': direccion,
       'activo': activo,
-      if (lat != null) 'lat': lat,
-      if (lng != null) 'lng': lng,
+      if (lat != null) 'latitud': lat,
+      if (lng != null) 'longitud': lng,
+      if (empresaId.isNotEmpty) 'empresaId': empresaId,
+      if (fechaCreacion != null) 'fechaCreacion': fechaCreacion!.toIso8601String(),
+      if (fechaActualizacion != null) 'fechaActualizacion': fechaActualizacion!.toIso8601String(),
+      if (creadoPor.isNotEmpty) 'creadoPor': creadoPor,
+      if (actualizadoPor.isNotEmpty) 'actualizadoPor': actualizadoPor,
     };
+    return data;
+  }
+
+  /// Convierte diferentes formatos de fecha a [DateTime].
+  static DateTime? _parseDate(dynamic valor) {
+    if (valor == null) return null;
+    if (valor is DateTime) return valor;
+    if (valor is String && valor.isNotEmpty) return DateTime.tryParse(valor);
+    if (valor is Map) {
+      final seconds = valor['_seconds'] ?? valor['seconds'];
+      final nanos = valor['_nanoseconds'] ?? valor['nanoseconds'];
+      if (seconds is num) {
+        final milliseconds = seconds * 1000 + (nanos is num ? nanos / 1e6 : 0);
+        return DateTime.fromMillisecondsSinceEpoch(milliseconds.round());
+      }
+    }
+    return null;
   }
 }

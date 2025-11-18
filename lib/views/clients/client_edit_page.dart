@@ -12,8 +12,20 @@ class ClientEditPage extends StatefulWidget {
   const ClientEditPage({
     super.key,
     this.client,
+    this.userId = '',
+    this.empresaId = '',
   });
+
+  /// Cliente a editar.  Si es `null` se creará un nuevo registro.
   final Cliente? client;
+
+  /// Identificador del usuario autenticado.  Se utiliza para
+  /// establecer los campos `creadoPor` y `actualizadoPor` del cliente.
+  final String userId;
+
+  /// Identificador de la empresa asociada al usuario.  Se utiliza
+  /// para asignar la empresa al cliente al guardar.
+  final String empresaId;
 
   @override
   State<ClientEditPage> createState() => _ClientEditPageState();
@@ -54,10 +66,21 @@ class _ClientEditPageState extends State<ClientEditPage> {
               initial: widget.client,
               onSave: (cliente) {
                 final clientesVM = context.read<ClientesViewModel>();
+                final now = DateTime.now();
+                // Enriquecer el cliente con empresaId y campos de auditoría
+                final enriched = cliente.copyWith(
+                  empresaId: widget.empresaId.isNotEmpty
+                      ? widget.empresaId
+                      : cliente.empresaId,
+                  fechaCreacion: cliente.fechaCreacion ?? now,
+                  fechaActualizacion: now,
+                  creadoPor: widget.userId,
+                  actualizadoPor: widget.userId,
+                );
                 if (widget.client == null) {
-                  clientesVM.agregar(cliente);
+                  clientesVM.agregar(enriched);
                 } else {
-                  clientesVM.actualizar(cliente);
+                  clientesVM.actualizar(enriched);
                 }
                 Navigator.of(context).pop();
               },

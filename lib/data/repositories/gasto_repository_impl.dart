@@ -49,8 +49,9 @@ class GastoRepositoryImpl implements GastoRepository {
             empresaId: gasto.empresaId,
             activo: gasto.activo,
             urlComprobante: gasto.urlComprobante,
-            responsable: gasto.responsable,
+            creadoPor: gasto.creadoPor,
             idTipoGasto: gasto.idTipoGasto,
+            actualizadoPor: gasto.actualizadoPor,
           )
         : gasto;
     _gastos.add(nuevo);
@@ -77,9 +78,13 @@ class GastoRepositoryImpl implements GastoRepository {
   @override
   Future<List<Gasto>> gastosPorRango(DateTime inicio, DateTime fin) async {
     return _gastos
-        .where((e) =>
-            e.fechaGasto.isAfter(inicio.subtract(const Duration(seconds: 1))) &&
-            e.fechaGasto.isBefore(fin.add(const Duration(seconds: 1))))
+        .where(
+          (e) =>
+              e.fechaGasto.isAfter(
+                inicio.subtract(const Duration(seconds: 1)),
+              ) &&
+              e.fechaGasto.isBefore(fin.add(const Duration(seconds: 1))),
+        )
         .toList();
   }
 

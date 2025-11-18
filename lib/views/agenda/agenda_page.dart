@@ -8,6 +8,7 @@ import 'package:anubis_gpt_logo/models/expenses_repository.dart';
 // por lo que se elimina la importación de Problem.
 // import 'package:anubis_gpt_logo/models/problems_repository.dart';
 import 'package:provider/provider.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/problemas_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
@@ -18,19 +19,26 @@ import 'package:anubis_gpt_logo/views/problems/problems_page.dart';
 // Importar diálogo reutilizable para reportar problemas
 import 'package:anubis_gpt_logo/widgets/dialogo_reporte_problema.dart';
 
-/// A comprehensive agenda page that combines a dashboard overview
-/// with a calendar, today’s jobs, quick actions and a form for
-/// registering activities.  Activities saved via the form are
-/// displayed in a list below the form.  This page is stateful to
-/// maintain form data and the list of registered activities.
+/// Página de agenda que combina un resumen del tablero con un
+/// calendario, los trabajos del día, acciones rápidas y un
+/// formulario para registrar actividades.  Las actividades
+/// guardadas mediante el formulario se muestran en una lista.
+/// Esta página mantiene estado para conservar los datos del
+/// formulario y la lista de actividades.
 class AgendaPage extends StatefulWidget {
   const AgendaPage({
     super.key,
     required this.userName,
     required this.role,
+    required this.userId,
+    required this.empresaId,
   });
   final String userName;
   final String role;
+  /// Identificador del usuario que ha iniciado sesión.
+  final String userId;
+  /// Identificador de la empresa asociada al usuario.
+  final String empresaId;
 
   @override
   State<AgendaPage> createState() => _AgendaPageState();
@@ -49,6 +57,27 @@ class _AgendaPageState extends State<AgendaPage> {
   // con trabajos se colorean con diferentes tonos.  El color se
   // asigna la primera vez que se encuentra el trabajo.
   final Map<String, Color> _jobColors = {};
+
+  // === Filtros y búsqueda para los trabajos de un día ===
+  // Consulta de búsqueda que escribe el usuario para filtrar
+  // trabajos por título, cliente o empleados asignados.  La cadena
+  // se mantiene en minúsculas para facilitar la comparación.
+  String _searchQuery = '';
+
+  // Filtro por estado.  "Todos" permite ver todos los trabajos sin
+  // filtrar; de lo contrario se filtra por el estado exacto.
+  String _statusFilter = 'Todos';
+
+  // Lista de opciones de estado disponibles en el filtro de la agenda.
+  // Se incluyen los posibles estados de trabajo manejados en la
+  // aplicación.  Se añade la opción "Todos" para no filtrar.
+  final List<String> _statusOptions = [
+    'Todos',
+    'Pendiente',
+    'En Progreso',
+    'Completo',
+    'Cancelado',
+  ];
 
   /// Devuelve un color asociado al identificador del trabajo.  Si
   /// aún no se ha asignado, se elige el siguiente color de una
@@ -72,19 +101,16 @@ class _AgendaPageState extends State<AgendaPage> {
     return color;
   }
 
-  // Variables de formularios y estados heredadas para mantener
-  // compatibilidad con funciones existentes aunque ya no se usen
-  // activamente en la nueva versión de la página.  Se conservan
-  // para evitar errores de compilación en los métodos que aún
-  // hacen referencia a ellas.
-  String? _selectedJob;
-  String _selectedStatus = 'En Progreso';
-  TimeOfDay? _startTime;
-  TimeOfDay? _endTime;
-  final TextEditingController _breakController = TextEditingController(text: '30');
-  final TextEditingController _notesController = TextEditingController();
-  final List<_Activity> _activities = [];
-  final List<String> _employeeNames = ['Empleado 1', 'Empleado 2', 'Empleado 3'];
+  // Se eliminaron las variables asociadas al formulario de
+  // registro de actividades (_selectedJob, _selectedStatus,
+  // _startTime, _endTime, _breakController, _notesController y
+  // _activities) porque este formulario ya no se utiliza.  Esto
+  // simplifica el estado de la agenda.
+  final List<String> _employeeNames = [
+    'Empleado 1',
+    'Empleado 2',
+    'Empleado 3',
+  ];
 
   @override
   void initState() {
@@ -109,6 +135,23 @@ class _AgendaPageState extends State<AgendaPage> {
   // Método eliminado: la lista completa de problemas se consulta en
   // ProblemsPage.  El administrador puede acceder a dicha página a
   // través del icono de notificaciones o las acciones rápidas.
+  // ======================================================================
+  // Descripción de cambios:
+  //  - Se introduce un modal de detalle de trabajos por fecha que se
+  //    muestra cuando el usuario toca un día en el calendario que
+  //    contiene al menos un trabajo.  Este modal reutiliza el estilo
+  //    empleado por las tarjetas de métricas, pero añade filtros
+  //    agrupados en forma de acordeón para cliente, técnico y estado.
+  //  - La lista de trabajos previamente incrustada en la vista
+  //    (_buildTasksForSelectedDate) se reemplaza por este modal,
+  //    de modo que la agenda sólo resalta la fecha seleccionada y
+  //    delega la visualización de los trabajos al modal.
+  //  - Se añaden filtros similares a los del modal de trabajos por
+  //    fecha en las otras métricas.  Dependiendo de la métrica, se
+  //    muestran filtros pertinentes (por ejemplo, por técnico en la
+  //    métrica de horas registradas).  Los filtros se presentan como
+  //    ExpansionTile (acordeones) para ahorrar espacio y ordenar la
+  //    interfaz.
 
   /// Displays a dialog to assign a new task on a selected date.  Admins can
   /// define the task name, description, assigned employee and time range.
@@ -125,7 +168,9 @@ class _AgendaPageState extends State<AgendaPage> {
         return StatefulBuilder(
           builder: (context, setStateModal) {
             return AlertDialog(
-              title: Text('Asignar tarea - ${date.day}/${date.month}/${date.year}'),
+              title: Text(
+                'Asignar tarea - ${date.day}/${date.month}/${date.year}',
+              ),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -154,7 +199,9 @@ class _AgendaPageState extends State<AgendaPage> {
                       ),
                       initialValue: selectedEmployee,
                       items: _employeeNames
-                          .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+                          .map(
+                            (e) => DropdownMenuItem(value: e, child: Text(e)),
+                          )
                           .toList(),
                       onChanged: (value) {
                         setStateModal(() => selectedEmployee = value);
@@ -191,7 +238,8 @@ class _AgendaPageState extends State<AgendaPage> {
                       onTap: () async {
                         final picked = await showTimePicker(
                           context: context,
-                          initialTime: endTime ?? (startTime ?? TimeOfDay.now()),
+                          initialTime:
+                              endTime ?? (startTime ?? TimeOfDay.now()),
                         );
                         if (picked != null) {
                           setStateModal(() => endTime = picked);
@@ -274,13 +322,21 @@ class _AgendaPageState extends State<AgendaPage> {
                       ),
                       items: const [
                         DropdownMenuItem(
-                            value: 'Materiales', child: Text('Materiales')),
+                          value: 'Materiales',
+                          child: Text('Materiales'),
+                        ),
                         DropdownMenuItem(
-                            value: 'Combustible', child: Text('Combustible')),
+                          value: 'Combustible',
+                          child: Text('Combustible'),
+                        ),
                         DropdownMenuItem(
-                            value: 'Salarios', child: Text('Salarios')),
+                          value: 'Salarios',
+                          child: Text('Salarios'),
+                        ),
                         DropdownMenuItem(
-                            value: 'Oficina', child: Text('Oficina')),
+                          value: 'Oficina',
+                          child: Text('Oficina'),
+                        ),
                       ],
                       onChanged: (value) {
                         if (value != null) {
@@ -309,15 +365,16 @@ class _AgendaPageState extends State<AgendaPage> {
                     final desc = descriptionController.text.trim();
                     if (desc.isNotEmpty) {
                       // Create a pending expense without amount.
-                      ExpensesRepository.addPending(MaterialExpense(
-                        type: selectedType,
-                        description: desc,
-                      ));
+                      ExpensesRepository.addPending(
+                        MaterialExpense(type: selectedType, description: desc),
+                      );
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                            content: Text(
-                                'Gasto registrado y pendiente de aprobación.')),
+                          content: Text(
+                            'Gasto registrado y pendiente de aprobación.',
+                          ),
+                        ),
                       );
                     }
                   },
@@ -331,12 +388,13 @@ class _AgendaPageState extends State<AgendaPage> {
     );
   }
 
-  /// Determine the appropriate action label for a job card based on
-  /// the current user's role and the status of the job.  Admin and
-  /// finance roles always see "Ver Detalles" since they do not perform
-  /// operational tasks themselves.  Technicians see context‑specific
-  /// actions: register an activity for active jobs or start a job
-  /// that is pending.  Any other status falls back to "Ver Detalles".
+  /// Determina la etiqueta apropiada para el botón de acción de una
+  /// tarjeta de trabajo según el rol del usuario y el estado del
+  /// trabajo.  Los roles de administrador y finanzas siempre ven
+  /// "Ver Detalles" porque no realizan tareas operativas.  Los
+  /// técnicos ven acciones específicas según el contexto: registrar
+  /// una actividad para trabajos activos o iniciar un trabajo
+  /// pendiente.  Cualquier otro estado muestra "Ver Detalles".
   String _buttonLabelForStatus(String status) {
     // Supervisory roles only need to view details.
     if (widget.role == 'PERF_ADMIN' || widget.role == 'PERF_FIN') {
@@ -375,18 +433,16 @@ class _AgendaPageState extends State<AgendaPage> {
               const SizedBox(height: 16),
               Text(
                 'Mi Agenda de Trabajo',
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 4),
               Text(
                 'Gestiona tus trabajos asignados y registra actividades diarias',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: Colors.grey[700]),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: Colors.grey[700]),
               ),
               const SizedBox(height: 16),
               _buildMetricsGrid(),
@@ -463,10 +519,7 @@ class _AgendaPageState extends State<AgendaPage> {
           children: [
             Text(
               widget.userName,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             Text(
               roleLabel(),
@@ -483,10 +536,8 @@ class _AgendaPageState extends State<AgendaPage> {
             // Navegar a la página de problemas.
             Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (_) => ProblemsPage(
-                  userName: widget.userName,
-                  role: widget.role,
-                ),
+                builder: (_) =>
+                    ProblemsPage(userName: widget.userName, role: widget.role),
               ),
             );
           },
@@ -512,104 +563,12 @@ class _AgendaPageState extends State<AgendaPage> {
   /// Muestra una lista de trabajos para la fecha seleccionada.  Si no
   /// se ha seleccionado ninguna fecha, devuelve un contenedor vacío.
   Widget _buildTasksForSelectedDate(BuildContext context) {
-    if (_selectedDate == null) {
-      return const SizedBox.shrink();
-    }
-    final trabajos = context.watch<TrabajosViewModel>().trabajos;
-    final selected = DateTime(
-        _selectedDate!.year, _selectedDate!.month, _selectedDate!.day);
-    final jobsForDate = trabajos.where((t) {
-      final start = DateTime(
-          t.fechaInicio.year, t.fechaInicio.month, t.fechaInicio.day);
-      final end = DateTime(
-          t.fechaFin.year, t.fechaFin.month, t.fechaFin.day);
-      final fallsOnDate =
-          selected.compareTo(start) >= 0 && selected.compareTo(end) <= 0;
-      // Filtrar por técnico: mostrar sólo los trabajos asignados al
-      // usuario actual cuando el rol es técnico.  Para otros roles
-      // mostrar todos los trabajos.
-      if (widget.role == 'PERF_TEC') {
-        return fallsOnDate &&
-            t.empleadosAsignados.contains(widget.userName);
-      } else {
-        return fallsOnDate;
-      }
-    }).toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Trabajos para ${selected.day}/${selected.month}/${selected.year}',
-          style: Theme.of(context)
-              .textTheme
-              .titleMedium
-              ?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        if (jobsForDate.isEmpty)
-          const Text('No hay trabajos para esta fecha.'),
-        for (final job in jobsForDate)
-          Card(
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            margin: const EdgeInsets.only(bottom: 12),
-            child: ListTile(
-              leading: const Icon(Icons.work_outline),
-              title: Text(job.titulo),
-              // Mostrar cliente(s) y rango de horas en la fecha seleccionada.
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Mostrar clientes asignados (si hay varios) o el cliente principal.
-                  Text(
-                    job.clientesAsignados.isNotEmpty
-                    ? 'Clientes: ${job.clientesAsignados.join(', ')}'
-                        : 'Cliente: ${job.cliente}',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: Colors.black54),
-                  ),
-                  // Mostrar horario de la actividad en la fecha seleccionada.
-                  Text(
-                    'Hora: '
-                    '${job.fechaInicio.hour.toString().padLeft(2, '0')}:${job.fechaInicio.minute.toString().padLeft(2, '0')} - '
-                    '${job.fechaFin.hour.toString().padLeft(2, '0')}:${job.fechaFin.minute.toString().padLeft(2, '0')}',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: Colors.black54),
-                  ),
-                  // Mostrar técnicos asignados cuando existan.
-                  if (job.empleadosAsignados.isNotEmpty)
-                    Text(
-                      'Técnicos: ${job.empleadosAsignados.join(', ')}',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(color: Colors.black54),
-                    ),
-                ],
-              ),
-              trailing: Chip(
-                label: Text(job.estado),
-                backgroundColor: _statusColor(job.estado),
-              ),
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => JobDetailPage(
-                      job: job,
-                      role: widget.role,
-                      userName: widget.userName,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-      ],
-    );
+    // La vista de trabajos para una fecha concreta se sustituye por un
+    // modal que se invoca al tocar una celda del calendario.  Por
+    // tanto, esta función deja de renderizar contenido en la página
+    // principal y sólo devuelve un contenedor vacío cuando hay una
+    // fecha seleccionada.
+    return const SizedBox.shrink();
   }
 
   // Nota: En esta versión el historial y el reporte de problemas están
@@ -646,11 +605,237 @@ class _AgendaPageState extends State<AgendaPage> {
   void _showMetricDetails(String metric) {
     final trabajosVM = context.read<TrabajosViewModel>();
     final allJobs = trabajosVM.trabajos;
+    // Filtrar trabajos para técnicos
     final relevantJobs = widget.role == 'PERF_TEC'
         ? allJobs
-            .where((t) => t.empleadosAsignados.contains(widget.userName))
-            .toList()
+              .where((t) => t.empleadosAsignados.contains(widget.userName))
+              .toList()
         : allJobs;
+    // Métricas que se basan en listas de trabajos y que requieren
+    // filtros (cliente, técnico y estado).  Para cada caso se
+    // construye la lista inicial y se invoca _showJobsModal con
+    // parámetros adecuados para mostrar los filtros pertinentes.
+    if (metric == 'Trabajos Hoy') {
+      final today = DateTime.now();
+      final jobsToday = relevantJobs
+          .where(
+            (t) =>
+                t.fechaInicio.year == today.year &&
+                t.fechaInicio.month == today.month &&
+                t.fechaInicio.day == today.day,
+          )
+          .toList();
+      _showJobsModal(
+        title: 'Trabajos de Hoy',
+        jobs: jobsToday,
+        showStatusFilter: true,
+        showClientFilter: true,
+        showTechnicianFilter: true,
+      );
+      return;
+    }
+    if (metric == 'Trabajos Completados') {
+      final completed = relevantJobs
+          .where((t) => t.estado.toLowerCase() == 'completo')
+          .toList();
+      // Sólo permitir filtrar por cliente y técnico; el estado ya
+      // está implícito en la métrica.
+      _showJobsModal(
+        title: 'Trabajos completados',
+        jobs: completed,
+        showStatusFilter: false,
+        showClientFilter: true,
+        showTechnicianFilter: true,
+      );
+      return;
+    }
+    if (metric == 'Pendientes') {
+      final pending = relevantJobs
+          .where((t) => t.estado.toLowerCase() == 'pendiente')
+          .toList();
+      _showJobsModal(
+        title: 'Trabajos pendientes',
+        jobs: pending,
+        showStatusFilter: false,
+        showClientFilter: true,
+        showTechnicianFilter: true,
+      );
+      return;
+    }
+    // Horas registradas: mostrar filtro por técnico y mostrar las
+    // horas agregadas por cada técnico seleccionado.  En este caso
+    // no se muestran filtros de cliente ni de estado.
+    if (metric == 'Horas Registradas') {
+      final Map<String, double> horasPorTecnico = {};
+      trabajosVM.actividadesPorTrabajo.forEach((jobId, acts) {
+        for (final a in acts) {
+          if (widget.role == 'PERF_TEC' && a.empleadoId != widget.userName) {
+            continue;
+          }
+          horasPorTecnico.update(
+            a.empleadoId,
+            (value) => value + a.horasTrabajadas,
+            ifAbsent: () => a.horasTrabajadas,
+          );
+        }
+      });
+      // Construir el modal para horas.  Se usa StatefulBuilder
+      // para permitir seleccionar técnicos y recalcular la lista.
+      final technicians = horasPorTecnico.keys.toSet();
+      // Mantener el conjunto de técnicos seleccionados fuera del builder
+      final Set<String> selectedTechnicians = {};
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        ),
+        builder: (context) {
+          return StatefulBuilder(
+            builder: (context, setStateModal) {
+              // Filtra el mapa de horas según los técnicos seleccionados.
+              final filteredHours = selectedTechnicians.isEmpty
+                  ? horasPorTecnico
+                  : Map<String, double>.fromEntries(
+                      horasPorTecnico.entries.where(
+                        (e) => selectedTechnicians.contains(e.key),
+                      ),
+                    );
+              return Padding(
+                padding: EdgeInsets.only(
+                  left: 16,
+                  right: 16,
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+                  top: 16,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Horas registradas',
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    // Filtro de técnicos mediante acordeón
+                    ExpansionTile(
+                      title: const Text('Filtrar por técnico'),
+                      children: [
+                        Wrap(
+                          spacing: 4,
+                          children: technicians.map((tech) {
+                            return FilterChip(
+                              label: Text(tech),
+                              selected: selectedTechnicians.contains(tech),
+                              onSelected: (selected) {
+                                setStateModal(() {
+                                  if (selected) {
+                                    selectedTechnicians.add(tech);
+                                  } else {
+                                    selectedTechnicians.remove(tech);
+                                  }
+                                });
+                              },
+                            );
+                          }).toList(),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    if (filteredHours.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.all(8.0),
+                        child: Text('No se han registrado horas.'),
+                      )
+                    else
+                      ListView(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        children: filteredHours.entries.map((entry) {
+                          final hours = entry.value;
+                          final hoursStr = hours == hours.roundToDouble()
+                              ? hours.toStringAsFixed(0)
+                              : hours.toStringAsFixed(1);
+                          return ListTile(
+                            leading: const Icon(Icons.access_time),
+                            title: Text('Técnico: ${entry.key}'),
+                            subtitle: Text('Horas: $hoursStr'),
+                          );
+                        }).toList(),
+                      ),
+                  ],
+                ),
+              );
+            },
+          );
+        },
+      );
+      return;
+    }
+  }
+
+  /// Muestra un modal con los trabajos asignados para una fecha
+  /// concreta.  Se encarga de filtrar los trabajos por el rango
+  /// correspondiente y por el rol del usuario (técnico u otros).
+  void _showJobsForDate(DateTime date) {
+    final trabajos = context.read<TrabajosViewModel>().trabajos;
+    final selectedDay = DateTime(date.year, date.month, date.day);
+    final jobsForDate = trabajos.where((t) {
+      final start = DateTime(
+        t.fechaInicio.year,
+        t.fechaInicio.month,
+        t.fechaInicio.day,
+      );
+      final end = DateTime(t.fechaFin.year, t.fechaFin.month, t.fechaFin.day);
+      final fallsOnDate =
+          selectedDay.compareTo(start) >= 0 && selectedDay.compareTo(end) <= 0;
+      if (widget.role == 'PERF_TEC') {
+        return fallsOnDate && t.empleadosAsignados.contains(widget.userName);
+      }
+      return fallsOnDate;
+    }).toList();
+    final formattedDate =
+        '${selectedDay.day}/${selectedDay.month}/${selectedDay.year}';
+    _showJobsModal(
+      title: 'Trabajos para $formattedDate',
+      jobs: jobsForDate,
+      showStatusFilter: true,
+      showClientFilter: true,
+      showTechnicianFilter: true,
+    );
+  }
+
+  /// Despliega un modal de lista de trabajos con filtros en forma de
+  /// acordeón.  Este método se utiliza tanto para mostrar los
+  /// trabajos de una fecha seleccionada como para los detalles de
+  /// métricas basadas en trabajos.  Los filtros de cliente,
+  /// técnico y estado pueden habilitarse o deshabilitarse según
+  /// corresponda en cada caso.
+  void _showJobsModal({
+    required String title,
+    required List<Trabajo> jobs,
+    bool showStatusFilter = true,
+    bool showClientFilter = true,
+    bool showTechnicianFilter = true,
+  }) {
+    // Conjuntos con las opciones de filtros disponibles.
+    final clients = <String>{};
+    final technicians = <String>{};
+    final statuses = <String>{};
+    for (final job in jobs) {
+      clients.add(job.cliente);
+      clients.addAll(job.clientesAsignados);
+      technicians.addAll(job.empleadosAsignados);
+      statuses.add(job.estado);
+    }
+    // Conjuntos de filtros seleccionados.  Al usar variables
+    // definidas fuera del builder, estas persistirán entre
+    // reconstrucciones dentro del modal.
+    final Set<String> selectedClients = {};
+    final Set<String> selectedTechnicians = {};
+    final Set<String> selectedStatuses = {};
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -658,174 +843,197 @@ class _AgendaPageState extends State<AgendaPage> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (context) {
-        Widget content;
-        String title;
-        if (metric == 'Trabajos Hoy') {
-          final today = DateTime.now();
-          final jobsToday = relevantJobs.where((t) =>
-              t.fechaInicio.year == today.year &&
-              t.fechaInicio.month == today.month &&
-              t.fechaInicio.day == today.day).toList();
-          title = 'Trabajos de Hoy';
-          content = jobsToday.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text('No hay trabajos para hoy.'),
-                )
-              : ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: jobsToday.length,
-                  itemBuilder: (context, index) {
-                    final job = jobsToday[index];
-                    return ListTile(
-                      leading: const Icon(Icons.work_outline),
-                      title: Text(job.titulo),
-                      subtitle: Text(
-                          '${job.clientesAsignados.isNotEmpty ? job.clientesAsignados.join(', ') : job.cliente} • '
-                          '${job.fechaInicio.hour.toString().padLeft(2, '0')}:${job.fechaInicio.minute.toString().padLeft(2, '0')} - '
-                          '${job.fechaFin.hour.toString().padLeft(2, '0')}:${job.fechaFin.minute.toString().padLeft(2, '0')}'),
-                      trailing: Chip(
-                        label: Text(job.estado),
-                        backgroundColor: _statusColor(job.estado),
-                      ),
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => JobDetailPage(
-                              job: job,
-                              role: widget.role,
-                              userName: widget.userName,
-                            ),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                );
-        } else if (metric == 'Horas Registradas') {
-          // Construir un mapa de horas por técnico.
-          final Map<String, double> horasPorTecnico = {};
-          trabajosVM.actividadesPorTrabajo.forEach((jobId, acts) {
-            for (final a in acts) {
-              if (widget.role == 'PERF_TEC' &&
-                  a.empleadoId != widget.userName) {
-                continue;
-              }
-              horasPorTecnico.update(a.empleadoId, (value) => value + a.horasTrabajadas,
-                  ifAbsent: () => a.horasTrabajadas);
-            }
-          });
-          title = 'Horas registradas';
-          content = horasPorTecnico.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text('No se han registrado horas.'),
-                )
-              : ListView(
-                  shrinkWrap: true,
-                  children: horasPorTecnico.entries.map((entry) {
-                    final hours = entry.value;
-                    final label = entry.key;
-                    final hoursStr = hours == hours.roundToDouble()
-                        ? hours.toStringAsFixed(0)
-                        : hours.toStringAsFixed(1);
-                    return ListTile(
-                      leading: const Icon(Icons.access_time),
-                      title: Text('Técnico: $label'),
-                      subtitle: Text('Horas: $hoursStr'),
-                    );
-                  }).toList(),
-                );
-        } else if (metric == 'Trabajos Completados') {
-          final completed = relevantJobs
-              .where((t) => t.estado.toLowerCase() == 'completo')
-              .toList();
-          title = 'Trabajos completados';
-          content = completed.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text('No hay trabajos completados.'),
-                )
-              : ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: completed.length,
-                  itemBuilder: (context, index) {
-                    final job = completed[index];
-                    return ListTile(
-                      leading: const Icon(Icons.check_circle_outline),
-                      title: Text(job.titulo),
-                      subtitle: Text(job.rangoFechas),
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => JobDetailPage(
-                              job: job,
-                              role: widget.role,
-                              userName: widget.userName,
-                            ),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                );
-        } else {
-          // Pendientes
-          final pending = relevantJobs
-              .where((t) => t.estado.toLowerCase() == 'pendiente')
-              .toList();
-          title = 'Trabajos pendientes';
-          content = pending.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text('No hay trabajos pendientes.'),
-                )
-              : ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: pending.length,
-                  itemBuilder: (context, index) {
-                    final job = pending[index];
-                    return ListTile(
-                      leading: const Icon(Icons.pending_actions),
-                      title: Text(job.titulo),
-                      subtitle: Text(job.rangoFechas),
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => JobDetailPage(
-                              job: job,
-                              role: widget.role,
-                              userName: widget.userName,
-                            ),
-                          ),
-                        );
-                      },
-                    );
-                  },
-                );
-        }
-        return Padding(
-          padding: EdgeInsets.only(
-            left: 16,
-            right: 16,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
-            top: 16,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                title,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.bold),
+        return StatefulBuilder(
+          builder: (context, setStateModal) {
+            // Filtra la lista de trabajos según los filtros
+            final filtered = jobs.where((job) {
+              final clientOk =
+                  selectedClients.isEmpty ||
+                  selectedClients.contains(job.cliente) ||
+                  job.clientesAsignados.any((c) => selectedClients.contains(c));
+              final techOk =
+                  selectedTechnicians.isEmpty ||
+                  job.empleadosAsignados.any(
+                    (e) => selectedTechnicians.contains(e),
+                  );
+              final statusOk =
+                  selectedStatuses.isEmpty ||
+                  selectedStatuses.contains(job.estado);
+              return clientOk && techOk && statusOk;
+            }).toList();
+            return Padding(
+              padding: EdgeInsets.only(
+                left: 16,
+                right: 16,
+                bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+                top: 16,
               ),
-              const SizedBox(height: 12),
-              Flexible(child: content),
-            ],
-          ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  // Filtros agrupados en acordeón
+                  ExpansionTile(
+                    title: const Text("Filtros"),
+                    children: [
+                      const SizedBox(height: 8),
+
+                      // ===== FILTRO POR ESTADO =====
+                      if (showStatusFilter && statuses.isNotEmpty)
+                        DropdownSearch<String>(
+                          // items ahora es una función (filter, infiniteScrollProps)
+                          items: (filter, _) {
+                            final all = ['Todos', ...statuses.toList()];
+                            if (filter == null || filter.isEmpty) return all;
+                            final f = filter.toLowerCase();
+                            return all
+                                .where((e) => e.toLowerCase().contains(f))
+                                .toList();
+                          },
+                          selectedItem: selectedStatuses.isEmpty
+                              ? 'Todos'
+                              : selectedStatuses.first,
+                          decoratorProps: const DropDownDecoratorProps(
+                            decoration: InputDecoration(
+                              labelText: "Estado",
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          popupProps: const PopupProps.menu(
+                            showSearchBox: true,
+                          ),
+                          onChanged: (value) {
+                            setStateModal(() {
+                              selectedStatuses.clear();
+                              // null o 'Todos' => sin filtro
+                              if (value != null && value != 'Todos') {
+                                selectedStatuses.add(value);
+                              }
+                            });
+                          },
+                        ),
+
+                      const SizedBox(height: 12),
+
+                      // ===== FILTRO POR CLIENTE =====
+                      if (showClientFilter && clients.isNotEmpty)
+                        DropdownSearch<String>(
+                          items: (filter, _) {
+                            final all = ['Todos', ...clients.toList()];
+                            if (filter == null || filter.isEmpty) return all;
+                            final f = filter.toLowerCase();
+                            return all
+                                .where((e) => e.toLowerCase().contains(f))
+                                .toList();
+                          },
+                          selectedItem: selectedClients.isEmpty
+                              ? 'Todos'
+                              : selectedClients.first,
+                          decoratorProps: const DropDownDecoratorProps(
+                            decoration: InputDecoration(
+                              labelText: "Cliente",
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          popupProps: const PopupProps.menu(
+                            showSearchBox: true,
+                          ),
+                          onChanged: (value) {
+                            setStateModal(() {
+                              selectedClients.clear();
+                              if (value != null && value != 'Todos') {
+                                selectedClients.add(value);
+                              }
+                            });
+                          },
+                        ),
+
+                      const SizedBox(height: 12),
+
+                      // ===== FILTRO POR TÉCNICO =====
+                      if (showTechnicianFilter && technicians.isNotEmpty)
+                        DropdownSearch<String>(
+                          items: (filter, _) {
+                            final all = ['Todos', ...technicians.toList()];
+                            if (filter == null || filter.isEmpty) return all;
+                            final f = filter.toLowerCase();
+                            return all
+                                .where((e) => e.toLowerCase().contains(f))
+                                .toList();
+                          },
+                          selectedItem: selectedTechnicians.isEmpty
+                              ? 'Todos'
+                              : selectedTechnicians.first,
+                          decoratorProps: const DropDownDecoratorProps(
+                            decoration: InputDecoration(
+                              labelText: "Técnico",
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          popupProps: const PopupProps.menu(
+                            showSearchBox: true,
+                          ),
+                          onChanged: (value) {
+                            setStateModal(() {
+                              selectedTechnicians.clear();
+                              if (value != null && value != 'Todos') {
+                                selectedTechnicians.add(value);
+                              }
+                            });
+                          },
+                        ),
+
+                      const SizedBox(height: 16),
+                    ],
+                  ),
+
+                  const SizedBox(height: 8),
+                  if (filtered.isEmpty)
+                    const Text('No hay trabajos que coincidan con los filtros.')
+                  else
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: filtered.length,
+                      itemBuilder: (context, index) {
+                        final job = filtered[index];
+                        return ListTile(
+                          leading: const Icon(Icons.work_outline),
+                          title: Text(job.titulo),
+                          subtitle: Text(
+                            '${job.clientesAsignados.isNotEmpty ? job.clientesAsignados.join(', ') : job.cliente} • '
+                            '${job.fechaInicio.hour.toString().padLeft(2, '0')}:${job.fechaInicio.minute.toString().padLeft(2, '0')} - '
+                            '${job.fechaFin.hour.toString().padLeft(2, '0')}:${job.fechaFin.minute.toString().padLeft(2, '0')}',
+                          ),
+                          trailing: Chip(
+                            label: Text(job.estado),
+                            backgroundColor: _statusColor(job.estado),
+                          ),
+                          onTap: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => JobDetailPage(
+                                  job: job,
+                                  role: widget.role,
+                                  userName: widget.userName,
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                ],
+              ),
+            );
+          },
         );
       },
     );
@@ -855,14 +1063,30 @@ class _AgendaPageState extends State<AgendaPage> {
     // Filtrar trabajos para técnicos
     final relevantJobs = widget.role == 'PERF_TEC'
         ? allJobs
-            .where((t) => t.empleadosAsignados.contains(widget.userName))
-            .toList()
+              .where((t) => t.empleadosAsignados.contains(widget.userName))
+              .toList()
         : allJobs;
     final today = DateTime.now();
+    // Contar los trabajos que abarcan el día actual.  Un trabajo puede
+    // comenzar en una fecha anterior y terminar en una fecha posterior.  Para
+    // considerar que un trabajo ocurre “hoy” comparamos el día actual con
+    // el rango [fechaInicio, fechaFin] del trabajo.  Si la fecha de hoy
+    // se encuentra dentro de ese intervalo (inclusive) el trabajo se
+    // cuenta como trabajo del día.  Esto evita que sólo se cuenten los
+    // trabajos que inician exactamente hoy, mostrando así todos los
+    // trabajos vigentes durante la jornada.
     final jobsToday = relevantJobs.where((t) {
-      return t.fechaInicio.year == today.year &&
-          t.fechaInicio.month == today.month &&
-          t.fechaInicio.day == today.day;
+      final start = DateTime(
+        t.fechaInicio.year,
+        t.fechaInicio.month,
+        t.fechaInicio.day,
+      );
+      final end = DateTime(
+        t.fechaFin.year,
+        t.fechaFin.month,
+        t.fechaFin.day,
+      );
+      return today.compareTo(start) >= 0 && today.compareTo(end) <= 0;
     }).toList();
     final completedJobs = relevantJobs
         .where((t) => t.estado.toLowerCase() == 'completo')
@@ -897,8 +1121,12 @@ class _AgendaPageState extends State<AgendaPage> {
     }
     return GridView.count(
       crossAxisCount: 2,
-      crossAxisSpacing: 12,
-      mainAxisSpacing: 12,
+      // Ajustar el aspect ratio para hacer las tarjetas más anchas
+      // que altas, reduciendo su altura para que el calendario sea
+      // completamente visible.
+      childAspectRatio: 2.4,
+      crossAxisSpacing: 8,
+      mainAxisSpacing: 8,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       children: [
@@ -947,18 +1175,23 @@ class _AgendaPageState extends State<AgendaPage> {
       'Noviembre',
       'Diciembre',
     ];
-    final TextStyle? headingStyle = Theme.of(context)
-        .textTheme
-        .titleMedium
-        ?.copyWith(fontWeight: FontWeight.bold);
+    final TextStyle? headingStyle = Theme.of(
+      context,
+    ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold);
     final monthLabel =
         '${monthNames[_currentMonth.month - 1]} ${_currentMonth.year}';
 
     // Calcular los días del mes y las celdas necesarias para construir
     // el calendario.  Cada fila tiene siete columnas (lunes‑domingo).
-    final firstDayOfMonth = DateTime(_currentMonth.year, _currentMonth.month, 1);
+    final firstDayOfMonth = DateTime(
+      _currentMonth.year,
+      _currentMonth.month,
+      1,
+    );
     final daysInMonth = DateUtils.getDaysInMonth(
-        _currentMonth.year, _currentMonth.month);
+      _currentMonth.year,
+      _currentMonth.month,
+    );
     // Convertir weekday (lunes=1..domingo=7) a índice basado en lunes=0.
     int startIndex = firstDayOfMonth.weekday - 1;
     if (startIndex < 0) startIndex = 0;
@@ -978,7 +1211,8 @@ class _AgendaPageState extends State<AgendaPage> {
 
     // Función auxiliar para renderizar una celda del calendario.
     Widget buildCell(DateTime? date) {
-      final bool isSelected = _selectedDate != null &&
+      final bool isSelected =
+          _selectedDate != null &&
           date != null &&
           date.year == _selectedDate!.year &&
           date.month == _selectedDate!.month &&
@@ -988,11 +1222,30 @@ class _AgendaPageState extends State<AgendaPage> {
       // fechas por trabajo y se comprueba si la fecha pertenece.
       final List<Trabajo> jobsOnDate = [];
       if (date != null) {
-        final trabajos = context.watch<TrabajosViewModel>().trabajos;
+        // Obtener trabajos del ViewModel.  Si el usuario es técnico
+        // filtramos aquellos en los que el técnico esté asignado.  De lo
+        // contrario, se consideran todos los trabajos.
+        final trabajosVM = context.watch<TrabajosViewModel>();
+        final allJobs = trabajosVM.trabajos;
+        final List<Trabajo> trabajos = widget.role == 'PERF_TEC'
+            ? allJobs
+                .where(
+                  (t) => t.empleadosAsignados.contains(widget.userName),
+                )
+                .toList()
+            : allJobs;
         final d = DateTime(date.year, date.month, date.day);
         for (final t in trabajos) {
-          final start = DateTime(t.fechaInicio.year, t.fechaInicio.month, t.fechaInicio.day);
-          final end = DateTime(t.fechaFin.year, t.fechaFin.month, t.fechaFin.day);
+          final start = DateTime(
+            t.fechaInicio.year,
+            t.fechaInicio.month,
+            t.fechaInicio.day,
+          );
+          final end = DateTime(
+            t.fechaFin.year,
+            t.fechaFin.month,
+            t.fechaFin.day,
+          );
           if (d.compareTo(start) >= 0 && d.compareTo(end) <= 0) {
             jobsOnDate.add(t);
           }
@@ -1000,7 +1253,9 @@ class _AgendaPageState extends State<AgendaPage> {
       }
       // Seleccionar hasta cuatro trabajos para pintar franjas; si hay más
       // se omiten los adicionales.
-      final stripes = jobsOnDate.length > 4 ? jobsOnDate.sublist(0, 4) : jobsOnDate;
+      final stripes = jobsOnDate.length > 4
+          ? jobsOnDate.sublist(0, 4)
+          : jobsOnDate;
       return GestureDetector(
         onTap: date == null
             ? null
@@ -1008,13 +1263,19 @@ class _AgendaPageState extends State<AgendaPage> {
                 setState(() {
                   _selectedDate = date;
                 });
+                // Si hay trabajos en la fecha, mostrar el modal de trabajos
+                if (jobsOnDate.isNotEmpty) {
+                  _showJobsForDate(date);
+                }
               },
         child: Container(
           height: 40,
           margin: const EdgeInsets.all(2),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
-            border: isSelected ? Border.all(color: Colors.blue, width: 2) : null,
+            border: isSelected
+                ? Border.all(color: Colors.blue, width: 2)
+                : null,
           ),
           child: Stack(
             alignment: Alignment.center,
@@ -1033,8 +1294,9 @@ class _AgendaPageState extends State<AgendaPage> {
                             decoration: BoxDecoration(
                               // `withOpacity` está deprecado.  Usamos `withAlpha` con
                               // valores enteros para la opacidad (0–255).
-                              color: _colorForJob(stripes[i].id)
-                                  .withAlpha(isSelected ? 128 : 77),
+                              color: _colorForJob(
+                                stripes[i].id,
+                              ).withAlpha(isSelected ? 128 : 77),
                               borderRadius: BorderRadius.horizontal(
                                 left: i == 0
                                     ? const Radius.circular(8)
@@ -1048,6 +1310,31 @@ class _AgendaPageState extends State<AgendaPage> {
                         );
                       }),
                     ],
+                  ),
+                ),
+              // Etiqueta de número de trabajos (tooltip).  Se muestra
+              // únicamente cuando hay más de un trabajo para la fecha.
+              if (jobsOnDate.length > 1 && date != null)
+                Positioned(
+                  top: 2,
+                  right: 2,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black54,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      '${jobsOnDate.length}',
+                      style: const TextStyle(
+                        fontSize: 10,
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ),
               // Número del día
@@ -1129,9 +1416,7 @@ class _AgendaPageState extends State<AgendaPage> {
           children: [
             for (int i = 0; i < cells.length; i += 7)
               TableRow(
-                children: [
-                  for (int j = 0; j < 7; j++) buildCell(cells[i + j]),
-                ],
+                children: [for (int j = 0; j < 7; j++) buildCell(cells[i + j])],
               ),
           ],
         ),
@@ -1147,18 +1432,15 @@ class _AgendaPageState extends State<AgendaPage> {
   // ignore: unused_element
   TableRow _buildCalendarRow(List<String> cells, {bool header = false}) {
     // Genera una fila vacía con tantas celdas como elementos tenga la lista.
-    return TableRow(
-      children: [for (var _ in cells) const SizedBox.shrink()],
-    );
+    return TableRow(children: [for (var _ in cells) const SizedBox.shrink()]);
   }
 
   /// Section listing today’s jobs with status badges and actions.
   // ignore: unused_element
   Widget _buildTodayJobsSection(BuildContext context) {
-    final TextStyle? sectionTitleStyle = Theme.of(context)
-        .textTheme
-        .titleMedium
-        ?.copyWith(fontWeight: FontWeight.bold);
+    final TextStyle? sectionTitleStyle = Theme.of(
+      context,
+    ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold);
     // Obtener trabajos del view model y filtrar los que inician hoy.
     final trabajos = context.watch<TrabajosViewModel>().trabajos;
     final hoy = DateTime.now();
@@ -1174,10 +1456,9 @@ class _AgendaPageState extends State<AgendaPage> {
         Text(
           // Mostrar la fecha de hoy en formato simple
           '${hoy.day}/${hoy.month}/${hoy.year}',
-          style: Theme.of(context)
-              .textTheme
-              .bodySmall
-              ?.copyWith(color: Colors.grey[600]),
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
         ),
         const SizedBox(height: 8),
         if (trabajosHoy.isEmpty)
@@ -1194,10 +1475,10 @@ class _AgendaPageState extends State<AgendaPage> {
               statusColor: trabajosHoy[i].estado == 'Pendiente'
                   ? Colors.orange
                   : trabajosHoy[i].estado == 'En Progreso'
-                      ? Colors.blue
-                      : trabajosHoy[i].estado == 'Completo'
-                          ? Colors.green
-                          : Colors.grey,
+                  ? Colors.blue
+                  : trabajosHoy[i].estado == 'Completo'
+                  ? Colors.green
+                  : Colors.grey,
               buttonLabel: _buttonLabelForStatus(trabajosHoy[i].estado),
             ),
             const SizedBox(height: 8),
@@ -1209,10 +1490,9 @@ class _AgendaPageState extends State<AgendaPage> {
   /// Section of quick action buttons.
   // ignore: unused_element
   Widget _buildQuickActionsSection(BuildContext context) {
-    final TextStyle? sectionTitleStyle = Theme.of(context)
-        .textTheme
-        .titleMedium
-        ?.copyWith(fontWeight: FontWeight.bold);
+    final TextStyle? sectionTitleStyle = Theme.of(
+      context,
+    ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1289,337 +1569,20 @@ class _AgendaPageState extends State<AgendaPage> {
     );
   }
 
-  /// Form to register a new activity.  When the user taps the
-  /// “Registrar Actividad” button, a new entry is added to the
-  /// [_activities] list and the form is cleared.
-  // ignore: unused_element
-  Widget _buildRegisterActivityForm(BuildContext context) {
-    final TextStyle? sectionTitleStyle = Theme.of(context)
-        .textTheme
-        .titleMedium
-        ?.copyWith(fontWeight: FontWeight.bold);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Registrar Actividad de Trabajo', style: sectionTitleStyle),
-        Text(
-          'Documenta las horas trabajadas y observaciones',
-          style: Theme.of(context)
-              .textTheme
-              .bodySmall
-              ?.copyWith(color: Colors.grey[600]),
-        ),
-        const SizedBox(height: 12),
-        // Trabajo asignado
-        Builder(builder: (context) {
-          // Obtenemos la lista de trabajos del view model y filtramos títulos
-          // duplicados para evitar que aparezcan varias opciones con el
-          // mismo valor.  Se utiliza un conjunto para llevar el control
-          // de valores únicos manteniendo el orden de inserción.
-          final trabajos = context.watch<TrabajosViewModel>().trabajos;
-          final seen = <String>{};
-          final items = trabajos
-              .where((t) => seen.add(t.titulo))
-              .map((t) => DropdownMenuItem<String>(
-                    value: t.titulo,
-                    child: Text(t.titulo),
-                  ))
-              .toList();
-          // Determinar el valor actual.  Si el valor almacenado no está
-          // presente en las opciones actuales se selecciona el primero
-          // disponible, o se deja como null si no hay opciones.
-          final currentValue = items.any((item) => item.value == _selectedJob)
-              ? _selectedJob
-              : (items.isNotEmpty ? items.first.value : null);
-          // Actualizar el estado si el valor actual es distinto al
-          // almacenado.  Esto garantiza coherencia cuando se cambian
-          // dinámicamente los trabajos (por ejemplo, al borrar uno).
-          if (currentValue != _selectedJob) {
-            // No llamar a setState dentro del build cuando estamos en
-            // una fase de construcción; programar un microtask para
-            // actualizar después del build.
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                setState(() {
-                  _selectedJob = currentValue;
-                });
-              }
-            });
-          }
-          return DropdownButtonFormField<String>(
-            initialValue: currentValue,
-            decoration: const InputDecoration(
-              labelText: 'Trabajo Asignado',
-              border: OutlineInputBorder(),
-            ),
-            items: items,
-            onChanged: (value) {
-              setState(() => _selectedJob = value);
-            },
-          );
-        }),
-        const SizedBox(height: 12),
-        // Fecha
-        GestureDetector(
-          onTap: () async {
-            final now = DateTime.now();
-            final picked = await showDatePicker(
-              context: context,
-              initialDate: _selectedDate ?? now,
-              firstDate: DateTime(now.year - 1),
-              lastDate: DateTime(now.year + 1),
-            );
-            if (picked != null) {
-              setState(() => _selectedDate = picked);
-            }
-          },
-          child: AbsorbPointer(
-            child: TextFormField(
-              decoration: InputDecoration(
-                labelText: 'Fecha',
-                border: const OutlineInputBorder(),
-                suffixIcon: const Icon(Icons.calendar_today),
-              ),
-              controller: TextEditingController(
-                text: _selectedDate != null
-                    ? '${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}'
-                    : '',
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        // Estado
-        DropdownButtonFormField<String>(
-          initialValue: _selectedStatus,
-          decoration: const InputDecoration(
-            labelText: 'Estado del Trabajo',
-            border: OutlineInputBorder(),
-          ),
-          items: const [
-            DropdownMenuItem(value: 'En Progreso', child: Text('En Progreso')),
-            DropdownMenuItem(value: 'Completo', child: Text('Completo')),
-            DropdownMenuItem(value: 'Pendiente', child: Text('Pendiente')),
-          ],
-          onChanged: (value) {
-            if (value != null) {
-              setState(() => _selectedStatus = value);
-            }
-          },
-        ),
-        const SizedBox(height: 12),
-        // Hora inicio
-        GestureDetector(
-          onTap: () async {
-            final picked = await showTimePicker(
-              context: context,
-              initialTime: _startTime ?? TimeOfDay.now(),
-            );
-            if (picked != null) {
-              setState(() => _startTime = picked);
-            }
-          },
-          child: AbsorbPointer(
-            child: TextFormField(
-              decoration: const InputDecoration(
-                labelText: 'Hora de Inicio',
-                border: OutlineInputBorder(),
-                suffixIcon: Icon(Icons.access_time),
-              ),
-              controller: TextEditingController(
-                text: _startTime != null ? _startTime!.format(context) : '',
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        // Hora fin
-        GestureDetector(
-          onTap: () async {
-            final picked = await showTimePicker(
-              context: context,
-              initialTime: _endTime ?? TimeOfDay.now(),
-            );
-            if (picked != null) {
-              setState(() => _endTime = picked);
-            }
-          },
-          child: AbsorbPointer(
-            child: TextFormField(
-              decoration: const InputDecoration(
-                labelText: 'Hora de Fin',
-                border: OutlineInputBorder(),
-                suffixIcon: Icon(Icons.access_time),
-              ),
-              controller: TextEditingController(
-                text: _endTime != null ? _endTime!.format(context) : '',
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        // Descanso
-        TextFormField(
-          controller: _breakController,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(
-            labelText: 'Tiempo de Descanso (min)',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 12),
-        // Notas
-        TextFormField(
-          controller: _notesController,
-          maxLines: 3,
-          decoration: const InputDecoration(
-            labelText: 'Notas y Observaciones',
-            border: OutlineInputBorder(),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: OutlinedButton(
-                onPressed: _clearForm,
-                child: const Text('Limpiar Formulario'),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: ElevatedButton(
-                onPressed: _registerActivity,
-                child: const Text('Registrar Actividad'),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
+  // Se eliminó el formulario de registro de actividades porque la
+  // funcionalidad se gestiona ahora fuera de esta página.
 
-  /// Clears the form fields without saving.
-  void _clearForm() {
-    setState(() {
-      // Al limpiar el formulario se deja el trabajo sin seleccionar
-      // para que el usuario elija uno de la lista actual.  No se
-      // asigna un valor por defecto para evitar errores cuando el
-      // valor ya no existe en la lista de trabajos.
-      _selectedJob = null;
-      _selectedDate = null;
-      _selectedStatus = 'En Progreso';
-      _startTime = null;
-      _endTime = null;
-      _breakController.text = '30';
-      _notesController.clear();
-    });
-  }
+  // Se eliminó el método _clearForm porque ya no se utiliza.
 
-  /// Saves the current form as an activity and resets the form.
-  void _registerActivity() {
-    // Validación: asegurar que se haya seleccionado un trabajo, una fecha y horas.
-    if (_selectedJob == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Debes seleccionar un trabajo')), 
-      );
-      return;
-    }
-    if (_selectedDate == null || _startTime == null || _endTime == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Completa la fecha y las horas para continuar')), 
-      );
-      return;
-    }
-    final activity = _Activity(
-      job: _selectedJob!,
-      date: _selectedDate!,
-      status: _selectedStatus,
-      startTime: _startTime!,
-      endTime: _endTime!,
-      breakMinutes: int.tryParse(_breakController.text) ?? 0,
-      notes: _notesController.text,
-    );
-    setState(() {
-      _activities.add(activity);
-      _clearForm();
-    });
-  }
+  // Se eliminó el método _registerActivity porque el registro de
+  // actividades se maneja fuera de esta página.
 
-  /// Builds a list of registered activities.
-  // ignore: unused_element
-  Widget _buildActivitiesList(BuildContext context) {
-    final TextStyle? titleStyle = Theme.of(context)
-        .textTheme
-        .titleMedium
-        ?.copyWith(fontWeight: FontWeight.bold);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Actividades', style: titleStyle),
-        const SizedBox(height: 8),
-        for (final act in _activities)
-          Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            margin: const EdgeInsets.only(bottom: 8),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    act.job,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Fecha: ${act.date.day}/${act.date.month}/${act.date.year}',
-                  ),
-                  Text(
-                    'Estado: ${act.status}',
-                  ),
-                  Text(
-                    'Horario: ${act.startTime.format(context)} - ${act.endTime.format(context)}',
-                  ),
-                  Text(
-                    'Descanso: ${act.breakMinutes} min',
-                  ),
-                  if (act.notes.isNotEmpty)
-                    Text('Notas: ${act.notes}'),
-                ],
-              ),
-            ),
-          ),
-      ],
-    );
-  }
+  // Se eliminó el método _buildActivitiesList porque ya no se utiliza.
 }
 
 /// Simple model class for an activity record.
-class _Activity {
-  final String job;
-  final DateTime date;
-  final String status;
-  final TimeOfDay startTime;
-  final TimeOfDay endTime;
-  final int breakMinutes;
-  final String notes;
-
-  _Activity({
-    required this.job,
-    required this.date,
-    required this.status,
-    required this.startTime,
-    required this.endTime,
-    required this.breakMinutes,
-    required this.notes,
-  });
-}
+// Se eliminó la clase interna _Activity porque el registro de
+// actividades se maneja en otra parte de la aplicación.
 
 /// A reusable card for metric values on the dashboard.
 class _MetricCard extends StatelessWidget {
@@ -1648,16 +1611,18 @@ class _MetricCard extends StatelessWidget {
           ),
         ],
       ),
-      padding: const EdgeInsets.all(16),
+      // Reducir el padding para hacer más compacta la tarjeta de métricas.
+      padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: const TextStyle(color: Colors.black54)),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
             value,
             style: TextStyle(
-              fontSize: 24,
+              // Reducir el tamaño de fuente para una tarjeta más pequeña.
+              fontSize: 18,
               fontWeight: FontWeight.bold,
               color: color,
             ),
@@ -1716,12 +1681,15 @@ class _JobCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title,
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.bold)),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   // Aplica una opacidad del 15 % al color de estado sin
                   // utilizar las propiedades de canal (red, green, blue), ya

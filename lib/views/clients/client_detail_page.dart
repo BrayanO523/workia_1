@@ -3,7 +3,9 @@ import 'package:anubis_gpt_logo/models/cliente.dart';
 import 'package:provider/provider.dart';
 import 'package:anubis_gpt_logo/views/clients/client_edit_page.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 import 'package:anubis_gpt_logo/models/job.dart';
+import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
 
 /// Detail page for a single client.  Displays all available
@@ -130,6 +132,7 @@ class ClientDetailPage extends StatelessWidget {
   void _assignJobsToClient(BuildContext context) async {
     final trabajosVM = context.read<TrabajosViewModel>();
     final trabajos = List<Trabajo>.from(trabajosVM.trabajos);
+    final asignadosVM = context.read<TrabajosAsignadosViewModel>();
     final tempSelected = <String>{};
     await showDialog<void>(
       context: context,
@@ -146,8 +149,7 @@ class ClientDetailPage extends StatelessWidget {
                     for (final t in trabajos)
                       CheckboxListTile(
                         title: Text(t.titulo),
-                        subtitle: Text(
-                            'Clientes asignados: ${t.clientesAsignados.isEmpty ? t.cliente : t.clientesAsignados.join(', ')}'),
+                        subtitle: Text('Costo: \$${t.costo.toStringAsFixed(2)}'),
                         value: tempSelected.contains(t.id),
                         onChanged: (checked) {
                           setStateDialog(() {
@@ -169,39 +171,41 @@ class ClientDetailPage extends StatelessWidget {
                 ),
                 ElevatedButton(
                   onPressed: () async {
-                    // Capturar dependencias antes de operaciones asíncronas
                     final navigator = Navigator.of(context);
                     final scaffoldMessenger = ScaffoldMessenger.of(context);
-                    // Asignar el cliente seleccionado a los trabajos
+                    // Crear un trabajo asignado para cada selección
                     for (final id in tempSelected) {
                       final jobIndex = trabajos.indexWhere((j) => j.id == id);
                       if (jobIndex == -1) continue;
                       final trabajo = trabajos[jobIndex];
-                      // Crear una copia del trabajo con la lista de clientes
-                      final nuevosClientes = List<String>.from(trabajo.clientesAsignados);
-                      if (!nuevosClientes.contains(client.nombre)) {
-                        nuevosClientes.add(client.nombre);
-                      }
-                      final actualizado = Trabajo(
-                        id: trabajo.id,
-                        titulo: trabajo.titulo,
-                        cliente: trabajo.cliente,
-                        fechaInicio: trabajo.fechaInicio,
-                        fechaFin: trabajo.fechaFin,
-                        estado: trabajo.estado,
-                        descripcion: trabajo.descripcion,
-                        ubicacion: trabajo.ubicacion,
-                        latitud: trabajo.latitud,
-                        longitud: trabajo.longitud,
-                        costo: trabajo.costo,
-                        empleadosAsignados: trabajo.empleadosAsignados,
-                        clientesAsignados: nuevosClientes,
+                      // Construir instancia de TrabajoAsignado con campos básicos
+                      final nuevoAsignado = TrabajoAsignado(
+                        id: '',
+                        clienteId: client.id,
+                        trabajoId: trabajo.id,
+                        tituloTrabajo: trabajo.titulo,
+                        precioBase: trabajo.costo,
+                        precioFinal: trabajo.costo,
+                        estado: 'Pendiente',
+                        fechaInicio: DateTime.now(),
+                        fechaFin: DateTime.now(),
+                        proximaFecha: trabajo.esCiclico
+                            ? DateTime.now().add(const Duration(days: 365))
+                            : null,
+                        esCiclico: trabajo.esCiclico,
+                        frecuenciaCiclico: trabajo.frecuenciaCiclico,
+                        tecnicosAsignados: const [],
+                        empresaId: trabajo.empresaId,
+                        activo: true,
+                        fechaCreacion: DateTime.now(),
+                        fechaActualizacion: DateTime.now(),
+                        creadoPor: '',
+                        actualizadoPor: '',
                       );
-                      await trabajosVM.actualizar(actualizado);
+                      await asignadosVM.agregar(nuevoAsignado);
                     }
-                    // Recargar trabajos y cerrar diálogo
-                    await trabajosVM.cargarTrabajos();
-                    // Utilizar navigator y scaffoldMessenger capturados para no usar context después del await
+                    // Recargar trabajos asignados y cerrar diálogo
+                    await asignadosVM.cargarTrabajosAsignados();
                     navigator.pop();
                     scaffoldMessenger.showSnackBar(
                       const SnackBar(

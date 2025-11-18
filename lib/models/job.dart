@@ -1,21 +1,14 @@
 import 'package:flutter/foundation.dart';
 
-/// Model representing a job entry with its details.
-///
-/// This model can be extended or connected to a backend service
-/// such as Firestore.  It includes helper methods for JSON
-/// serialization to facilitate data interchange.
-@immutable
 /// Modelo que representa un trabajo o servicio que realiza la empresa.
 ///
 /// Cada trabajo está asociado a un cliente, tiene un título descriptivo,
 /// un rango de fechas de ejecución, un estado (pendiente, en progreso,
 /// completo o cancelado) y un costo que representa el ingreso que
-/// generará al finalizarse.  Opcionalmente puede incluir una ubicación
-/// humanamente legible y coordenadas geográficas para mostrar un mapa.
+/// generará al finalizarse.
+@immutable
 class Trabajo {
-  /// Identificador único del trabajo. Si no se especifica, se generará
-  /// automáticamente en el controlador.
+  /// Identificador único del trabajo.
   final String id;
 
   /// Título o nombre del trabajo.
@@ -33,61 +26,50 @@ class Trabajo {
   /// Estado actual del trabajo (Pendiente, En Progreso, Completo, Cancelado).
   final String estado;
 
-  /// Descripción detallada del trabajo.  Este campo permite
-  /// almacenar información adicional sobre las tareas a realizar
-  /// (por ejemplo, "revisión de cinco equipos", "instalación de
-  /// filtros", etc.).  Si se deja en blanco la descripción será
-  /// una cadena vacía.
+  /// Descripción detallada del trabajo.
   final String descripcion;
-  /// Optional human‑readable description of the job’s location.  This might
-  /// be an address, business name or general area.  When provided it is
-  /// displayed on the job list and detail pages.  Use together with
-  /// [lat] and [lng] to show a mini map.
-  final String? ubicacion;
 
-  /// Optional latitude coordinate for the location.  A mini map will be
-  /// displayed when both latitude and longitude are provided.
-  final double? latitud;
-
-  /// Optional longitude coordinate for the location.
-  final double? longitud;
-
-  /// Cost associated with the job.  When the job is completed this
-  /// value is treated as revenue (ingreso) for financial reports.  If
-  /// not provided it defaults to zero.  Adding this property makes it
-  /// straightforward to calculate incomes from completed jobs.
   /// Monto de ingreso asociado a este trabajo al terminarlo.
   final double costo;
 
-  /// Indica si el trabajo es de carácter cíclico.  Cuando es
-  /// verdadero, el trabajo se repetirá según [frecuenciaCiclico] y
-  /// se utilizará [proximaFecha] para la siguiente ejecución.
+  /// Indica si el trabajo es de carácter cíclico.
   final bool esCiclico;
 
-  /// Frecuencia con la que se repite un trabajo cíclico.  Puede ser
-  /// "mensual", "trimestral" o "anual".  Sólo aplica cuando
-  /// [esCiclico] es verdadero.  Para trabajos no cíclicos será
-  /// nulo.
+  /// Frecuencia con la que se repite un trabajo cíclico.
   final String? frecuenciaCiclico;
 
-  /// Próxima fecha programada para ejecutar un trabajo cíclico.  Si
-  /// el trabajo no es cíclico o aún no se ha calculado la siguiente
-  /// fecha, este valor puede ser nulo.
+  /// Próxima fecha programada para ejecutar un trabajo cíclico.
   final DateTime? proximaFecha;
 
   /// Lista de identificadores de empleados asignados a este trabajo.
-  /// Permite asignar uno o varios técnicos responsables.  Si no se
-  /// asigna ninguno, la lista será vacía.  En una implementación
-  /// real estos IDs corresponderán a los UIDs de autenticación.
   final List<String> empleadosAsignados;
 
-  /// Lista de nombres o identificadores de clientes asignados a este
-  /// trabajo.  Permite asociar el trabajo a varios clientes cuando
-  /// corresponda.  Si no se asigna ninguno se utiliza el valor
-  /// almacenado en [cliente] como cliente principal.  Esta lista se
-  /// mantiene para soportar casos en los que un mismo trabajo pueda
-  /// involucrar a varios clientes distintos.
+  /// Lista de nombres o identificadores de clientes asignados a este trabajo.
   final List<String> clientesAsignados;
+
+  /// Identificador del cliente principal asociado a este trabajo.
+  final String clienteId;
+
+  /// Identificador de la empresa que administra este trabajo.
+  final String empresaId;
+
+  /// Fecha de creación del registro en Firestore.
+  final DateTime? fechaCreacion;
+
+  /// Fecha de la última actualización del registro en Firestore.
+  final DateTime? fechaActualizacion;
+
+  /// Identificador del usuario que creó este registro.
+  final String creadoPor;
+
+  /// Identificador del usuario que actualizó por última vez este registro.
+  final String actualizadoPor;
+
+  /// Latitud de la ubicación del trabajo (colección `trabajos.latitud`).
+  final double? latitud;
+
+  /// Longitud de la ubicación del trabajo (colección `trabajos.longitud`).
+  final double? longitud;
 
   const Trabajo({
     this.id = '',
@@ -97,22 +79,23 @@ class Trabajo {
     required this.fechaFin,
     required this.estado,
     this.descripcion = '',
-    this.ubicacion,
-    this.latitud,
-    this.longitud,
     this.costo = 0.0,
     this.esCiclico = false,
     this.frecuenciaCiclico,
     this.proximaFecha,
     this.empleadosAsignados = const [],
     this.clientesAsignados = const [],
+    this.clienteId = '',
+    this.empresaId = '',
+    this.fechaCreacion,
+    this.fechaActualizacion,
+    this.creadoPor = '',
+    this.actualizadoPor = '',
+    this.latitud,
+    this.longitud,
   });
 
   /// Devuelve una copia del trabajo con algunos campos modificados.
-  ///
-  /// Este método permite crear versiones actualizadas de un trabajo
-  /// existente sin mutar la instancia original.  Sólo se modifican
-  /// los parámetros no nulos proporcionados.
   Trabajo copyWith({
     String? id,
     String? titulo,
@@ -121,15 +104,20 @@ class Trabajo {
     DateTime? fechaFin,
     String? estado,
     String? descripcion,
-    String? ubicacion,
-    double? latitud,
-    double? longitud,
     double? costo,
     bool? esCiclico,
     String? frecuenciaCiclico,
     DateTime? proximaFecha,
     List<String>? empleadosAsignados,
     List<String>? clientesAsignados,
+    String? clienteId,
+    String? empresaId,
+    DateTime? fechaCreacion,
+    DateTime? fechaActualizacion,
+    String? creadoPor,
+    String? actualizadoPor,
+    double? latitud,
+    double? longitud,
   }) {
     return Trabajo(
       id: id ?? this.id,
@@ -139,94 +127,145 @@ class Trabajo {
       fechaFin: fechaFin ?? this.fechaFin,
       estado: estado ?? this.estado,
       descripcion: descripcion ?? this.descripcion,
-      ubicacion: ubicacion ?? this.ubicacion,
-      latitud: latitud ?? this.latitud,
-      longitud: longitud ?? this.longitud,
       costo: costo ?? this.costo,
       esCiclico: esCiclico ?? this.esCiclico,
       frecuenciaCiclico: frecuenciaCiclico ?? this.frecuenciaCiclico,
       proximaFecha: proximaFecha ?? this.proximaFecha,
       empleadosAsignados: empleadosAsignados ?? this.empleadosAsignados,
       clientesAsignados: clientesAsignados ?? this.clientesAsignados,
+      clienteId: clienteId ?? this.clienteId,
+      empresaId: empresaId ?? this.empresaId,
+      fechaCreacion: fechaCreacion ?? this.fechaCreacion,
+      fechaActualizacion: fechaActualizacion ?? this.fechaActualizacion,
+      creadoPor: creadoPor ?? this.creadoPor,
+      actualizadoPor: actualizadoPor ?? this.actualizadoPor,
+      latitud: latitud ?? this.latitud,
+      longitud: longitud ?? this.longitud,
     );
   }
 
-  /// Helper to format the date range for display in lists.
   /// Devuelve una cadena formateada con el rango de fechas del trabajo.
   String get rangoFechas =>
       '${fechaInicio.day}/${fechaInicio.month}/${fechaInicio.year} - '
       '${fechaFin.day}/${fechaFin.month}/${fechaFin.year}';
 
-  /// Creates a [Job] instance from a JSON map.
+  /// Crea un [Trabajo] desde un JSON.
   factory Trabajo.fromJson(Map<String, dynamic> json) {
+    DateTime? _parseFecha(dynamic valor) {
+      if (valor == null) return null;
+      if (valor is DateTime) return valor;
+      if (valor is String && valor.isNotEmpty) {
+        return DateTime.tryParse(valor);
+      }
+      if (valor is Map && valor['__type__'] == 'timestamp') {
+        final seconds = valor['_seconds'] as int?;
+        final nanos = valor['_nanoseconds'] as int?;
+        if (seconds != null && nanos != null) {
+          return DateTime.fromMillisecondsSinceEpoch(
+            seconds * 1000 + nanos ~/ 1000000,
+          );
+        }
+      }
+      return null;
+    }
+
+    double? _parseDouble(dynamic v) {
+      if (v is num) return v.toDouble();
+      if (v is String) return double.tryParse(v);
+      return null;
+    }
+
+    List<String> _parseLista(dynamic v) {
+      if (v is Iterable) {
+        return v.map((e) => e.toString()).toList();
+      }
+      return const [];
+    }
+
     return Trabajo(
       id: json['id'] as String? ?? '',
       titulo: json['titulo'] as String? ?? json['title'] as String? ?? '',
       cliente: json['cliente'] as String? ?? json['client'] as String? ?? '',
-      fechaInicio: DateTime.parse(
-          json['fechaInicio'] as String? ?? json['startDate'] as String? ??
-              DateTime.now().toIso8601String()),
-      fechaFin: DateTime.parse(
-          json['fechaFin'] as String? ?? json['endDate'] as String? ??
-              DateTime.now().toIso8601String()),
+      clienteId:
+          json['clienteId'] as String? ?? json['cliente_id'] as String? ?? '',
+      empresaId:
+          json['empresaId'] as String? ?? json['empresa_id'] as String? ?? '',
+      fechaInicio:
+          _parseFecha(json['fechaInicio'] ?? json['startDate']) ??
+          DateTime.now(),
+      fechaFin:
+          _parseFecha(json['fechaFin'] ?? json['endDate']) ?? DateTime.now(),
       estado: json['estado'] as String? ?? json['status'] as String? ?? '',
       descripcion: json['descripcion'] as String? ?? '',
-      ubicacion: json['ubicacion'] as String? ?? json['location'] as String?,
-      latitud: json['latitud'] != null
-          ? (json['latitud'] as num).toDouble()
-          : (json['lat'] != null
-              ? (json['lat'] as num).toDouble()
-              : null),
-      longitud: json['longitud'] != null
-          ? (json['longitud'] as num).toDouble()
-          : (json['lng'] != null
-              ? (json['lng'] as num).toDouble()
-              : null),
-      costo: json['costo'] != null ? (json['costo'] as num).toDouble() : 0.0,
+      costo: _parseDouble(json['costo']) ?? 0.0,
       esCiclico: json['esCiclico'] as bool? ?? false,
       frecuenciaCiclico: json['frecuenciaCiclico'] as String?,
-      proximaFecha: json['proximaFecha'] != null
-          ? DateTime.tryParse(json['proximaFecha'] as String)
-          : null,
-      empleadosAsignados: json['empleadosAsignados'] != null
-          ? List<String>.from(json['empleadosAsignados'] as List)
-          : const [],
-      clientesAsignados: json['clientesAsignados'] != null
-          ? List<String>.from(json['clientesAsignados'] as List)
-          : const [],
+      proximaFecha: _parseFecha(json['proximaFecha'] ?? json['proxima_fecha']),
+      empleadosAsignados: _parseLista(json['empleadosAsignados']),
+      clientesAsignados: _parseLista(json['clientesAsignados']),
+      fechaCreacion: _parseFecha(
+        json['fechaCreacion'] ?? json['fecha_creacion'],
+      ),
+      fechaActualizacion: _parseFecha(
+        json['fechaActualizacion'] ?? json['fecha_actualizacion'],
+      ),
+      creadoPor: json['creadoPor'] as String? ?? '',
+      actualizadoPor: json['actualizadoPor'] as String? ?? '',
+      latitud: _parseDouble(json['latitud']),
+      longitud: _parseDouble(json['longitud']),
     );
   }
 
-  /// Converts this [Job] into a JSON map.
+  /// Convierte este [Trabajo] a JSON.
   Map<String, dynamic> toJson() {
-    return {
+    final data = <String, dynamic>{
       'id': id,
       'titulo': titulo,
       'cliente': cliente,
+      'clienteId': clienteId,
+      'empresaId': empresaId,
       'fechaInicio': fechaInicio.toIso8601String(),
       'fechaFin': fechaFin.toIso8601String(),
       'estado': estado,
       'descripcion': descripcion,
-      if (ubicacion != null) 'ubicacion': ubicacion,
-      if (latitud != null) 'latitud': latitud,
-      if (longitud != null) 'longitud': longitud,
       'costo': costo,
       'esCiclico': esCiclico,
-      if (frecuenciaCiclico != null)
-        'frecuenciaCiclico': frecuenciaCiclico,
-      if (proximaFecha != null)
-        'proximaFecha': proximaFecha!.toIso8601String(),
-      if (empleadosAsignados.isNotEmpty)
-        'empleadosAsignados': empleadosAsignados,
-      if (clientesAsignados.isNotEmpty)
-        'clientesAsignados': clientesAsignados,
     };
+
+    if (frecuenciaCiclico != null) {
+      data['frecuenciaCiclico'] = frecuenciaCiclico;
+    }
+    if (proximaFecha != null) {
+      data['proximaFecha'] = proximaFecha!.toIso8601String();
+    }
+    if (empleadosAsignados.isNotEmpty) {
+      data['empleadosAsignados'] = empleadosAsignados;
+    }
+    if (clientesAsignados.isNotEmpty) {
+      data['clientesAsignados'] = clientesAsignados;
+    }
+    if (fechaCreacion != null) {
+      data['fechaCreacion'] = fechaCreacion!.toIso8601String();
+    }
+    if (fechaActualizacion != null) {
+      data['fechaActualizacion'] = fechaActualizacion!.toIso8601String();
+    }
+    if (creadoPor.isNotEmpty) {
+      data['creadoPor'] = creadoPor;
+    }
+    if (actualizadoPor.isNotEmpty) {
+      data['actualizadoPor'] = actualizadoPor;
+    }
+    if (latitud != null) {
+      data['latitud'] = latitud;
+    }
+    if (longitud != null) {
+      data['longitud'] = longitud;
+    }
+
+    return data;
   }
 }
 
-/// Alias para compatibilidad con código existente.
-///
-/// Algunos widgets y controladores siguen refiriéndose al tipo `Job`.
-/// Esta definición hace que `Job` sea un alias de [Trabajo], por lo
-/// que ambos nombres pueden usarse indistintamente.
+/// Alias de compatibilidad.
 typedef Job = Trabajo;

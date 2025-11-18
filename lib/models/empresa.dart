@@ -27,10 +27,15 @@ class Empresa {
   /// cada vez que se modifica cualquier campo de la empresa.
   final DateTime? fechaActualizacion;
 
-  /// Nombre del usuario o administrador responsable de la última
-  /// modificación de los datos de la empresa.  Útil para saber
-  /// quién realizó el cambio.
-  final String responsable;
+  /// Identificador del usuario que creó este registro.  Este
+  /// campo coincide con el uid de Firebase del usuario que
+  /// registró la empresa.
+  final String creadoPor;
+
+  /// Identificador del usuario que actualizó por última vez este
+  /// registro.  Ayuda a llevar un seguimiento de cambios en la
+  /// configuración de la empresa.
+  final String actualizadoPor;
 
   /// Coordenadas de ubicación de la empresa.  Se utilizan para
   /// mostrar la sede en el mapa.  Si no se proporcionan, serán
@@ -49,7 +54,8 @@ class Empresa {
     this.activo = true,
     this.fechaCreacion,
     this.fechaActualizacion,
-    this.responsable = '',
+    this.creadoPor = '',
+    this.actualizadoPor = '',
     this.latitud,
     this.longitud,
   });
@@ -72,7 +78,8 @@ class Empresa {
       fechaActualizacion: json['fechaActualizacion'] != null
           ? DateTime.tryParse(json['fechaActualizacion'] as String)
           : null,
-      responsable: json['responsable'] as String? ?? '',
+      creadoPor: json['creadoPor'] as String? ?? '',
+      actualizadoPor: json['actualizadoPor'] as String? ?? '',
       latitud: json['latitud'] != null
           ? (json['latitud'] as num).toDouble()
           : (json['lat'] != null
@@ -89,7 +96,7 @@ class Empresa {
   /// Converts this [Empresa] into a JSON map for persistence or
   /// interchange.
   Map<String, dynamic> toJson() {
-    return {
+    final data = <String, dynamic>{
       'id': id,
       'nombreComercial': nombreComercial,
       'razonSocial': razonSocial,
@@ -102,10 +109,12 @@ class Empresa {
         'fechaCreacion': fechaCreacion!.toIso8601String(),
       if (fechaActualizacion != null)
         'fechaActualizacion': fechaActualizacion!.toIso8601String(),
-      'responsable': responsable,
+      if (creadoPor.isNotEmpty) 'creadoPor': creadoPor,
+      if (actualizadoPor.isNotEmpty) 'actualizadoPor': actualizadoPor,
       if (latitud != null) 'latitud': latitud,
       if (longitud != null) 'longitud': longitud,
     };
+    return data;
   }
 
   /// Returns a copy of this [Empresa] with some fields replaced.
@@ -120,7 +129,8 @@ class Empresa {
     bool? activo,
     DateTime? fechaCreacion,
     DateTime? fechaActualizacion,
-    String? responsable,
+    String? creadoPor,
+    String? actualizadoPor,
     double? latitud,
     double? longitud,
   }) {
@@ -135,7 +145,8 @@ class Empresa {
       activo: activo ?? this.activo,
       fechaCreacion: fechaCreacion ?? this.fechaCreacion,
       fechaActualizacion: fechaActualizacion ?? this.fechaActualizacion,
-      responsable: responsable ?? this.responsable,
+      creadoPor: creadoPor ?? this.creadoPor,
+      actualizadoPor: actualizadoPor ?? this.actualizadoPor,
       latitud: latitud ?? this.latitud,
       longitud: longitud ?? this.longitud,
     );

@@ -30,7 +30,23 @@ class ClienteRepositoryFirestore implements ClienteRepository {
   @override
   Future<void> agregarCliente(Cliente cliente) async {
     try {
-      await _coleccion.add(cliente.toJson());
+      // Generar un identificador personalizado para el cliente basado en su nombre.
+      // Se reemplazan los espacios por guiones bajos y se convierte a mayúsculas
+      // anteponiendo el prefijo "CL_" para seguir la nomenclatura solicitada.
+      final String id =
+          'CL_' + cliente.nombre.replaceAll(RegExp(r'\s+'), '_').toUpperCase();
+      final data = cliente.toJson();
+      // Convertir campos de fecha a Timestamp para Firestore.  Si las fechas
+      // no están presentes se utilizan valores por defecto.
+      if (cliente.fechaCreacion != null) {
+        data['fechaCreacion'] = Timestamp.fromDate(cliente.fechaCreacion!);
+      } else {
+        data['fechaCreacion'] = Timestamp.fromDate(DateTime.now());
+      }
+      data['fechaActualizacion'] = Timestamp.fromDate(
+        cliente.fechaActualizacion ?? DateTime.now(),
+      );
+      await _coleccion.doc(id).set(data);
     } catch (e) {
       rethrow;
     }
@@ -40,7 +56,15 @@ class ClienteRepositoryFirestore implements ClienteRepository {
   Future<void> actualizarCliente(Cliente cliente) async {
     if (cliente.id.isEmpty) return;
     try {
-      await _coleccion.doc(cliente.id).update(cliente.toJson());
+      final data = cliente.toJson();
+      // Convertir fechas a Timestamp y establecer fechaActualizacion
+      if (cliente.fechaCreacion != null) {
+        data['fechaCreacion'] = Timestamp.fromDate(cliente.fechaCreacion!);
+      }
+      data['fechaActualizacion'] = Timestamp.fromDate(
+        cliente.fechaActualizacion ?? DateTime.now(),
+      );
+      await _coleccion.doc(cliente.id).update(data);
     } catch (e) {
       rethrow;
     }

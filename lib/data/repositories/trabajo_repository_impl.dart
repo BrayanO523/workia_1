@@ -13,9 +13,7 @@ class TrabajoRepositoryImpl implements TrabajoRepository {
       fechaInicio: DateTime(2024, 11, 1),
       fechaFin: DateTime(2024, 11, 3),
       estado: 'Pendiente',
-      ubicacion: 'UTH Campus Choluteca',
-      latitud: 13.3086,
-      longitud: -87.1830,
+      descripcion: '',
       costo: 500.0,
     ),
     Trabajo(
@@ -25,9 +23,7 @@ class TrabajoRepositoryImpl implements TrabajoRepository {
       fechaInicio: DateTime(2024, 11, 5),
       fechaFin: DateTime(2024, 11, 6),
       estado: 'En Progreso',
-      ubicacion: 'HERCO Honduras Choluteca',
-      latitud: 13.3149,
-      longitud: -87.1774,
+      descripcion: '',
       costo: 750.0,
     ),
     Trabajo(
@@ -37,9 +33,7 @@ class TrabajoRepositoryImpl implements TrabajoRepository {
       fechaInicio: DateTime(2024, 11, 7),
       fechaFin: DateTime(2024, 11, 7),
       estado: 'Completo',
-      ubicacion: 'Centro de Choluteca',
-      latitud: 13.3125,
-      longitud: -87.1730,
+      descripcion: '',
       costo: 300.0,
     ),
   ];
@@ -62,9 +56,6 @@ class TrabajoRepositoryImpl implements TrabajoRepository {
             fechaFin: trabajo.fechaFin,
             estado: trabajo.estado,
             descripcion: trabajo.descripcion,
-            ubicacion: trabajo.ubicacion,
-            latitud: trabajo.latitud,
-            longitud: trabajo.longitud,
             costo: trabajo.costo,
             esCiclico: trabajo.esCiclico,
             frecuenciaCiclico: trabajo.frecuenciaCiclico,
@@ -97,9 +88,6 @@ class TrabajoRepositoryImpl implements TrabajoRepository {
         fechaFin: trabajo.fechaFin,
         estado: 'Cancelado',
         descripcion: trabajo.descripcion,
-        ubicacion: trabajo.ubicacion,
-        latitud: trabajo.latitud,
-        longitud: trabajo.longitud,
         costo: trabajo.costo,
         esCiclico: trabajo.esCiclico,
         frecuenciaCiclico: trabajo.frecuenciaCiclico,
@@ -114,10 +102,10 @@ class TrabajoRepositoryImpl implements TrabajoRepository {
   Future<List<Trabajo>> buscarTrabajos(String consulta) async {
     final lower = consulta.toLowerCase();
     return _trabajos
-        .where((j) => j.titulo.toLowerCase().contains(lower) ||
+        .where((j) =>
+            j.titulo.toLowerCase().contains(lower) ||
             j.cliente.toLowerCase().contains(lower) ||
-            j.estado.toLowerCase().contains(lower) ||
-            (j.ubicacion ?? '').toLowerCase().contains(lower))
+            j.estado.toLowerCase().contains(lower))
         .toList();
   }
 }

@@ -101,7 +101,11 @@ class _ExpensesPageState extends State<ExpensesPage> {
                       empresaId: '',
                       idTipoGasto: 'TG001',
                       urlComprobante: '',
-                      responsable: widget.userName,
+                      // Establecemos creador y último actualizador
+                      // usando el nombre de usuario.  Esto reemplaza el
+                      // campo obsoleto `responsable`.
+                      creadoPor: widget.userName,
+                      actualizadoPor: widget.userName,
                     ),
                   );
                   Navigator.pop(context);
@@ -573,7 +577,8 @@ class _ExpensesPageState extends State<ExpensesPage> {
                           empresaId: '',
                           idTipoGasto: selectedTypeId,
                           urlComprobante: '',
-                          responsable: widget.userName,
+                          creadoPor: widget.userName,
+                          actualizadoPor: widget.userName,
                         ),
                       );
                       Navigator.pop(context);
