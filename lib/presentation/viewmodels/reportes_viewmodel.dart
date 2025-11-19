@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../domain/usecases/trabajos/obtener_trabajos.dart';
+import '../../domain/usecases/trabajos_asignados/obtener_trabajos_asignados.dart';
 import '../../domain/usecases/gastos/obtener_gastos.dart';
 import '../../models/job.dart';
 import '../../models/gasto.dart';
@@ -15,10 +16,25 @@ import '../../models/gasto.dart';
 /// mediante getters reactivos que notifican a los oyentes cuando
 /// cambian.
 class ReportesViewModel extends ChangeNotifier {
-  final ObtenerTrabajos _obtenerTrabajos;
+  final ObtenerTrabajos? _obtenerTrabajos;
+  final ObtenerTrabajosAsignados? _obtenerTrabajosAsignados;
   final ObtenerGastos _obtenerGastos;
 
-  ReportesViewModel(this._obtenerTrabajos, this._obtenerGastos);
+  /// Crea una instancia del viewmodel de reportes.  Se pueden pasar
+  /// opcionalmente los casos de uso para obtener trabajos del catálogo
+  /// y trabajos asignados.  Se requiere siempre el caso de uso para
+  /// obtener gastos.  Usamos parámetros con nombre para evitar
+  /// confusiones y asegurar que los valores se asignan al campo
+  /// correcto.  Si [obtenerTrabajosAsignados] es distinto de null se
+  /// utilizarán las asignaciones para calcular los ingresos; de lo
+  /// contrario, se utilizan los trabajos del catálogo.
+  ReportesViewModel({
+    ObtenerTrabajos? obtenerTrabajos,
+    required ObtenerGastos obtenerGastos,
+    ObtenerTrabajosAsignados? obtenerTrabajosAsignados,
+  })  : _obtenerTrabajos = obtenerTrabajos,
+        _obtenerTrabajosAsignados = obtenerTrabajosAsignados,
+        _obtenerGastos = obtenerGastos;
 
   double _ingresos = 0.0;
   double _gastos = 0.0;
@@ -39,14 +55,54 @@ class ReportesViewModel extends ChangeNotifier {
   Future<void> calcular(DateTime inicio, DateTime fin) async {
     _cargando = true;
     notifyListeners();
-    final List<Trabajo> trabajos = await _obtenerTrabajos();
+    // Si el cálculo se basa en trabajos asignados, obtenerlos.  De lo
+    // contrario, obtener los trabajos del catálogo.  Esto permite
+    // transicionar del esquema antiguo (estado en trabajos) al nuevo
+    // (estado en trabajos asignados) sin romper compatibilidad.
+    List<Trabajo> trabajos = [];
+    if (_obtenerTrabajosAsignados != null) {
+      // Convertir asignaciones a trabajos para reutilizar la lógica de
+      // solapamiento de fechas.  El estado y el precio se toman de
+      // las asignaciones; el costo de catálogo se ignora.
+      final asignados = await _obtenerTrabajosAsignados();
+      // Para convertir las asignaciones necesitamos acceso al
+      // catálogo; en este ViewModel no se dispone del catálogo, por
+      // lo que sólo rellenamos los campos esenciales para el cálculo.
+      trabajos = asignados
+          .map((a) => Trabajo(
+                id: a.id.isNotEmpty ? a.id : a.trabajoId,
+                titulo: a.tituloTrabajo,
+                cliente: '',
+                clienteId: a.clienteId,
+                fechaInicio: a.fechaInicio,
+                fechaFin: a.fechaFin,
+                // Normalizamos el estado reemplazando guiones bajos por espacios
+                estado: a.estado.replaceAll('_', ' '),
+                descripcion: '',
+                costo: a.precioFinal,
+                esCiclico: a.esCiclico,
+                frecuenciaCiclico: a.frecuenciaCiclico,
+                proximaFecha: a.proximaFecha,
+                empleadosAsignados: a.tecnicosAsignados,
+                clientesAsignados: const [],
+                empresaId: a.empresaId,
+              ))
+          .toList();
+    } else if (_obtenerTrabajos != null) {
+      trabajos = await _obtenerTrabajos();
+    }
     final List<Gasto> gastosList = await _obtenerGastos();
     double totalIngresos = 0.0;
     for (final t in trabajos) {
       final estado = t.estado.toLowerCase();
       final empiezaAntesDelFin = !t.fechaInicio.isAfter(fin);
       final terminaDespuesDelInicio = !t.fechaFin.isBefore(inicio);
-      if (estado == 'completo' && empiezaAntesDelFin && terminaDespuesDelInicio) {
+      // Considerar completo/finalizado como ingreso.  Se suma el costo
+      // (en el caso de asignaciones es el precio final) cuando el
+      // rango de fechas se solapa con el intervalo especificado.
+      if ((estado == 'completo' || estado == 'finalizado') &&
+          empiezaAntesDelFin &&
+          terminaDespuesDelInicio) {
         totalIngresos += t.costo;
       }
     }

@@ -9,6 +9,9 @@ import 'package:anubis_gpt_logo/models/problem.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
 import 'package:anubis_gpt_logo/views/problems/problems_page.dart';
 
+// Importar dropdown_search para filtros con búsqueda.
+import 'package:dropdown_search/dropdown_search.dart';
+
 /// Page that displays and manages a list of jobs.  Users can
 /// search through existing jobs, view details, edit or delete
 /// them, and create new jobs.  Data is stored in memory via
@@ -32,6 +35,40 @@ class JobsPage extends StatefulWidget {
 class _JobsPageState extends State<JobsPage> {
   // Controlador de búsqueda para filtrar trabajos.
   final TextEditingController _searchController = TextEditingController();
+
+  // Variables para manejar filtros de estado.  Por defecto no hay filtros.
+  bool _filtrosVisibles = false;
+  String _estadoFiltro = 'Todos';
+
+  /// Construye el panel de filtros para la página de trabajos.  Se
+  /// devuelve un DropdownSearch que permite elegir entre todos los
+  /// estados disponibles.  Al cambiar la selección actualiza el
+  /// estado interno [_estadoFiltro].
+  Widget _buildFilterPanel() {
+    return DropdownSearch<String>(
+      items: (String filter, LoadProps? loadProps) => const [
+        'Todos',
+        'Pendiente',
+        'En Progreso',
+        'Completo',
+        'Cancelado'
+      ],
+      selectedItem: _estadoFiltro == 'Todos' ? null : _estadoFiltro,
+      decoratorProps: const DropDownDecoratorProps(
+        decoration: InputDecoration(
+          labelText: 'Estado',
+          border: OutlineInputBorder(),
+          isDense: true,
+        ),
+      ),
+      popupProps: const PopupProps.menu(showSearchBox: true),
+      onChanged: (String? value) {
+        setState(() {
+          _estadoFiltro = value ?? 'Todos';
+        });
+      },
+    );
+  }
 
   @override
   void initState() {
@@ -86,23 +123,73 @@ class _JobsPageState extends State<JobsPage> {
           padding: const EdgeInsets.all(16.0),
           child: Column(
             children: [
-              TextField(
-                controller: _searchController,
-                decoration: const InputDecoration(
-                  labelText: 'Buscar trabajo',
-                  prefixIcon: Icon(Icons.search),
-                  border: OutlineInputBorder(),
-                ),
+              // Búsqueda y filtro
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: const InputDecoration(
+                        labelText: 'Buscar trabajo',
+                        prefixIcon: Icon(Icons.search),
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    icon: Icon(
+                      _filtrosVisibles ? Icons.filter_alt_off : Icons.filter_alt,
+                      color: Colors.grey,
+                    ),
+                    tooltip: _filtrosVisibles
+                        ? 'Ocultar filtros'
+                        : 'Mostrar filtros',
+                    onPressed: () {
+                      setState(() {
+                        _filtrosVisibles = !_filtrosVisibles;
+                      });
+                    },
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
+              // Panel de filtros animado para el estado de los trabajos.  Se
+              // oculta o muestra suavemente mediante un AnimatedSwitcher
+              // combinado con SizeTransition.
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                transitionBuilder: (child, animation) {
+                  return SizeTransition(
+                    sizeFactor: animation,
+                    axisAlignment: -1.0,
+                    child: child,
+                  );
+                },
+                child: _filtrosVisibles
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 8.0, bottom: 12.0),
+                        child: _buildFilterPanel(),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+              // Agregar espacio cuando los filtros no están visibles
+              if (!_filtrosVisibles) const SizedBox(height: 12),
               Expanded(
                 child: Consumer<TrabajosViewModel>(
                   builder: (context, viewModel, child) {
-                    final lista = viewModel.trabajos;
+                    // Aplicar el filtro de estado sobre la lista del view model
+                    final listaBase = viewModel.trabajos;
+                    final listaFiltrada = listaBase.where((job) {
+                      if (_estadoFiltro != 'Todos') {
+                        final estadoNormalizado = job.estado.replaceAll('_', ' ');
+                        return estadoNormalizado == _estadoFiltro;
+                      }
+                      return true;
+                    }).toList();
                     return ListView.builder(
-                      itemCount: lista.length,
+                      itemCount: listaFiltrada.length,
                       itemBuilder: (context, index) {
-                        final job = lista[index];
+                        final job = listaFiltrada[index];
                         return _JobListItem(
                           job: job,
                           role: widget.role,
@@ -530,10 +617,15 @@ class _JobListItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Color statusColor(String status) {
-      switch (status) {
+      // Normalizar el estado reemplazando guiones bajos por espacios para
+      // compatibilidad con valores que provienen de Firestore como
+      // 'En_progreso' o 'Finalizado'.
+      final normalized = status.replaceAll('_', ' ');
+      switch (normalized) {
         case 'En Progreso':
           return Colors.orange;
         case 'Completo':
+        case 'Finalizado':
           return Colors.green;
         case 'Cancelado':
           return Colors.red;
@@ -569,9 +661,9 @@ class _JobListItem extends StatelessWidget {
               label: Text(job.estado),
               backgroundColor: statusColor(job.estado),
             ),
-            if (canEdit)
+            if (canEdit) ...[
               IconButton(
-                icon: const Icon(Icons.edit),
+                icon: const Icon(Icons.edit, color: Colors.grey),
                 tooltip: 'Editar trabajo',
                 onPressed: () async {
                   final trabajosVM = context.read<TrabajosViewModel>();
@@ -583,6 +675,38 @@ class _JobListItem extends StatelessWidget {
                   await trabajosVM.cargarTrabajos();
                 },
               ),
+              IconButton(
+                icon: const Icon(Icons.delete, color: Colors.grey),
+                tooltip: 'Eliminar trabajo',
+                onPressed: () async {
+                  final confirm = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) {
+                      return AlertDialog(
+                        title: const Text('Eliminar trabajo'),
+                        content: Text(
+                          '¿Está seguro de que desea cancelar el trabajo "${job.titulo}"?',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text('Cancelar'),
+                          ),
+                          ElevatedButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: const Text('Eliminar'),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                  if (confirm == true) {
+                    final trabajosVM = context.read<TrabajosViewModel>();
+                    await trabajosVM.cancelar(job.id);
+                  }
+                },
+              ),
+            ],
           ],
         ),
         onTap: onTap,

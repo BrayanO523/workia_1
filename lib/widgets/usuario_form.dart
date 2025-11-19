@@ -71,7 +71,7 @@ class _UsuarioFormState extends State<UsuarioForm> {
             controller: _nameController,
             decoration: const InputDecoration(
               labelText: 'Nombre',
-              prefixIcon: Icon(Icons.person),
+              border: OutlineInputBorder(),
             ),
             validator: (value) =>
                 value == null || value.trim().isEmpty ? 'Requerido' : null,
@@ -81,7 +81,7 @@ class _UsuarioFormState extends State<UsuarioForm> {
             controller: _emailController,
             decoration: const InputDecoration(
               labelText: 'Correo',
-              prefixIcon: Icon(Icons.email),
+              border: OutlineInputBorder(),
             ),
             keyboardType: TextInputType.emailAddress,
             validator: (value) =>
@@ -92,7 +92,7 @@ class _UsuarioFormState extends State<UsuarioForm> {
             controller: _phoneController,
             decoration: const InputDecoration(
               labelText: 'Teléfono',
-              prefixIcon: Icon(Icons.phone),
+              border: OutlineInputBorder(),
             ),
             keyboardType: TextInputType.phone,
           ),
@@ -101,7 +101,7 @@ class _UsuarioFormState extends State<UsuarioForm> {
             initialValue: _role,
             decoration: const InputDecoration(
               labelText: 'Perfil',
-              prefixIcon: Icon(Icons.badge),
+              border: OutlineInputBorder(),
             ),
             items: const [
               DropdownMenuItem(

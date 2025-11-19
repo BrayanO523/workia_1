@@ -5,6 +5,8 @@ import 'package:anubis_gpt_logo/views/employees/user_edit_page.dart';
 import 'package:anubis_gpt_logo/views/settings/user_settings_page.dart';
 import 'package:anubis_gpt_logo/views/auth/register_page.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
+// Importar dropdown_search para filtros con búsqueda.
+import 'package:dropdown_search/dropdown_search.dart';
 // Importar viewmodel y modelo de problemas para notificaciones.
 import 'package:anubis_gpt_logo/presentation/viewmodels/problemas_viewmodel.dart';
 import 'package:anubis_gpt_logo/models/problem.dart';
@@ -30,7 +32,83 @@ class UsersPage extends StatefulWidget {
 
 class _UsersPageState extends State<UsersPage> {
   final TextEditingController _searchController = TextEditingController();
+  // Variables para filtros
+  bool _filtrosVisibles = false;
+  // Mostrar únicamente usuarios activos por defecto
+  String _estadoFiltro = 'Activos';
+  String _rolFiltro = 'Todos';
+  // Almacena la lista filtrada por búsqueda.  Se combinará con los filtros de estado y rol en build().
   List<Usuario> _filteredUsers = [];
+
+  /// Construye el panel de filtros para la página de usuarios.  Se
+  /// utiliza dentro de un AnimatedSwitcher para animar su aparición
+  /// y desaparición.  Incluye filtros para estado (activo/inactivo) y
+  /// rol/perfil.  La primera opción de cada lista debe ser 'Todos'.
+  Widget _buildFilterPanel() {
+    return Row(
+      children: [
+        Expanded(
+          child: DropdownSearch<String>(
+            items: (String filter, LoadProps? loadProps) => const [
+              'Todos',
+              'Activos',
+              'Inactivos'
+            ],
+            selectedItem: _estadoFiltro == 'Todos' ? null : _estadoFiltro,
+            decoratorProps: const DropDownDecoratorProps(
+              decoration: InputDecoration(
+                labelText: 'Estado',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+            ),
+            popupProps: const PopupProps.menu(showSearchBox: true),
+            onChanged: (String? value) {
+              setState(() {
+                _estadoFiltro = value ?? 'Todos';
+              });
+            },
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: DropdownSearch<String>(
+            items: (String filter, LoadProps? loadProps) => const [
+              'Todos', 'PERF_ADMIN', 'PERF_FIN', 'PERF_TEC'
+            ],
+            selectedItem: _rolFiltro == 'Todos' ? null : _rolFiltro,
+            decoratorProps: const DropDownDecoratorProps(
+              decoration: InputDecoration(
+                labelText: 'Rol',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+            ),
+            popupProps: const PopupProps.menu(showSearchBox: true),
+            onChanged: (String? value) {
+              setState(() {
+                _rolFiltro = value ?? 'Todos';
+              });
+            },
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Devuelve una etiqueta legible para el perfil dado.
+  String _roleLabel(String perfilId) {
+    switch (perfilId) {
+      case 'PERF_ADMIN':
+        return 'Administrador';
+      case 'PERF_FIN':
+        return 'Finanzas';
+      case 'PERF_TEC':
+        return 'Técnico';
+      default:
+        return perfilId;
+    }
+  }
 
   @override
   void initState() {
@@ -47,13 +125,15 @@ class _UsersPageState extends State<UsersPage> {
   void _onSearchChanged() {
     final query = _searchController.text.trim();
     setState(() {
+      // La búsqueda se maneja filtrando _filteredUsers en build(); aquí solo actualizamos la lista base.
+      final all = context.read<UsuariosViewModel>().usuarios;
       if (query.isEmpty) {
-        _filteredUsers = context.read<UsuariosViewModel>().usuarios;
+        _filteredUsers = all;
       } else {
         final lower = query.toLowerCase();
-        final all = context.read<UsuariosViewModel>().usuarios;
         _filteredUsers = all
-            .where((u) => u.nombre.toLowerCase().contains(lower) ||
+            .where((u) =>
+                u.nombre.toLowerCase().contains(lower) ||
                 u.email.toLowerCase().contains(lower) ||
                 u.perfilId.toLowerCase().contains(lower))
             .toList();
@@ -333,38 +413,237 @@ class _UsersPageState extends State<UsersPage> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            TextField(
-              controller: _searchController,
-              decoration: const InputDecoration(
-                labelText: 'Buscar usuario',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-              ),
+            // Búsqueda y filtros
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _searchController,
+                    decoration: const InputDecoration(
+                      labelText: 'Buscar usuario',
+                      prefixIcon: Icon(Icons.search),
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton(
+                  icon: Icon(
+                    _filtrosVisibles ? Icons.filter_alt_off : Icons.filter_alt,
+                    color: Colors.grey,
+                  ),
+                  tooltip: _filtrosVisibles
+                      ? 'Ocultar filtros'
+                      : 'Mostrar filtros',
+                  onPressed: () {
+                    setState(() {
+                      _filtrosVisibles = !_filtrosVisibles;
+                    });
+                  },
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
+            // Panel de filtros animado: utiliza AnimatedSwitcher para
+            // mostrar u ocultar suavemente los filtros de estado y rol.
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              transitionBuilder: (child, animation) {
+                return SizeTransition(
+                  sizeFactor: animation,
+                  axisAlignment: -1.0,
+                  child: child,
+                );
+              },
+              child: _filtrosVisibles
+                  ? Padding(
+                      padding:
+                          const EdgeInsets.only(top: 8.0, bottom: 12.0),
+                      child: _buildFilterPanel(),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            // Añadir un espacio cuando los filtros están ocultos para separar la lista
+            if (!_filtrosVisibles) const SizedBox(height: 12),
+            // Lista filtrada por búsqueda y filtros de estado y rol
             Expanded(
-              child: ListView.builder(
-                itemCount: _filteredUsers.length,
-                itemBuilder: (context, index) {
-                  final user = _filteredUsers[index];
-                  return _UserItem(
-                    user: user,
-                    onTap: () async {
-                      // Capturar el ViewModel antes de navegar
-                      final usuariosVM = context.read<UsuariosViewModel>();
-                      await Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => UserEditPage(
-                            user: user,
+              child: Consumer<UsuariosViewModel>(
+                builder: (context, usuariosVM, child) {
+                  // Tomar la lista filtrada por búsqueda (_filteredUsers)
+                  var list = List<Usuario>.from(_filteredUsers);
+                  // Aplicar filtro por estado
+                  if (_estadoFiltro != 'Todos') {
+                    list = list.where((u) {
+                      if (_estadoFiltro == 'Activos' && !u.activo) return false;
+                      if (_estadoFiltro == 'Inactivos' && u.activo) return false;
+                      return true;
+                    }).toList();
+                  }
+                  // Aplicar filtro por rol
+                  if (_rolFiltro != 'Todos') {
+                    list = list.where((u) => u.perfilId == _rolFiltro).toList();
+                  }
+                  return ListView.builder(
+                    itemCount: list.length,
+                    itemBuilder: (context, index) {
+                      final user = list[index];
+                      final canEdit = widget.role != 'PERF_TEC';
+                      final canDelete = widget.role == 'PERF_ADMIN';
+                      return Card(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        margin: const EdgeInsets.only(bottom: 12),
+                        child: ListTile(
+                          leading:
+                              const CircleAvatar(child: Icon(Icons.person)),
+                          title: Text(user.nombre),
+                          subtitle: Text(_roleLabel(user.perfilId)),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // Botón para editar
+                              if (canEdit)
+                                IconButton(
+                                  icon: const Icon(Icons.edit, color: Colors.grey),
+                                  tooltip: 'Editar usuario',
+                                  onPressed: () async {
+                                    final usuariosVM =
+                                        context.read<UsuariosViewModel>();
+                                    await Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => UserEditPage(
+                                          user: user,
+                                        ),
+                                      ),
+                                    );
+                                    await usuariosVM.cargarUsuarios();
+                                    if (!mounted) return;
+                                    // Actualizar lista al volver
+                                    final query = _searchController.text.trim();
+                                    final all = usuariosVM.usuarios;
+                                    setState(() {
+                                      if (query.isEmpty) {
+                                        _filteredUsers = all;
+                                      } else {
+                                        final lower = query.toLowerCase();
+                                        _filteredUsers = all
+                                            .where((u) =>
+                                                u.nombre
+                                                    .toLowerCase()
+                                                    .contains(lower) ||
+                                                u.email
+                                                    .toLowerCase()
+                                                    .contains(lower) ||
+                                                u.perfilId
+                                                    .toLowerCase()
+                                                    .contains(lower))
+                                            .toList();
+                                      }
+                                    });
+                                  },
+                                ),
+                              // Botón para eliminar (solo admin)
+                              if (canDelete)
+                                IconButton(
+                                  icon: const Icon(Icons.delete, color: Colors.grey),
+                                  tooltip: 'Eliminar usuario',
+                                  onPressed: () async {
+                                    final confirm = await showDialog<bool>(
+                                      context: context,
+                                      builder: (ctx) => AlertDialog(
+                                        title:
+                                            const Text('Eliminar usuario'),
+                                        content: Text(
+                                            '¿Desea desactivar al usuario "${user.nombre}"?'),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () =>
+                                                Navigator.pop(ctx, false),
+                                            child: const Text('Cancelar'),
+                                          ),
+                                          ElevatedButton(
+                                            onPressed: () =>
+                                                Navigator.pop(ctx, true),
+                                            child: const Text('Eliminar'),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                    if (confirm == true) {
+                                      final usuariosVM =
+                                          context.read<UsuariosViewModel>();
+                                      await usuariosVM.inactivar(user.id);
+                                      // Recargar usuarios después de eliminar
+                                      await usuariosVM.cargarUsuarios();
+                                      if (!mounted) return;
+                                      final query =
+                                          _searchController.text.trim();
+                                      final all = usuariosVM.usuarios;
+                                      setState(() {
+                                        if (query.isEmpty) {
+                                          _filteredUsers = all;
+                                        } else {
+                                          final lower = query.toLowerCase();
+                                          _filteredUsers = all
+                                              .where((u) =>
+                                                  u.nombre
+                                                      .toLowerCase()
+                                                      .contains(lower) ||
+                                                  u.email
+                                                      .toLowerCase()
+                                                      .contains(lower) ||
+                                                  u.perfilId
+                                                      .toLowerCase()
+                                                      .contains(lower))
+                                              .toList();
+                                        }
+                                      });
+                                    }
+                                  },
+                                ),
+                            ],
                           ),
+                          onTap: canEdit
+                              ? null
+                              : () async {
+                                  // Técnicos no tienen botón de editar; abrir detalle
+                                  final usuariosVM =
+                                      context.read<UsuariosViewModel>();
+                                  await Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => UserEditPage(
+                                        user: user,
+                                      ),
+                                    ),
+                                  );
+                                  await usuariosVM.cargarUsuarios();
+                                  if (!mounted) return;
+                                  // Actualizar lista al volver
+                                  final query =
+                                      _searchController.text.trim();
+                                  final all = usuariosVM.usuarios;
+                                  setState(() {
+                                    if (query.isEmpty) {
+                                      _filteredUsers = all;
+                                    } else {
+                                      final lower = query.toLowerCase();
+                                      _filteredUsers = all
+                                          .where((u) =>
+                                              u.nombre
+                                                  .toLowerCase()
+                                                  .contains(lower) ||
+                                              u.email
+                                                  .toLowerCase()
+                                                  .contains(lower) ||
+                                              u.perfilId
+                                                  .toLowerCase()
+                                                  .contains(lower))
+                                          .toList();
+                                    }
+                                  });
+                                },
                         ),
                       );
-                      // Recargar usuarios tras editar usando el ViewModel capturado
-                      await usuariosVM.cargarUsuarios();
-                      if (!mounted) return;
-                      setState(() {
-                        _filteredUsers = usuariosVM.usuarios;
-                      });
                     },
                   );
                 },

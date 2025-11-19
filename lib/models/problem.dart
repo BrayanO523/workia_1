@@ -60,6 +60,28 @@ class Problema {
   /// Identificador de la entidad referenciada por el problema.
   final String? referenciaId;
 
+  /// Identificador de la asignación de trabajo a la que se asocia este problema.
+  ///
+  /// Este campo se utiliza para vincular el problema con una ejecución
+  /// concreta de un servicio para un cliente.  Cuando el problema
+  /// corresponde a un trabajo asignado, se almacena aquí el ID de la
+  /// asignación.  También se copia el [trabajoId] y [clienteId] de
+  /// dicha asignación para facilitar filtrados y consultas sin
+  /// necesidad de recuperar la asignación completa.
+  final String trabajoAsignadoId;
+
+  /// Identificador del trabajo de catálogo asociado al problema.  Este
+  /// campo se establece a partir de la asignación de trabajo
+  /// correspondiente.  Puede estar vacío cuando el problema no se
+  /// relaciona con un trabajo.
+  final String trabajoId;
+
+  /// Identificador del cliente asociado al problema.  Se toma de la
+  /// asignación de trabajo para permitir consultas rápidas por
+  /// cliente sin realizar lecturas adicionales.  Puede permanecer
+  /// vacío cuando el problema no involucra a un cliente.
+  final String clienteId;
+
   /// Crea un nuevo [Problema].  Se aceptan parámetros en español y en inglés
   /// para mantener compatibilidad con código existente.  Si se
   /// proporcionan ambas variantes, prevalece la versión en español.
@@ -78,6 +100,9 @@ class Problema {
     this.referenciaId,
     this.fechaCreacion,
     this.fechaActualizacion,
+    this.trabajoAsignadoId = '',
+    this.trabajoId = '',
+    this.clienteId = '',
     // Nombres en inglés (compatibilidad)
     String? title,
     String? details,
@@ -149,6 +174,9 @@ class Problema {
     String? referenciaId,
     DateTime? fechaCreacion,
     DateTime? fechaActualizacion,
+    String? trabajoAsignadoId,
+    String? trabajoId,
+    String? clienteId,
   }) {
     return Problema(
       id: id ?? this.id,
@@ -164,6 +192,9 @@ class Problema {
       referenciaId: referenciaId ?? this.referenciaId,
       fechaCreacion: fechaCreacion ?? this.fechaCreacion,
       fechaActualizacion: fechaActualizacion ?? this.fechaActualizacion,
+      trabajoAsignadoId: trabajoAsignadoId ?? this.trabajoAsignadoId,
+      trabajoId: trabajoId ?? this.trabajoId,
+      clienteId: clienteId ?? this.clienteId,
     );
   }
 
@@ -196,6 +227,9 @@ class Problema {
       fechaActualizacion: _parseProblemaFecha(
         json['fechaActualizacion'] ?? json['updatedAt'],
       ),
+      trabajoAsignadoId: json['trabajoAsignadoId'] as String? ?? json['trabajo_asignado_id'] as String? ?? '',
+      trabajoId: json['trabajoId'] as String? ?? json['id_trabajo'] as String? ?? '',
+      clienteId: json['clienteId'] as String? ?? json['id_cliente'] as String? ?? '',
     );
   }
 
@@ -219,6 +253,13 @@ class Problema {
       'resuelto': resuelto,
       'referenciaTipo': referenciaTipo,
       if (referenciaId != null) 'referenciaId': referenciaId,
+      // Identificadores relacionados para una estructura coherente con la
+      // base de datos: al asociar el problema con una asignación de trabajo
+      // concreta, también guardamos los IDs del trabajo y del cliente para
+      // facilitar consultas y filtrado sin lecturas adicionales.
+      if (trabajoAsignadoId.isNotEmpty) 'trabajoAsignadoId': trabajoAsignadoId,
+      if (trabajoId.isNotEmpty) 'trabajoId': trabajoId,
+      if (clienteId.isNotEmpty) 'clienteId': clienteId,
     };
   }
 }

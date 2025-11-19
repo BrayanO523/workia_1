@@ -8,6 +8,8 @@ import '../../presentation/viewmodels/gastos_viewmodel.dart';
 import '../../widgets/dialogo_reporte_problema.dart';
 import '../../models/job.dart';
 import '../../models/gasto.dart';
+import '../../models/trabajo_asignado.dart';
+import '../../presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 
 /// Página para visualizar y reportar problemas.
 ///
@@ -93,17 +95,36 @@ class _ProblemsPageState extends State<ProblemsPage> {
   void _showProblemDetails(BuildContext context, Problem problem) {
     final trabajosVM = context.read<TrabajosViewModel>();
     final gastosVM = context.read<GastosViewModel>();
+    final trabajosAsignadosVM = context.read<TrabajosAsignadosViewModel>();
     // Construir texto de referencia según el tipo.
     String refText = 'Tipo: ${problem.referenciaTipo}';
     if (problem.referenciaTipo == 'Trabajo' && problem.referenciaId != null) {
-      final matching = trabajosVM.trabajos
-          .where((t) => t.id == problem.referenciaId)
-          .toList();
-      if (matching.isNotEmpty) {
-        final job = matching.first;
-        refText = 'Trabajo: ${job.titulo}';
+      // Interpretar la referencia como una asignación de trabajo en lugar
+      // de un trabajo genérico.  Buscamos primero en las asignaciones
+      // disponibles; si no se encuentra, se utiliza el catálogo de trabajos
+      // como fallback.
+      TrabajoAsignado? asignacion;
+      try {
+        asignacion = trabajosAsignadosVM.trabajos.firstWhere(
+          (a) => a.id == problem.referenciaId,
+        );
+      } catch (_) {
+        asignacion = null;
+      }
+      if (asignacion != null) {
+        refText = 'Trabajo asignado: '
+            '${asignacion.tituloTrabajo.isNotEmpty ? asignacion.tituloTrabajo : asignacion.trabajoId}';
       } else {
-        refText = 'Trabajo id ${problem.referenciaId}';
+        // Fallback: buscar en el catálogo de trabajos (por id de trabajo)
+        final matching = trabajosVM.trabajos
+            .where((t) => t.id == problem.referenciaId)
+            .toList();
+        if (matching.isNotEmpty) {
+          final job = matching.first;
+          refText = 'Trabajo: ${job.titulo}';
+        } else {
+          refText = 'Trabajo id ${problem.referenciaId}';
+        }
       }
     } else if (problem.referenciaTipo == 'Gasto' &&
         problem.referenciaId != null) {
@@ -185,6 +206,7 @@ class _ProblemsPageState extends State<ProblemsPage> {
     final problemasVM = context.watch<ProblemasViewModel>();
     final trabajosVM = context.read<TrabajosViewModel>();
     final gastosVM = context.read<GastosViewModel>();
+    final trabajosAsignadosVM = context.read<TrabajosAsignadosViewModel>();
     // Filtrar problemas según el rol.
     final List<Problem> baseProblems = widget.role == 'PERF_ADMIN'
         ? problemasVM.problemas
@@ -294,6 +316,7 @@ class _ProblemsPageState extends State<ProblemsPage> {
                         role: widget.role,
                         trabajos: trabajosVM.trabajos,
                         gastos: gastosVM.gastos,
+                        trabajosAsignados: trabajosAsignadosVM.trabajos,
                         onTap: () => _showProblemDetails(context, problema),
                       );
                     },
@@ -314,6 +337,7 @@ class _ProblemsPageState extends State<ProblemsPage> {
                     role: widget.role,
                     jobs: trabajosVM.trabajos,
                     gastos: gastosVM.gastos,
+                    trabajosAsignados: trabajosAsignadosVM.trabajos,
                     onSave: (problema) {
                       // Agregar el problema al ViewModel correspondiente.
                       problemasVM.agregar(problema);
@@ -340,6 +364,7 @@ class _ProblemCard extends StatelessWidget {
     required this.role,
     required this.trabajos,
     required this.gastos,
+    required this.trabajosAsignados,
     this.onTap,
   });
 
@@ -347,6 +372,7 @@ class _ProblemCard extends StatelessWidget {
   final String role;
   final List<Job> trabajos;
   final List<Gasto> gastos;
+  final List<TrabajoAsignado> trabajosAsignados;
   final VoidCallback? onTap;
 
   @override
@@ -354,14 +380,29 @@ class _ProblemCard extends StatelessWidget {
     // Construir texto de referencia según el tipo.
     String refText = 'Tipo: ${problem.referenciaTipo}';
     if (problem.referenciaTipo == 'Trabajo' && problem.referenciaId != null) {
-      final matching = trabajos
-          .where((t) => t.id == problem.referenciaId)
-          .toList();
-      if (matching.isNotEmpty) {
-        final job = matching.first;
-        refText = 'Trabajo: ${job.titulo}';
+      // Primero buscar en asignaciones concretas.
+      TrabajoAsignado? asig;
+      try {
+        asig = trabajosAsignados.firstWhere(
+          (a) => a.id == problem.referenciaId,
+        );
+      } catch (_) {
+        asig = null;
+      }
+      if (asig != null) {
+        refText = 'Trabajo asignado: '
+            '${asig.tituloTrabajo.isNotEmpty ? asig.tituloTrabajo : asig.trabajoId}';
       } else {
-        refText = 'Trabajo id ${problem.referenciaId}';
+        // Fallback: buscar en catálogo de trabajos por id
+        final matching = trabajos
+            .where((t) => t.id == problem.referenciaId)
+            .toList();
+        if (matching.isNotEmpty) {
+          final job = matching.first;
+          refText = 'Trabajo: ${job.titulo}';
+        } else {
+          refText = 'Trabajo id ${problem.referenciaId}';
+        }
       }
     } else if (problem.referenciaTipo == 'Gasto' &&
         problem.referenciaId != null) {

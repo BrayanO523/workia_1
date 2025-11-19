@@ -3,6 +3,13 @@ import 'package:flutter/material.dart';
 import '../models/problem.dart';
 import '../models/job.dart';
 import '../models/gasto.dart';
+import '../models/trabajo_asignado.dart';
+// Importar provider y ViewModel para obtener asignaciones cuando no se
+// proporcionan explícitamente desde la llamada.  Esto permite que el
+// diálogo muestre trabajos asignados disponibles sin depender de la
+// pantalla que lo invoque.
+import 'package:provider/provider.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 
 /// Diálogo reutilizable para reportar un nuevo problema.
 ///
@@ -28,6 +35,7 @@ class DialogoReporteProblema extends StatefulWidget {
     this.jobs = const [],
     this.gastos = const [],
     this.allowedTipos,
+    this.trabajosAsignados = const [],
   });
 
   /// Nombre del usuario que reporta el problema.
@@ -41,6 +49,12 @@ class DialogoReporteProblema extends StatefulWidget {
 
   /// Lista de gastos disponibles para asociar.
   final List<Gasto> gastos;
+
+  /// Lista de asignaciones de trabajo disponibles para asociar.  Cada
+  /// asignación representa un trabajo concreto para un cliente con
+  /// técnicos específicos.  Si se proporciona, esta lista tendrá
+  /// prioridad sobre [jobs] al seleccionar un trabajo para el problema.
+  final List<TrabajoAsignado> trabajosAsignados;
 
   /// Tipos de referencia permitidos.  Si se omite se
   /// determinará a partir del rol del usuario.
@@ -89,11 +103,44 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
 
   List<DropdownMenuItem<String>> _buildRefItems() {
     if (_selectedTipo == 'Trabajo') {
+      // Determinar la lista de asignaciones disponibles.  Si se
+      // proporcionan desde el widget se usan esas; en caso
+      // contrario se intentan obtener desde el ViewModel sin
+      // escuchar cambios (listen: false).  Esto evita que la
+      // interfaz dependa de que la llamada pase explícitamente las
+      // asignaciones y permite que AgendaPage siga funcionando.
+      List<TrabajoAsignado> asignaciones = widget.trabajosAsignados;
+      if (asignaciones.isEmpty) {
+        try {
+          final vm = context.read<TrabajosAsignadosViewModel>();
+          asignaciones = vm.trabajos;
+        } catch (_) {
+          asignaciones = [];
+        }
+      }
+      if (asignaciones.isNotEmpty) {
+        return asignaciones
+            .map(
+              (a) => DropdownMenuItem(
+                value: a.id,
+                child: Text(
+                  a.tituloTrabajo.isNotEmpty
+                      ? a.tituloTrabajo
+                      : a.trabajoId,
+                ),
+              ),
+            )
+            .toList();
+      }
+      // Fallback: utilizar trabajos del catálogo cuando no hay
+      // asignaciones disponibles.
       return widget.jobs
-          .map((t) => DropdownMenuItem(
-                value: t.id,
-                child: Text(t.titulo),
-              ))
+          .map(
+            (t) => DropdownMenuItem(
+              value: t.id,
+              child: Text(t.titulo),
+            ),
+          )
           .toList();
     } else if (_selectedTipo == 'Gasto') {
       return widget.gastos
@@ -115,6 +162,50 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
       // Campos obligatorios
       return;
     }
+    // Construir la instancia de Problema.  Dependiendo del tipo de
+    // referencia y la selección realizada, se asignan también los
+    // identificadores de asignación, trabajo y cliente.  Esto permite
+    // vincular el problema a una ejecución concreta del servicio o a
+    // un gasto específico.
+    String trabajoAsignadoId = '';
+    String trabajoId = '';
+    String clienteId = '';
+    if (_selectedTipo == 'Trabajo' && _selectedRefId != null) {
+      // Buscar en la lista de asignaciones; si existe, utilizar sus
+      // campos.  En caso contrario, buscar en la lista de trabajos
+      // genéricos (catalogo) y dejar otros campos vacíos.
+      TrabajoAsignado? asig;
+      try {
+        asig = widget.trabajosAsignados.firstWhere(
+          (a) => a.id == _selectedRefId,
+        );
+      } catch (_) {
+        asig = null;
+      }
+      if (asig != null) {
+        trabajoAsignadoId = asig.id;
+        trabajoId = asig.trabajoId;
+        clienteId = asig.clienteId;
+      }
+    } else if (_selectedTipo == 'Gasto' && _selectedRefId != null) {
+      // Si el problema referencia a un gasto, copiar los IDs de la
+      // asignación, del trabajo y del cliente del gasto.  Esto sólo
+      // funciona si el gasto contiene esos campos (modificado en el
+      // modelo de Gasto).
+      Gasto? gasto;
+      try {
+        gasto = widget.gastos.firstWhere(
+          (g) => g.id == _selectedRefId,
+        );
+      } catch (_) {
+        gasto = null;
+      }
+      if (gasto != null) {
+        trabajoAsignadoId = gasto.trabajoAsignadoId;
+        trabajoId = gasto.trabajoId;
+        clienteId = gasto.clienteId;
+      }
+    }
     final problema = Problema(
       titulo: title,
       detalles: details,
@@ -124,6 +215,9 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
       rutaImagen: image.isEmpty ? null : image,
       referenciaTipo: _selectedTipo,
       referenciaId: _selectedTipo == 'Otro' ? null : _selectedRefId,
+      trabajoAsignadoId: trabajoAsignadoId,
+      trabajoId: trabajoId,
+      clienteId: clienteId,
     );
     widget.onSave(problema);
     Navigator.of(context).maybePop();
@@ -197,8 +291,11 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
               DropdownButtonFormField<String>(
                 initialValue: _selectedRefId,
                 decoration: InputDecoration(
+                  // Cambiar la etiqueta según si se usan asignaciones.
                   labelText: _selectedTipo == 'Trabajo'
-                      ? 'Seleccionar trabajo'
+                      ? (widget.trabajosAsignados.isNotEmpty
+                          ? 'Seleccionar asignación'
+                          : 'Seleccionar trabajo')
                       : 'Seleccionar gasto',
                   border: const OutlineInputBorder(),
                 ),

@@ -105,16 +105,10 @@ class TrabajoRepositoryFirestore implements TrabajoRepository {
       'descripcion': trabajo.descripcion,
       'costo': trabajo.costo,
       'empresaId': trabajo.empresaId,
-      // Indica si el trabajo se repite de manera cíclica.
-      'esCiclico': trabajo.esCiclico,
       // Marcar el trabajo como activo por defecto.  Los trabajos se
       // inactivan mediante cancelación.
       'activo': true,
     };
-    // Solo incluir la frecuencia si aplica.
-    if (trabajo.frecuenciaCiclico != null) {
-      data['frecuenciaCiclico'] = trabajo.frecuenciaCiclico;
-    }
     // Agregar campos de auditoría y marcas de tiempo.
     if (trabajo.fechaCreacion != null) {
       data['fechaCreacion'] = Timestamp.fromDate(trabajo.fechaCreacion!);

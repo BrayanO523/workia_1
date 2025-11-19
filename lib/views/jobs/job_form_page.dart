@@ -1,11 +1,13 @@
 import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
 import 'package:anubis_gpt_logo/models/job.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/empresa_viewmodel.dart';
 // Se eliminan las importaciones de ViewModels y modelos de
 // asignaciones.  La selección de clientes y técnicos ya no se
 // realiza desde este formulario.  Las asignaciones se gestionan
@@ -270,12 +272,9 @@ class _JobFormPageState extends State<JobFormPage> {
     // Inicializar la descripción del trabajo.
     _description = j?.descripcion ?? '';
 
-    // Las listas de técnicos y clientes asignados se gestionan en las
-    // asignaciones.  No es necesario inicializarlas ni cargar usuarios
-    // o clientes aquí.
-
-    // Cargar usuarios, clientes y asignaciones después del primer frame
-    // para disponer de las listas al momento de construir el formulario.
+    // Cargar usuarios, clientes y asignaciones después del primer frame.
+    // También inicializar las selecciones de clientes y técnicos cuando
+    // se edita un trabajo, una vez cargadas las asignaciones.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final clientesVM = context.read<ClientesViewModel>();
       final usuariosVM = context.read<UsuariosViewModel>();
@@ -287,8 +286,47 @@ class _JobFormPageState extends State<JobFormPage> {
       if (usuariosVM.usuarios.isEmpty) {
         await usuariosVM.cargarUsuarios();
       }
-      if (asignadosVM.trabajos.isEmpty) {
-        await asignadosVM.cargarTrabajosAsignados();
+      // Cargar asignaciones siempre para tener la información actual
+      await asignadosVM.cargarTrabajosAsignados();
+
+      // Si estamos editando un trabajo, inicializar las selecciones de
+      // clientes y técnicos a partir de las asignaciones activas.
+      if (widget.job != null && !_initSelections) {
+        // Buscar asignaciones activas del trabajo.  Puede que el id
+        // del trabajo en el modelo sea el id del documento de la
+        // asignación (en listas como mis trabajos) en lugar del id
+        // del catálogo, por lo que se compara tanto por trabajoId
+        // como por el título del trabajo.
+        final asignaciones = asignadosVM.trabajos.where((a) {
+          final matchesId = a.trabajoId == widget.job!.id || a.id == widget.job!.id;
+          final matchesTitle = a.tituloTrabajo == widget.job!.titulo;
+          return a.activo && (matchesId || matchesTitle);
+        }).toList();
+        final newClientIds = <String>{};
+        final newTechIds = <String>{};
+        for (final a in asignaciones) {
+          newClientIds.add(a.clienteId);
+          newTechIds.addAll(a.tecnicosAsignados);
+        }
+        if (mounted) {
+          setState(() {
+            _selectedClientIds
+              ..clear()
+              ..addAll(newClientIds);
+            _selectedTechnicianIds
+              ..clear()
+              ..addAll(newTechIds);
+            _initSelections = true;
+          });
+        } else {
+          _selectedClientIds
+            ..clear()
+            ..addAll(newClientIds);
+          _selectedTechnicianIds
+            ..clear()
+            ..addAll(newTechIds);
+          _initSelections = true;
+        }
       }
     });
   }
@@ -303,18 +341,33 @@ class _JobFormPageState extends State<JobFormPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Inicializar selecciones sólo una vez en modo edición
+    // Mantener por compatibilidad: si por algún motivo las
+    // asignaciones se cargan después de initState y aún no se
+    // inicializaron las selecciones, inicializarlas aquí.  Esto
+    // garantiza que la vista se actualice cuando las asignaciones
+    // estén disponibles.
     if (!_initSelections && widget.job != null) {
       final asignadosVM = context.read<TrabajosAsignadosViewModel>();
-      // Buscar asignaciones activas del trabajo actual
-      final asignaciones = asignadosVM.trabajos
-          .where((a) => a.trabajoId == widget.job!.id && a.activo)
-          .toList();
-      for (final a in asignaciones) {
-        _selectedClientIds.add(a.clienteId);
-        _selectedTechnicianIds.addAll(a.tecnicosAsignados);
+      final asignaciones = asignadosVM.trabajos.where((a) {
+        final matchesId = a.trabajoId == widget.job!.id || a.id == widget.job!.id;
+        final matchesTitle = a.tituloTrabajo == widget.job!.titulo;
+        return a.activo && (matchesId || matchesTitle);
+      }).toList();
+      if (asignaciones.isNotEmpty) {
+        final newClientIds = <String>{};
+        final newTechIds = <String>{};
+        for (final a in asignaciones) {
+          newClientIds.add(a.clienteId);
+          newTechIds.addAll(a.tecnicosAsignados);
+        }
+        _selectedClientIds
+          ..clear()
+          ..addAll(newClientIds);
+        _selectedTechnicianIds
+          ..clear()
+          ..addAll(newTechIds);
+        _initSelections = true;
       }
-      _initSelections = true;
     }
   }
 
@@ -379,6 +432,13 @@ class _JobFormPageState extends State<JobFormPage> {
     // No almacenamos técnicos ni clientes asignados en el catálogo,
     // ya que esa información pertenece a la colección
     // trabajosAsignados.
+    // Obtener el id de la empresa asociada al usuario actual.  Si
+    // estamos creando un nuevo trabajo y el id del trabajo no
+    // existe, utilizamos el id de la empresa obtenida desde
+    // EmpresaViewModel.  Esto asegura que todos los trabajos
+    // pertenecen a la empresa del usuario creador.
+    final empresaVM = context.read<EmpresaViewModel?>();
+    final empresaIdActual = empresaVM?.empresa?.id ?? '';
     final nuevoTrabajo = Trabajo(
       id: jobId,
       titulo: _titleController.text.trim(),
@@ -402,7 +462,9 @@ class _JobFormPageState extends State<JobFormPage> {
       frecuenciaCiclico: _isCyclic ? _frequency : null,
       proximaFecha: _isCyclic ? nextDate : null,
       // Empresa y auditoría se manejan en el repositorio.
-      empresaId: widget.job?.empresaId ?? '',
+      empresaId: widget.job?.empresaId.isNotEmpty == true
+          ? widget.job!.empresaId
+          : empresaIdActual,
       fechaCreacion: widget.job?.fechaCreacion ?? DateTime.now(),
       fechaActualizacion: DateTime.now(),
       creadoPor: widget.job?.creadoPor ?? '',
@@ -418,34 +480,63 @@ class _JobFormPageState extends State<JobFormPage> {
     // Gestionar asignaciones: permitir asignar clientes y técnicos
     // seleccionados desde este formulario.  Las asignaciones se
     // almacenan en la colección `trabajosAsignados` y no se
-    // guardan en el catálogo de trabajos.
+    // guardan en el catálogo de trabajos.  También se manejan
+    // desasignaciones de clientes y actualizaciones de técnicos.
     final asignadosVM = context.read<TrabajosAsignadosViewModel>();
-    for (final clientId in _selectedClientIds) {
-      final existentes = asignadosVM.trabajos.where(
-        (a) =>
-            a.trabajoId == nuevoTrabajo.id &&
-            a.clienteId == clientId &&
-            a.activo,
-      );
-      final tecnicosList = _selectedTechnicianIds.toList();
-      DateTime? proxima;
-      if (nuevoTrabajo.esCiclico) {
-        final now = DateTime.now();
-        switch (nuevoTrabajo.frecuenciaCiclico) {
-          case 'mensual':
-            proxima = DateTime(now.year, now.month + 1, now.day);
-            break;
-          case 'trimestral':
-            proxima = DateTime(now.year, now.month + 3, now.day);
-            break;
-          case 'anual':
-            proxima = DateTime(now.year + 1, now.month, now.day);
-            break;
-          default:
-            proxima = DateTime(now.year, now.month + 1, now.day);
+    // Calcular la próxima fecha para asignaciones cíclicas.
+    DateTime? proxima;
+    if (nuevoTrabajo.esCiclico) {
+      final now = DateTime.now();
+      switch (nuevoTrabajo.frecuenciaCiclico) {
+        case 'mensual':
+          proxima = DateTime(now.year, now.month + 1, now.day);
+          break;
+        case 'trimestral':
+          proxima = DateTime(now.year, now.month + 3, now.day);
+          break;
+        case 'anual':
+          proxima = DateTime(now.year + 1, now.month, now.day);
+          break;
+        default:
+          proxima = DateTime(now.year, now.month + 1, now.day);
+      }
+    }
+    // Obtener asignaciones activas existentes para este trabajo.
+    final List<TrabajoAsignado> oldAssignments = asignadosVM.trabajos
+        .where((a) => a.trabajoId == nuevoTrabajo.id && a.activo)
+        .toList();
+    // 1. Desactivar asignaciones cuyos clientes ya no están seleccionados.
+    for (final asig in oldAssignments) {
+      if (!_selectedClientIds.contains(asig.clienteId)) {
+        await asignadosVM.cancelar(asig.id);
+      } else {
+        // 2. Actualizar los técnicos asignados para asignaciones que se mantienen.
+        final newTechList = _selectedTechnicianIds.toList();
+        // Solo actualizar si difiere la lista de técnicos o si otros campos cambiaron.
+        if (!listEquals(asig.tecnicosAsignados, newTechList) ||
+            asig.precioBase != nuevoTrabajo.costo ||
+            asig.precioFinal != nuevoTrabajo.costo ||
+            asig.esCiclico != nuevoTrabajo.esCiclico ||
+            asig.frecuenciaCiclico != nuevoTrabajo.frecuenciaCiclico) {
+          final actualizado = asig.copyWith(
+            tecnicosAsignados: newTechList,
+            precioBase: nuevoTrabajo.costo,
+            precioFinal: nuevoTrabajo.costo,
+            esCiclico: nuevoTrabajo.esCiclico,
+            frecuenciaCiclico: nuevoTrabajo.frecuenciaCiclico,
+            proximaFecha: proxima,
+            fechaActualizacion: DateTime.now(),
+            activo: true,
+          );
+          await asignadosVM.actualizar(actualizado);
         }
       }
-      if (existentes.isEmpty) {
+    }
+    // 3. Crear nuevas asignaciones para clientes seleccionados que no tenían una asignación activa.
+    for (final clientId in _selectedClientIds) {
+      final existeActiva = oldAssignments.any((a) =>
+          a.clienteId == clientId && a.activo);
+      if (!existeActiva) {
         final nuevaAsignacion = TrabajoAsignado(
           id: '',
           trabajoId: nuevoTrabajo.id,
@@ -459,7 +550,7 @@ class _JobFormPageState extends State<JobFormPage> {
           proximaFecha: proxima,
           esCiclico: nuevoTrabajo.esCiclico,
           frecuenciaCiclico: nuevoTrabajo.frecuenciaCiclico,
-          tecnicosAsignados: tecnicosList,
+          tecnicosAsignados: _selectedTechnicianIds.toList(),
           empresaId: nuevoTrabajo.empresaId,
           activo: true,
           fechaCreacion: DateTime.now(),
@@ -468,25 +559,9 @@ class _JobFormPageState extends State<JobFormPage> {
           actualizadoPor: widget.job?.actualizadoPor ?? '',
         );
         await asignadosVM.agregar(nuevaAsignacion);
-      } else {
-        final existente = existentes.first;
-        final newTechSet = <String>{
-          ...existente.tecnicosAsignados,
-          ..._selectedTechnicianIds,
-        };
-        final actualizado = existente.copyWith(
-          tecnicosAsignados: newTechSet.toList(),
-          precioBase: nuevoTrabajo.costo,
-          precioFinal: nuevoTrabajo.costo,
-          esCiclico: nuevoTrabajo.esCiclico,
-          frecuenciaCiclico: nuevoTrabajo.frecuenciaCiclico,
-          proximaFecha: proxima,
-          fechaActualizacion: DateTime.now(),
-        );
-        await asignadosVM.actualizar(actualizado);
       }
     }
-    // Regresar a la vista anterior
+    // Volver a la vista anterior
     if (mounted) {
       Navigator.of(context).pop();
     }
@@ -513,15 +588,9 @@ class _JobFormPageState extends State<JobFormPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Sección de información general
-                Card(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 3,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
+                Container(
+                  padding: const EdgeInsets.all(0),
+                  child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
@@ -533,7 +602,7 @@ class _JobFormPageState extends State<JobFormPage> {
                           controller: _titleController,
                           decoration: const InputDecoration(
                             labelText: 'Título',
-                            prefixIcon: Icon(Icons.title),
+                            border: OutlineInputBorder(),
                           ),
                           validator: (value) =>
                               value == null || value.trim().isEmpty
@@ -545,7 +614,7 @@ class _JobFormPageState extends State<JobFormPage> {
                           initialValue: _description,
                           decoration: const InputDecoration(
                             labelText: 'Descripción',
-                            prefixIcon: Icon(Icons.description),
+                            border: OutlineInputBorder(),
                           ),
                           maxLines: 3,
                           onChanged: (val) {
@@ -558,7 +627,7 @@ class _JobFormPageState extends State<JobFormPage> {
                             controller: _costController,
                             decoration: const InputDecoration(
                               labelText: 'Costo (ingreso) del trabajo',
-                              prefixIcon: Icon(Icons.attach_money),
+                              border: OutlineInputBorder(),
                             ),
                             keyboardType: const TextInputType.numberWithOptions(
                               decimal: true,
@@ -568,18 +637,12 @@ class _JobFormPageState extends State<JobFormPage> {
                         ],
                       ],
                     ),
-                  ),
                 ),
+                const SizedBox(height: 16),
                 // Sección de configuración cíclica
-                Card(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 3,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Column(
+                Container(
+                  padding: const EdgeInsets.all(0),
+                  child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
@@ -601,7 +664,7 @@ class _JobFormPageState extends State<JobFormPage> {
                             value: _frequency,
                             decoration: const InputDecoration(
                               labelText: 'Frecuencia',
-                              prefixIcon: Icon(Icons.repeat),
+                              border: OutlineInputBorder(),
                             ),
                             items: const [
                               DropdownMenuItem(
@@ -629,7 +692,6 @@ class _JobFormPageState extends State<JobFormPage> {
                         ],
                       ],
                     ),
-                  ),
                 ),
                 // Sección de asignación con estilo minimalista: se
                 // muestran sólo los nombres de clientes y técnicos

@@ -16,6 +16,29 @@ class Gasto {
   /// Identificador de la empresa responsable del gasto.
   final String empresaId;
 
+  /// Identificador de la asignación de trabajo a la que se asocia este gasto.
+  ///
+  /// Este campo permite vincular el gasto con una ejecución concreta de un
+  /// trabajo para un cliente.  Cuando el gasto no está asociado a una
+  /// asignación específica, este valor puede permanecer vacío.  Sin
+  /// embargo, para mantener una estructura limpia y coherente con el
+  /// modelo de Firestore, es recomendable que todos los gastos se
+  /// registren indicando a qué trabajo asignado pertenecen.
+  final String trabajoAsignadoId;
+
+  /// Identificador del trabajo de catálogo asociado al gasto.  Este
+  /// valor se copia desde la asignación de trabajo correspondiente
+  /// (ver [trabajoAsignadoId]) para facilitar consultas por tipo de
+  /// trabajo sin tener que cargar la asignación completa.  Puede estar
+  /// vacío si no se conoce o no aplica.
+  final String trabajoId;
+
+  /// Identificador del cliente asociado al gasto.  Se establece a
+  /// partir de la asignación de trabajo para facilitar filtrados por
+  /// cliente sin realizar lecturas adicionales.  Este campo puede
+  /// permanecer vacío cuando el gasto no está ligado a un cliente.
+  final String clienteId;
+
   /// Indica si el gasto está activo.  Se utiliza para permitir
   /// anulaciones lógicas sin eliminar el documento.
   final bool activo;
@@ -45,6 +68,9 @@ class Gasto {
     required this.fechaGasto,
     required this.monto,
     required this.empresaId,
+    this.trabajoAsignadoId = '',
+    this.trabajoId = '',
+    this.clienteId = '',
     this.activo = true,
     this.urlComprobante = '',
     required this.idTipoGasto,
@@ -64,6 +90,9 @@ class Gasto {
     DateTime? fechaGasto,
     double? monto,
     String? empresaId,
+    String? trabajoAsignadoId,
+    String? trabajoId,
+    String? clienteId,
     bool? activo,
     String? urlComprobante,
     String? idTipoGasto,
@@ -78,6 +107,9 @@ class Gasto {
       fechaGasto: fechaGasto ?? this.fechaGasto,
       monto: monto ?? this.monto,
       empresaId: empresaId ?? this.empresaId,
+      trabajoAsignadoId: trabajoAsignadoId ?? this.trabajoAsignadoId,
+      trabajoId: trabajoId ?? this.trabajoId,
+      clienteId: clienteId ?? this.clienteId,
       activo: activo ?? this.activo,
       urlComprobante: urlComprobante ?? this.urlComprobante,
       idTipoGasto: idTipoGasto ?? this.idTipoGasto,
@@ -109,6 +141,9 @@ class Gasto {
       monto: (json['monto'] as num?)?.toDouble() ?? 0.0,
       empresaId:
           json['empresaId'] as String? ?? json['id_empresa'] as String? ?? '',
+      trabajoAsignadoId: json['trabajoAsignadoId'] as String? ?? json['trabajo_asignado_id'] as String? ?? '',
+      trabajoId: json['trabajoId'] as String? ?? json['id_trabajo'] as String? ?? '',
+      clienteId: json['clienteId'] as String? ?? json['id_cliente'] as String? ?? '',
       activo: json['activo'] as bool? ?? true,
       urlComprobante: json['urlComprobante'] as String? ??
           json['url_comprobante'] as String? ??
@@ -135,6 +170,14 @@ class Gasto {
       'fechaGasto': fechaGasto.toIso8601String(),
       'monto': monto,
       'empresaId': empresaId,
+      // Se incluyen los identificadores de asignación, trabajo y cliente
+      // para mantener la relación entre el gasto y la ejecución concreta
+      // del servicio.  Estos campos son opcionales, pero proporcionan un
+      // enlace directo sin necesidad de consultar la colección de
+      // asignaciones.
+      if (trabajoAsignadoId.isNotEmpty) 'trabajoAsignadoId': trabajoAsignadoId,
+      if (trabajoId.isNotEmpty) 'trabajoId': trabajoId,
+      if (clienteId.isNotEmpty) 'clienteId': clienteId,
       'activo': activo,
       'urlComprobante': urlComprobante,
       'idTipoGasto': idTipoGasto,

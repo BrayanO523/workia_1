@@ -18,6 +18,9 @@ import 'package:anubis_gpt_logo/views/jobs/job_activities_page.dart';
 // Mini mapa
 import 'package:anubis_gpt_logo/widgets/mini_map.dart';
 
+// DropdownSearch para selección con búsqueda en el diálogo de asignación
+import 'package:dropdown_search/dropdown_search.dart';
+
 /// Vista detallada de un cliente con pestañas para mostrar la
 /// información general y los trabajos asignados.
 class ClientTabsPage extends StatefulWidget {
@@ -88,7 +91,6 @@ class _ClientTabsPageState extends State<ClientTabsPage>
 
   Widget _buildInfoTab() {
     final cliente = _currentClient;
-    final theme = Theme.of(context);
 
     final hasCoords =
         cliente.lat != null &&
@@ -258,8 +260,9 @@ class _ClientTabsPageState extends State<ClientTabsPage>
     return Consumer<TrabajosAsignadosViewModel>(
       builder: (context, asignadosVM, _) {
         final trabajosVM = context.read<TrabajosViewModel>();
+        // Filtrar únicamente las asignaciones activas del cliente.
         final lista = asignadosVM.trabajos
-            .where((a) => a.clienteId == _currentClient.id)
+            .where((a) => a.clienteId == _currentClient.id && a.activo)
             .toList();
 
         return Padding(
@@ -325,22 +328,53 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                 Text(
                                   'Próxima: ${_formatDate(a.proximaFecha!)}',
                                 ),
-                              Text(
-                                'Técnicos: ${a.tecnicosAsignados.join(', ')}',
+                              // Mostrar los nombres de los técnicos asignados.  Si
+                              // alguno no se encuentra en la lista de usuarios,
+                              // se muestra su id como nombre.
+                              Builder(
+                                builder: (context) {
+                                  final usuariosVM = context
+                                      .read<UsuariosViewModel>();
+                                  final nombresTecs = a.tecnicosAsignados.map((
+                                    id,
+                                  ) {
+                                    final u = usuariosVM.usuarios.firstWhere(
+                                      (user) => user.id == id,
+                                      orElse: () => Usuario(
+                                        id: '',
+                                        authUid: '',
+                                        nombre: id,
+                                        email: '',
+                                        idEmpresa: '',
+                                        perfilId: '',
+                                      ),
+                                    );
+                                    return u.nombre;
+                                  }).toList();
+                                  return Text(
+                                    'Técnicos: ${nombresTecs.join(', ')}',
+                                  );
+                                },
                               ),
                               const SizedBox(height: 8),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
                                   IconButton(
-                                    icon: const Icon(Icons.edit),
+                                    icon: const Icon(
+                                      Icons.edit,
+                                      color: Colors.grey,
+                                    ),
                                     tooltip: 'Editar',
                                     onPressed: () {
                                       _showEditAssignmentDialog(a);
                                     },
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.list_alt),
+                                    icon: const Icon(
+                                      Icons.list_alt,
+                                      color: Colors.grey,
+                                    ),
                                     tooltip: 'Ver actividades',
                                     onPressed: () {
                                       Navigator.of(context).push(
@@ -353,6 +387,55 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                           ),
                                         ),
                                       );
+                                    },
+                                  ),
+                                  // Botón para desasignar (cancelar) el trabajo asignado.
+                                  IconButton(
+                                    icon: const Icon(
+                                      Icons.delete,
+                                      color: Colors.grey,
+                                    ),
+                                    tooltip: 'Desasignar trabajo',
+                                    onPressed: () async {
+                                      final confirm = await showDialog<bool>(
+                                        context: context,
+                                        builder: (ctx) => AlertDialog(
+                                          title: const Text(
+                                            'Desasignar trabajo',
+                                          ),
+                                          content: Text(
+                                            '¿Está seguro de desasignar el trabajo "${trabajo.titulo}" de este cliente?',
+                                          ),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(ctx, false),
+                                              child: const Text('Cancelar'),
+                                            ),
+                                            ElevatedButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(ctx, true),
+                                              child: const Text('Desasignar'),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                      if (confirm == true) {
+                                        final asignadosVM = context
+                                            .read<TrabajosAsignadosViewModel>();
+                                        await asignadosVM.cancelar(a.id);
+                                        await asignadosVM
+                                            .cargarTrabajosAsignados();
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              'Trabajo desasignado correctamente.',
+                                            ),
+                                          ),
+                                        );
+                                      }
                                     },
                                   ),
                                 ],
@@ -378,10 +461,21 @@ class _ClientTabsPageState extends State<ClientTabsPage>
   void _showAssignJobDialog() async {
     final trabajosVM = context.read<TrabajosViewModel>();
     final usuariosVM = context.read<UsuariosViewModel>();
+    // Asegurarse de que la lista de trabajos esté cargada antes de mostrar
+    // el diálogo.  Siempre cargamos para tener la información más
+    // reciente.  Esto evita que el combo aparezca vacío si la lista
+    // aún no se ha poblado.
+    await trabajosVM.cargarTrabajos();
+    // También cargamos los usuarios para tener los nombres de los técnicos.
+    await usuariosVM.cargarUsuarios();
     List<Trabajo> trabajos = List<Trabajo>.from(trabajosVM.trabajos);
     trabajos = trabajos
         .where((t) => t.empresaId.isEmpty || t.empresaId == widget.empresaId)
         .toList();
+    // Si no hay trabajos después de filtrar por empresa, mostrar todos
+    if (trabajos.isEmpty) {
+      trabajos = List<Trabajo>.from(trabajosVM.trabajos);
+    }
     final tecnicos = usuariosVM.usuarios
         .where(
           (u) => u.perfilId == 'PERF_TEC' && (u.idEmpresa == widget.empresaId),
@@ -406,6 +500,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Selección de trabajo
                     DropdownButtonFormField<Trabajo>(
                       decoration: const InputDecoration(
                         labelText: 'Trabajo',
@@ -428,6 +523,19 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       },
                     ),
                     const SizedBox(height: 12),
+                    // Campo de precio final
+                    TextField(
+                      controller: priceController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Precio final',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    // Selección de rango de fechas.  Se coloca después del precio
                     ElevatedButton(
                       onPressed: () async {
                         final now = DateTime.now();
@@ -442,6 +550,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                           initialDateRange: startDate != null && endDate != null
                               ? DateTimeRange(start: startDate!, end: endDate!)
                               : initialDateRange,
+                          // Utilizar únicamente el modo calendario para un selector más sencillo
+                          initialEntryMode: DatePickerEntryMode.calendarOnly,
                         );
                         if (picked != null) {
                           setStateDialog(() {
@@ -457,45 +567,33 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       ),
                     ),
                     const SizedBox(height: 12),
-                    TextField(
-                      controller: priceController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
+                    // Selección de técnicos usando DropdownSearch multiselección con búsqueda
+                    DropdownSearch<Usuario>.multiSelection(
+                      items: (String? filter, LoadProps? props) => tecnicos,
+                      itemAsString: (Usuario u) => u.nombre,
+                      selectedItems: tecnicos
+                          .where((u) => selectedTechnicians.contains(u.id))
+                          .toList(),
+                      popupProps: const PopupPropsMultiSelection.menu(
+                        showSearchBox: true,
                       ),
-                      decoration: const InputDecoration(
-                        labelText: 'Precio final',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Técnicos asignados',
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      height: 150,
-                      width: double.maxFinite,
-                      child: ListView(
-                        children: [
-                          for (final tech in tecnicos)
-                            CheckboxListTile(
-                              title: Text(tech.nombre),
-                              value: selectedTechnicians.contains(tech.id),
-                              onChanged: (checked) {
-                                setStateDialog(() {
-                                  if (checked == true) {
-                                    selectedTechnicians.add(tech.id);
-                                  } else {
-                                    selectedTechnicians.remove(tech.id);
-                                  }
-                                });
-                              },
-                            ),
-                        ],
+                      onChanged: (List<Usuario> selected) {
+                        setStateDialog(() {
+                          selectedTechnicians
+                            ..clear()
+                            ..addAll(selected.map((u) => u.id));
+                        });
+                      },
+                      // Especificar cómo comparar objetos Usuario.  Sin esta función
+                      // DropdownSearch no sabe cómo determinar la igualdad entre
+                      // elementos de tipo personalizado y arroja una aserción.
+                      compareFn: (Usuario? a, Usuario? b) =>
+                          (a == null || b == null) ? false : a.id == b.id,
+                      decoratorProps: const DropDownDecoratorProps(
+                        decoration: InputDecoration(
+                          labelText: 'Técnicos',
+                          border: OutlineInputBorder(),
+                        ),
                       ),
                     ),
                   ],
@@ -624,6 +722,12 @@ class _ClientTabsPageState extends State<ClientTabsPage>
   void _showEditAssignmentDialog(TrabajoAsignado asignacion) async {
     final trabajosVM = context.read<TrabajosViewModel>();
     final usuariosVM = context.read<UsuariosViewModel>();
+    // Cargar trabajos antes de mostrar el diálogo para disponer de
+    // todas las opciones del catálogo.  Se carga siempre para
+    // obtener la información más reciente.
+    await trabajosVM.cargarTrabajos();
+    // Asegurar que los nombres de técnicos estén disponibles.
+    await usuariosVM.cargarUsuarios();
     List<Trabajo> trabajos = List<Trabajo>.from(trabajosVM.trabajos);
     trabajos = trabajos
         .where((t) => t.empresaId.isEmpty || t.empresaId == widget.empresaId)
@@ -684,6 +788,19 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       },
                     ),
                     const SizedBox(height: 12),
+                    // Campo de precio final
+                    TextField(
+                      controller: priceController,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      decoration: const InputDecoration(
+                        labelText: 'Precio final',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    // Selección de rango de fechas después del precio
                     ElevatedButton(
                       onPressed: () async {
                         final now = DateTime.now();
@@ -696,6 +813,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                           firstDate: DateTime(now.year - 1),
                           lastDate: DateTime(now.year + 3),
                           initialDateRange: initialDateRange,
+                          initialEntryMode: DatePickerEntryMode.calendarOnly,
                         );
                         if (picked != null) {
                           setStateDialog(() {
@@ -711,45 +829,33 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       ),
                     ),
                     const SizedBox(height: 12),
-                    TextField(
-                      controller: priceController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
+                    // Selección de técnicos usando DropdownSearch con multiselección
+                    DropdownSearch<Usuario>.multiSelection(
+                      items: (String? filter, LoadProps? props) => tecnicos,
+                      itemAsString: (Usuario u) => u.nombre,
+                      selectedItems: tecnicos
+                          .where((u) => selectedTechnicians.contains(u.id))
+                          .toList(),
+                      popupProps: const PopupPropsMultiSelection.menu(
+                        showSearchBox: true,
                       ),
-                      decoration: const InputDecoration(
-                        labelText: 'Precio final',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Técnicos asignados',
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      height: 150,
-                      width: double.maxFinite,
-                      child: ListView(
-                        children: [
-                          for (final tech in tecnicos)
-                            CheckboxListTile(
-                              title: Text(tech.nombre),
-                              value: selectedTechnicians.contains(tech.id),
-                              onChanged: (checked) {
-                                setStateDialog(() {
-                                  if (checked == true) {
-                                    selectedTechnicians.add(tech.id);
-                                  } else {
-                                    selectedTechnicians.remove(tech.id);
-                                  }
-                                });
-                              },
-                            ),
-                        ],
+                      onChanged: (List<Usuario> selected) {
+                        setStateDialog(() {
+                          selectedTechnicians
+                            ..clear()
+                            ..addAll(selected.map((u) => u.id));
+                        });
+                      },
+                      // Especificar función de comparación para tipos personalizados
+                      // para evitar aserciones de DropdownSearch cuando T no es
+                      // String/int/double.  Compara por id del usuario.
+                      compareFn: (Usuario? a, Usuario? b) =>
+                          (a == null || b == null) ? false : a.id == b.id,
+                      decoratorProps: const DropDownDecoratorProps(
+                        decoration: InputDecoration(
+                          labelText: 'Técnicos',
+                          border: OutlineInputBorder(),
+                        ),
                       ),
                     ),
                   ],

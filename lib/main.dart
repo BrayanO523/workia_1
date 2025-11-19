@@ -80,6 +80,7 @@ import 'package:anubis_gpt_logo/domain/usecases/problemas/agregar_problema.dart'
 import 'package:anubis_gpt_logo/domain/usecases/problemas/ignorar_problema.dart';
 import 'package:anubis_gpt_logo/domain/usecases/problemas/resolver_problema.dart';
 import 'package:anubis_gpt_logo/domain/usecases/problemas/obtener_problemas.dart';
+import 'package:anubis_gpt_logo/domain/usecases/trabajos_asignados/obtener_trabajos_asignados.dart';
 
 import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
@@ -336,12 +337,20 @@ class STGFApp extends StatelessWidget {
           ),
         ),
 
-        // ViewModel para reportes financieros.  Depende de los casos de uso
-        // de trabajos y gastos para calcular ingresos, gastos y balance.
+        // ViewModel para reportes financieros.  Para los ingresos se
+        // utilizan las asignaciones de trabajos (trabajosAsignados), ya
+        // que el estado y el precio final se almacenan allí.  Se pasa
+        // null en lugar de ObtenerTrabajos para evitar calcular sobre
+        // el catálogo de trabajos.  Los gastos se calculan igual.
         ChangeNotifierProvider<ReportesViewModel>(
           create: (context) => ReportesViewModel(
-            ObtenerTrabajos(context.read<TrabajoRepository>()),
-            ObtenerGastos(context.read<GastoRepository>()),
+            obtenerTrabajos: null,
+            obtenerGastos: ObtenerGastos(
+              context.read<GastoRepository>(),
+            ),
+            obtenerTrabajosAsignados: ObtenerTrabajosAsignados(
+              context.read<TrabajoAsignadoRepository>(),
+            ),
           ),
         ),
       ],

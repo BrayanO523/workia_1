@@ -20,6 +20,9 @@ import 'package:anubis_gpt_logo/views/problems/problems_page.dart';
 // Nueva vista detallada del cliente con pestañas
 import 'package:anubis_gpt_logo/views/clients/client_tabs_page.dart';
 
+// Importar dropdown_search para filtros con búsqueda
+import 'package:dropdown_search/dropdown_search.dart';
+
 class ClientsPage extends StatefulWidget {
   const ClientsPage({
     super.key,
@@ -39,6 +42,71 @@ class ClientsPage extends StatefulWidget {
 
 class _ClientsPageState extends State<ClientsPage> {
   final TextEditingController _searchController = TextEditingController();
+
+  // Variables para manejar los filtros de estado (activo/inactivo)
+  // y asignaciones (clientes con o sin trabajos asignados).
+  // Por defecto sólo se muestran los clientes activos.
+  bool _filtrosVisibles = false;
+  String _estadoFiltro = 'Activos';
+  String _asignadoFiltro = 'Todos';
+
+  /// Construye el panel de filtros.  Se coloca en un método separado
+  /// para facilitar su uso dentro de un AnimatedSwitcher.  El panel
+  /// contiene dos desplegables para filtrar por estado (Activo/Inactivo)
+  /// y por asignación (Asignados/No asignados).
+  Widget _buildFilterPanel() {
+    return Row(
+      children: [
+        Expanded(
+          child: DropdownSearch<String>(
+            items: (String filter, LoadProps? loadProps) => const [
+              'Todos',
+              'Activos',
+              'Inactivos'
+            ],
+            selectedItem: _estadoFiltro == 'Todos' ? null : _estadoFiltro,
+            decoratorProps: const DropDownDecoratorProps(
+              decoration: InputDecoration(
+                labelText: 'Estado',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+            ),
+            popupProps: const PopupProps.menu(showSearchBox: true),
+            onChanged: (String? value) {
+              setState(() {
+                _estadoFiltro = value ?? 'Todos';
+              });
+            },
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: DropdownSearch<String>(
+            items: (String filter, LoadProps? loadProps) => const [
+              'Todos',
+              'Asignados',
+              'No asignados'
+            ],
+            selectedItem: _asignadoFiltro == 'Todos' ? null : _asignadoFiltro,
+            decoratorProps: const DropDownDecoratorProps(
+              decoration: InputDecoration(
+                labelText: 'Asignados',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+            ),
+            popupProps: const PopupProps.menu(showSearchBox: true),
+            onChanged: (String? value) {
+              setState(() {
+                _asignadoFiltro = value ?? 'Todos';
+              });
+            },
+          ),
+        ),
+      ],
+    );
+  }
 
   void _assignJobs(Cliente client) async {
     final trabajosVM = context.read<TrabajosViewModel>();
@@ -137,6 +205,16 @@ class _ClientsPageState extends State<ClientsPage> {
   void initState() {
     super.initState();
     _searchController.addListener(_onSearchChanged);
+
+    // Cargar asignaciones para poder filtrar clientes por trabajos asignados.
+    // Se realiza después del primer frame para garantizar que el contexto
+    // esté disponible.  Si las asignaciones ya están cargadas esto no
+    // afecta.  Se utiliza una postFrameCallback para evitar leer el
+    // viewModel en initState directamente.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final asignadosVM = context.read<TrabajosAsignadosViewModel>();
+      asignadosVM.cargarTrabajosAsignados();
+    });
   }
 
   @override
@@ -175,6 +253,25 @@ class _ClientsPageState extends State<ClientsPage> {
               c.empresaId == widget.empresaId,
         )
         .toList();
+    // Aplicar filtros adicionales sobre la lista de clientes.  Se
+    // observan las asignaciones para determinar qué clientes tienen
+    // trabajos asignados.  Luego se filtra por estado y asignado/no
+    // asignado según lo seleccionado.
+    final asignadosVM = context.watch<TrabajosAsignadosViewModel>();
+    final Set<String> assignedClientIds = asignadosVM.trabajos
+        .where((a) => a.activo)
+        .map((a) => a.clienteId)
+        .toSet();
+    // Filtrar por estado y asignaciones
+    final filteredClients = clients.where((c) {
+      bool ok = true;
+      if (_estadoFiltro == 'Activos' && !c.activo) ok = false;
+      if (_estadoFiltro == 'Inactivos' && c.activo) ok = false;
+      if (_asignadoFiltro == 'Asignados' && !assignedClientIds.contains(c.id)) ok = false;
+      if (_asignadoFiltro == 'No asignados' && assignedClientIds.contains(c.id)) ok = false;
+      return ok;
+    }).toList();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Clientes'),
@@ -220,41 +317,118 @@ class _ClientsPageState extends State<ClientsPage> {
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextField(
-              controller: _searchController,
-              decoration: const InputDecoration(
-                labelText: 'Buscar cliente',
-                prefixIcon: Icon(Icons.search),
-                border: OutlineInputBorder(),
-              ),
+            // Búsqueda y filtro
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    controller: _searchController,
+                    decoration: const InputDecoration(
+                      labelText: 'Buscar cliente',
+                      prefixIcon: Icon(Icons.search),
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton(
+                  icon: Icon(
+                    _filtrosVisibles ? Icons.filter_alt_off : Icons.filter_alt,
+                  ),
+                  tooltip: _filtrosVisibles ? 'Ocultar filtros' : 'Mostrar filtros',
+                  onPressed: () {
+                    setState(() {
+                      _filtrosVisibles = !_filtrosVisibles;
+                    });
+                  },
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
+            // Panel de filtros con animación.  Cuando los filtros están
+            // visibles se muestra el panel; de lo contrario se usa un
+            // contenedor vacío.  El AnimatedSwitcher junto con
+            // SizeTransition anima el cambio de tamaño de forma
+            // vertical.
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              transitionBuilder: (child, animation) {
+                return SizeTransition(
+                  sizeFactor: animation,
+                  axisAlignment: -1.0,
+                  child: child,
+                );
+              },
+              child: _filtrosVisibles
+                  ? Padding(
+                      padding: const EdgeInsets.only(top: 8.0, bottom: 12.0),
+                      child: _buildFilterPanel(),
+                    )
+                  : const SizedBox.shrink(),
+            ),
+            // Agregar un espacio vertical constante cuando los filtros están ocultos
+            if (!_filtrosVisibles) const SizedBox(height: 12),
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.only(bottom: 80),
-                itemCount: clients.length,
+                itemCount: filteredClients.length,
                 itemBuilder: (context, index) {
-                  final client = clients[index];
-
+                  final client = filteredClients[index];
                   return Card(
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                     margin: const EdgeInsets.only(bottom: 12),
                     child: ListTile(
+                      leading: const CircleAvatar(
+                        child: Icon(Icons.person),
+                      ),
                       title: Text(
                         client.nombre,
-                        style: Theme.of(context).textTheme.titleMedium
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
-                      subtitle: Text(
-                        'Contacto: ${client.personaContacto}',
-                        style: Theme.of(
-                          context,
-                        ).textTheme.bodySmall?.copyWith(color: Colors.black54),
+                      subtitle: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Contacto: ${client.personaContacto}',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(color: Colors.black54),
+                          ),
+                          if (client.telefono.isNotEmpty)
+                            Text(
+                              'Tel: ${client.telefono}',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(color: Colors.black54),
+                            ),
+                        ],
                       ),
-                      trailing: const Icon(Icons.chevron_right),
+                      trailing: IconButton(
+                        icon: const Icon(Icons.edit),
+                        tooltip: 'Editar',
+                        color: Colors.grey,
+                        onPressed: () async {
+                          final clientesVM = context.read<ClientesViewModel>();
+                          await Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => ClientEditPage(
+                                client: client,
+                                userId: widget.userId,
+                                empresaId: widget.empresaId,
+                              ),
+                            ),
+                          );
+                          await clientesVM.cargarClientes();
+                        },
+                      ),
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute(

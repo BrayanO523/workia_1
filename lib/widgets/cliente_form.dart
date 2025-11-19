@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/cliente.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 /// Formulario reutilizable para crear o editar clientes.
 ///
@@ -35,6 +36,9 @@ class _ClienteFormState extends State<ClienteForm> {
   late TextEditingController _latController;
   late TextEditingController _lngController;
   bool _isActive = true;
+  // Coordenada seleccionada para la ubicación del cliente.  Se actualiza
+  // cuando el usuario toca el mapa.
+  LatLng? _selectedLatLng;
 
   @override
   void initState() {
@@ -51,6 +55,11 @@ class _ClienteFormState extends State<ClienteForm> {
         text: c?.lat != null ? c!.lat.toString() : '');
     _lngController = TextEditingController(
         text: c?.lng != null ? c!.lng.toString() : '');
+    // Inicializar la posición seleccionada a partir de las coordenadas
+    // iniciales del cliente, si existen.
+    if (c?.lat != null && c?.lng != null) {
+      _selectedLatLng = LatLng(c!.lat!, c.lng!);
+    }
   }
 
   @override
@@ -77,12 +86,17 @@ class _ClienteFormState extends State<ClienteForm> {
       correo: _emailController.text.trim(),
       direccion: _addressController.text.trim(),
       activo: _isActive,
-      lat: _latController.text.trim().isNotEmpty
-          ? double.tryParse(_latController.text.trim())
-          : null,
-      lng: _lngController.text.trim().isNotEmpty
-          ? double.tryParse(_lngController.text.trim())
-          : null,
+      // Tomar la latitud/longitud seleccionada desde el mapa si
+      // existe; de lo contrario intentar parsear los valores de los
+      // controladores en caso de que se hayan inicializado.
+      lat: _selectedLatLng?.latitude ??
+          (_latController.text.trim().isNotEmpty
+              ? double.tryParse(_latController.text.trim())
+              : null),
+      lng: _selectedLatLng?.longitude ??
+          (_lngController.text.trim().isNotEmpty
+              ? double.tryParse(_lngController.text.trim())
+              : null),
     );
     widget.onSave(newClient);
   }
@@ -99,7 +113,7 @@ class _ClienteFormState extends State<ClienteForm> {
               controller: _nameController,
               decoration: const InputDecoration(
                 labelText: 'Nombre',
-                prefixIcon: Icon(Icons.person),
+                border: OutlineInputBorder(),
               ),
               validator: (value) =>
                   value == null || value.trim().isEmpty ? 'Requerido' : null,
@@ -109,7 +123,7 @@ class _ClienteFormState extends State<ClienteForm> {
               controller: _razonController,
               decoration: const InputDecoration(
                 labelText: 'Razón social',
-                prefixIcon: Icon(Icons.business),
+                border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -117,7 +131,7 @@ class _ClienteFormState extends State<ClienteForm> {
               controller: _contactController,
               decoration: const InputDecoration(
                 labelText: 'Persona de contacto',
-                prefixIcon: Icon(Icons.person_outline),
+                border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -125,7 +139,7 @@ class _ClienteFormState extends State<ClienteForm> {
               controller: _phoneController,
               decoration: const InputDecoration(
                 labelText: 'Teléfono',
-                prefixIcon: Icon(Icons.phone),
+                border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.phone,
             ),
@@ -134,7 +148,7 @@ class _ClienteFormState extends State<ClienteForm> {
               controller: _emailController,
               decoration: const InputDecoration(
                 labelText: 'Correo',
-                prefixIcon: Icon(Icons.email),
+                border: OutlineInputBorder(),
               ),
               keyboardType: TextInputType.emailAddress,
             ),
@@ -143,33 +157,58 @@ class _ClienteFormState extends State<ClienteForm> {
               controller: _addressController,
               decoration: const InputDecoration(
                 labelText: 'Dirección',
-                prefixIcon: Icon(Icons.location_on),
+                border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
-            TextFormField(
-              controller: _latController,
-              decoration: const InputDecoration(
-                labelText: 'Latitud (opcional)',
-                prefixIcon: Icon(Icons.my_location),
-              ),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-                signed: true,
+            // Mapa interactivo para seleccionar la ubicación del cliente.  Al tocar
+            // el mapa se actualiza la posición seleccionada y se muestran las
+            // coordenadas debajo.  Si no se ha seleccionado ninguna
+            // coordenada se usa una ubicación por defecto.
+            SizedBox(
+              height: 220,
+              child: GoogleMap(
+                initialCameraPosition: CameraPosition(
+                  target: _selectedLatLng ??
+                      const LatLng(14.0, -90.0),
+                  zoom: 12,
+                ),
+                onTap: (LatLng pos) {
+                  setState(() {
+                    _selectedLatLng = pos;
+                    // Actualizar los controladores ocultos para lat/lng
+                    _latController.text = pos.latitude.toString();
+                    _lngController.text = pos.longitude.toString();
+                  });
+                },
+                markers: _selectedLatLng != null
+                    ? {
+                        Marker(
+                          markerId: const MarkerId('selected_location'),
+                          position: _selectedLatLng!,
+                        ),
+                      }
+                    : {},
+                myLocationButtonEnabled: true,
+                myLocationEnabled: false,
+                zoomControlsEnabled: true,
               ),
             ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _lngController,
-              decoration: const InputDecoration(
-                labelText: 'Longitud (opcional)',
-                prefixIcon: Icon(Icons.my_location),
+            const SizedBox(height: 8),
+            if (_selectedLatLng != null)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Lat: ${_selectedLatLng!.latitude.toStringAsFixed(6)}',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  Text(
+                    'Lng: ${_selectedLatLng!.longitude.toStringAsFixed(6)}',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ],
               ),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-                signed: true,
-              ),
-            ),
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: _handleSave,

@@ -529,8 +529,13 @@ class _EstadoChip extends StatelessWidget {
   const _EstadoChip({required this.estado});
 
   Color _color() {
-    switch (estado.toLowerCase()) {
+    // Normalizamos el estado reemplazando guiones bajos por espacios y
+    // convirtiendo a minúsculas para uniformidad.  Esto permite
+    // interpretar valores provenientes de Firestore como 'En_progreso'.
+    final e = estado.replaceAll('_', ' ').toLowerCase();
+    switch (e) {
       case 'completo':
+      case 'finalizado':
         return Colors.green;
       case 'cancelado':
         return Colors.red;

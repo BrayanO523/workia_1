@@ -55,36 +55,34 @@ class _ClientEditPageState extends State<ClientEditPage> {
       appBar: AppBar(title: Text(isEditing ? 'Editar cliente' : 'Nuevo cliente')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: Card(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          elevation: 3,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: ClienteForm(
-              initial: widget.client,
-              onSave: (cliente) {
-                final clientesVM = context.read<ClientesViewModel>();
-                final now = DateTime.now();
-                // Enriquecer el cliente con empresaId y campos de auditoría
-                final enriched = cliente.copyWith(
-                  empresaId: widget.empresaId.isNotEmpty
-                      ? widget.empresaId
-                      : cliente.empresaId,
-                  fechaCreacion: cliente.fechaCreacion ?? now,
-                  fechaActualizacion: now,
-                  creadoPor: widget.userId,
-                  actualizadoPor: widget.userId,
-                );
-                if (widget.client == null) {
-                  clientesVM.agregar(enriched);
-                } else {
-                  clientesVM.actualizar(enriched);
-                }
-                Navigator.of(context).pop();
-              },
-            ),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ClienteForm(
+                initial: widget.client,
+                onSave: (cliente) {
+                  final clientesVM = context.read<ClientesViewModel>();
+                  final now = DateTime.now();
+                  // Enriquecer el cliente con empresaId y campos de auditoría
+                  final enriched = cliente.copyWith(
+                    empresaId: widget.empresaId.isNotEmpty
+                        ? widget.empresaId
+                        : cliente.empresaId,
+                    fechaCreacion: cliente.fechaCreacion ?? now,
+                    fechaActualizacion: now,
+                    creadoPor: widget.userId,
+                    actualizadoPor: widget.userId,
+                  );
+                  if (widget.client == null) {
+                    clientesVM.agregar(enriched);
+                  } else {
+                    clientesVM.actualizar(enriched);
+                  }
+                  Navigator.of(context).pop();
+                },
+              ),
+            ],
           ),
         ),
       ),
