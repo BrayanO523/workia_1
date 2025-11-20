@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/cliente.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:geolocator/geolocator.dart';
 
 /// Formulario reutilizable para crear o editar clientes.
 ///
@@ -40,6 +41,42 @@ class _ClienteFormState extends State<ClienteForm> {
   // cuando el usuario toca el mapa.
   LatLng? _selectedLatLng;
 
+  /// Ubicación actual del dispositivo.  Se obtiene al inicializar el
+  /// formulario si se conceden permisos de localización.  Sirve para
+  /// centrar el mapa en la posición GPS del teléfono cuando no se
+  /// ha seleccionado ninguna coordenada manualmente.
+  LatLng? _currentLocation;
+
+  /// Determina la ubicación actual solicitando los permisos de
+  /// geolocalización al usuario si aún no han sido concedidos.  Si
+  /// se obtiene una posición válida se actualiza [_currentLocation].
+  Future<void> _determineCurrentPosition() async {
+    try {
+      // Verificar si el servicio de ubicación está habilitado.
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        return;
+      }
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          return;
+        }
+      }
+      if (permission == LocationPermission.deniedForever) {
+        // Los permisos están denegados permanentemente.
+        return;
+      }
+      final pos = await Geolocator.getCurrentPosition();
+      setState(() {
+        _currentLocation = LatLng(pos.latitude, pos.longitude);
+      });
+    } catch (_) {
+      // Ignorar errores de geolocalización
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -60,6 +97,8 @@ class _ClienteFormState extends State<ClienteForm> {
     if (c?.lat != null && c?.lng != null) {
       _selectedLatLng = LatLng(c!.lat!, c.lng!);
     }
+    // Obtener la ubicación actual del dispositivo de forma asincrónica.
+    _determineCurrentPosition();
   }
 
   @override
@@ -170,7 +209,7 @@ class _ClienteFormState extends State<ClienteForm> {
               child: GoogleMap(
                 initialCameraPosition: CameraPosition(
                   target: _selectedLatLng ??
-                      const LatLng(14.0, -90.0),
+                      _currentLocation ?? const LatLng(14.0, -90.0),
                   zoom: 12,
                 ),
                 onTap: (LatLng pos) {
@@ -190,22 +229,43 @@ class _ClienteFormState extends State<ClienteForm> {
                       }
                     : {},
                 myLocationButtonEnabled: true,
-                myLocationEnabled: false,
+                // Mostrar la ubicación actual del dispositivo con el icono de
+                // punto azul.  Esto permite al usuario orientarse en el
+                // mapa y seleccionar ubicaciones cercanas.
+                myLocationEnabled: true,
                 zoomControlsEnabled: true,
               ),
             ),
             const SizedBox(height: 8),
             if (_selectedLatLng != null)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Text(
-                    'Lat: ${_selectedLatLng!.latitude.toStringAsFixed(6)}',
-                    style: const TextStyle(fontSize: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Lat: ${_selectedLatLng!.latitude.toStringAsFixed(6)}',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      Text(
+                        'Lng: ${_selectedLatLng!.longitude.toStringAsFixed(6)}',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                    ],
                   ),
-                  Text(
-                    'Lng: ${_selectedLatLng!.longitude.toStringAsFixed(6)}',
-                    style: const TextStyle(fontSize: 12),
+                  const SizedBox(width: 8),
+                  // Botón para quitar la ubicación seleccionada
+                  IconButton(
+                    icon: const Icon(Icons.clear),
+                    tooltip: 'Quitar ubicación',
+                    onPressed: () {
+                      setState(() {
+                        _selectedLatLng = null;
+                        _latController.text = '';
+                        _lngController.text = '';
+                      });
+                    },
                   ),
                 ],
               ),

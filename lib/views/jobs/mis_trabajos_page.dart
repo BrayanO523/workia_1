@@ -35,7 +35,10 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
   final TextEditingController _searchController = TextEditingController();
 
   // ----------------- CAMPOS DE FILTRO -----------------
-  String _filtroEstado = 'Todos';
+  // El filtro de estado ha sido eliminado.  La lista de trabajos se
+  // llena únicamente con los trabajos creados en el catálogo, por lo
+  // que ya no se filtra por el estado consolidado.  Se mantienen
+  // filtros de cliente y técnico.
   String _filtroCliente = 'Todos';
   String _filtroTecnico = 'Todos';
   // Indica si los filtros están visibles debajo de la barra de búsqueda.
@@ -49,38 +52,22 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
   /// [estadosOpc], [clientesOpc] y [tecnicosOpc] deben incluir la
   /// opción 'Todos' como primera entrada.
   Widget _buildFilterPanel(
-    List<String> estadosOpc,
     List<String> clientesOpc,
     List<String> tecnicosOpc,
   ) {
+    // Panel de filtros que permite seleccionar cliente y técnico.  El
+    // filtro de estado ha sido eliminado, por lo que sólo se
+    // muestran dos desplegables.  La opción 'Todos' se pasa como
+    // primer elemento en las listas proporcionadas.
     return Column(
       children: [
         Row(
           children: [
             Expanded(
               child: DropdownSearch<String>(
-                items: (String filter, LoadProps? loadProps) => estadosOpc,
-                selectedItem: _filtroEstado == 'Todos' ? null : _filtroEstado,
-                decoratorProps: const DropDownDecoratorProps(
-                  decoration: InputDecoration(
-                    labelText: 'Estado',
-                    border: OutlineInputBorder(),
-                    isDense: true,
-                  ),
-                ),
-                popupProps: const PopupProps.menu(showSearchBox: true),
-                onChanged: (String? value) {
-                  setState(() {
-                    _filtroEstado = value ?? 'Todos';
-                  });
-                },
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: DropdownSearch<String>(
                 items: (String filter, LoadProps? loadProps) => clientesOpc,
-                selectedItem: _filtroCliente == 'Todos' ? null : _filtroCliente,
+                selectedItem:
+                    _filtroCliente == 'Todos' ? null : _filtroCliente,
                 decoratorProps: const DropDownDecoratorProps(
                   decoration: InputDecoration(
                     labelText: 'Cliente',
@@ -96,15 +83,12 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                 },
               ),
             ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
+            const SizedBox(width: 8),
             Expanded(
               child: DropdownSearch<String>(
                 items: (String filter, LoadProps? loadProps) => tecnicosOpc,
-                selectedItem: _filtroTecnico == 'Todos' ? null : _filtroTecnico,
+                selectedItem:
+                    _filtroTecnico == 'Todos' ? null : _filtroTecnico,
                 decoratorProps: const DropDownDecoratorProps(
                   decoration: InputDecoration(
                     labelText: 'Técnico',
@@ -126,46 +110,117 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
     );
   }
 
-  /// Convierte una lista de [TrabajoAsignado] a una lista de [Trabajo]
-  /// utilizando la información del catálogo.  Si no se encuentra un
-  /// trabajo en el catálogo, se conservan los campos básicos del
-  /// asignado.  Esta función se usa para reutilizar widgets que
-  /// esperan instancias de [Trabajo].
-  List<Trabajo> _convertAsignaciones(
-    List<TrabajoAsignado> asignaciones,
+
+  /// Combina los trabajos del catálogo con sus asignaciones para
+  /// construir una lista que incluya todos los trabajos creados,
+  /// incluso aquellos sin asignaciones.  Las asignaciones se
+  /// utilizan para determinar un estado consolidado y las listas de
+  /// clientes y técnicos asociados.  Si un trabajo no tiene
+  /// asignaciones, se conserva el estado del catálogo (si existe) o
+  /// se marca como 'Pendiente'.  Las listas de clientes y
+  /// técnicos se construyen usando los nombres obtenidos a partir
+  /// de los IDs en los view models de clientes y usuarios.
+  List<Trabajo> _mergeJobsWithAssignments(
     List<Trabajo> catalogo,
+    List<TrabajoAsignado> asignaciones,
   ) {
-    // Obtener la lista de clientes para convertir los IDs en nombres.
     final clientesVM = context.read<ClientesViewModel>();
-    final clientesList = clientesVM.clientes;
     final usuariosVM = context.read<UsuariosViewModel>();
-    final usuariosList = usuariosVM.usuarios;
-    return asignaciones.map((a) {
-      // Obtener el trabajo de catálogo o construir uno mínimo si no existe.
-      final Trabajo base = catalogo.firstWhere(
-        (t) => t.id == a.trabajoId,
-        orElse: () => Trabajo(
-          id: a.trabajoId,
-          titulo: a.tituloTrabajo.isNotEmpty ? a.tituloTrabajo : a.trabajoId,
-          cliente: '',
-          clienteId: a.clienteId.isNotEmpty ? a.clienteId : '',
-          fechaInicio: a.fechaInicio,
-          fechaFin: a.fechaFin,
-          estado: a.estado.replaceAll('_', ' '),
-          descripcion: '',
-          costo: a.precioFinal,
-          esCiclico: a.esCiclico,
-          frecuenciaCiclico: a.frecuenciaCiclico,
-          proximaFecha: a.proximaFecha,
-          empleadosAsignados: a.tecnicosAsignados,
-          clientesAsignados: const [],
-          empresaId: a.empresaId,
-        ),
-      );
-      // Encontrar el nombre del cliente asociado a la asignación
-      String clientName = '';
+    final List<Trabajo> result = [];
+    // Definir la prioridad de los estados para consolidar múltiples
+    // asignaciones en un único estado.  Índice menor = mayor prioridad.
+    final List<String> statusOrder = [
+      'en progreso',
+      'pendiente',
+      'completo',
+      'finalizado',
+      'cancelado'
+    ];
+    for (final job in catalogo) {
+      // Obtener asignaciones de este trabajo
+      final jobAssignments = asignaciones
+          .where((a) => a.trabajoId == job.id && a.activo)
+          .toList();
+      // Determinar el estado consolidado.  Si no hay asignaciones
+      // utilizar el estado del catálogo o 'Pendiente'.
+      String consolidatedState = job.estado.isNotEmpty
+          ? job.estado.replaceAll('_', ' ')
+          : 'Pendiente';
+      if (jobAssignments.isNotEmpty) {
+        int bestIndex = statusOrder.length;
+        for (final a in jobAssignments) {
+          final s = a.estado.replaceAll('_', ' ').toLowerCase();
+          final idx = statusOrder.indexWhere((e) => e == s);
+          final index = idx == -1 ? statusOrder.length : idx;
+          if (index < bestIndex) {
+            bestIndex = index;
+            consolidatedState = a.estado.replaceAll('_', ' ');
+          }
+        }
+      }
+      // Construir lista de clientes asignados
+      final Set<String> clientNames = <String>{};
+      // Incluir cliente principal del trabajo si no está vacío
+      if (job.cliente.isNotEmpty) {
+        clientNames.add(job.cliente);
+      }
+      // Recorrer asignaciones para obtener nombres de clientes
+      for (final a in jobAssignments) {
+        if (a.clienteId.isNotEmpty) {
+          final client = clientesVM.clientes.firstWhere(
+            (c) => c.id == a.clienteId,
+            orElse: () => Cliente(
+              id: a.clienteId,
+              nombre: a.clienteId,
+              razonSocial: '',
+              personaContacto: '',
+              telefono: '',
+              correo: '',
+              direccion: '',
+            ),
+          );
+          if (client.nombre.isNotEmpty) {
+            clientNames.add(client.nombre);
+          }
+        }
+      }
+      // Construir lista de técnicos asignados
+      final Set<String> techNames = <String>{};
+      for (final a in jobAssignments) {
+        for (final techId in a.tecnicosAsignados) {
+          final user = usuariosVM.usuarios.firstWhere(
+            (u) => u.id == techId,
+            orElse: () => Usuario(
+              id: techId,
+              authUid: '',
+              nombre: techId,
+              email: '',
+              idEmpresa: '',
+              perfilId: '',
+            ),
+          );
+          if (user.nombre.isNotEmpty) {
+            techNames.add(user.nombre);
+          }
+        }
+      }
+      result.add(job.copyWith(
+        estado: consolidatedState,
+        clientesAsignados: clientNames.toList(),
+        empleadosAsignados: techNames.toList(),
+      ));
+    }
+    // También incluir trabajos que existan sólo en asignaciones y no en el
+    // catálogo.  Esto permite mostrar asignaciones cuya definición
+    // del trabajo fue eliminada del catálogo pero siguen activas.
+    final Set<String> catalogIds = catalogo.map((t) => t.id).toSet();
+    final extraAssignments = asignaciones.where((a) => !catalogIds.contains(a.trabajoId)).toList();
+    for (final a in extraAssignments) {
+      // Construir un trabajo mínimo a partir de la asignación
+      String consolidatedState = a.estado.replaceAll('_', ' ');
+      final Set<String> clientNames = <String>{};
       if (a.clienteId.isNotEmpty) {
-        final match = clientesList.firstWhere(
+        final client = clientesVM.clientes.firstWhere(
           (c) => c.id == a.clienteId,
           orElse: () => Cliente(
             id: a.clienteId,
@@ -177,23 +232,16 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
             direccion: '',
           ),
         );
-        clientName = match.nombre;
+        if (client.nombre.isNotEmpty) {
+          clientNames.add(client.nombre);
+        }
       }
-      // Utilizar el nombre del cliente tanto en `cliente` como en
-      // `clientesAsignados` para soportar múltiples clientes.
-      final clientesAsignados = <String>[];
-      if (clientName.isNotEmpty) {
-        clientesAsignados.add(clientName);
-      }
-
-      // Convertir la lista de técnicos asignados (ids) en nombres para
-      // mostrar en las tarjetas y filtros.  Si el nombre no se
-      // encuentra, se conserva el id.
-      final List<String> techNames = a.tecnicosAsignados.map((techId) {
-        final user = usuariosList.firstWhere(
+      final Set<String> techNames = <String>{};
+      for (final techId in a.tecnicosAsignados) {
+        final user = usuariosVM.usuarios.firstWhere(
           (u) => u.id == techId,
           orElse: () => Usuario(
-            id: '',
+            id: techId,
             authUid: '',
             nombre: techId,
             email: '',
@@ -201,36 +249,99 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
             perfilId: '',
           ),
         );
-        return user.nombre;
-      }).toList();
-      return Trabajo(
-        // Utilizar siempre el identificador del catálogo de trabajo (trabajoId)
-        // para garantizar que al editar se modifique el documento correcto.
-        // El identificador de la asignación (a.id) no debe usarse como id del
-        // trabajo, ya que pertenece a otra colección.
-        id: a.trabajoId,
-        titulo: a.tituloTrabajo.isNotEmpty ? a.tituloTrabajo : base.titulo,
-        cliente: clientName.isNotEmpty ? clientName : base.cliente,
-        clienteId: a.clienteId.isNotEmpty ? a.clienteId : base.clienteId,
-        fechaInicio: a.fechaInicio,
-        fechaFin: a.fechaFin,
-        estado: a.estado.replaceAll('_', ' '),
-        descripcion: base.descripcion,
-        costo: base.costo,
-        esCiclico: a.esCiclico,
-        frecuenciaCiclico: a.frecuenciaCiclico,
-        proximaFecha: a.proximaFecha,
-        empleadosAsignados: techNames,
-        clientesAsignados: clientesAsignados.isNotEmpty
-            ? clientesAsignados
-            : (base.cliente.isNotEmpty ? [base.cliente] : <String>[]),
-        empresaId: base.empresaId.isNotEmpty ? base.empresaId : a.empresaId,
-        fechaCreacion: base.fechaCreacion,
-        fechaActualizacion: base.fechaActualizacion,
-        creadoPor: base.creadoPor,
-        actualizadoPor: base.actualizadoPor,
-        latitud: base.latitud,
-        longitud: base.longitud,
+        techNames.add(user.nombre);
+      }
+      result.add(
+        Trabajo(
+          id: a.trabajoId,
+          titulo: a.tituloTrabajo.isNotEmpty ? a.tituloTrabajo : a.trabajoId,
+          cliente: clientNames.isNotEmpty ? clientNames.first : '',
+          fechaInicio: a.fechaInicio,
+          fechaFin: a.fechaFin,
+          estado: consolidatedState,
+          descripcion: '',
+          costo: a.precioFinal,
+          esCiclico: a.esCiclico,
+          frecuenciaCiclico: a.frecuenciaCiclico,
+          proximaFecha: a.proximaFecha,
+          empleadosAsignados: techNames.toList(),
+          clientesAsignados: clientNames.toList(),
+          clienteId: a.clienteId,
+          empresaId: a.empresaId,
+        ),
+      );
+    }
+    return result;
+  }
+
+  /// Agrupa una lista de trabajos que representan asignaciones
+  /// individuales en un único trabajo por identificador.  Cuando un
+  /// trabajo está asignado a múltiples clientes o técnicos, este
+  /// método consolida las listas de clientes y empleados evitando
+  /// duplicados.  También determina un estado representativo para el
+  /// trabajo en función del estado de sus asignaciones.  El estado
+  /// con mayor prioridad es 'En progreso', seguido de 'Pendiente',
+  /// luego 'Completo' o 'Finalizado' y finalmente 'Cancelado'.
+  List<Trabajo> _groupTrabajos(List<Trabajo> trabajos) {
+    // Mapear cada trabajo a una entrada única por id.
+    final Map<String, Trabajo> result = {};
+    final Map<String, Set<String>> clientSets = {};
+    final Map<String, Set<String>> techSets = {};
+    final Map<String, String> bestStatus = {};
+    // Definir el orden de prioridad de los estados.  Se comparan en
+    // minúsculas para evitar problemas por mayúsculas o guiones.
+    final List<String> statusOrder = [
+      'en progreso',
+      'pendiente',
+      'completo',
+      'finalizado',
+      'cancelado'
+    ];
+    for (final t in trabajos) {
+      final key = t.id;
+      // Inicializar las estructuras para este trabajo si no existen.
+      if (!result.containsKey(key)) {
+        result[key] = t;
+        clientSets[key] = <String>{};
+        techSets[key] = <String>{};
+        bestStatus[key] = t.estado;
+      }
+      final clients = clientSets[key]!;
+      // Agregar el cliente principal y la lista de clientes asignados.
+      if (t.cliente.isNotEmpty) clients.add(t.cliente);
+      clients.addAll(t.clientesAsignados);
+      final techs = techSets[key]!;
+      techs.addAll(t.empleadosAsignados);
+      // Determinar si este estado tiene mayor prioridad que el actual.
+      final currentBest = bestStatus[key] ?? t.estado;
+      final normalizedCurrent =
+          currentBest.replaceAll('_', ' ').toLowerCase();
+      final normalizedNew = t.estado.replaceAll('_', ' ').toLowerCase();
+      int currentIndex = statusOrder.indexOf(normalizedCurrent);
+      int newIndex = statusOrder.indexOf(normalizedNew);
+      if (currentIndex == -1) currentIndex = statusOrder.length;
+      if (newIndex == -1) newIndex = statusOrder.length;
+      // Si el nuevo estado tiene índice menor (mayor prioridad),
+      // reemplazar el estado representativo.
+      if (newIndex < currentIndex) {
+        bestStatus[key] = t.estado;
+      }
+    }
+    // Construir la lista consolidada de trabajos.
+    return result.entries.map((entry) {
+      final id = entry.key;
+      final base = entry.value;
+      final clientsList = clientSets[id]!
+          .where((c) => c.isNotEmpty)
+          .toList();
+      final techList = techSets[id]!
+          .where((c) => c.isNotEmpty)
+          .toList();
+      final state = bestStatus[id] ?? base.estado;
+      return base.copyWith(
+        clientesAsignados: clientsList,
+        empleadosAsignados: techList,
+        estado: state,
       );
     }).toList();
   }
@@ -260,8 +371,13 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
 
   void _onSearchChanged() {
     final query = _searchController.text.trim().toLowerCase();
-    // Buscar sobre trabajos asignados en lugar del catálogo
+    // Buscar tanto en trabajos asignados como en el catálogo para
+    // aplicar el filtro de búsqueda sobre ambas listas.  El método
+    // buscar() del view model de trabajos actualiza la lista
+    // filtrada del catálogo; el de asignaciones filtra las
+    // asignaciones.  Se utilizan ambos resultados al combinar.
     context.read<TrabajosAsignadosViewModel>().buscar(query);
+    context.read<TrabajosViewModel>().buscar(query);
   }
 
   String _initials() {
@@ -368,44 +484,34 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                 child: _filtrosVisibles
                     ? Consumer2<TrabajosAsignadosViewModel, TrabajosViewModel>(
                         builder: (context, asignadosVM, trabajosVM, child) {
-                          // Convertir asignaciones a Trabajos para obtener
-                          // listas de estados, clientes y técnicos
+                          // Combinar el catálogo de trabajos con las asignaciones para
+                          // construir la lista de trabajos a partir de la cual
+                          // derivar los filtros.
                           final List<Trabajo> listaTrabajos =
-                              _convertAsignaciones(
-                                  asignadosVM.trabajos, trabajosVM.trabajos);
-                          final estados = <String>{};
+                              _mergeJobsWithAssignments(
+                            trabajosVM.trabajos,
+                            asignadosVM.trabajos,
+                          );
                           final clientes = <String>{};
                           final tecnicos = <String>{};
                           for (final t in listaTrabajos) {
-                            if (t.estado.isNotEmpty) estados.add(t.estado);
-                            if (t.cliente.isNotEmpty) clientes.add(t.cliente);
-                            for (final techId in t.empleadosAsignados) {
-                              if (techId.isNotEmpty) {
-                                final usuariosVM =
-                                    context.read<UsuariosViewModel>();
-                                final user = usuariosVM.usuarios.firstWhere(
-                                  (u) => u.id == techId,
-                                  orElse: () => Usuario(
-                                    id: '',
-                                    authUid: '',
-                                    nombre: techId,
-                                    email: '',
-                                    idEmpresa: '',
-                                    perfilId: '',
-                                  ),
-                                );
-                                tecnicos.add(user.nombre);
+                            // Añadir todos los clientes asignados para filtros
+                            for (final c in t.clientesAsignados) {
+                              if (c.isNotEmpty) clientes.add(c);
+                            }
+                            // Añadir técnicos asignados (nombres) a filtros
+                            for (final techName in t.empleadosAsignados) {
+                              if (techName.isNotEmpty) {
+                                tecnicos.add(techName);
                               }
                             }
                           }
-                          final estadosOpc = ['Todos', ...estados.toList()..sort()];
                           final clientesOpc = ['Todos', ...clientes.toList()..sort()];
                           final tecnicosOpc = ['Todos', ...tecnicos.toList()..sort()];
                           return Padding(
-                            padding:
-                                const EdgeInsets.only(top: 8.0, bottom: 12.0),
+                            padding: const EdgeInsets.only(
+                                top: 8.0, bottom: 12.0),
                             child: _buildFilterPanel(
-                              estadosOpc,
                               clientesOpc,
                               tecnicosOpc,
                             ),
@@ -420,59 +526,61 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
               Expanded(
                 child: Consumer2<TrabajosAsignadosViewModel, TrabajosViewModel>(
                   builder: (context, asignadosVM, trabajosVM, child) {
-                    // Convertir las asignaciones a instancias de Trabajo con estado y otros
-                    final List<Trabajo> converted =
-                        _convertAsignaciones(asignadosVM.trabajos, trabajosVM.trabajos);
-
-                    // 1. Filtrar por rol (técnico ve solo los suyos)
-                    Iterable<Trabajo> trabajosBase = converted;
+                    // Combinar trabajos del catálogo con asignaciones y
+                    // agruparlos por identificador.  Esto garantiza que un
+                    // mismo trabajo asignado a múltiples clientes se
+                    // represente como un único elemento en la lista.
+                    final List<Trabajo> merged = _mergeJobsWithAssignments(
+                      trabajosVM.trabajos,
+                      asignadosVM.trabajos,
+                    );
+                    final List<Trabajo> grouped = _groupTrabajos(merged);
+                    Iterable<Trabajo> trabajosBase = grouped;
+                    // Filtrar por rol (técnico ve solo los trabajos donde tiene asignaciones)
                     if (widget.role == 'PERF_TEC') {
-                      trabajosBase = trabajosBase.where(
-                        (t) => t.empleadosAsignados.contains(widget.userName),
-                      );
-                    }
-
-                    // 2. Aplicar filtros de estado, cliente, técnico
-                    final List<Trabajo> filteredJobs = trabajosBase.where((t) {
-                      if (_filtroEstado != 'Todos' && t.estado != _filtroEstado) {
-                        return false;
+                      // Obtener el id del usuario actual
+                      String currentUserId = '';
+                      try {
+                        final usuariosVM = context.read<UsuariosViewModel>();
+                        final user = usuariosVM.usuarios.firstWhere(
+                          (u) => u.nombre == widget.userName,
+                        );
+                        currentUserId = user.id;
+                      } catch (_) {
+                        currentUserId = '';
                       }
-                      if (_filtroCliente != 'Todos' && t.cliente != _filtroCliente) {
-                        return false;
+                      trabajosBase = trabajosBase.where((t) {
+                        // Revisar si existe alguna asignación activa con el id del usuario
+                        final assignmentsForJob = asignadosVM.trabajos.where((a) => a.trabajoId == t.id && a.activo);
+                        return assignmentsForJob.any((a) => a.tecnicosAsignados.contains(currentUserId));
+                      });
+                    }
+                    // Aplicar filtros de estado, cliente y técnico
+                    final List<Trabajo> filtered = trabajosBase.where((t) {
+                      // Filtrar por cliente si hay uno seleccionado.  El
+                      // filtro de estado se ha eliminado.
+                      if (_filtroCliente != 'Todos') {
+                        // Verificar si el cliente filtrado está en la lista de clientes asignados
+                        if (!t.clientesAsignados.contains(_filtroCliente)) {
+                          return false;
+                        }
                       }
                       if (_filtroTecnico != 'Todos') {
-                        // Convertir ids a nombres y verificar si contienen el filtro
-                        final usuariosVM = context.read<UsuariosViewModel>();
-                        final nombresTecs = t.empleadosAsignados.map((id) {
-                          final user = usuariosVM.usuarios.firstWhere(
-                            (u) => u.id == id,
-                            orElse: () => Usuario(
-                              id: '',
-                              authUid: '',
-                              nombre: id,
-                              email: '',
-                              idEmpresa: '',
-                              perfilId: '',
-                            ),
-                          );
-                          return user.nombre;
-                        }).toList();
-                        if (!nombresTecs.contains(_filtroTecnico)) {
+                        // Verificar si el técnico filtrado está en la lista de empleados asignados (nombres)
+                        if (!t.empleadosAsignados.contains(_filtroTecnico)) {
                           return false;
                         }
                       }
                       return true;
                     }).toList();
-
                     return ListView.builder(
-                      itemCount: filteredJobs.length,
+                      itemCount: filtered.length,
                       itemBuilder: (context, index) {
-                        final trabajo = filteredJobs[index];
+                        final trabajo = filtered[index];
                         return _JobCardOrAccordion(
                           trabajo: trabajo,
                           role: widget.role,
                           onTap: () async {
-                            // Navegar al detalle y recargar asignaciones al volver
                             final asignadosVM2 = context.read<TrabajosAsignadosViewModel>();
                             await Navigator.of(context).push(
                               MaterialPageRoute(

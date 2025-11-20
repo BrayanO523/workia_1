@@ -10,7 +10,6 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
 import 'package:anubis_gpt_logo/views/problems/problems_page.dart';
 
 // Importar dropdown_search para filtros con búsqueda.
-import 'package:dropdown_search/dropdown_search.dart';
 
 /// Page that displays and manages a list of jobs.  Users can
 /// search through existing jobs, view details, edit or delete
@@ -36,39 +35,10 @@ class _JobsPageState extends State<JobsPage> {
   // Controlador de búsqueda para filtrar trabajos.
   final TextEditingController _searchController = TextEditingController();
 
-  // Variables para manejar filtros de estado.  Por defecto no hay filtros.
-  bool _filtrosVisibles = false;
-  String _estadoFiltro = 'Todos';
-
-  /// Construye el panel de filtros para la página de trabajos.  Se
-  /// devuelve un DropdownSearch que permite elegir entre todos los
-  /// estados disponibles.  Al cambiar la selección actualiza el
-  /// estado interno [_estadoFiltro].
-  Widget _buildFilterPanel() {
-    return DropdownSearch<String>(
-      items: (String filter, LoadProps? loadProps) => const [
-        'Todos',
-        'Pendiente',
-        'En Progreso',
-        'Completo',
-        'Cancelado'
-      ],
-      selectedItem: _estadoFiltro == 'Todos' ? null : _estadoFiltro,
-      decoratorProps: const DropDownDecoratorProps(
-        decoration: InputDecoration(
-          labelText: 'Estado',
-          border: OutlineInputBorder(),
-          isDense: true,
-        ),
-      ),
-      popupProps: const PopupProps.menu(showSearchBox: true),
-      onChanged: (String? value) {
-        setState(() {
-          _estadoFiltro = value ?? 'Todos';
-        });
-      },
-    );
-  }
+  // Esta página ya no implementa filtros de estado.  Se conserva
+  // únicamente el campo de búsqueda para permitir localizar un
+  // trabajo por título.  Las variables y métodos relacionados con
+  // filtros de estado han sido eliminados.
 
   @override
   void initState() {
@@ -136,60 +106,18 @@ class _JobsPageState extends State<JobsPage> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    icon: Icon(
-                      _filtrosVisibles ? Icons.filter_alt_off : Icons.filter_alt,
-                      color: Colors.grey,
-                    ),
-                    tooltip: _filtrosVisibles
-                        ? 'Ocultar filtros'
-                        : 'Mostrar filtros',
-                    onPressed: () {
-                      setState(() {
-                        _filtrosVisibles = !_filtrosVisibles;
-                      });
-                    },
-                  ),
                 ],
               ),
-              // Panel de filtros animado para el estado de los trabajos.  Se
-              // oculta o muestra suavemente mediante un AnimatedSwitcher
-              // combinado con SizeTransition.
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
-                transitionBuilder: (child, animation) {
-                  return SizeTransition(
-                    sizeFactor: animation,
-                    axisAlignment: -1.0,
-                    child: child,
-                  );
-                },
-                child: _filtrosVisibles
-                    ? Padding(
-                        padding: const EdgeInsets.only(top: 8.0, bottom: 12.0),
-                        child: _buildFilterPanel(),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-              // Agregar espacio cuando los filtros no están visibles
-              if (!_filtrosVisibles) const SizedBox(height: 12),
+              const SizedBox(height: 12),
               Expanded(
                 child: Consumer<TrabajosViewModel>(
                   builder: (context, viewModel, child) {
-                    // Aplicar el filtro de estado sobre la lista del view model
+                    // Filtrar la lista de trabajos únicamente por texto en el campo de búsqueda.
                     final listaBase = viewModel.trabajos;
-                    final listaFiltrada = listaBase.where((job) {
-                      if (_estadoFiltro != 'Todos') {
-                        final estadoNormalizado = job.estado.replaceAll('_', ' ');
-                        return estadoNormalizado == _estadoFiltro;
-                      }
-                      return true;
-                    }).toList();
                     return ListView.builder(
-                      itemCount: listaFiltrada.length,
+                      itemCount: listaBase.length,
                       itemBuilder: (context, index) {
-                        final job = listaFiltrada[index];
+                        final job = listaBase[index];
                         return _JobListItem(
                           job: job,
                           role: widget.role,
@@ -616,23 +544,9 @@ class _JobListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Color statusColor(String status) {
-      // Normalizar el estado reemplazando guiones bajos por espacios para
-      // compatibilidad con valores que provienen de Firestore como
-      // 'En_progreso' o 'Finalizado'.
-      final normalized = status.replaceAll('_', ' ');
-      switch (normalized) {
-        case 'En Progreso':
-          return Colors.orange;
-        case 'Completo':
-        case 'Finalizado':
-          return Colors.green;
-        case 'Cancelado':
-          return Colors.red;
-        default:
-          return Colors.blue;
-      }
-    }
+    // El color del estado ya no se utiliza, ya que el chip con el
+    // estado se eliminó de la lista de trabajos.  Se deja esta
+    // función comentada para referencia futura.
 
     final bool canEdit = role != 'PERF_TEC';
     final bool showCost = role != 'PERF_TEC' && job.costo > 0;
@@ -657,10 +571,6 @@ class _JobListItem extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Chip(
-              label: Text(job.estado),
-              backgroundColor: statusColor(job.estado),
-            ),
             if (canEdit) ...[
               IconButton(
                 icon: const Icon(Icons.edit, color: Colors.grey),

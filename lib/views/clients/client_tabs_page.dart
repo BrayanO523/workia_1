@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:anubis_gpt_logo/models/cliente.dart';
@@ -14,6 +15,10 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart'
 
 import 'package:anubis_gpt_logo/views/clients/client_edit_page.dart';
 import 'package:anubis_gpt_logo/views/jobs/job_activities_page.dart';
+// Importar calendario compacto con rango de fechas.  Se utiliza en los
+// diálogos de asignación y edición para permitir seleccionar un rango
+// de fechas en un cuadro de diálogo pequeño.
+import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 
 // Mini mapa
 import 'package:anubis_gpt_logo/widgets/mini_map.dart';
@@ -535,33 +540,32 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       ),
                     ),
                     const SizedBox(height: 12),
-                    // Selección de rango de fechas.  Se coloca después del precio
+                    // Selección de rango de fechas.  Se utiliza un diálogo
+                    // compacto del paquete `calendar_date_picker2` para
+                    // proporcionar una interfaz más pequeña que el
+                    // `showDateRangePicker` por defecto.
                     ElevatedButton(
                       onPressed: () async {
-                        final now = DateTime.now();
-                        final initialDateRange = DateTimeRange(
-                          start: now,
-                          end: now.add(const Duration(days: 1)),
-                        );
-                        final picked = await showDateRangePicker(
+                        final List<DateTime?> initialValues = [];
+                        if (startDate != null) initialValues.add(startDate);
+                        if (endDate != null) initialValues.add(endDate);
+                        final results = await showCalendarDatePicker2Dialog(
                           context: context,
-                          firstDate: DateTime(now.year - 1),
-                          lastDate: DateTime(now.year + 3),
-                          initialDateRange: startDate != null && endDate != null
-                              ? DateTimeRange(start: startDate!, end: endDate!)
-                              : initialDateRange,
-                          // Utilizar únicamente el modo calendario para un selector más sencillo
-                          initialEntryMode: DatePickerEntryMode.calendarOnly,
+                          config: CalendarDatePicker2WithActionButtonsConfig(
+                            calendarType: CalendarDatePicker2Type.range,
+                          ),
+                          dialogSize: const Size(325, 400),
+                          value: initialValues,
                         );
-                        if (picked != null) {
+                        if (results != null && results.length >= 2) {
                           setStateDialog(() {
-                            startDate = picked.start;
-                            endDate = picked.end;
+                            startDate = results[0] as DateTime?;
+                            endDate = results[1] as DateTime?;
                           });
                         }
                       },
                       child: Text(
-                        startDate != null && endDate != null
+                        (startDate != null && endDate != null)
                             ? 'Rango: ${_formatDate(startDate!)} - ${_formatDate(endDate!)}'
                             : 'Seleccionar rango de fechas',
                       ),
@@ -800,30 +804,31 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       ),
                     ),
                     const SizedBox(height: 12),
-                    // Selección de rango de fechas después del precio
+                    // Selección de rango de fechas después del precio.  Se
+                    // utiliza un diálogo compacto basado en
+                    // `calendar_date_picker2` para una mejor experiencia.
                     ElevatedButton(
                       onPressed: () async {
-                        final now = DateTime.now();
-                        final initialDateRange = DateTimeRange(
-                          start: startDate ?? now,
-                          end: endDate ?? now.add(const Duration(days: 1)),
-                        );
-                        final picked = await showDateRangePicker(
+                        final List<DateTime?> initialValues = [];
+                        if (startDate != null) initialValues.add(startDate);
+                        if (endDate != null) initialValues.add(endDate);
+                        final results = await showCalendarDatePicker2Dialog(
                           context: context,
-                          firstDate: DateTime(now.year - 1),
-                          lastDate: DateTime(now.year + 3),
-                          initialDateRange: initialDateRange,
-                          initialEntryMode: DatePickerEntryMode.calendarOnly,
+                          config: CalendarDatePicker2WithActionButtonsConfig(
+                            calendarType: CalendarDatePicker2Type.range,
+                          ),
+                          dialogSize: const Size(325, 400),
+                          value: initialValues,
                         );
-                        if (picked != null) {
+                        if (results != null && results.length >= 2) {
                           setStateDialog(() {
-                            startDate = picked.start;
-                            endDate = picked.end;
+                            startDate = results[0] as DateTime?;
+                            endDate = results[1] as DateTime?;
                           });
                         }
                       },
                       child: Text(
-                        startDate != null && endDate != null
+                        (startDate != null && endDate != null)
                             ? 'Rango: ${_formatDate(startDate!)} - ${_formatDate(endDate!)}'
                             : 'Seleccionar rango de fechas',
                       ),

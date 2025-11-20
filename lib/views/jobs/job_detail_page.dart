@@ -4,6 +4,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 
 import 'package:anubis_gpt_logo/models/job.dart';
+// Importar el modelo de TrabajoAsignado para poder crear instancias de
+// asignaciones y utilizarlas como tipo genérico en mapas y listas.
+import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
@@ -63,7 +66,10 @@ class _JobDetailPageState extends State<JobDetailPage> {
   Widget build(BuildContext context) {
     final job = widget.job;
     return DefaultTabController(
-      length: 3,
+      // Mostrar solo dos pestañas: Clientes y Actividades.  La
+      // pestaña de técnicos se elimina porque la lista de técnicos
+      // se mostrará dentro del modal del cliente.
+      length: 2,
       child: Scaffold(
         appBar: AppBar(
           title: Text(job.titulo),
@@ -93,7 +99,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
           bottom: const TabBar(
             tabs: [
               Tab(text: 'Clientes'),
-              Tab(text: 'Técnicos'),
               Tab(text: 'Actividades'),
             ],
           ),
@@ -104,11 +109,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
             SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: _buildClientsTab(),
-            ),
-            // Técnicos
-            SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: _buildTechniciansTab(),
             ),
             // Actividades
             SingleChildScrollView(
@@ -363,7 +363,10 @@ class _JobDetailPageState extends State<JobDetailPage> {
     final asignadosVM = context.watch<TrabajosAsignadosViewModel>();
     final clientesVM = context.watch<ClientesViewModel>();
     final usuariosVM = context.watch<UsuariosViewModel>();
-    // Obtener asignaciones asociadas al trabajo (por id, id de asignación o título)
+    // Obtener todas las asignaciones asociadas a este trabajo.  Se
+    // consideran coincidencias por identificador del catálogo, por
+    // identificador del documento de asignación y por título para
+    // compatibilidad con registros antiguos.
     var asignaciones = asignadosVM.trabajos.where((a) {
       final matchesId = a.trabajoId == widget.job.id || a.id == widget.job.id;
       final matchesTitle = a.tituloTrabajo == widget.job.titulo;
@@ -391,45 +394,10 @@ class _JobDetailPageState extends State<JobDetailPage> {
             .toList();
       }
     }
-    // Construir el conjunto de identificadores de clientes asignados.
-    final Set<String> clientIds = {};
-    for (final a in asignaciones) {
-      if (a.clienteId.isNotEmpty) clientIds.add(a.clienteId);
-    }
-    // Incluir el cliente principal y los clientes adicionales en el
-    // catálogo del trabajo, cuando existan.
-    if (widget.job.clienteId.isNotEmpty) {
-      clientIds.add(widget.job.clienteId);
-    }
-    if (widget.job.cliente.isNotEmpty) {
-      clientIds.add(widget.job.cliente);
-    }
-    for (final c in widget.job.clientesAsignados) {
-      if (c.isNotEmpty) clientIds.add(c);
-    }
-    // Obtener los clientes completos de la lista global.
-    final List<Cliente> assignedClients = [];
-    for (final id in clientIds) {
-      final match = clientesVM.clientes.firstWhere(
-        (c) => c.id == id || c.nombre == id,
-        orElse: () => Cliente(
-          id: id,
-          nombre: id,
-          razonSocial: '',
-          personaContacto: '',
-          telefono: '',
-          correo: '',
-          direccion: '',
-        ),
-      );
-      // Evitar duplicados por posibles coincidencias nombre/id.
-      if (assignedClients.every((ac) => ac.id != match.id)) {
-        assignedClients.add(match);
-      }
-    }
-    // Ordenar alfabéticamente por nombre para una mejor presentación.
-    assignedClients.sort((a, b) => a.nombre.compareTo(b.nombre));
-    if (assignedClients.isEmpty) {
+    // Si no hay asignaciones y no existen clientes adicionales en el
+    // catálogo, mostrar mensaje.
+    if (asignaciones.isEmpty && widget.job.clienteId.isEmpty &&
+        widget.job.clientesAsignados.isEmpty && widget.job.cliente.isEmpty) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(12),
@@ -440,17 +408,148 @@ class _JobDetailPageState extends State<JobDetailPage> {
         child: const Text('No hay clientes asignados a este trabajo.'),
       );
     }
+    // Determinar la mejor asignación (según estado) por cada cliente.
+    final Map<String, TrabajoAsignado> bestByClient = {};
+    final Map<String, int> rankingIndexByClient = {};
+    // Prioridad de estados: 0=en progreso, 1=pendiente, 2=completo/finalizado,
+    // 3=cancelado.  Los estados no reconocidos obtienen un índice alto.
+    int _indexOfStatus(String status) {
+      final normalized = status.replaceAll('_', ' ').toLowerCase();
+      switch (normalized) {
+        case 'en progreso':
+          return 0;
+        case 'pendiente':
+          return 1;
+        case 'completo':
+        case 'finalizado':
+          return 2;
+        case 'cancelado':
+          return 3;
+        default:
+          return 4;
+      }
+    }
+    for (final a in asignaciones) {
+      final clientId = a.clienteId;
+      final idx = _indexOfStatus(a.estado);
+      if (!bestByClient.containsKey(clientId)) {
+        bestByClient[clientId] = a;
+        rankingIndexByClient[clientId] = idx;
+      } else {
+        final currentIdx = rankingIndexByClient[clientId]!;
+        if (idx < currentIdx) {
+          bestByClient[clientId] = a;
+          rankingIndexByClient[clientId] = idx;
+        }
+      }
+    }
+    // Incorporar el cliente principal y los clientes extra del catálogo
+    // cuando no haya asignaciones registradas para ellos.  Se asigna un
+    // estado vacío con prioridad baja para ordenarlos al final.
+    void _addCatalogClient(String id) {
+      if (id.isEmpty) return;
+      if (!bestByClient.containsKey(id)) {
+        bestByClient[id] = TrabajoAsignado(
+          id: '',
+          trabajoId: widget.job.id,
+          tituloTrabajo: widget.job.titulo,
+          precioBase: 0.0,
+          precioFinal: 0.0,
+          clienteId: id,
+          estado: 'Pendiente',
+          fechaInicio: DateTime.now(),
+          fechaFin: DateTime.now(),
+          proximaFecha: null,
+          esCiclico: false,
+          frecuenciaCiclico: null,
+          tecnicosAsignados: const [],
+          empresaId: widget.job.empresaId,
+          activo: true,
+          fechaCreacion: null,
+          fechaActualizacion: null,
+          creadoPor: '',
+          actualizadoPor: '',
+        );
+        rankingIndexByClient[id] = _indexOfStatus('Pendiente');
+      }
+    }
+    _addCatalogClient(widget.job.clienteId);
+    for (final c in widget.job.clientesAsignados) {
+      _addCatalogClient(c);
+    }
+    if (widget.job.cliente.isNotEmpty) {
+      _addCatalogClient(widget.job.cliente);
+    }
+    // Construir lista de pares cliente/asignación y ordenarla por estado.
+    final List<Map<String, dynamic>> items = [];
+    bestByClient.forEach((clientId, assign) {
+      // Buscar el cliente por id o nombre en el catálogo.
+      final client = clientesVM.clientes.firstWhere(
+        (c) => c.id == clientId || c.nombre == clientId,
+        orElse: () => Cliente(
+          id: clientId,
+          nombre: clientId,
+          razonSocial: '',
+          personaContacto: '',
+          telefono: '',
+          correo: '',
+          direccion: '',
+        ),
+      );
+      items.add({'client': client, 'assignment': assign});
+    });
+    items.sort((a, b) {
+      final ca = rankingIndexByClient[(a['assignment'] as TrabajoAsignado).clienteId] ?? 4;
+      final cb = rankingIndexByClient[(b['assignment'] as TrabajoAsignado).clienteId] ?? 4;
+      if (ca != cb) return ca.compareTo(cb);
+      final c1 = (a['client'] as Cliente).nombre;
+      final c2 = (b['client'] as Cliente).nombre;
+      return c1.compareTo(c2);
+    });
+    if (items.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.grey[200],
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Text('No hay clientes asignados a este trabajo.'),
+      );
+    }
+    // Función local para obtener un color acorde al estado.
+    Color _statusColor(String status) {
+      final e = status.replaceAll('_', ' ').toLowerCase();
+      final scheme = Theme.of(context).colorScheme;
+      switch (e) {
+        case 'pendiente':
+          return scheme.error;
+        case 'en progreso':
+          return scheme.primary;
+        case 'completo':
+        case 'finalizado':
+          return Colors.green;
+        case 'cancelado':
+          return Colors.grey;
+        default:
+          return Colors.grey;
+      }
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           'Clientes asignados',
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          style: Theme.of(context)
+              .textTheme
+              .titleMedium
+              ?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
-        ...assignedClients.map((client) {
+        ...items.map((item) {
+          final Cliente client = item['client'] as Cliente;
+          final TrabajoAsignado assign = item['assignment'] as TrabajoAsignado;
+          final String estadoLabel = assign.estado.replaceAll('_', ' ');
           return Card(
             margin: const EdgeInsets.symmetric(vertical: 4),
             child: ListTile(
@@ -471,7 +570,20 @@ class _JobDetailPageState extends State<JobDetailPage> {
                     ),
                 ],
               ),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: _statusColor(estadoLabel).withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Text(
+                  estadoLabel,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: _statusColor(estadoLabel),
+                  ),
+                ),
+              ),
               onTap: () => _showClientInfoModal(client),
             ),
           );
@@ -486,6 +598,39 @@ class _JobDetailPageState extends State<JobDetailPage> {
   /// mostrar la ubicación y presenta los datos básicos en un
   /// formato legible.
   void _showClientInfoModal(Cliente client) {
+    // Obtener las asignaciones para este cliente en el contexto del
+    // trabajo actual para determinar los técnicos asignados.
+    final asignadosVM = context.read<TrabajosAsignadosViewModel>();
+    final usuariosVM = context.read<UsuariosViewModel>();
+    // Filtrar asignaciones del trabajo y cliente seleccionados.
+    final jobId = widget.job.id;
+    final jobTitle = widget.job.titulo;
+    final asigs = asignadosVM.trabajos.where((a) {
+      final matchesJob = a.trabajoId == jobId || a.id == jobId ||
+          a.tituloTrabajo == jobTitle;
+      return matchesJob && a.clienteId == client.id;
+    }).toList();
+    // Construir la lista de técnicos a partir de las asignaciones.
+    final Set<String> techIds = {};
+    for (final a in asigs) {
+      techIds.addAll(a.tecnicosAsignados);
+    }
+    final List<Usuario> techs = [];
+    for (final id in techIds) {
+      final user = usuariosVM.usuarios.firstWhere(
+        (u) => u.id == id,
+        orElse: () => Usuario(
+          id: id,
+          authUid: '',
+          nombre: id,
+          email: '',
+          idEmpresa: '',
+          perfilId: '',
+        ),
+      );
+      techs.add(user);
+    }
+    techs.sort((a, b) => a.nombre.compareTo(b.nombre));
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -493,47 +638,115 @@ class _JobDetailPageState extends State<JobDetailPage> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (context) {
-        return SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.only(
-              left: 16,
-              right: 16,
-              bottom: MediaQuery.of(context).viewInsets.bottom + 16,
-              top: 16,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  client.nombre,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+        // Declarar el término de búsqueda fuera del StatefulBuilder para
+        // que persista entre llamadas a setState.
+        String search = '';
+        // Utilizar StatefulBuilder para manejar la búsqueda local de técnicos.
+        return StatefulBuilder(
+          builder: (context, setStateModal) {
+            // Filtrar técnicos según el término de búsqueda actual.
+            final List<Usuario> filteredTechs = techs
+                .where((u) => u.nombre
+                    .toLowerCase()
+                    .contains(search.toLowerCase()))
+                .toList();
+            return SingleChildScrollView(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: 16,
+                  right: 16,
+                  bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+                  top: 16,
                 ),
-                const SizedBox(height: 8),
-                Text('Razón social: ${client.razonSocial}'),
-                const SizedBox(height: 4),
-                Text('Persona de contacto: ${client.personaContacto}'),
-                const SizedBox(height: 4),
-                Text('Correo: ${client.correo}'),
-                const SizedBox(height: 4),
-                Text('Teléfono: ${client.telefono}'),
-                const SizedBox(height: 4),
-                Text('Dirección: ${client.direccion}'),
-                const SizedBox(height: 16),
-                // Mostrar el mini mapa de la ubicación del cliente.
-                ClienteMiniMapSection(clienteId: client.id),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cerrar'),
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      client.nombre,
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleMedium
+                          ?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    Text('Razón social: ${client.razonSocial}'),
+                    const SizedBox(height: 4),
+                    Text('Persona de contacto: ${client.personaContacto}'),
+                    const SizedBox(height: 4),
+                    Text('Correo: ${client.correo}'),
+                    const SizedBox(height: 4),
+                    Text('Teléfono: ${client.telefono}'),
+                    const SizedBox(height: 4),
+                    Text('Dirección: ${client.direccion}'),
+                    const SizedBox(height: 16),
+                    // Mostrar el mini mapa de la ubicación del cliente.
+                    ClienteMiniMapSection(clienteId: client.id),
+                    const SizedBox(height: 16),
+                    // Sección de técnicos asignados con búsqueda.
+                    Text(
+                      'Técnicos asignados',
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleMedium
+                          ?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      decoration: const InputDecoration(
+                        labelText: 'Buscar técnico',
+                        prefixIcon: Icon(Icons.search),
+                        border: OutlineInputBorder(),
+                      ),
+                      onChanged: (val) {
+                        setStateModal(() {
+                          search = val;
+                        });
+                      },
+                    ),
+                    const SizedBox(height: 8),
+                    if (filteredTechs.isEmpty)
+                      const Text(
+                        'No hay técnicos asignados',
+                        style: TextStyle(color: Colors.black54),
+                      )
+                    else
+                      ...filteredTechs.map((tech) {
+                        return Card(
+                          margin: const EdgeInsets.symmetric(vertical: 4),
+                          child: ListTile(
+                            leading: const Icon(Icons.person),
+                            title: Text(tech.nombre),
+                            subtitle: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (tech.email.isNotEmpty)
+                                  Text(
+                                    'Correo: ${tech.email}',
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                                if (tech.telefono.isNotEmpty)
+                                  Text(
+                                    'Teléfono: ${tech.telefono}',
+                                    style: const TextStyle(fontSize: 12),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('Cerrar'),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         );
       },
     );

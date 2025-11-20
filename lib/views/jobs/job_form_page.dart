@@ -1,3 +1,4 @@
+import 'package:anubis_gpt_logo/models/cliente.dart';
 import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
@@ -7,7 +8,10 @@ import 'package:anubis_gpt_logo/models/job.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:dropdown_search/dropdown_search.dart';
+import 'package:anubis_gpt_logo/models/usuario.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/empresa_viewmodel.dart';
+import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 // Se eliminan las importaciones de ViewModels y modelos de
 // asignaciones.  La selección de clientes y técnicos ya no se
 // realiza desde este formulario.  Las asignaciones se gestionan
@@ -59,6 +63,43 @@ class _JobFormPageState extends State<JobFormPage> {
   /// trabajo.
   final Set<String> _selectedClientIds = <String>{};
   final Set<String> _selectedTechnicianIds = <String>{};
+
+  /// Rango de fechas seleccionado para el trabajo (opcional).  Si
+  /// ninguno de estos valores se establece, las asignaciones
+  /// creadas desde este formulario utilizan la fecha actual como
+  /// inicio y fin.
+  DateTime? _selectedStartDate;
+  DateTime? _selectedEndDate;
+
+  /// Abre un diálogo de calendario para seleccionar un rango de fechas
+  /// utilizando el paquete `calendar_date_picker2`.  El usuario
+  /// puede seleccionar fechas de inicio y fin de forma compacta.  El
+  /// rango resultante se guarda en [_selectedStartDate] y
+  /// [_selectedEndDate].
+  Future<void> _selectDateRange() async {
+    // Preparar la lista de valores iniciales para el calendario.
+    final List<DateTime?> initialValues = [];
+    if (_selectedStartDate != null) {
+      initialValues.add(_selectedStartDate);
+    }
+    if (_selectedEndDate != null) {
+      initialValues.add(_selectedEndDate);
+    }
+    final results = await showCalendarDatePicker2Dialog(
+      context: context,
+      config: CalendarDatePicker2WithActionButtonsConfig(
+        calendarType: CalendarDatePicker2Type.range,
+      ),
+      dialogSize: const Size(325, 400),
+      value: initialValues,
+    );
+    if (results != null && results.length >= 2) {
+      setState(() {
+        _selectedStartDate = results[0];
+        _selectedEndDate = results[1];
+      });
+    }
+  }
 
   /// Permite al usuario seleccionar uno o más técnicos desde un diálogo.
   /// Se cargan los usuarios con perfil de técnico desde el view model
@@ -298,7 +339,8 @@ class _JobFormPageState extends State<JobFormPage> {
         // del catálogo, por lo que se compara tanto por trabajoId
         // como por el título del trabajo.
         final asignaciones = asignadosVM.trabajos.where((a) {
-          final matchesId = a.trabajoId == widget.job!.id || a.id == widget.job!.id;
+          final matchesId =
+              a.trabajoId == widget.job!.id || a.id == widget.job!.id;
           final matchesTitle = a.tituloTrabajo == widget.job!.titulo;
           return a.activo && (matchesId || matchesTitle);
         }).toList();
@@ -349,7 +391,8 @@ class _JobFormPageState extends State<JobFormPage> {
     if (!_initSelections && widget.job != null) {
       final asignadosVM = context.read<TrabajosAsignadosViewModel>();
       final asignaciones = asignadosVM.trabajos.where((a) {
-        final matchesId = a.trabajoId == widget.job!.id || a.id == widget.job!.id;
+        final matchesId =
+            a.trabajoId == widget.job!.id || a.id == widget.job!.id;
         final matchesTitle = a.tituloTrabajo == widget.job!.titulo;
         return a.activo && (matchesId || matchesTitle);
       }).toList();
@@ -403,17 +446,24 @@ class _JobFormPageState extends State<JobFormPage> {
           nextDate = DateTime(baseDate.year, baseDate.month + 1, baseDate.day);
       }
     }
-    // Normalizar la fecha actual a mediodía para satisfacer los
-    // campos obligatorios de fecha en el modelo.  Aunque las
-    // fechas no se persisten en Firestore para el catálogo de
-    // trabajos, el objeto debe crearse con valores válidos.
+    // Normalizar las fechas seleccionadas (si existen) a las 12:00
+    // para cumplir con los campos obligatorios del modelo.  Si no hay
+    // rango seleccionado se utiliza la fecha actual.  Estas fechas
+    // se guardan sólo en memoria ya que el catálogo de trabajos no
+    // persiste fechas de ejecución.
+    final DateTime now = DateTime.now();
     final normalizedStart = DateTime(
-      DateTime.now().year,
-      DateTime.now().month,
-      DateTime.now().day,
+      _selectedStartDate?.year ?? now.year,
+      _selectedStartDate?.month ?? now.month,
+      _selectedStartDate?.day ?? now.day,
       12,
     );
-    final normalizedEnd = normalizedStart;
+    final normalizedEnd = DateTime(
+      _selectedEndDate?.year ?? now.year,
+      _selectedEndDate?.month ?? now.month,
+      _selectedEndDate?.day ?? now.day,
+      12,
+    );
     // Generar el identificador del trabajo.  Si se está editando un
     // trabajo existente se conserva su id.  De lo contrario se usa
     // una convención similar a la del repositorio Firestore: se
@@ -534,8 +584,9 @@ class _JobFormPageState extends State<JobFormPage> {
     }
     // 3. Crear nuevas asignaciones para clientes seleccionados que no tenían una asignación activa.
     for (final clientId in _selectedClientIds) {
-      final existeActiva = oldAssignments.any((a) =>
-          a.clienteId == clientId && a.activo);
+      final existeActiva = oldAssignments.any(
+        (a) => a.clienteId == clientId && a.activo,
+      );
       if (!existeActiva) {
         final nuevaAsignacion = TrabajoAsignado(
           id: '',
@@ -545,8 +596,25 @@ class _JobFormPageState extends State<JobFormPage> {
           precioFinal: nuevoTrabajo.costo,
           clienteId: clientId,
           estado: 'Pendiente',
-          fechaInicio: DateTime.now(),
-          fechaFin: DateTime.now(),
+          // Si el usuario seleccionó un rango de fechas, usar esos valores;
+          // de lo contrario utilizar la fecha actual.  Se normaliza a las 12:00
+          // para coincidir con la convención utilizada en otras partes del código.
+          fechaInicio: _selectedStartDate != null
+              ? DateTime(
+                  _selectedStartDate!.year,
+                  _selectedStartDate!.month,
+                  _selectedStartDate!.day,
+                  12,
+                )
+              : DateTime.now(),
+          fechaFin: _selectedEndDate != null
+              ? DateTime(
+                  _selectedEndDate!.year,
+                  _selectedEndDate!.month,
+                  _selectedEndDate!.day,
+                  12,
+                )
+              : DateTime.now(),
           proximaFecha: proxima,
           esCiclico: nuevoTrabajo.esCiclico,
           frecuenciaCiclico: nuevoTrabajo.frecuenciaCiclico,
@@ -591,132 +659,161 @@ class _JobFormPageState extends State<JobFormPage> {
                 Container(
                   padding: const EdgeInsets.all(0),
                   child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          'Información del trabajo',
-                          style: Theme.of(context).textTheme.titleMedium,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Información del trabajo',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      TextFormField(
+                        controller: _titleController,
+                        decoration: const InputDecoration(
+                          labelText: 'Título',
+                          border: OutlineInputBorder(),
                         ),
-                        const SizedBox(height: 8),
+                        validator: (value) =>
+                            value == null || value.trim().isEmpty
+                            ? 'Requerido'
+                            : null,
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        initialValue: _description,
+                        decoration: const InputDecoration(
+                          labelText: 'Descripción',
+                          border: OutlineInputBorder(),
+                        ),
+                        maxLines: 3,
+                        onChanged: (val) {
+                          _description = val;
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                      if (widget.role != 'PERF_TEC') ...[
                         TextFormField(
-                          controller: _titleController,
+                          controller: _costController,
                           decoration: const InputDecoration(
-                            labelText: 'Título',
+                            labelText: 'Costo (ingreso) del trabajo',
                             border: OutlineInputBorder(),
                           ),
-                          validator: (value) =>
-                              value == null || value.trim().isEmpty
-                              ? 'Requerido'
-                              : null,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
                         ),
                         const SizedBox(height: 12),
-                        TextFormField(
-                          initialValue: _description,
-                          decoration: const InputDecoration(
-                            labelText: 'Descripción',
-                            border: OutlineInputBorder(),
-                          ),
-                          maxLines: 3,
-                          onChanged: (val) {
-                            _description = val;
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                        if (widget.role != 'PERF_TEC') ...[
-                          TextFormField(
-                            controller: _costController,
-                            decoration: const InputDecoration(
-                              labelText: 'Costo (ingreso) del trabajo',
-                              border: OutlineInputBorder(),
-                            ),
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                        ],
                       ],
-                    ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: 16),
                 // Sección de configuración cíclica
                 Container(
                   padding: const EdgeInsets.all(0),
                   child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          'Repetición',
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 8),
-                        SwitchListTile(
-                          title: const Text('Trabajo cíclico'),
-                          value: _isCyclic,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Repetición',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      SwitchListTile(
+                        title: const Text('Trabajo cíclico'),
+                        value: _isCyclic,
+                        onChanged: (val) {
+                          setState(() {
+                            _isCyclic = val;
+                          });
+                        },
+                      ),
+                      if (_isCyclic) ...[
+                        DropdownButtonFormField<String>(
+                          value: _frequency,
+                          decoration: const InputDecoration(
+                            labelText: 'Frecuencia',
+                            border: OutlineInputBorder(),
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'mensual',
+                              child: Text('Mensual'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'trimestral',
+                              child: Text('Trimestral'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'anual',
+                              child: Text('Anual'),
+                            ),
+                          ],
                           onChanged: (val) {
-                            setState(() {
-                              _isCyclic = val;
-                            });
+                            if (val != null) {
+                              setState(() {
+                                _frequency = val;
+                              });
+                            }
                           },
                         ),
-                        if (_isCyclic) ...[
-                          DropdownButtonFormField<String>(
-                            value: _frequency,
-                            decoration: const InputDecoration(
-                              labelText: 'Frecuencia',
-                              border: OutlineInputBorder(),
-                            ),
-                            items: const [
-                              DropdownMenuItem(
-                                value: 'mensual',
-                                child: Text('Mensual'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'trimestral',
-                                child: Text('Trimestral'),
-                              ),
-                              DropdownMenuItem(
-                                value: 'anual',
-                                child: Text('Anual'),
-                              ),
-                            ],
-                            onChanged: (val) {
-                              if (val != null) {
-                                setState(() {
-                                  _frequency = val;
-                                });
-                              }
-                            },
-                          ),
-                          const SizedBox(height: 12),
-                        ],
+                        const SizedBox(height: 12),
                       ],
-                    ),
+                    ],
+                  ),
                 ),
-                // Sección de asignación con estilo minimalista: se
-                // muestran sólo los nombres de clientes y técnicos
-                // seleccionados.  Al tocar se abre un diálogo para
-                // escoger más elementos.  Si no hay selección se
-                // muestra "Ninguno".
+                const SizedBox(height: 16),
+                // Selector de rango de fechas opcional.  Se presenta
+                // como una lista que al tocar abre un calendario
+                // compacto en modo rango.  Muestra las fechas
+                // seleccionadas o un texto predeterminado si
+                // ninguna ha sido escogida.
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('Rango de fechas'),
+                  subtitle: Text(
+                    (_selectedStartDate != null && _selectedEndDate != null)
+                        ? '${_selectedStartDate!.day}/${_selectedStartDate!.month}/${_selectedStartDate!.year} - '
+                              '${_selectedEndDate!.day}/${_selectedEndDate!.month}/${_selectedEndDate!.year}'
+                        : 'Opcional',
+                  ),
+                  trailing: const Icon(Icons.calendar_today),
+                  onTap: _selectDateRange,
+                ),
+                const SizedBox(height: 12),
+                // Selección de clientes y técnicos mediante DropdownSearch
                 Consumer<ClientesViewModel>(
                   builder: (context, cliVM, _) {
-                    // Obtener nombres de clientes seleccionados según IDs
-                    final selectedNames = cliVM.clientes
+                    final allClients = cliVM.clientes;
+                    // Obtener la lista de objetos Cliente seleccionados
+                    final selectedList = allClients
                         .where((c) => _selectedClientIds.contains(c.id))
-                        .map((c) => c.nombre)
                         .toList();
                     return Column(
                       children: [
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Clientes asignados'),
-                          subtitle: Text(
-                            selectedNames.isEmpty
-                                ? 'Ninguno'
-                                : selectedNames.join(', '),
+                        DropdownSearch<Cliente>.multiSelection(
+                          items: (String? filter, LoadProps? loadProps) =>
+                              allClients,
+                          itemAsString: (Cliente c) => c.nombre,
+                          selectedItems: selectedList,
+                          popupProps: const PopupPropsMultiSelection.menu(
+                            showSearchBox: true,
                           ),
-                          trailing: const Icon(Icons.people),
-                          onTap: _selectClients,
+                          onChanged: (List<Cliente> selected) {
+                            setState(() {
+                              _selectedClientIds
+                                ..clear()
+                                ..addAll(selected.map((c) => c.id));
+                            });
+                          },
+                          // Comparar objetos Cliente por id para evitar errores de igualdad
+                          compareFn: (Cliente? a, Cliente? b) =>
+                              (a == null || b == null) ? false : a.id == b.id,
+                          decoratorProps: const DropDownDecoratorProps(
+                            decoration: InputDecoration(
+                              labelText: 'Clientes asignados',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 12),
                       ],
@@ -725,23 +822,37 @@ class _JobFormPageState extends State<JobFormPage> {
                 ),
                 Consumer<UsuariosViewModel>(
                   builder: (context, usuariosVM, _) {
-                    final selectedTechNames = usuariosVM.usuarios
+                    final tecnicos = usuariosVM.usuarios
                         .where((u) => u.perfilId == 'PERF_TEC')
+                        .toList();
+                    final selectedList = tecnicos
                         .where((u) => _selectedTechnicianIds.contains(u.id))
-                        .map((u) => u.nombre)
                         .toList();
                     return Column(
                       children: [
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Técnicos asignados'),
-                          subtitle: Text(
-                            selectedTechNames.isEmpty
-                                ? 'Ninguno'
-                                : selectedTechNames.join(', '),
+                        DropdownSearch<Usuario>.multiSelection(
+                          items: (String? filter, LoadProps? loadProps) =>
+                              tecnicos,
+                          itemAsString: (Usuario u) => u.nombre,
+                          selectedItems: selectedList,
+                          popupProps: const PopupPropsMultiSelection.menu(
+                            showSearchBox: true,
                           ),
-                          trailing: const Icon(Icons.engineering),
-                          onTap: _selectEmployees,
+                          onChanged: (List<Usuario> selected) {
+                            setState(() {
+                              _selectedTechnicianIds
+                                ..clear()
+                                ..addAll(selected.map((u) => u.id));
+                            });
+                          },
+                          compareFn: (Usuario? a, Usuario? b) =>
+                              (a == null || b == null) ? false : a.id == b.id,
+                          decoratorProps: const DropDownDecoratorProps(
+                            decoration: InputDecoration(
+                              labelText: 'Técnicos asignados',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 24),
                       ],
