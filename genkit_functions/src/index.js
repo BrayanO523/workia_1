@@ -1,3 +1,4 @@
+
 import admin from 'firebase-admin';
 import { genkit } from 'genkit';
 import { googleAI } from '@genkit-ai/google-genai';
@@ -137,10 +138,10 @@ ${input.basePrompt ?? '(sin prompt base)'}
         prompt: finalPrompt,
         config: { temperature: 0.7, maxOutputTokens: 5120 },
       });
-      
+
       console.log('Respuesta completa de Genkit:', JSON.stringify(response, null, 2));
 
-      const text = response.text; 
+      const text = response.text;
       const bodyText = (text ?? '').trim();
       if (!bodyText) throw new HttpsError('internal', 'El modelo no devolvió contenido.');
 
@@ -251,7 +252,7 @@ export const generateReminderFlow = ai.defineFlow(
     if (send) {
       // Creamos el handler de email DENTRO del flow
       const { sendEmail } = createEmailHandler(_smtpConfig);
-      
+
       const to = overrideEmail || empresa.email || '';
       if (!to) console.warn('Sin email de empresa; overrideEmail no provisto.');
       else await sendEmail(to, subject, bodyText, bodyHtml);
@@ -273,7 +274,7 @@ const ApproveOut = z.object({ ok: z.boolean() });
 export const approveMessageFlow = ai.defineFlow(
   { name: 'approveMessage', inputSchema: ApproveIn, outputSchema: ApproveOut },
   async ({ messageId, overrideEmail, _smtpConfig }) => {
-    
+
     // Creamos el handler de email DENTRO del flow
     const { sendEmail } = createEmailHandler(_smtpConfig);
 
@@ -393,7 +394,7 @@ export const generateCyclicReminders = onCall(
   async (request) => {
     // Inyectamos la config SMTP resuelta
     const smtpConfig = getSmtpConfigFromSecrets();
-    
+
     try {
       const input = GenerateCyclicIn.parse(request.data ?? {});
       const { start, end } = startEndRange(input.daysAhead);
@@ -438,3 +439,5 @@ export const generateCyclicReminders = onCall(
     }
   }
 );
+
+export * from './n8n_trigger.js';
