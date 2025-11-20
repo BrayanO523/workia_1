@@ -16,6 +16,7 @@
         "firebase_core",
         "fl_chart",
         "flutter",
+        "geocoding",
         "geolocator",
         "go_router",
         "google_maps_flutter",
@@ -71,6 +72,16 @@
       "dependencies": [
         "flutter",
         "intl"
+      ]
+    },
+    {
+      "name": "geocoding",
+      "version": "2.2.2",
+      "dependencies": [
+        "flutter",
+        "geocoding_android",
+        "geocoding_ios",
+        "geocoding_platform_interface"
       ]
     },
     {
@@ -348,6 +359,31 @@
         "flutter_plugin_android_lifecycle",
         "google_maps_flutter_platform_interface",
         "stream_transform"
+      ]
+    },
+    {
+      "name": "geocoding_ios",
+      "version": "2.3.0",
+      "dependencies": [
+        "flutter",
+        "geocoding_platform_interface"
+      ]
+    },
+    {
+      "name": "geocoding_android",
+      "version": "3.3.1",
+      "dependencies": [
+        "flutter",
+        "geocoding_platform_interface"
+      ]
+    },
+    {
+      "name": "geocoding_platform_interface",
+      "version": "3.2.0",
+      "dependencies": [
+        "flutter",
+        "meta",
+        "plugin_platform_interface"
       ]
     },
     {

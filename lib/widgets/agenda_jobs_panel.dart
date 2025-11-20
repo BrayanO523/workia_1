@@ -69,31 +69,46 @@ Future<void> showJobsForDatePanel({
       // Comprobar si el trabajo ocurre dentro del rango seleccionado.
       final jobStart = DateUtils.dateOnly(t.fechaInicio);
       final jobEnd = DateUtils.dateOnly(t.fechaFin);
-      final insideRange = !rangeEnd.isBefore(jobStart) && !rangeStart.isAfter(jobEnd);
+      final insideRange =
+          !rangeEnd.isBefore(jobStart) && !rangeStart.isAfter(jobEnd);
       // Búsqueda textual: título, cliente principal, clientes asignados y descripción.
-      final matchesQuery = query.isEmpty ||
+      final matchesQuery =
+          query.isEmpty ||
           t.titulo.toLowerCase().contains(query) ||
           t.cliente.toLowerCase().contains(query) ||
           t.descripcion.toLowerCase().contains(query) ||
           t.clientesAsignados.any((c) => c.toLowerCase().contains(query));
       // Filtro de estado (cadena única).  Si es "Todos" se ignora.
-      final matchesEstado = estadoFilter == 'Todos' ||
+      final matchesEstado =
+          estadoFilter == 'Todos' ||
           t.estado.toLowerCase() == estadoFilter.toLowerCase();
       // Filtro de clientes (lista múltiple).  Si la lista está vacía se ignora.
-      final matchesCliente = clienteFilterList.isEmpty ||
-          clienteFilterList.any((c) => t.cliente == c || t.clientesAsignados.contains(c));
+      final matchesCliente =
+          clienteFilterList.isEmpty ||
+          clienteFilterList.any(
+            (c) => t.cliente == c || t.clientesAsignados.contains(c),
+          );
       // Filtro de técnicos (lista múltiple).  Si la lista está vacía se ignora.
-      final matchesTecnico = tecnicoFilterList.isEmpty ||
+      final matchesTecnico =
+          tecnicoFilterList.isEmpty ||
           tecnicoFilterList.any((tec) => t.empleadosAsignados.contains(tec));
-      return insideRange && matchesQuery && matchesEstado && matchesCliente && matchesTecnico;
-    }).toList()
-      ..sort((a, b) => a.titulo.toLowerCase().compareTo(b.titulo.toLowerCase()));
+      return insideRange &&
+          matchesQuery &&
+          matchesEstado &&
+          matchesCliente &&
+          matchesTecnico;
+    }).toList()..sort(
+      (a, b) => a.titulo.toLowerCase().compareTo(b.titulo.toLowerCase()),
+    );
   }
 
   /// Carga trabajos para un rango de fechas desde [start] hasta [end] (inclusive),
   /// acumulando resultados únicos por identificador.
   Future<void> cargarTrabajosParaRango(
-      DateTime start, DateTime end, void Function(void Function()) setState) async {
+    DateTime start,
+    DateTime end,
+    void Function(void Function()) setState,
+  ) async {
     // Normalizar a inicios de día.
     final DateTime s = DateUtils.dateOnly(start);
     final DateTime e = DateUtils.dateOnly(end);
@@ -123,30 +138,31 @@ Future<void> showJobsForDatePanel({
   await showModalBottomSheet(
     context: context,
     isScrollControlled: true,
+    enableDrag: false,
+    isDismissible: false,
     barrierColor: Colors.black.withOpacity(0.25),
     backgroundColor: Theme.of(context).cardColor,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (ctx) {
-      return StatefulBuilder(builder: (ctx, setState) {
-        // Recalcular las listas de clientes y técnicos cada vez que los trabajos cambian.
-        final clientesUnicos = _obtenerClientes(trabajos);
-        final tecnicosUnicos = _obtenerTecnicos(trabajos);
-        // Calcular si la fecha seleccionada es hoy para mostrar un título amigable.
-        final hoy = rangeStart == rangeEnd && DateUtils.isSameDay(rangeStart, DateTime.now());
-        final titulo = hoy
-            ? 'Trabajos de Hoy'
-            : 'Trabajos de ${_formatFecha(rangeStart)}${rangeStart == rangeEnd ? '' : ' - ${_formatFecha(rangeEnd)}'}';
-        final trabajosFiltrados = applyFilters();
-        return SafeArea(
-          child: DraggableScrollableSheet(
-            initialChildSize: 0.7,
-            minChildSize: 0.5,
-            maxChildSize: 0.95,
-            expand: false,
-            builder: (context, scrollController) {
-              return Padding(
+      return StatefulBuilder(
+        builder: (ctx, setState) {
+          // Recalcular las listas de clientes y técnicos cada vez que los trabajos cambian.
+          final clientesUnicos = _obtenerClientes(trabajos);
+          final tecnicosUnicos = _obtenerTecnicos(trabajos);
+          // Calcular si la fecha seleccionada es hoy para mostrar un título amigable.
+          final hoy =
+              rangeStart == rangeEnd &&
+              DateUtils.isSameDay(rangeStart, DateTime.now());
+          final titulo = hoy
+              ? 'Trabajos de Hoy'
+              : 'Trabajos de ${_formatFecha(rangeStart)}${rangeStart == rangeEnd ? '' : ' - ${_formatFecha(rangeEnd)}'}';
+          final trabajosFiltrados = applyFilters();
+          return SafeArea(
+            child: SizedBox(
+              height: MediaQuery.of(context).size.height * 0.7,
+              child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,9 +173,8 @@ Future<void> showJobsForDatePanel({
                         Expanded(
                           child: Text(
                             titulo,
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w600),
                           ),
                         ),
                         IconButton(
@@ -195,13 +210,13 @@ Future<void> showJobsForDatePanel({
                       margin: EdgeInsets.zero,
                       child: ExpansionTile(
                         tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-                        childrenPadding:
-                            const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        childrenPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
                         title: Text(
                           'Filtros',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleSmall
+                          style: Theme.of(context).textTheme.titleSmall
                               ?.copyWith(fontWeight: FontWeight.w600),
                         ),
                         children: [
@@ -209,15 +224,17 @@ Future<void> showJobsForDatePanel({
                           // dropdown_search 6.x, la lista de ítems debe proporcionarse mediante una
                           // función.  El parámetro decoratorProps se usa para definir la decoración.
                           DropdownSearch<String>(
-                            items: (String filter, LoadProps? loadProps) => const [
-                              'Todos',
-                              'Pendiente',
-                              'En Progreso',
-                              'Completo',
-                              'Cancelado'
-                            ],
-                            selectedItem:
-                                estadoFilter == 'Todos' ? null : estadoFilter,
+                            items: (String filter, LoadProps? loadProps) =>
+                                const [
+                                  'Todos',
+                                  'Pendiente',
+                                  'En Progreso',
+                                  'Completo',
+                                  'Cancelado',
+                                ],
+                            selectedItem: estadoFilter == 'Todos'
+                                ? null
+                                : estadoFilter,
                             decoratorProps: const DropDownDecoratorProps(
                               decoration: InputDecoration(
                                 labelText: 'Estado',
@@ -239,7 +256,8 @@ Future<void> showJobsForDatePanel({
                           // ítems debe proporcionarse mediante una función.  Usamos decoratorProps
                           // para el InputDecoration.
                           DropdownSearch<String>.multiSelection(
-                            items: (String filter, LoadProps? loadProps) => clientesUnicos,
+                            items: (String filter, LoadProps? loadProps) =>
+                                clientesUnicos,
                             selectedItems: clienteFilterList,
                             decoratorProps: const DropDownDecoratorProps(
                               decoration: InputDecoration(
@@ -260,7 +278,8 @@ Future<void> showJobsForDatePanel({
                           const SizedBox(height: 12),
                           // Técnico: multi selección.  Lista a través de una función.
                           DropdownSearch<String>.multiSelection(
-                            items: (String filter, LoadProps? loadProps) => tecnicosUnicos,
+                            items: (String filter, LoadProps? loadProps) =>
+                                tecnicosUnicos,
                             selectedItems: tecnicoFilterList,
                             decoratorProps: const DropDownDecoratorProps(
                               decoration: InputDecoration(
@@ -287,9 +306,7 @@ Future<void> showJobsForDatePanel({
                             children: [
                               Text(
                                 'Fecha de inicio',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
+                                style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(fontWeight: FontWeight.w500),
                               ),
                               const SizedBox(height: 4),
@@ -309,16 +326,18 @@ Future<void> showJobsForDatePanel({
                                       }
                                     });
                                     // Recargar trabajos para el nuevo rango.
-                                    cargarTrabajosParaRango(rangeStart, rangeEnd, setState);
+                                    cargarTrabajosParaRango(
+                                      rangeStart,
+                                      rangeEnd,
+                                      setState,
+                                    );
                                   },
                                 ),
                               ),
                               const SizedBox(height: 12),
                               Text(
                                 'Fecha de fin',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
+                                style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(fontWeight: FontWeight.w500),
                               ),
                               const SizedBox(height: 4),
@@ -338,7 +357,11 @@ Future<void> showJobsForDatePanel({
                                       }
                                     });
                                     // Recargar trabajos para el nuevo rango.
-                                    cargarTrabajosParaRango(rangeStart, rangeEnd, setState);
+                                    cargarTrabajosParaRango(
+                                      rangeStart,
+                                      rangeEnd,
+                                      setState,
+                                    );
                                   },
                                 ),
                               ),
@@ -368,7 +391,11 @@ Future<void> showJobsForDatePanel({
                           rangeStart = initialDay;
                           rangeEnd = initialDay;
                           // Recargar trabajos sólo para la fecha inicial.
-                          await cargarTrabajosParaRango(rangeStart, rangeEnd, setState);
+                          await cargarTrabajosParaRango(
+                            rangeStart,
+                            rangeEnd,
+                            setState,
+                          );
                         },
                         child: const Text('Limpiar filtros'),
                       ),
@@ -379,21 +406,22 @@ Future<void> showJobsForDatePanel({
                       child: cargando
                           ? const Center(child: CircularProgressIndicator())
                           : trabajosFiltrados.isEmpty
-                              ? const Center(child: Text('Sin trabajos para este rango'))
-                              : ListView.builder(
-                                  controller: scrollController,
-                                  itemCount: trabajosFiltrados.length,
-                                  itemBuilder: (ctx, i) =>
-                                      _TrabajoRowDetailed(trabajosFiltrados[i]),
-                                ),
+                          ? const Center(
+                              child: Text('Sin trabajos para este rango'),
+                            )
+                          : ListView.builder(
+                              itemCount: trabajosFiltrados.length,
+                              itemBuilder: (ctx, i) =>
+                                  _TrabajoRowDetailed(trabajosFiltrados[i]),
+                            ),
                     ),
                   ],
                 ),
-              );
-            },
-          ),
-        );
-      });
+              ),
+            ),
+          );
+        },
+      );
     },
   );
 }
@@ -419,9 +447,9 @@ class _FiltroDropdown extends StatelessWidget {
       children: [
         Text(
           label,
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w500,
-              ),
+          style: Theme.of(
+            context,
+          ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
         ),
         const SizedBox(height: 4),
         DropdownButtonHideUnderline(
@@ -489,8 +517,8 @@ class _TrabajoRowDetailed extends StatelessWidget {
                       child: Text(
                         t.titulo,
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
+                          fontWeight: FontWeight.w600,
+                        ),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -558,11 +586,7 @@ class _EstadoChip extends StatelessWidget {
       ),
       child: Text(
         estado,
-        style: TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          color: c,
-        ),
+        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: c),
       ),
     );
   }

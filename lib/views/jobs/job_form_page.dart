@@ -707,157 +707,164 @@ class _JobFormPageState extends State<JobFormPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                // Sección de configuración cíclica
-                Container(
-                  padding: const EdgeInsets.all(0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        'Repetición',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      SwitchListTile(
-                        title: const Text('Trabajo cíclico'),
-                        value: _isCyclic,
-                        onChanged: (val) {
-                          setState(() {
-                            _isCyclic = val;
-                          });
-                        },
-                      ),
-                      if (_isCyclic) ...[
-                        DropdownButtonFormField<String>(
-                          value: _frequency,
-                          decoration: const InputDecoration(
-                            labelText: 'Frecuencia',
-                            border: OutlineInputBorder(),
+                // Opciones adicionales de ciclo, rango de fechas y asignaciones.
+                ExpansionTile(
+                  title: const Text('Opciones adicionales'),
+                  childrenPadding: EdgeInsets.zero,
+                  initiallyExpanded: false,
+                  children: [
+                    // Sección de configuración cíclica
+                    Container(
+                      padding: const EdgeInsets.all(0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Text(
+                            'Repetición',
+                            style: Theme.of(context).textTheme.titleMedium,
                           ),
-                          items: const [
-                            DropdownMenuItem(
-                              value: 'mensual',
-                              child: Text('Mensual'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'trimestral',
-                              child: Text('Trimestral'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'anual',
-                              child: Text('Anual'),
-                            ),
-                          ],
-                          onChanged: (val) {
-                            if (val != null) {
+                          const SizedBox(height: 8),
+                          SwitchListTile(
+                            title: const Text('Trabajo cíclico'),
+                            value: _isCyclic,
+                            onChanged: (val) {
                               setState(() {
-                                _frequency = val;
+                                _isCyclic = val;
                               });
-                            }
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                // Selector de rango de fechas opcional.  Se presenta
-                // como una lista que al tocar abre un calendario
-                // compacto en modo rango.  Muestra las fechas
-                // seleccionadas o un texto predeterminado si
-                // ninguna ha sido escogida.
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('Rango de fechas'),
-                  subtitle: Text(
-                    (_selectedStartDate != null && _selectedEndDate != null)
-                        ? '${_selectedStartDate!.day}/${_selectedStartDate!.month}/${_selectedStartDate!.year} - '
-                              '${_selectedEndDate!.day}/${_selectedEndDate!.month}/${_selectedEndDate!.year}'
-                        : 'Opcional',
-                  ),
-                  trailing: const Icon(Icons.calendar_today),
-                  onTap: _selectDateRange,
-                ),
-                const SizedBox(height: 12),
-                // Selección de clientes y técnicos mediante DropdownSearch
-                Consumer<ClientesViewModel>(
-                  builder: (context, cliVM, _) {
-                    final allClients = cliVM.clientes;
-                    // Obtener la lista de objetos Cliente seleccionados
-                    final selectedList = allClients
-                        .where((c) => _selectedClientIds.contains(c.id))
-                        .toList();
-                    return Column(
-                      children: [
-                        DropdownSearch<Cliente>.multiSelection(
-                          items: (String? filter, LoadProps? loadProps) =>
-                              allClients,
-                          itemAsString: (Cliente c) => c.nombre,
-                          selectedItems: selectedList,
-                          popupProps: const PopupPropsMultiSelection.menu(
-                            showSearchBox: true,
+                            },
                           ),
-                          onChanged: (List<Cliente> selected) {
-                            setState(() {
-                              _selectedClientIds
-                                ..clear()
-                                ..addAll(selected.map((c) => c.id));
-                            });
-                          },
-                          // Comparar objetos Cliente por id para evitar errores de igualdad
-                          compareFn: (Cliente? a, Cliente? b) =>
-                              (a == null || b == null) ? false : a.id == b.id,
-                          decoratorProps: const DropDownDecoratorProps(
-                            decoration: InputDecoration(
-                              labelText: 'Clientes asignados',
-                              border: OutlineInputBorder(),
+                          if (_isCyclic) ...[
+                            DropdownButtonFormField<String>(
+                              value: _frequency,
+                              decoration: const InputDecoration(
+                                labelText: 'Frecuencia',
+                                border: OutlineInputBorder(),
+                              ),
+                              items: const [
+                                DropdownMenuItem(
+                                  value: 'mensual',
+                                  child: Text('Mensual'),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'trimestral',
+                                  child: Text('Trimestral'),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'anual',
+                                  child: Text('Anual'),
+                                ),
+                              ],
+                              onChanged: (val) {
+                                if (val != null) {
+                                  setState(() {
+                                    _frequency = val;
+                                  });
+                                }
+                              },
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                    );
-                  },
-                ),
-                Consumer<UsuariosViewModel>(
-                  builder: (context, usuariosVM, _) {
-                    final tecnicos = usuariosVM.usuarios
-                        .where((u) => u.perfilId == 'PERF_TEC')
-                        .toList();
-                    final selectedList = tecnicos
-                        .where((u) => _selectedTechnicianIds.contains(u.id))
-                        .toList();
-                    return Column(
-                      children: [
-                        DropdownSearch<Usuario>.multiSelection(
-                          items: (String? filter, LoadProps? loadProps) =>
-                              tecnicos,
-                          itemAsString: (Usuario u) => u.nombre,
-                          selectedItems: selectedList,
-                          popupProps: const PopupPropsMultiSelection.menu(
-                            showSearchBox: true,
-                          ),
-                          onChanged: (List<Usuario> selected) {
-                            setState(() {
-                              _selectedTechnicianIds
-                                ..clear()
-                                ..addAll(selected.map((u) => u.id));
-                            });
-                          },
-                          compareFn: (Usuario? a, Usuario? b) =>
-                              (a == null || b == null) ? false : a.id == b.id,
-                          decoratorProps: const DropDownDecoratorProps(
-                            decoration: InputDecoration(
-                              labelText: 'Técnicos asignados',
-                              border: OutlineInputBorder(),
+                            const SizedBox(height: 12),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    // Selector de rango de fechas opcional
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Rango de fechas'),
+                      subtitle: Text(
+                        (_selectedStartDate != null && _selectedEndDate != null)
+                            ? '${_selectedStartDate!.day}/${_selectedStartDate!.month}/${_selectedStartDate!.year} - '
+                                  '${_selectedEndDate!.day}/${_selectedEndDate!.month}/${_selectedEndDate!.year}'
+                            : 'Opcional',
+                      ),
+                      trailing: const Icon(Icons.calendar_today),
+                      onTap: _selectDateRange,
+                    ),
+                    const SizedBox(height: 12),
+                    // Selección de clientes
+                    Consumer<ClientesViewModel>(
+                      builder: (context, cliVM, _) {
+                        final allClients = cliVM.clientes;
+                        final selectedList = allClients
+                            .where((c) => _selectedClientIds.contains(c.id))
+                            .toList();
+                        return Column(
+                          children: [
+                            DropdownSearch<Cliente>.multiSelection(
+                              items: (String? filter, LoadProps? loadProps) =>
+                                  allClients,
+                              itemAsString: (Cliente c) => c.nombre,
+                              selectedItems: selectedList,
+                              popupProps: const PopupPropsMultiSelection.menu(
+                                showSearchBox: true,
+                              ),
+                              onChanged: (List<Cliente> selected) {
+                                setState(() {
+                                  _selectedClientIds
+                                    ..clear()
+                                    ..addAll(selected.map((c) => c.id));
+                                });
+                              },
+                              compareFn: (Cliente? a, Cliente? b) =>
+                                  (a == null || b == null)
+                                  ? false
+                                  : a.id == b.id,
+                              decoratorProps: const DropDownDecoratorProps(
+                                decoration: InputDecoration(
+                                  labelText: 'Clientes asignados',
+                                  border: OutlineInputBorder(),
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                      ],
-                    );
-                  },
+                            const SizedBox(height: 12),
+                          ],
+                        );
+                      },
+                    ),
+                    // Selección de técnicos
+                    Consumer<UsuariosViewModel>(
+                      builder: (context, usuariosVM, _) {
+                        final tecnicos = usuariosVM.usuarios
+                            .where((u) => u.perfilId == 'PERF_TEC')
+                            .toList();
+                        final selectedList = tecnicos
+                            .where((u) => _selectedTechnicianIds.contains(u.id))
+                            .toList();
+                        return Column(
+                          children: [
+                            DropdownSearch<Usuario>.multiSelection(
+                              items: (String? filter, LoadProps? loadProps) =>
+                                  tecnicos,
+                              itemAsString: (Usuario u) => u.nombre,
+                              selectedItems: selectedList,
+                              popupProps: const PopupPropsMultiSelection.menu(
+                                showSearchBox: true,
+                              ),
+                              onChanged: (List<Usuario> selected) {
+                                setState(() {
+                                  _selectedTechnicianIds
+                                    ..clear()
+                                    ..addAll(selected.map((u) => u.id));
+                                });
+                              },
+                              compareFn: (Usuario? a, Usuario? b) =>
+                                  (a == null || b == null)
+                                  ? false
+                                  : a.id == b.id,
+                              decoratorProps: const DropDownDecoratorProps(
+                                decoration: InputDecoration(
+                                  labelText: 'Técnicos asignados',
+                                  border: OutlineInputBorder(),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
                 ),
                 // Botón Guardar
                 SizedBox(

@@ -112,7 +112,8 @@ class _ProblemsPageState extends State<ProblemsPage> {
         asignacion = null;
       }
       if (asignacion != null) {
-        refText = 'Trabajo asignado: '
+        refText =
+            'Trabajo asignado: '
             '${asignacion.tituloTrabajo.isNotEmpty ? asignacion.tituloTrabajo : asignacion.trabajoId}';
       } else {
         // Fallback: buscar en el catálogo de trabajos (por id de trabajo)
@@ -332,6 +333,8 @@ class _ProblemsPageState extends State<ProblemsPage> {
                 showModalBottomSheet(
                   context: context,
                   isScrollControlled: true,
+                  enableDrag: false,
+                  isDismissible: false,
                   builder: (_) => DialogoReporteProblema(
                     userName: widget.userName,
                     role: widget.role,
@@ -390,7 +393,8 @@ class _ProblemCard extends StatelessWidget {
         asig = null;
       }
       if (asig != null) {
-        refText = 'Trabajo asignado: '
+        refText =
+            'Trabajo asignado: '
             '${asig.tituloTrabajo.isNotEmpty ? asig.tituloTrabajo : asig.trabajoId}';
       } else {
         // Fallback: buscar en catálogo de trabajos por id

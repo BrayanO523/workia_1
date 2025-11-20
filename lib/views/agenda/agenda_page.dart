@@ -43,8 +43,10 @@ class AgendaPage extends StatefulWidget {
   });
   final String userName;
   final String role;
+
   /// Identificador del usuario que ha iniciado sesión.
   final String userId;
+
   /// Identificador de la empresa asociada al usuario.
   final String empresaId;
 
@@ -706,15 +708,14 @@ class _AgendaPageState extends State<AgendaPage> {
           final clientOk =
               selectedClients.isEmpty ||
               selectedClients.contains(job.cliente) ||
-              job.clientesAsignados.any(
-                (c) => selectedClients.contains(c),
-              );
-          final techOk = selectedTechnicians.isEmpty ||
+              job.clientesAsignados.any((c) => selectedClients.contains(c));
+          final techOk =
+              selectedTechnicians.isEmpty ||
               job.empleadosAsignados.any(
                 (e) => selectedTechnicians.contains(e),
               );
-          final statusOk = selectedStatuses.isEmpty ||
-              selectedStatuses.contains(job.estado);
+          final statusOk =
+              selectedStatuses.isEmpty || selectedStatuses.contains(job.estado);
           return clientOk && techOk && statusOk;
         }).toList();
         return Column(
@@ -722,9 +723,9 @@ class _AgendaPageState extends State<AgendaPage> {
           children: [
             Text(
               'Trabajos para ${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             // Filtros: usamos envoltorios condicionales para mostrar
@@ -735,9 +736,7 @@ class _AgendaPageState extends State<AgendaPage> {
                   final all = ['Todos', ...statuses.toList()];
                   if (filter == null || filter.isEmpty) return all;
                   final f = filter.toLowerCase();
-                  return all
-                      .where((e) => e.toLowerCase().contains(f))
-                      .toList();
+                  return all.where((e) => e.toLowerCase().contains(f)).toList();
                 },
                 selectedItem: selectedStatuses.isEmpty
                     ? 'Todos'
@@ -748,9 +747,7 @@ class _AgendaPageState extends State<AgendaPage> {
                     border: OutlineInputBorder(),
                   ),
                 ),
-                popupProps: const PopupProps.menu(
-                  showSearchBox: true,
-                ),
+                popupProps: const PopupProps.menu(showSearchBox: true),
                 onChanged: (value) {
                   setStateFilters(() {
                     selectedStatuses.clear();
@@ -767,9 +764,7 @@ class _AgendaPageState extends State<AgendaPage> {
                   final all = ['Todos', ...clients.toList()];
                   if (filter == null || filter.isEmpty) return all;
                   final f = filter.toLowerCase();
-                  return all
-                      .where((e) => e.toLowerCase().contains(f))
-                      .toList();
+                  return all.where((e) => e.toLowerCase().contains(f)).toList();
                 },
                 selectedItem: selectedClients.isEmpty
                     ? 'Todos'
@@ -780,9 +775,7 @@ class _AgendaPageState extends State<AgendaPage> {
                     border: OutlineInputBorder(),
                   ),
                 ),
-                popupProps: const PopupProps.menu(
-                  showSearchBox: true,
-                ),
+                popupProps: const PopupProps.menu(showSearchBox: true),
                 onChanged: (value) {
                   setStateFilters(() {
                     selectedClients.clear();
@@ -799,9 +792,7 @@ class _AgendaPageState extends State<AgendaPage> {
                   final all = ['Todos', ...technicians.toList()];
                   if (filter == null || filter.isEmpty) return all;
                   final f = filter.toLowerCase();
-                  return all
-                      .where((e) => e.toLowerCase().contains(f))
-                      .toList();
+                  return all.where((e) => e.toLowerCase().contains(f)).toList();
                 },
                 selectedItem: selectedTechnicians.isEmpty
                     ? 'Todos'
@@ -812,9 +803,7 @@ class _AgendaPageState extends State<AgendaPage> {
                     border: OutlineInputBorder(),
                   ),
                 ),
-                popupProps: const PopupProps.menu(
-                  showSearchBox: true,
-                ),
+                popupProps: const PopupProps.menu(showSearchBox: true),
                 onChanged: (value) {
                   setStateFilters(() {
                     selectedTechnicians.clear();
@@ -826,9 +815,7 @@ class _AgendaPageState extends State<AgendaPage> {
               ),
             if (technicians.isNotEmpty) const SizedBox(height: 8),
             if (filtered.isEmpty)
-              const Text(
-                'No hay trabajos que coincidan con los filtros.',
-              )
+              const Text('No hay trabajos que coincidan con los filtros.')
             else
               ListView.builder(
                 shrinkWrap: true,
@@ -913,20 +900,25 @@ class _AgendaPageState extends State<AgendaPage> {
     final asignadosVM = context.read<TrabajosAsignadosViewModel>();
     final trabajosVM = context.read<TrabajosViewModel>();
     final asignados = asignadosVM.trabajos;
-    final converted = _mapAsignacionesToTrabajos(asignados, trabajosVM.trabajos);
+    final converted = _mapAsignacionesToTrabajos(
+      asignados,
+      trabajosVM.trabajos,
+    );
     // Filtrar por técnico si el usuario tiene rol de técnico.
     final relevant = widget.role == 'PERF_TEC'
         ? converted
-            .where((t) => t.empleadosAsignados.contains(widget.userName))
-            .toList()
+              .where((t) => t.empleadosAsignados.contains(widget.userName))
+              .toList()
         : converted;
     if (metric == 'Trabajos Hoy') {
       final today = DateTime.now();
       final jobsToday = relevant
-          .where((t) =>
-              t.fechaInicio.year == today.year &&
-              t.fechaInicio.month == today.month &&
-              t.fechaInicio.day == today.day)
+          .where(
+            (t) =>
+                t.fechaInicio.year == today.year &&
+                t.fechaInicio.month == today.month &&
+                t.fechaInicio.day == today.day,
+          )
           .toList();
       _showJobsModal(
         title: 'Trabajos de Hoy',
@@ -939,9 +931,11 @@ class _AgendaPageState extends State<AgendaPage> {
     }
     if (metric == 'Trabajos Completados') {
       final completed = relevant
-          .where((t) =>
-              t.estado.toLowerCase() == 'completo' ||
-              t.estado.toLowerCase() == 'finalizado')
+          .where(
+            (t) =>
+                t.estado.toLowerCase() == 'completo' ||
+                t.estado.toLowerCase() == 'finalizado',
+          )
           .toList();
       _showJobsModal(
         title: 'Trabajos completados',
@@ -985,83 +979,118 @@ class _AgendaPageState extends State<AgendaPage> {
       showModalBottomSheet(
         context: context,
         isScrollControlled: true,
+        enableDrag: false,
+        isDismissible: false,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         ),
         builder: (context) {
           return StatefulBuilder(
             builder: (context, setStateModal) {
-              final filteredHours = selectedTechnicians.isEmpty
-                  ? horasPorTecnico
-                  : Map<String, double>.fromEntries(
-                      horasPorTecnico.entries.where(
-                        (e) => selectedTechnicians.contains(e.key),
-                      ),
-                    );
-              return Padding(
-                padding: EdgeInsets.only(
-                  left: 16,
-                  right: 16,
-                  bottom: MediaQuery.of(context).viewInsets.bottom + 16,
-                  top: 16,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Horas registradas',
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    ExpansionTile(
-                      title: const Text('Filtrar por técnico'),
-                      children: [
-                        Wrap(
-                          spacing: 4,
-                          children: technicians.map((tech) {
-                            return FilterChip(
-                              label: Text(tech),
-                              selected: selectedTechnicians.contains(tech),
-                              onSelected: (selected) {
-                                setStateModal(() {
-                                  if (selected) {
-                                    selectedTechnicians.add(tech);
-                                  } else {
-                                    selectedTechnicians.remove(tech);
-                                  }
-                                });
-                              },
-                            );
-                          }).toList(),
+              Map<String, double> getFilteredHours() {
+                return selectedTechnicians.isEmpty
+                    ? horasPorTecnico
+                    : Map<String, double>.fromEntries(
+                        horasPorTecnico.entries.where(
+                          (e) => selectedTechnicians.contains(e.key),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    if (filteredHours.isEmpty)
-                      const Padding(
-                        padding: EdgeInsets.all(8.0),
-                        child: Text('No se han registrado horas.'),
-                      )
-                    else
-                      ListView(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        children: filteredHours.entries.map((entry) {
-                          final hours = entry.value;
-                          final hoursStr = hours == hours.roundToDouble()
-                              ? hours.toStringAsFixed(0)
-                              : hours.toStringAsFixed(1);
-                          return ListTile(
-                            leading: const Icon(Icons.access_time),
-                            title: Text('Técnico: ${entry.key}'),
-                            subtitle: Text('Horas: $hoursStr'),
-                          );
-                        }).toList(),
+                      );
+              }
+
+              final filteredHours = getFilteredHours();
+              return SafeArea(
+                child: SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.85,
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                'Horas registradas',
+                                style: Theme.of(context).textTheme.titleLarge
+                                    ?.copyWith(fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                            IconButton(
+                              icon: const Icon(Icons.close),
+                              onPressed: () => Navigator.of(context).pop(),
+                            ),
+                          ],
+                        ),
                       ),
-                  ],
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                ExpansionTile(
+                                  title: const Text('Filtrar por técnico'),
+                                  children: [
+                                    Wrap(
+                                      spacing: 4,
+                                      children: technicians.map((tech) {
+                                        return FilterChip(
+                                          label: Text(tech),
+                                          selected: selectedTechnicians
+                                              .contains(tech),
+                                          onSelected: (selected) {
+                                            setStateModal(() {
+                                              if (selected) {
+                                                selectedTechnicians.add(tech);
+                                              } else {
+                                                selectedTechnicians.remove(
+                                                  tech,
+                                                );
+                                              }
+                                            });
+                                          },
+                                        );
+                                      }).toList(),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                if (filteredHours.isEmpty)
+                                  const Padding(
+                                    padding: EdgeInsets.all(8.0),
+                                    child: Text('No se han registrado horas.'),
+                                  )
+                                else
+                                  ListView(
+                                    shrinkWrap: true,
+                                    physics:
+                                        const NeverScrollableScrollPhysics(),
+                                    children: filteredHours.entries.map((
+                                      entry,
+                                    ) {
+                                      final hours = entry.value;
+                                      final hoursStr =
+                                          hours == hours.roundToDouble()
+                                          ? hours.toStringAsFixed(0)
+                                          : hours.toStringAsFixed(1);
+                                      return ListTile(
+                                        leading: const Icon(Icons.access_time),
+                                        title: Text('Técnico: ${entry.key}'),
+                                        subtitle: Text('Horas: $hoursStr'),
+                                      );
+                                    }).toList(),
+                                  ),
+                                const SizedBox(height: 16),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               );
             },
@@ -1080,7 +1109,10 @@ class _AgendaPageState extends State<AgendaPage> {
     final asignadosVM = context.read<TrabajosAsignadosViewModel>();
     final trabajosVM = context.read<TrabajosViewModel>();
     final asignados = asignadosVM.trabajos;
-    final converted = _mapAsignacionesToTrabajos(asignados, trabajosVM.trabajos);
+    final converted = _mapAsignacionesToTrabajos(
+      asignados,
+      trabajosVM.trabajos,
+    );
     final selectedDay = DateTime(date.year, date.month, date.day);
     final jobsForDate = converted.where((t) {
       final start = DateTime(
@@ -1171,244 +1203,306 @@ class _AgendaPageState extends State<AgendaPage> {
     return showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      enableDrag: false,
+      isDismissible: false,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setStateModal) {
-            // Filtra la lista de trabajos según los filtros
+            // Filtrar la lista de trabajos según los filtros seleccionados
             final usuariosVMLocal = context.read<UsuariosViewModel>();
             final filtered = jobs.where((job) {
               final clientOk =
                   selectedClients.isEmpty ||
                   selectedClients.contains(job.cliente) ||
                   job.clientesAsignados.any((c) => selectedClients.contains(c));
-              // Convertir IDs de técnicos a nombres para comparar con los seleccionados
-              final techOk = selectedTechnicians.isEmpty || job.empleadosAsignados.any((id) {
-                final u = usuariosVMLocal.usuarios.firstWhere(
-                  (user) => user.id == id,
-                  orElse: () => Usuario(
-                    id: '',
-                    authUid: '',
-                    nombre: id,
-                    email: '',
-                    idEmpresa: '',
-                    perfilId: '',
-                  ),
-                );
-                final nombre = u.nombre;
-                return selectedTechnicians.contains(nombre);
-              });
+              final techOk =
+                  selectedTechnicians.isEmpty ||
+                  job.empleadosAsignados.any((id) {
+                    final u = usuariosVMLocal.usuarios.firstWhere(
+                      (user) => user.id == id,
+                      orElse: () => Usuario(
+                        id: '',
+                        authUid: '',
+                        nombre: id,
+                        email: '',
+                        idEmpresa: '',
+                        perfilId: '',
+                      ),
+                    );
+                    final nombre = u.nombre;
+                    return selectedTechnicians.contains(nombre);
+                  });
               final statusOk =
                   selectedStatuses.isEmpty ||
                   selectedStatuses.contains(job.estado);
               return clientOk && techOk && statusOk;
             }).toList();
-            return Padding(
-              padding: EdgeInsets.only(
-                left: 16,
-                right: 16,
-                bottom: MediaQuery.of(context).viewInsets.bottom + 16,
-                top: 16,
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+
+            return SafeArea(
+              child: SizedBox(
+                height: MediaQuery.of(context).size.height * 0.85,
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    left: 16,
+                    right: 16,
+                    bottom: MediaQuery.of(context).viewInsets.bottom + 16,
                   ),
-                  const SizedBox(height: 12),
-                  // Filtros agrupados en acordeón
-                  ExpansionTile(
-                    title: const Text("Filtros"),
+                  child: Column(
                     children: [
-                      const SizedBox(height: 8),
-
-                      // ===== FILTRO POR ESTADO =====
-                      if (showStatusFilter && statuses.isNotEmpty)
-                        DropdownSearch<String>(
-                          // items ahora es una función (filter, infiniteScrollProps)
-                          items: (filter, _) {
-                            final all = ['Todos', ...statuses.toList()];
-                            if (filter == null || filter.isEmpty) return all;
-                            final f = filter.toLowerCase();
-                            return all
-                                .where((e) => e.toLowerCase().contains(f))
-                                .toList();
-                          },
-                          selectedItem: selectedStatuses.isEmpty
-                              ? 'Todos'
-                              : selectedStatuses.first,
-                          decoratorProps: const DropDownDecoratorProps(
-                            decoration: InputDecoration(
-                              labelText: "Estado",
-                              border: OutlineInputBorder(),
+                      // Encabezado con título y botón de cierre
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                title,
+                                style: Theme.of(context).textTheme.titleLarge
+                                    ?.copyWith(fontWeight: FontWeight.bold),
+                              ),
                             ),
-                          ),
-                          popupProps: const PopupProps.menu(
-                            showSearchBox: true,
-                          ),
-                          onChanged: (value) {
-                            setStateModal(() {
-                              selectedStatuses.clear();
-                              // null o 'Todos' => sin filtro
-                              if (value != null && value != 'Todos') {
-                                selectedStatuses.add(value);
-                              }
-                            });
-                          },
-                        ),
-
-                      const SizedBox(height: 12),
-
-                      // ===== FILTRO POR CLIENTE =====
-                      if (showClientFilter && clients.isNotEmpty)
-                        DropdownSearch<String>(
-                          items: (filter, _) {
-                            final all = ['Todos', ...clients.toList()];
-                            if (filter == null || filter.isEmpty) return all;
-                            final f = filter.toLowerCase();
-                            return all
-                                .where((e) => e.toLowerCase().contains(f))
-                                .toList();
-                          },
-                          selectedItem: selectedClients.isEmpty
-                              ? 'Todos'
-                              : selectedClients.first,
-                          decoratorProps: const DropDownDecoratorProps(
-                            decoration: InputDecoration(
-                              labelText: "Cliente",
-                              border: OutlineInputBorder(),
+                            IconButton(
+                              icon: const Icon(Icons.close),
+                              onPressed: () => Navigator.of(context).pop(),
                             ),
-                          ),
-                          popupProps: const PopupProps.menu(
-                            showSearchBox: true,
-                          ),
-                          onChanged: (value) {
-                            setStateModal(() {
-                              selectedClients.clear();
-                              if (value != null && value != 'Todos') {
-                                selectedClients.add(value);
-                              }
-                            });
-                          },
+                          ],
                         ),
-
-                      const SizedBox(height: 12),
-
-                      // ===== FILTRO POR TÉCNICO =====
-                      if (showTechnicianFilter && technicians.isNotEmpty)
-                        DropdownSearch<String>(
-                          items: (filter, _) {
-                            final all = ['Todos', ...technicians.toList()];
-                            if (filter == null || filter.isEmpty) return all;
-                            final f = filter.toLowerCase();
-                            return all
-                                .where((e) => e.toLowerCase().contains(f))
-                                .toList();
-                          },
-                          selectedItem: selectedTechnicians.isEmpty
-                              ? 'Todos'
-                              : selectedTechnicians.first,
-                          decoratorProps: const DropDownDecoratorProps(
-                            decoration: InputDecoration(
-                              labelText: "Técnico",
-                              border: OutlineInputBorder(),
-                            ),
-                          ),
-                          popupProps: const PopupProps.menu(
-                            showSearchBox: true,
-                          ),
-                          onChanged: (value) {
-                            setStateModal(() {
-                              selectedTechnicians.clear();
-                              if (value != null && value != 'Todos') {
-                                selectedTechnicians.add(value);
-                              }
-                            });
-                          },
-                        ),
-
-                      const SizedBox(height: 16),
-                    ],
-                  ),
-
-                  const SizedBox(height: 8),
-                  if (filtered.isEmpty)
-                    const Text('No hay trabajos que coincidan con los filtros.')
-                  else
-                    ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: filtered.length,
-                      itemBuilder: (context, index) {
-                        final job = filtered[index];
-                        final clientNames = job.clientesAsignados.isNotEmpty
-                            ? job.clientesAsignados.join(', ')
-                            : job.cliente;
-                        final timeRange =
-                            "${job.fechaInicio.hour.toString().padLeft(2, '0')}:${job.fechaInicio.minute.toString().padLeft(2, '0')} - "
-                            "${job.fechaFin.hour.toString().padLeft(2, '0')}:${job.fechaFin.minute.toString().padLeft(2, '0')}";
-                        // Convertir los ids de técnicos a sus nombres
-                        final usuariosModal = context.read<UsuariosViewModel>();
-                        final techNames = job.empleadosAsignados.isNotEmpty
-                            ? job.empleadosAsignados
-                                .map((id) {
-                                  final u = usuariosModal.usuarios.firstWhere(
-                                    (user) => user.id == id,
-                                    orElse: () => Usuario(
-                                      id: '',
-                                      authUid: '',
-                                      nombre: id,
-                                      email: '',
-                                      idEmpresa: '',
-                                      perfilId: '',
-                                    ),
-                                  );
-                                  return u.nombre;
-                                })
-                                .join(', ')
-                            : '';
-                        return ListTile(
-                          leading: const Icon(Icons.work_outline),
-                          title: Text(job.titulo),
-                          subtitle: Column(
+                      ),
+                      // Contenido scrollable: filtros y lista
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                clientNames.isNotEmpty
-                                    ? clientNames
-                                    : '(Sin cliente)',
+                              // Filtros agrupados en acordeón
+                              ExpansionTile(
+                                title: const Text("Filtros"),
+                                children: [
+                                  const SizedBox(height: 8),
+
+                                  // ===== FILTRO POR ESTADO =====
+                                  if (showStatusFilter && statuses.isNotEmpty)
+                                    DropdownSearch<String>(
+                                      items: (filter, _) {
+                                        final all = [
+                                          'Todos',
+                                          ...statuses.toList(),
+                                        ];
+                                        if (filter == null || filter.isEmpty)
+                                          return all;
+                                        final f = filter.toLowerCase();
+                                        return all
+                                            .where(
+                                              (e) =>
+                                                  e.toLowerCase().contains(f),
+                                            )
+                                            .toList();
+                                      },
+                                      selectedItem: selectedStatuses.isEmpty
+                                          ? 'Todos'
+                                          : selectedStatuses.first,
+                                      decoratorProps:
+                                          const DropDownDecoratorProps(
+                                            decoration: InputDecoration(
+                                              labelText: "Estado",
+                                              border: OutlineInputBorder(),
+                                            ),
+                                          ),
+                                      popupProps: const PopupProps.menu(
+                                        showSearchBox: true,
+                                      ),
+                                      onChanged: (value) {
+                                        setStateModal(() {
+                                          selectedStatuses.clear();
+                                          if (value != null &&
+                                              value != 'Todos') {
+                                            selectedStatuses.add(value);
+                                          }
+                                        });
+                                      },
+                                    ),
+
+                                  const SizedBox(height: 12),
+
+                                  // ===== FILTRO POR CLIENTE =====
+                                  if (showClientFilter && clients.isNotEmpty)
+                                    DropdownSearch<String>(
+                                      items: (filter, _) {
+                                        final all = [
+                                          'Todos',
+                                          ...clients.toList(),
+                                        ];
+                                        if (filter == null || filter.isEmpty)
+                                          return all;
+                                        final f = filter.toLowerCase();
+                                        return all
+                                            .where(
+                                              (e) =>
+                                                  e.toLowerCase().contains(f),
+                                            )
+                                            .toList();
+                                      },
+                                      selectedItem: selectedClients.isEmpty
+                                          ? 'Todos'
+                                          : selectedClients.first,
+                                      decoratorProps:
+                                          const DropDownDecoratorProps(
+                                            decoration: InputDecoration(
+                                              labelText: "Cliente",
+                                              border: OutlineInputBorder(),
+                                            ),
+                                          ),
+                                      popupProps: const PopupProps.menu(
+                                        showSearchBox: true,
+                                      ),
+                                      onChanged: (value) {
+                                        setStateModal(() {
+                                          selectedClients.clear();
+                                          if (value != null &&
+                                              value != 'Todos') {
+                                            selectedClients.add(value);
+                                          }
+                                        });
+                                      },
+                                    ),
+
+                                  const SizedBox(height: 12),
+
+                                  // ===== FILTRO POR TÉCNICO =====
+                                  if (showTechnicianFilter &&
+                                      technicians.isNotEmpty)
+                                    DropdownSearch<String>(
+                                      items: (filter, _) {
+                                        final all = [
+                                          'Todos',
+                                          ...technicians.toList(),
+                                        ];
+                                        if (filter == null || filter.isEmpty)
+                                          return all;
+                                        final f = filter.toLowerCase();
+                                        return all
+                                            .where(
+                                              (e) =>
+                                                  e.toLowerCase().contains(f),
+                                            )
+                                            .toList();
+                                      },
+                                      selectedItem: selectedTechnicians.isEmpty
+                                          ? 'Todos'
+                                          : selectedTechnicians.first,
+                                      decoratorProps:
+                                          const DropDownDecoratorProps(
+                                            decoration: InputDecoration(
+                                              labelText: "Técnico",
+                                              border: OutlineInputBorder(),
+                                            ),
+                                          ),
+                                      popupProps: const PopupProps.menu(
+                                        showSearchBox: true,
+                                      ),
+                                      onChanged: (value) {
+                                        setStateModal(() {
+                                          selectedTechnicians.clear();
+                                          if (value != null &&
+                                              value != 'Todos') {
+                                            selectedTechnicians.add(value);
+                                          }
+                                        });
+                                      },
+                                    ),
+
+                                  const SizedBox(height: 16),
+                                ],
                               ),
-                              Text(timeRange),
-                              if (techNames.isNotEmpty)
-                                Text('Técnicos: $techNames'),
+
+                              const SizedBox(height: 8),
+                              if (filtered.isEmpty)
+                                const Text(
+                                  'No hay trabajos que coincidan con los filtros.',
+                                )
+                              else
+                                ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: filtered.length,
+                                  itemBuilder: (context, index) {
+                                    final job = filtered[index];
+                                    final clientNames =
+                                        job.clientesAsignados.isNotEmpty
+                                        ? job.clientesAsignados.join(', ')
+                                        : job.cliente;
+                                    final timeRange =
+                                        "${job.fechaInicio.hour.toString().padLeft(2, '0')}:${job.fechaInicio.minute.toString().padLeft(2, '0')} - "
+                                        "${job.fechaFin.hour.toString().padLeft(2, '0')}:${job.fechaFin.minute.toString().padLeft(2, '0')}";
+                                    final usuariosModal = context
+                                        .read<UsuariosViewModel>();
+                                    final techNames =
+                                        job.empleadosAsignados.isNotEmpty
+                                        ? job.empleadosAsignados
+                                              .map((id) {
+                                                final u = usuariosModal.usuarios
+                                                    .firstWhere(
+                                                      (user) => user.id == id,
+                                                      orElse: () => Usuario(
+                                                        id: '',
+                                                        authUid: '',
+                                                        nombre: id,
+                                                        email: '',
+                                                        idEmpresa: '',
+                                                        perfilId: '',
+                                                      ),
+                                                    );
+                                                return u.nombre;
+                                              })
+                                              .join(', ')
+                                        : '';
+                                    return ListTile(
+                                      leading: const Icon(Icons.work_outline),
+                                      title: Text(job.titulo),
+                                      subtitle: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            clientNames.isNotEmpty
+                                                ? clientNames
+                                                : '(Sin cliente)',
+                                          ),
+                                          Text(timeRange),
+                                          if (techNames.isNotEmpty)
+                                            Text('Técnicos: $techNames'),
+                                        ],
+                                      ),
+                                      trailing: Chip(
+                                        label: Text(job.estado),
+                                        backgroundColor: _statusColor(
+                                          job.estado,
+                                        ),
+                                      ),
+                                      onTap: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) => JobDetailPage(
+                                              job: job,
+                                              role: widget.role,
+                                              userName: widget.userName,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    );
+                                  },
+                                ),
                             ],
                           ),
-                          trailing: Chip(
-                            label: Text(job.estado),
-                            backgroundColor: _statusColor(job.estado),
-                          ),
-                          onTap: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => JobDetailPage(
-                                  job: job,
-                                  role: widget.role,
-                                  userName: widget.userName,
-                                ),
-                              ),
-                            );
-                          },
-                        );
-                      },
-                    ),
-                ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             );
           },
@@ -1439,11 +1533,14 @@ class _AgendaPageState extends State<AgendaPage> {
     final asignadosVM = context.watch<TrabajosAsignadosViewModel>();
     final trabajosVM = context.watch<TrabajosViewModel>();
     final asignados = asignadosVM.trabajos;
-    final converted = _mapAsignacionesToTrabajos(asignados, trabajosVM.trabajos);
+    final converted = _mapAsignacionesToTrabajos(
+      asignados,
+      trabajosVM.trabajos,
+    );
     final relevantJobs = widget.role == 'PERF_TEC'
         ? converted
-            .where((t) => t.empleadosAsignados.contains(widget.userName))
-            .toList()
+              .where((t) => t.empleadosAsignados.contains(widget.userName))
+              .toList()
         : converted;
     final today = DateTime.now();
     final jobsToday = relevantJobs.where((t) {
@@ -1452,17 +1549,15 @@ class _AgendaPageState extends State<AgendaPage> {
         t.fechaInicio.month,
         t.fechaInicio.day,
       );
-      final end = DateTime(
-        t.fechaFin.year,
-        t.fechaFin.month,
-        t.fechaFin.day,
-      );
+      final end = DateTime(t.fechaFin.year, t.fechaFin.month, t.fechaFin.day);
       return today.compareTo(start) >= 0 && today.compareTo(end) <= 0;
     }).toList();
     final completedJobs = relevantJobs
-        .where((t) =>
-            t.estado.toLowerCase() == 'completo' ||
-            t.estado.toLowerCase() == 'finalizado')
+        .where(
+          (t) =>
+              t.estado.toLowerCase() == 'completo' ||
+              t.estado.toLowerCase() == 'finalizado',
+        )
         .toList();
     final pendingJobs = relevantJobs
         .where((t) => t.estado.toLowerCase() == 'pendiente')
@@ -1601,8 +1696,8 @@ class _AgendaPageState extends State<AgendaPage> {
         );
         final List<Trabajo> trabajos = widget.role == 'PERF_TEC'
             ? converted
-                .where((t) => t.empleadosAsignados.contains(widget.userName))
-                .toList()
+                  .where((t) => t.empleadosAsignados.contains(widget.userName))
+                  .toList()
             : converted;
         final d = DateTime(date.year, date.month, date.day);
         for (final t in trabajos) {
@@ -1858,8 +1953,7 @@ class _AgendaPageState extends State<AgendaPage> {
               status: trabajosHoy[i].estado,
               statusColor: () {
                 // Normalizamos el estado para manejar variantes con guiones bajos.
-                final e = trabajosHoy[i]
-                    .estado
+                final e = trabajosHoy[i].estado
                     .replaceAll('_', ' ')
                     .toLowerCase();
                 if (e == 'pendiente') return Colors.orange;
@@ -1904,6 +1998,7 @@ class _AgendaPageState extends State<AgendaPage> {
             showModalBottomSheet(
               context: context,
               isScrollControlled: true,
+              enableDrag: false,
               builder: (_) => DialogoReporteProblema(
                 userName: widget.userName,
                 role: widget.role,
