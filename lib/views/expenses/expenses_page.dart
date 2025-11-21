@@ -12,6 +12,16 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/problemas_viewmodel.dart
 import 'package:anubis_gpt_logo/models/problem.dart';
 import 'package:anubis_gpt_logo/views/problems/problems_page.dart';
 
+// Importar viewmodel de trabajos asignados para seleccionar una asignación al registrar gastos.
+import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+// Importar modelo de trabajo asignado para acceder a sus propiedades.
+import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
+// Importar viewmodel y modelo de clientes para seleccionar el cliente al registrar gastos.
+import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
+import 'package:anubis_gpt_logo/models/cliente.dart';
+// Importar dropdown_search para búsqueda en los desplegables
+import 'package:dropdown_search/dropdown_search.dart';
+
 /// Model representing an expense record.  Each expense has a
 /// description [name], a [date] and an [amount].  The
 /// [dateFormatted] getter returns a human‑readable string.
@@ -19,13 +29,8 @@ class Expense {
   final String name;
   final DateTime date;
   final double amount;
-  Expense({
-    required this.name,
-    required this.date,
-    required this.amount,
-  });
-  String get dateFormatted =>
-      '${date.day}/${date.month}/${date.year}';
+  Expense({required this.name, required this.date, required this.amount});
+  String get dateFormatted => '${date.day}/${date.month}/${date.year}';
 }
 
 /// Page for viewing and recording expenses.  This simple
@@ -37,11 +42,7 @@ class Expense {
 /// expenses which are stored in memory for this session.  Each
 /// expense includes a name, date and amount.
 class ExpensesPage extends StatefulWidget {
-  const ExpensesPage({
-    super.key,
-    required this.userName,
-    required this.role,
-  });
+  const ExpensesPage({super.key, required this.userName, required this.role});
   final String userName;
   final String role;
 
@@ -57,6 +58,17 @@ class _ExpensesPageState extends State<ExpensesPage> {
     // realiza después del primer frame para acceder al contexto.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<GastosViewModel>().cargarTipos();
+      // También cargar las asignaciones de trabajos para poder
+      // seleccionar una asignación al agregar un nuevo gasto.  Aunque
+      // estas asignaciones se cargan en el provider al inicio de la
+      // aplicación, forzamos una recarga aquí por si el usuario
+      // accede a la pantalla antes de que finalice esa carga.
+      context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados();
+      // Cargar la lista de clientes para poder seleccionar un cliente
+      // al registrar un gasto.  Al llamar a cargarClientes después del
+      // primer frame nos aseguramos de que el contexto está disponible
+      // y que cualquier provider ya se ha inicializado.
+      context.read<ClientesViewModel>().cargarClientes();
     });
   }
 
@@ -94,20 +106,40 @@ class _ExpensesPageState extends State<ExpensesPage> {
                   // Registrar el gasto en el view model; se utiliza
                   // 'TG001' como tipo de Materiales para los gastos de
                   // materiales pendientes.
+                  // Seleccionar una asignación para el gasto de material.  Para
+                  // simplificar, asignamos la primera asignación disponible si
+                  // existe.  Si no hay asignaciones, el gasto se registrará
+                  // sin vínculo.
+                  final trabajosAsignadosVM = context
+                      .read<TrabajosAsignadosViewModel>();
+                  final List<TrabajoAsignado> asignaciones =
+                      trabajosAsignadosVM.trabajos;
+                  TrabajoAsignado? asig;
+                  if (asignaciones.isNotEmpty) {
+                    asig = asignaciones.first;
+                  }
                   context.read<GastosViewModel>().agregar(
                     Gasto(
                       fechaGasto: DateTime.now(),
                       monto: value,
-                      empresaId: '',
+                      empresaId: asig?.empresaId ?? '',
+                      trabajoAsignadoId: asig?.id ?? '',
+                      trabajoId: asig?.trabajoId ?? '',
+                      clienteId: asig?.clienteId ?? '',
                       idTipoGasto: 'TG001',
                       urlComprobante: '',
-                      responsable: widget.userName,
+                      // Establecemos creador y último actualizador
+                      // usando el nombre de usuario.  Esto reemplaza el
+                      // campo obsoleto `responsable`.
+                      creadoPor: widget.userName,
+                      actualizadoPor: widget.userName,
                     ),
                   );
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                        content: Text('Monto asignado correctamente.')),
+                      content: Text('Monto asignado correctamente.'),
+                    ),
                   );
                 }
               },
@@ -178,9 +210,14 @@ class _ExpensesPageState extends State<ExpensesPage> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(p.details),
-                                  if (p.address != null && p.address!.isNotEmpty)
-                                    Text('Dirección: ${p.address!}',
-                                        style: const TextStyle(color: Colors.black54)),
+                                  if (p.address != null &&
+                                      p.address!.isNotEmpty)
+                                    Text(
+                                      'Dirección: ${p.address!}',
+                                      style: const TextStyle(
+                                        color: Colors.black54,
+                                      ),
+                                    ),
                                   // Acciones de ignorar y resolver eliminadas para
                                   // mostrar los problemas únicamente.
                                 ],
@@ -249,9 +286,14 @@ class _ExpensesPageState extends State<ExpensesPage> {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(p.details),
-                                    if (p.address != null && p.address!.isNotEmpty)
-                                      Text('Dirección: ${p.address!}',
-                                          style: const TextStyle(color: Colors.black54)),
+                                    if (p.address != null &&
+                                        p.address!.isNotEmpty)
+                                      Text(
+                                        'Dirección: ${p.address!}',
+                                        style: const TextStyle(
+                                          color: Colors.black54,
+                                        ),
+                                      ),
                                   ],
                                 ),
                               );
@@ -355,21 +397,24 @@ class _ExpensesPageState extends State<ExpensesPage> {
           (t) => t.id == g.idTipoGasto,
           orElse: () => gastosViewModel.tipos.isNotEmpty
               ? gastosViewModel.tipos.first
-              : TipoGasto(id: g.idTipoGasto, codigo: g.idTipoGasto, nombre: g.idTipoGasto, descripcion: ''),
+              : TipoGasto(
+                  id: g.idTipoGasto,
+                  codigo: g.idTipoGasto,
+                  nombre: g.idTipoGasto,
+                  descripcion: '',
+                ),
         );
-        return Expense(
-          name: tipo.nombre,
-          date: g.fechaGasto,
-          amount: g.monto,
-        );
+        return Expense(name: tipo.nombre, date: g.fechaGasto, amount: g.monto);
       }),
       ...ExpensesRepository.completed
           .where((m) => m.amount != null)
-          .map((m) => Expense(
-                name: '${m.type}: ${m.description}',
-                date: DateTime.now(),
-                amount: m.amount!,
-              )),
+          .map(
+            (m) => Expense(
+              name: '${m.type}: ${m.description}',
+              date: DateTime.now(),
+              amount: m.amount!,
+            ),
+          ),
     ];
     final List<MaterialExpense> pending = ExpensesRepository.pending;
     final bool showPending =
@@ -424,10 +469,9 @@ class _ExpensesPageState extends State<ExpensesPage> {
           if (showPending && pending.isNotEmpty) ...[
             Text(
               'Gastos pendientes',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             for (int i = 0; i < pending.length; i++) ...[
@@ -441,10 +485,9 @@ class _ExpensesPageState extends State<ExpensesPage> {
           ],
           Text(
             'Gastos registrados',
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(fontWeight: FontWeight.bold),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           for (final exp in completed) ...[
@@ -473,6 +516,32 @@ class _ExpensesPageState extends State<ExpensesPage> {
     String selectedTypeId = gastosViewModel.tipos.isNotEmpty
         ? gastosViewModel.tipos.first.id
         : '';
+
+    // Obtener las asignaciones activas de trabajos mediante el
+    // viewmodel.  Estas asignaciones corresponden a trabajos
+    // específicos para clientes y técnicos.  Se utilizarán para
+    // vincular el gasto a una ejecución concreta del servicio.
+    final trabajosAsignadosVM = context.read<TrabajosAsignadosViewModel>();
+    final List<TrabajoAsignado> asignaciones = trabajosAsignadosVM.trabajos
+        .where((a) => a.activo)
+        .toList();
+    // Obtener los clientes activos para poder filtrar las asignaciones por cliente.
+    final clientesVM = context.read<ClientesViewModel>();
+    final List<Cliente> clientes = clientesVM.clientes
+        .where((c) => c.activo)
+        .toList();
+    // Inicializar el cliente seleccionado y la lista de asignaciones por cliente.
+    String? selectedClienteId = clientes.isNotEmpty ? clientes.first.id : null;
+    List<TrabajoAsignado> asignacionesCliente = [];
+    String? selectedAsignadoId;
+    if (selectedClienteId != null) {
+      asignacionesCliente = asignaciones
+          .where((a) => a.clienteId == selectedClienteId)
+          .toList();
+      if (asignacionesCliente.isNotEmpty) {
+        selectedAsignadoId = asignacionesCliente.first.id;
+      }
+    }
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -485,19 +554,94 @@ class _ExpensesPageState extends State<ExpensesPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    // Selección de cliente y asignación dependiente.
+                    // Primero se selecciona el cliente y, si hay asignaciones
+                    // para ese cliente, se muestra el selector de asignaciones.
+                    if (clientes.isNotEmpty)
+                      DropdownSearch<Cliente>(
+                        items: (String? filter, LoadProps? props) => clientes,
+                        itemAsString: (Cliente c) => c.nombre,
+                        selectedItem: clientes.firstWhere(
+                          (c) => c.id == selectedClienteId,
+                          orElse: () => clientes.isNotEmpty
+                              ? clientes.first
+                              : Cliente(
+                                  nombre: '',
+                                  razonSocial: '',
+                                  personaContacto: '',
+                                  telefono: '',
+                                  correo: '',
+                                  direccion: '',
+                                ),
+                        ),
+                        compareFn: (Cliente? a, Cliente? b) =>
+                            (a == null || b == null) ? false : a.id == b.id,
+                        popupProps: const PopupProps.menu(showSearchBox: true),
+                        decoratorProps: const DropDownDecoratorProps(
+                          decoration: InputDecoration(
+                            labelText: 'Cliente',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                        onChanged: (Cliente? selected) {
+                          if (selected == null) return;
+                          setStateModal(() {
+                            selectedClienteId = selected.id;
+                            asignacionesCliente = asignaciones
+                                .where((a) => a.clienteId == selectedClienteId)
+                                .toList();
+                            selectedAsignadoId = asignacionesCliente.isNotEmpty
+                                ? asignacionesCliente.first.id
+                                : null;
+                          });
+                        },
+                      ),
+                    if (clientes.isNotEmpty) const SizedBox(height: 12),
+                    if (asignacionesCliente.isNotEmpty)
+                      DropdownSearch<TrabajoAsignado>(
+                        items: (String? filter, LoadProps? props) =>
+                            asignacionesCliente,
+                        itemAsString: (TrabajoAsignado t) =>
+                            t.tituloTrabajo.isNotEmpty
+                            ? t.tituloTrabajo
+                            : t.trabajoId,
+                        selectedItem: asignacionesCliente.firstWhere(
+                          (a) => a.id == selectedAsignadoId,
+                          orElse: () => asignacionesCliente.first,
+                        ),
+                        compareFn: (TrabajoAsignado? a, TrabajoAsignado? b) =>
+                            (a == null || b == null) ? false : a.id == b.id,
+                        popupProps: const PopupProps.menu(showSearchBox: true),
+                        decoratorProps: const DropDownDecoratorProps(
+                          decoration: InputDecoration(
+                            labelText: 'Asignación',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                        onChanged: (TrabajoAsignado? selected) {
+                          setStateModal(() {
+                            selectedAsignadoId = selected?.id;
+                          });
+                        },
+                      ),
+                    if (asignacionesCliente.isNotEmpty)
+                      const SizedBox(height: 12),
                     // Selector del tipo de gasto.  La lista proviene del view model.
                     DropdownButtonFormField<String>(
-                      initialValue:
-                          selectedTypeId.isNotEmpty ? selectedTypeId : null,
+                      initialValue: selectedTypeId.isNotEmpty
+                          ? selectedTypeId
+                          : null,
                       decoration: const InputDecoration(
                         labelText: 'Tipo de gasto',
                         border: OutlineInputBorder(),
                       ),
                       items: gastosViewModel.tipos
-                          .map((t) => DropdownMenuItem(
-                                value: t.id,
-                                child: Text(t.nombre),
-                              ))
+                          .map(
+                            (t) => DropdownMenuItem(
+                              value: t.id,
+                              child: Text(t.nombre),
+                            ),
+                          )
                           .toList(),
                       onChanged: (val) {
                         if (val != null) {
@@ -545,7 +689,8 @@ class _ExpensesPageState extends State<ExpensesPage> {
                     TextField(
                       controller: amountController,
                       keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true),
+                        decimal: true,
+                      ),
                       decoration: const InputDecoration(
                         labelText: 'Monto',
                         border: OutlineInputBorder(),
@@ -563,23 +708,54 @@ class _ExpensesPageState extends State<ExpensesPage> {
                   onPressed: () {
                     final amountText = amountController.text.trim();
                     final amount = double.tryParse(amountText);
-                    // Se requiere fecha y monto para un gasto válido.
-                    if (date != null && amount != null && selectedTypeId.isNotEmpty) {
-                      // Registrar el gasto a través del view model
-                      context.read<GastosViewModel>().agregar(
-                        Gasto(
-                          fechaGasto: date!,
-                          monto: amount,
-                          empresaId: '',
-                          idTipoGasto: selectedTypeId,
-                          urlComprobante: '',
-                          responsable: widget.userName,
-                        ),
+                    // Para un gasto válido se requiere una fecha, un monto
+                    // y un tipo seleccionado.
+                    if (date != null &&
+                        amount != null &&
+                        selectedTypeId.isNotEmpty) {
+                      // Determinar la asignación seleccionada, si existe.
+                      TrabajoAsignado? asig;
+                      if (selectedAsignadoId != null) {
+                        try {
+                          asig = asignaciones.firstWhere(
+                            (a) => a.id == selectedAsignadoId,
+                          );
+                        } catch (_) {
+                          asig = null;
+                        }
+                      }
+                      // Determinar el cliente seleccionado, si existe, para
+                      // completar los campos de empresaId y clienteId.
+                      Cliente? cli;
+                      if (selectedClienteId != null) {
+                        try {
+                          cli = clientes.firstWhere(
+                            (c) => c.id == selectedClienteId,
+                          );
+                        } catch (_) {
+                          cli = null;
+                        }
+                      }
+                      final nuevoGasto = Gasto(
+                        fechaGasto: date!,
+                        monto: amount,
+                        empresaId: asig?.empresaId ?? cli?.empresaId ?? '',
+                        trabajoAsignadoId: asig?.id ?? '',
+                        trabajoId: asig?.trabajoId ?? '',
+                        clienteId: cli?.id ?? '',
+                        idTipoGasto: selectedTypeId,
+                        urlComprobante: '',
+                        // Establecemos creador y actualizador a partir del nombre de usuario.
+                        creadoPor: widget.userName,
+                        actualizadoPor: widget.userName,
                       );
+                      // Registrar el gasto a través del view model
+                      context.read<GastosViewModel>().agregar(nuevoGasto);
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                            content: Text('Gasto agregado correctamente.')),
+                          content: Text('Gasto agregado correctamente.'),
+                        ),
                       );
                     }
                   },
@@ -609,8 +785,7 @@ class _ExpenseItem extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
-        title: Text(name,
-            style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Text(date),
         trailing: Text(
           '\$${amount.toStringAsFixed(2)}',
@@ -625,10 +800,7 @@ class _ExpenseItem extends StatelessWidget {
 /// type and description, with a button to assign the amount.  Used
 /// by finance/admin roles to complete expenses.
 class _PendingExpenseItem extends StatelessWidget {
-  const _PendingExpenseItem({
-    required this.expense,
-    required this.onAssign,
-  });
+  const _PendingExpenseItem({required this.expense, required this.onAssign});
   final MaterialExpense expense;
   final VoidCallback onAssign;
 
@@ -653,10 +825,7 @@ class _PendingExpenseItem extends StatelessWidget {
         children: [
           Text(
             '${expense.type}: ${expense.description}',
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-            ),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
           ),
           const SizedBox(height: 8),
           ElevatedButton(

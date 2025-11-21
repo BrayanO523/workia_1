@@ -51,8 +51,63 @@ dependencies:
   go_router: ^16.3.0
 
   # Firebase core y Firestore para integrar con la nube.
-  firebase_core: ^2.21.0
-  cloud_firestore: ^4.12.0
+  #
+  # Se actualizan a las versiones más recientes disponibles
+  # (noviembre de 2025) para evitar errores como "PigeonUserDetails"
+  # que ocurren con combinaciones de versiones antiguas【292427482596027†L1476-L1484】【156924727232643†L34-L41】.
+  firebase_core: ^4.2.1
+  cloud_firestore: ^6.1.0
+
+  # Para invocar funciones de Firebase que generan mensajes IA.
+  # Mantenemos cloud_functions en la serie 6.x para garantizar
+  # compatibilidad con firebase_auth ^6.1.2 y firebase_core ^4.2.1.
+  cloud_functions: ^6.0.4
+
+  # Autenticación de usuarios con Firebase.  Estos paquetes permiten
+  # registrar y autenticar usuarios mediante correo y contraseña o
+  # proveedores externos como Google.  Se actualizan para asegurar
+  # compatibilidad con las versiones más recientes de firebase_core.
+  firebase_auth: ^6.1.2
+  # Mantenemos google_sign_in en la serie 6.x para conservar la API
+  # `signIn()` y el constructor sin nombre.  La versión 7.x elimina
+  # `signIn` y el constructor por defecto, provocando errores de compilación.
+  google_sign_in: ^6.1.5
+
+  # Formateo de fechas y horas usado por las funciones de IA.
+  intl: ^0.20.2
+
+  # Dropdown search widget used for the advanced filter UI in the agenda panel.
+  # Provides searchable drop‑downs and multi‑selection capabilities with
+  # built‑in chip display for selected items.  See:
+  # https://pub.dev/packages/dropdown_search
+  dropdown_search: ^6.0.2
+
+  # Geolocator se utiliza para obtener la ubicación actual del dispositivo
+  # dentro del formulario de clientes.  Permite pedir permisos de
+  # localización y recuperar la latitud y longitud actual para centrar
+  # el mapa y mostrar el punto azul.  Se agrega como dependencia para
+  # habilitar esta funcionalidad en la vista de cliente.
+  geolocator: ^10.1.0
+
+  # Geocoding permite convertir direcciones en coordenadas (lat/lng) sin usar
+  # la API de Google Places.  Se utiliza en el formulario de cliente para
+  # realizar búsqueda de ubicaciones y centrar el mapa en la dirección
+  # seleccionada por el usuario dentro de un modal.  Al añadir esta
+  # dependencia se requiere ejecutar `flutter pub get` antes de compilar.
+  geocoding: ^2.1.0
+
+  # Selector de rango de fechas para el formulario de trabajos.  Este paquete
+  # ofrece un calendario personalizable con soporte para selección de rangos.
+  calendar_date_picker2: ^2.0.1
+  google_maps_flutter: ^2.14.0
+
+  # Exportación de datos de balance en múltiples formatos
+  path_provider: ^2.1.0      # Obtener directorios del sistema
+  share_plus: ^7.0.0         # Compartir archivos
+  csv: ^6.0.0                # Generar archivos CSV
+  pdf: ^3.11.1               # Generar archivos PDF
+  excel: ^4.0.6              # Generar archivos Excel (compatible con intl 0.20.2)
+  permission_handler: ^11.3.1  # Manejar permisos de almacenamiento
 
 dev_dependencies:
   flutter_test:

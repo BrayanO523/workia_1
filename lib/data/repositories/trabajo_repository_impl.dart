@@ -13,9 +13,7 @@ class TrabajoRepositoryImpl implements TrabajoRepository {
       fechaInicio: DateTime(2024, 11, 1),
       fechaFin: DateTime(2024, 11, 3),
       estado: 'Pendiente',
-      ubicacion: 'UTH Campus Choluteca',
-      latitud: 13.3086,
-      longitud: -87.1830,
+      descripcion: '',
       costo: 500.0,
     ),
     Trabajo(
@@ -25,9 +23,7 @@ class TrabajoRepositoryImpl implements TrabajoRepository {
       fechaInicio: DateTime(2024, 11, 5),
       fechaFin: DateTime(2024, 11, 6),
       estado: 'En Progreso',
-      ubicacion: 'HERCO Honduras Choluteca',
-      latitud: 13.3149,
-      longitud: -87.1774,
+      descripcion: '',
       costo: 750.0,
     ),
     Trabajo(
@@ -37,9 +33,7 @@ class TrabajoRepositoryImpl implements TrabajoRepository {
       fechaInicio: DateTime(2024, 11, 7),
       fechaFin: DateTime(2024, 11, 7),
       estado: 'Completo',
-      ubicacion: 'Centro de Choluteca',
-      latitud: 13.3125,
-      longitud: -87.1730,
+      descripcion: '',
       costo: 300.0,
     ),
   ];
@@ -48,7 +42,7 @@ class TrabajoRepositoryImpl implements TrabajoRepository {
 
   @override
   Future<List<Trabajo>> obtenerTrabajos() async {
-    return List.unmodifiable(_trabajos);
+    return List.unmodifiable(_trabajos.where((t) => t.activo));
   }
 
   @override
@@ -62,15 +56,13 @@ class TrabajoRepositoryImpl implements TrabajoRepository {
             fechaFin: trabajo.fechaFin,
             estado: trabajo.estado,
             descripcion: trabajo.descripcion,
-            ubicacion: trabajo.ubicacion,
-            latitud: trabajo.latitud,
-            longitud: trabajo.longitud,
             costo: trabajo.costo,
             esCiclico: trabajo.esCiclico,
             frecuenciaCiclico: trabajo.frecuenciaCiclico,
             proximaFecha: trabajo.proximaFecha,
             empleadosAsignados: trabajo.empleadosAsignados,
             clientesAsignados: trabajo.clientesAsignados,
+            activo: true,
           )
         : trabajo;
     _trabajos.add(nuevo);
@@ -89,24 +81,7 @@ class TrabajoRepositoryImpl implements TrabajoRepository {
     final index = _trabajos.indexWhere((j) => j.id == id);
     if (index != -1) {
       final trabajo = _trabajos[index];
-      _trabajos[index] = Trabajo(
-        id: trabajo.id,
-        titulo: trabajo.titulo,
-        cliente: trabajo.cliente,
-        fechaInicio: trabajo.fechaInicio,
-        fechaFin: trabajo.fechaFin,
-        estado: 'Cancelado',
-        descripcion: trabajo.descripcion,
-        ubicacion: trabajo.ubicacion,
-        latitud: trabajo.latitud,
-        longitud: trabajo.longitud,
-        costo: trabajo.costo,
-        esCiclico: trabajo.esCiclico,
-        frecuenciaCiclico: trabajo.frecuenciaCiclico,
-        proximaFecha: trabajo.proximaFecha,
-        empleadosAsignados: trabajo.empleadosAsignados,
-        clientesAsignados: trabajo.clientesAsignados,
-      );
+      _trabajos[index] = trabajo.copyWith(activo: false);
     }
   }
 
@@ -114,10 +89,13 @@ class TrabajoRepositoryImpl implements TrabajoRepository {
   Future<List<Trabajo>> buscarTrabajos(String consulta) async {
     final lower = consulta.toLowerCase();
     return _trabajos
-        .where((j) => j.titulo.toLowerCase().contains(lower) ||
-            j.cliente.toLowerCase().contains(lower) ||
-            j.estado.toLowerCase().contains(lower) ||
-            (j.ubicacion ?? '').toLowerCase().contains(lower))
+        .where(
+          (j) =>
+              j.activo &&
+              (j.titulo.toLowerCase().contains(lower) ||
+                  j.cliente.toLowerCase().contains(lower) ||
+                  j.estado.toLowerCase().contains(lower)),
+        )
         .toList();
   }
 }

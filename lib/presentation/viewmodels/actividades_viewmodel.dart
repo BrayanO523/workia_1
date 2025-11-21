@@ -1,0 +1,59 @@
+import 'package:flutter/foundation.dart';
+
+import '../../domain/usecases/actividades/obtener_actividades.dart';
+import '../../domain/usecases/actividades/agregar_actividad.dart';
+import '../../models/actividad.dart';
+
+/// ViewModel encargado de gestionar las actividades registradas
+/// para trabajos asignados.  Proporciona métodos para cargar
+/// actividades desde la base de datos y para agregar nuevas
+/// actividades, manteniendo un mapa local indexado por el
+/// identificador del trabajo asignado.
+class ActividadesViewModel extends ChangeNotifier {
+  final ObtenerActividades _obtener;
+  final AgregarActividad _agregar;
+
+  ActividadesViewModel(this._obtener, this._agregar);
+
+  /// Mapa de actividades por trabajo asignado.  La clave es el ID
+  /// del trabajo asignado y el valor es la lista de actividades
+  /// correspondientes.  Este mapa se actualiza cuando se
+  /// invoca [cargarActividades] o [agregar].
+  final Map<String, List<Actividad>> _actividadesPorAsignacion = {};
+
+  /// Indica si se está cargando información desde la base de datos.
+  bool _cargando = false;
+  bool get cargando => _cargando;
+
+  /// Devuelve la lista de actividades para un trabajo asignado.  Si no
+  /// se han cargado actividades para este ID devuelve una lista
+  /// vacía.  Este método no consulta la base de datos; para
+  /// refrescar los datos utilice [cargarActividades].
+  List<Actividad> obtenerActividades(String trabajoAsignadoId) {
+    return _actividadesPorAsignacion[trabajoAsignadoId] ?? [];
+  }
+
+  /// Carga las actividades desde el repositorio para el trabajo
+  /// asignado especificado.  Actualiza el mapa local y notifica a
+  /// los escuchas.  Mientras se cargan los datos se establece
+  /// [_cargando] a true.
+  Future<void> cargarActividades(String trabajoAsignadoId) async {
+    _cargando = true;
+    notifyListeners();
+    final actividades =
+        await _obtener.call(trabajoAsignadoId);
+    _actividadesPorAsignacion[trabajoAsignadoId] = actividades;
+    _cargando = false;
+    notifyListeners();
+  }
+
+  /// Agrega una nueva actividad al repositorio y actualiza la lista
+  /// local para el trabajo asignado correspondiente.  Tras
+  /// persistir la actividad se recargan las actividades de ese
+  /// trabajo asignado para reflejar la nueva entrada.
+  Future<void> agregar(Actividad actividad) async {
+    await _agregar.call(actividad);
+    // Recargar actividades para el trabajo asignado
+    await cargarActividades(actividad.trabajoAsignadoId);
+  }
+}

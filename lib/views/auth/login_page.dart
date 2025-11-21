@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:anubis_gpt_logo/views/agenda/agenda_page.dart';
+
 import 'package:anubis_gpt_logo/views/clients/clients_page.dart';
 import 'package:anubis_gpt_logo/views/expenses/expenses_page.dart';
 import 'package:anubis_gpt_logo/views/reports/balance_page.dart';
@@ -48,36 +49,14 @@ class _LoginPageState extends State<LoginPage> {
     // demostración.  Utilizamos un callback post-frame para
     // asegurar que `context` está disponible.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Obtener el viewmodel de usuarios para manejar la autenticación.
       _usuariosVM = context.read<UsuariosViewModel>();
-      if (_usuariosVM.usuarios.isEmpty) {
-        _usuariosVM.agregar(
-          const Usuario(
-            nombre: 'Administrador',
-            email: 'admin',
-            idEmpresa: '',
-            perfilId: 'PERF_ADMIN',
-          ),
-          'admin',
-        );
-        _usuariosVM.agregar(
-          const Usuario(
-            nombre: 'Finanzas',
-            email: 'fin',
-            idEmpresa: '',
-            perfilId: 'PERF_FIN',
-          ),
-          'fin',
-        );
-        _usuariosVM.agregar(
-          const Usuario(
-            nombre: 'Técnico',
-            email: 'tec',
-            idEmpresa: '',
-            perfilId: 'PERF_TEC',
-          ),
-          'tec',
-        );
-      }
+      // Ya no sembramos usuarios de demostración aquí.  Todas las
+      // cuentas deben registrarse mediante Firebase Auth a través de
+      // la pantalla de registro.  La colección de usuarios en
+      // Firestore se puebla cuando los administradores crean
+      // usuarios desde el módulo de administración o cuando los
+      // usuarios se registran manualmente.
     });
   }
 
@@ -122,14 +101,26 @@ class _LoginPageState extends State<LoginPage> {
     final role = user.perfilId;
     final allowed = roleScreens[role] ?? [];
     final userName = user.nombre;
+    // También incluimos el identificador de usuario y el identificador de
+    // empresa asociados al usuario autenticado.  Estos valores se pasan
+    // mediante `extra` para que la aplicación principal pueda
+    // propagarlos a las páginas y así registrar los datos
+    // correctamente en Firestore.
+    final userId = user.id;
+    final empresaId = user.idEmpresa;
     // Navegamos a la ruta /home usando go_router y pasamos
     // parámetros a través de `extra`.  Esto reemplaza la
     // navegación imperativa con Navigator.pushReplacement.
-    context.go('/home', extra: {
-      'role': role,
-      'allowedPages': allowed,
-      'userName': userName,
-    });
+    context.go(
+      '/home',
+      extra: {
+        'role': role,
+        'allowedPages': allowed,
+        'userName': userName,
+        'userId': userId,
+        'empresaId': empresaId,
+      },
+    );
   }
 
   @override
@@ -225,10 +216,21 @@ class MainApp extends StatefulWidget {
     required this.role,
     required this.allowedPages,
     required this.userName,
+    required this.userId,
+    required this.empresaId,
   });
   final String role;
   final List<String> allowedPages;
   final String userName;
+
+  /// Identificador único del usuario autenticado.  Se utiliza para
+  /// auditar las operaciones de creación y actualización en los
+  /// repositorios.
+  final String userId;
+
+  /// Identificador de la empresa asociada al usuario.  Se asigna a
+  /// los registros creados para filtrar datos por empresa.
+  final String empresaId;
   @override
   State<MainApp> createState() => _MainAppState();
 }
@@ -282,8 +284,18 @@ class _MainAppState extends State<MainApp> {
     }
     // Build the page widgets with the current user's information.
     _pageWidgets = {
-      'agenda': AgendaPage(userName: widget.userName, role: widget.role),
-      'clientes': ClientsPage(userName: widget.userName, role: widget.role),
+      'agenda': AgendaPage(
+        userName: widget.userName,
+        role: widget.role,
+        userId: widget.userId,
+        empresaId: widget.empresaId,
+      ),
+      'clientes': ClientsPage(
+        userName: widget.userName,
+        role: widget.role,
+        userId: widget.userId,
+        empresaId: widget.empresaId,
+      ),
       'mis_trabajos': MisTrabajosPage(
         userName: widget.userName,
         role: widget.role,

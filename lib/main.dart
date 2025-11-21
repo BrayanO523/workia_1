@@ -1,3 +1,4 @@
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -14,15 +15,21 @@ import 'package:anubis_gpt_logo/domain/repositories/empresa_repository.dart';
 import 'package:anubis_gpt_logo/domain/repositories/mensaje_ia_repository.dart';
 import 'package:anubis_gpt_logo/domain/repositories/problema_repository.dart';
 import 'package:anubis_gpt_logo/domain/repositories/usuario_repository.dart';
+// Importar repositorio de trabajos asignados
+import 'package:anubis_gpt_logo/domain/repositories/trabajo_asignado_repository.dart';
+// Importar repositorio de actividades
+import 'package:anubis_gpt_logo/domain/repositories/actividad_repository.dart';
 
 // Importamos implementaciones de repositorios
-import 'package:anubis_gpt_logo/data/repositories/cliente_repository_impl.dart';
-import 'package:anubis_gpt_logo/data/repositories/trabajo_repository_impl.dart';
-import 'package:anubis_gpt_logo/data/repositories/gasto_repository_impl.dart';
-import 'package:anubis_gpt_logo/data/repositories/empresa_repository_impl.dart';
+import 'package:anubis_gpt_logo/data/repositories/cliente_repository_firestore.dart';
+import 'package:anubis_gpt_logo/data/repositories/trabajo_repository_firestore.dart';
+import 'package:anubis_gpt_logo/data/repositories/gasto_repository_firestore.dart';
+import 'package:anubis_gpt_logo/data/repositories/empresa_repository_firestore.dart';
 import 'package:anubis_gpt_logo/data/repositories/mensaje_ia_repository_impl.dart';
-import 'package:anubis_gpt_logo/data/repositories/problema_repository_impl.dart';
-import 'package:anubis_gpt_logo/data/repositories/usuario_repository_impl.dart';
+import 'package:anubis_gpt_logo/data/repositories/problema_repository_firestore.dart';
+import 'package:anubis_gpt_logo/data/repositories/usuario_repository_firestore.dart';
+import 'package:anubis_gpt_logo/data/repositories/trabajo_asignado_repository_firestore.dart';
+import 'package:anubis_gpt_logo/data/repositories/actividad_repository_firestore.dart';
 
 // Importamos casos de uso y view models
 import 'package:anubis_gpt_logo/domain/usecases/clientes/agregar_cliente.dart';
@@ -36,6 +43,15 @@ import 'package:anubis_gpt_logo/domain/usecases/trabajos/actualizar_trabajo.dart
 import 'package:anubis_gpt_logo/domain/usecases/trabajos/cancelar_trabajo.dart';
 import 'package:anubis_gpt_logo/domain/usecases/trabajos/buscar_trabajos.dart';
 import 'package:anubis_gpt_logo/domain/usecases/trabajos/obtener_trabajos.dart';
+// Casos de uso para trabajos asignados
+import 'package:anubis_gpt_logo/domain/usecases/trabajos_asignados/obtener_trabajos_asignados.dart';
+import 'package:anubis_gpt_logo/domain/usecases/trabajos_asignados/agregar_trabajo_asignado.dart';
+import 'package:anubis_gpt_logo/domain/usecases/trabajos_asignados/actualizar_trabajo_asignado.dart';
+import 'package:anubis_gpt_logo/domain/usecases/trabajos_asignados/cancelar_trabajo_asignado.dart';
+import 'package:anubis_gpt_logo/domain/usecases/trabajos_asignados/buscar_trabajos_asignados.dart';
+// Casos de uso para actividades
+import 'package:anubis_gpt_logo/domain/usecases/actividades/obtener_actividades.dart';
+import 'package:anubis_gpt_logo/domain/usecases/actividades/agregar_actividad.dart';
 
 import 'package:anubis_gpt_logo/domain/usecases/gastos/agregar_gasto.dart';
 import 'package:anubis_gpt_logo/domain/usecases/gastos/actualizar_gasto.dart';
@@ -64,9 +80,12 @@ import 'package:anubis_gpt_logo/domain/usecases/problemas/agregar_problema.dart'
 import 'package:anubis_gpt_logo/domain/usecases/problemas/ignorar_problema.dart';
 import 'package:anubis_gpt_logo/domain/usecases/problemas/resolver_problema.dart';
 import 'package:anubis_gpt_logo/domain/usecases/problemas/obtener_problemas.dart';
+import 'package:anubis_gpt_logo/domain/usecases/trabajos_asignados/obtener_trabajos_asignados.dart';
 
 import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/actividades_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/reportes_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/empresa_viewmodel.dart';
@@ -82,7 +101,14 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/problemas_viewmodel.dart
 /// navigation swaps out the main content area.  Additional
 /// sections (expenses, balance, configuration, users and AI
 /// messages) can be reached via the “More” page.
-void main() {
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
+Future<void> main() async {
+  // Inicializamos Firebase para habilitar Firestore y Cloud Functions.
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  FirebaseFunctions.instanceFor(region: 'us-central1');
   runApp(const STGFApp());
 }
 
@@ -130,7 +156,9 @@ class STGFApp extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: workiaPrimary,
           foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         ),
       ),
@@ -138,7 +166,9 @@ class STGFApp extends StatelessWidget {
         style: OutlinedButton.styleFrom(
           foregroundColor: workiaPrimary,
           side: const BorderSide(color: workiaPrimary),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         ),
       ),
@@ -160,10 +190,7 @@ class STGFApp extends StatelessWidget {
     final GoRouter router = GoRouter(
       initialLocation: '/login',
       routes: [
-        GoRoute(
-          path: '/login',
-          builder: (context, state) => const LoginPage(),
-        ),
+        GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
         GoRoute(
           path: '/register',
           builder: (context, state) => const RegisterPage(),
@@ -178,7 +205,9 @@ class STGFApp extends StatelessWidget {
             if (extra == null ||
                 !extra.containsKey('role') ||
                 !extra.containsKey('allowedPages') ||
-                !extra.containsKey('userName')) {
+                !extra.containsKey('userName') ||
+                !extra.containsKey('userId') ||
+                !extra.containsKey('empresaId')) {
               // Si faltan datos de sesión volver al login
               return const LoginPage();
             }
@@ -186,6 +215,8 @@ class STGFApp extends StatelessWidget {
               role: extra['role'] as String,
               allowedPages: List<String>.from(extra['allowedPages'] as List),
               userName: extra['userName'] as String,
+              userId: extra['userId'] as String,
+              empresaId: extra['empresaId'] as String,
             );
           },
         ),
@@ -198,26 +229,20 @@ class STGFApp extends StatelessWidget {
     // datos iniciales inmediatamente.
     return MultiProvider(
       providers: [
-        Provider<ClienteRepository>(
-          create: (_) => ClienteRepositoryImpl(),
+        Provider<ClienteRepository>(create: (_) => ClienteRepositoryFirestore()),
+        Provider<TrabajoRepository>(create: (_) => TrabajoRepositoryFirestore()),
+        // Repositorio para trabajos asignados (órdenes de trabajo)
+        Provider<TrabajoAsignadoRepository>(
+          create: (_) => TrabajoAsignadoRepositoryFirestore(),
         ),
-        Provider<TrabajoRepository>(
-          create: (_) => TrabajoRepositoryImpl(),
-        ),
-        Provider<GastoRepository>(
-          create: (_) => GastoRepositoryImpl(),
-        ),
-        Provider<EmpresaRepository>(
-          create: (_) => EmpresaRepositoryImpl(),
-        ),
-        Provider<MensajeIARepository>(
-          create: (_) => MensajeIARepositoryImpl(),
-        ),
-        Provider<ProblemaRepository>(
-          create: (_) => ProblemaRepositoryImpl(),
-        ),
-        Provider<UsuarioRepository>(
-          create: (_) => UsuarioRepositoryImpl(),
+        Provider<GastoRepository>(create: (_) => GastoRepositoryFirestore()),
+        Provider<EmpresaRepository>(create: (_) => EmpresaRepositoryFirestore()),
+        Provider<MensajeIARepository>(create: (_) => MensajeIARepositoryImpl()),
+        Provider<ProblemaRepository>(create: (_) => ProblemaRepositoryFirestore()),
+        Provider<UsuarioRepository>(create: (_) => UsuarioRepositoryFirestore()),
+        // Repositorio para actividades registradas.
+        Provider<ActividadRepository>(
+          create: (_) => ActividadRepositoryFirestore(),
         ),
         // ViewModels
         ChangeNotifierProvider<ClientesViewModel>(
@@ -238,19 +263,33 @@ class STGFApp extends StatelessWidget {
             BuscarTrabajos(context.read<TrabajoRepository>()),
           )..cargarTrabajos(),
         ),
+        // ViewModel para trabajos asignados.  Se carga la lista de
+        // órdenes de trabajo inmediatamente al iniciar la aplicación.
+        ChangeNotifierProvider<TrabajosAsignadosViewModel>(
+          create: (context) => TrabajosAsignadosViewModel(
+            ObtenerTrabajosAsignados(context.read<TrabajoAsignadoRepository>()),
+            AgregarTrabajoAsignado(context.read<TrabajoAsignadoRepository>()),
+            ActualizarTrabajoAsignado(context.read<TrabajoAsignadoRepository>()),
+            CancelarTrabajoAsignado(context.read<TrabajoAsignadoRepository>()),
+            BuscarTrabajosAsignados(context.read<TrabajoAsignadoRepository>()),
+          )..cargarTrabajosAsignados(),
+        ),
         ChangeNotifierProvider<GastosViewModel>(
-          create: (context) => GastosViewModel(
-            ObtenerGastos(context.read<GastoRepository>()),
-            AgregarGasto(context.read<GastoRepository>()),
-            ActualizarGasto(context.read<GastoRepository>()),
-            EliminarGasto(context.read<GastoRepository>()),
-            GastosPorTipo(context.read<GastoRepository>()),
-            GastosPorRango(context.read<GastoRepository>()),
-            // El último argumento debe pasarse como parámetro nombrado
-            obtenerTiposGasto: ObtenerTiposGasto(context.read<GastoRepository>()),
-          )
-            ..cargarGastos()
-            ..cargarTipos(),
+          create: (context) =>
+              GastosViewModel(
+                  ObtenerGastos(context.read<GastoRepository>()),
+                  AgregarGasto(context.read<GastoRepository>()),
+                  ActualizarGasto(context.read<GastoRepository>()),
+                  EliminarGasto(context.read<GastoRepository>()),
+                  GastosPorTipo(context.read<GastoRepository>()),
+                  GastosPorRango(context.read<GastoRepository>()),
+                  // El último argumento debe pasarse como parámetro nombrado
+                  obtenerTiposGasto: ObtenerTiposGasto(
+                    context.read<GastoRepository>(),
+                  ),
+                )
+                ..cargarGastos()
+                ..cargarTipos(),
         ),
         ChangeNotifierProvider<EmpresaViewModel>(
           create: (context) => EmpresaViewModel(
@@ -284,13 +323,34 @@ class STGFApp extends StatelessWidget {
             ResolverProblema(context.read<ProblemaRepository>()),
           )..cargarProblemas(),
         ),
+        // ViewModel para actividades.  No se cargan actividades
+        // inicialmente; se cargarán bajo demanda en las vistas de
+        // actividades.
+        ChangeNotifierProvider<ActividadesViewModel>(
+          create: (context) => ActividadesViewModel(
+            ObtenerActividades(
+              context.read<ActividadRepository>(),
+            ),
+            AgregarActividad(
+              context.read<ActividadRepository>(),
+            ),
+          ),
+        ),
 
-        // ViewModel para reportes financieros.  Depende de los casos de uso
-        // de trabajos y gastos para calcular ingresos, gastos y balance.
+        // ViewModel para reportes financieros.  Para los ingresos se
+        // utilizan las asignaciones de trabajos (trabajosAsignados), ya
+        // que el estado y el precio final se almacenan allí.  Se pasa
+        // null en lugar de ObtenerTrabajos para evitar calcular sobre
+        // el catálogo de trabajos.  Los gastos se calculan igual.
         ChangeNotifierProvider<ReportesViewModel>(
           create: (context) => ReportesViewModel(
-            ObtenerTrabajos(context.read<TrabajoRepository>()),
-            ObtenerGastos(context.read<GastoRepository>()),
+            obtenerTrabajos: null,
+            obtenerGastos: ObtenerGastos(
+              context.read<GastoRepository>(),
+            ),
+            obtenerTrabajosAsignados: ObtenerTrabajosAsignados(
+              context.read<TrabajoAsignadoRepository>(),
+            ),
           ),
         ),
       ],

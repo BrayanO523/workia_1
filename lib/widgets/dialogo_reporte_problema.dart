@@ -3,6 +3,13 @@ import 'package:flutter/material.dart';
 import '../models/problem.dart';
 import '../models/job.dart';
 import '../models/gasto.dart';
+import '../models/trabajo_asignado.dart';
+// Importar provider y ViewModel para obtener asignaciones cuando no se
+// proporcionan explícitamente desde la llamada.  Esto permite que el
+// diálogo muestre trabajos asignados disponibles sin depender de la
+// pantalla que lo invoque.
+import 'package:provider/provider.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 
 /// Diálogo reutilizable para reportar un nuevo problema.
 ///
@@ -28,6 +35,7 @@ class DialogoReporteProblema extends StatefulWidget {
     this.jobs = const [],
     this.gastos = const [],
     this.allowedTipos,
+    this.trabajosAsignados = const [],
   });
 
   /// Nombre del usuario que reporta el problema.
@@ -41,6 +49,12 @@ class DialogoReporteProblema extends StatefulWidget {
 
   /// Lista de gastos disponibles para asociar.
   final List<Gasto> gastos;
+
+  /// Lista de asignaciones de trabajo disponibles para asociar.  Cada
+  /// asignación representa un trabajo concreto para un cliente con
+  /// técnicos específicos.  Si se proporciona, esta lista tendrá
+  /// prioridad sobre [jobs] al seleccionar un trabajo para el problema.
+  final List<TrabajoAsignado> trabajosAsignados;
 
   /// Tipos de referencia permitidos.  Si se omite se
   /// determinará a partir del rol del usuario.
@@ -89,18 +103,46 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
 
   List<DropdownMenuItem<String>> _buildRefItems() {
     if (_selectedTipo == 'Trabajo') {
+      // Determinar la lista de asignaciones disponibles.  Si se
+      // proporcionan desde el widget se usan esas; en caso
+      // contrario se intentan obtener desde el ViewModel sin
+      // escuchar cambios (listen: false).  Esto evita que la
+      // interfaz dependa de que la llamada pase explícitamente las
+      // asignaciones y permite que AgendaPage siga funcionando.
+      List<TrabajoAsignado> asignaciones = widget.trabajosAsignados;
+      if (asignaciones.isEmpty) {
+        try {
+          final vm = context.read<TrabajosAsignadosViewModel>();
+          asignaciones = vm.trabajos;
+        } catch (_) {
+          asignaciones = [];
+        }
+      }
+      if (asignaciones.isNotEmpty) {
+        return asignaciones
+            .map(
+              (a) => DropdownMenuItem(
+                value: a.id,
+                child: Text(
+                  a.tituloTrabajo.isNotEmpty ? a.tituloTrabajo : a.trabajoId,
+                ),
+              ),
+            )
+            .toList();
+      }
+      // Fallback: utilizar trabajos del catálogo cuando no hay
+      // asignaciones disponibles.
       return widget.jobs
-          .map((t) => DropdownMenuItem(
-                value: t.id,
-                child: Text(t.titulo),
-              ))
+          .map((t) => DropdownMenuItem(value: t.id, child: Text(t.titulo)))
           .toList();
     } else if (_selectedTipo == 'Gasto') {
       return widget.gastos
-          .map((g) => DropdownMenuItem(
-                value: g.id,
-                child: Text('Gasto \$${g.monto.toStringAsFixed(2)}'),
-              ))
+          .map(
+            (g) => DropdownMenuItem(
+              value: g.id,
+              child: Text('Gasto \$${g.monto.toStringAsFixed(2)}'),
+            ),
+          )
           .toList();
     }
     return [];
@@ -115,6 +157,48 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
       // Campos obligatorios
       return;
     }
+    // Construir la instancia de Problema.  Dependiendo del tipo de
+    // referencia y la selección realizada, se asignan también los
+    // identificadores de asignación, trabajo y cliente.  Esto permite
+    // vincular el problema a una ejecución concreta del servicio o a
+    // un gasto específico.
+    String trabajoAsignadoId = '';
+    String trabajoId = '';
+    String clienteId = '';
+    if (_selectedTipo == 'Trabajo' && _selectedRefId != null) {
+      // Buscar en la lista de asignaciones; si existe, utilizar sus
+      // campos.  En caso contrario, buscar en la lista de trabajos
+      // genéricos (catalogo) y dejar otros campos vacíos.
+      TrabajoAsignado? asig;
+      try {
+        asig = widget.trabajosAsignados.firstWhere(
+          (a) => a.id == _selectedRefId,
+        );
+      } catch (_) {
+        asig = null;
+      }
+      if (asig != null) {
+        trabajoAsignadoId = asig.id;
+        trabajoId = asig.trabajoId;
+        clienteId = asig.clienteId;
+      }
+    } else if (_selectedTipo == 'Gasto' && _selectedRefId != null) {
+      // Si el problema referencia a un gasto, copiar los IDs de la
+      // asignación, del trabajo y del cliente del gasto.  Esto sólo
+      // funciona si el gasto contiene esos campos (modificado en el
+      // modelo de Gasto).
+      Gasto? gasto;
+      try {
+        gasto = widget.gastos.firstWhere((g) => g.id == _selectedRefId);
+      } catch (_) {
+        gasto = null;
+      }
+      if (gasto != null) {
+        trabajoAsignadoId = gasto.trabajoAsignadoId;
+        trabajoId = gasto.trabajoId;
+        clienteId = gasto.clienteId;
+      }
+    }
     final problema = Problema(
       titulo: title,
       detalles: details,
@@ -124,6 +208,9 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
       rutaImagen: image.isEmpty ? null : image,
       referenciaTipo: _selectedTipo,
       referenciaId: _selectedTipo == 'Otro' ? null : _selectedRefId,
+      trabajoAsignadoId: trabajoAsignadoId,
+      trabajoId: trabajoId,
+      clienteId: clienteId,
     );
     widget.onSave(problema);
     Navigator.of(context).maybePop();
@@ -131,118 +218,149 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 16,
-        right: 16,
-        top: 16,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 16,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Nuevo problema',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _titleController,
-              decoration: const InputDecoration(
-                labelText: 'Título',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _detailsController,
-              decoration: const InputDecoration(
-                labelText: 'Detalles',
-                border: OutlineInputBorder(),
-              ),
-              maxLines: 3,
-            ),
-            const SizedBox(height: 8),
-            // Mostrar tipo de referencia.  Si hay más de un tipo
-            // permitido, mostrar selector; de lo contrario, un texto
-            if ((widget.allowedTipos ?? [_selectedTipo]).length > 1)
-              DropdownButtonFormField<String>(
-                initialValue: _selectedTipo,
+    // Construir el contenido principal del diálogo en un método para
+    // simplificar la estructura.  Este contenido se insertará dentro de
+    // un DraggableScrollableSheet para permitir el desplazamiento y
+    // evitar que el bottom sheet se cierre al arrastrar hacia abajo.
+    Widget _buildContent(BuildContext context) {
+      return SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: 16,
+            right: 16,
+            bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: _titleController,
                 decoration: const InputDecoration(
-                  labelText: 'Tipo de referencia',
+                  labelText: 'Título',
                   border: OutlineInputBorder(),
                 ),
-                items: (widget.allowedTipos ?? ['Trabajo', 'Gasto', 'Otro'])
-                    .map(
-                      (t) => DropdownMenuItem(
-                        value: t,
-                        child: Text(t),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (val) {
-                  if (val == null) return;
-                  setState(() {
-                    _selectedTipo = val;
-                    _selectedRefId = null;
-                  });
-                },
-              )
-            else
-              Text('Tipo de referencia: $_selectedTipo'),
-            const SizedBox(height: 8),
-            if (_selectedTipo != 'Otro')
-              DropdownButtonFormField<String>(
-                initialValue: _selectedRefId,
-                decoration: InputDecoration(
-                  labelText: _selectedTipo == 'Trabajo'
-                      ? 'Seleccionar trabajo'
-                      : 'Seleccionar gasto',
-                  border: const OutlineInputBorder(),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _detailsController,
+                decoration: const InputDecoration(
+                  labelText: 'Detalles',
+                  border: OutlineInputBorder(),
                 ),
-                items: _buildRefItems(),
-                onChanged: (val) {
-                  setState(() {
-                    _selectedRefId = val;
-                  });
-                },
+                maxLines: 3,
               ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _addressController,
-              decoration: const InputDecoration(
-                labelText: 'Dirección (opcional)',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _imageController,
-              decoration: const InputDecoration(
-                labelText: 'Ruta de imagen (opcional)',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: () {
-                    widget.onCancel?.call();
-                    Navigator.of(context).maybePop();
+              const SizedBox(height: 8),
+              // Mostrar tipo de referencia.  Si hay más de un tipo
+              // permitido, mostrar selector; de lo contrario, un texto
+              if ((widget.allowedTipos ?? [_selectedTipo]).length > 1)
+                DropdownButtonFormField<String>(
+                  value: _selectedTipo,
+                  decoration: const InputDecoration(
+                    labelText: 'Tipo de referencia',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: (widget.allowedTipos ?? ['Trabajo', 'Gasto', 'Otro'])
+                      .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+                      .toList(),
+                  onChanged: (val) {
+                    if (val == null) return;
+                    setState(() {
+                      _selectedTipo = val;
+                      _selectedRefId = null;
+                    });
                   },
-                  child: const Text('Cancelar'),
+                )
+              else
+                Text('Tipo de referencia: $_selectedTipo'),
+              const SizedBox(height: 8),
+              if (_selectedTipo != 'Otro')
+                DropdownButtonFormField<String>(
+                  value: _selectedRefId,
+                  decoration: InputDecoration(
+                    // Cambiar la etiqueta según si se usan asignaciones.
+                    labelText: _selectedTipo == 'Trabajo'
+                        ? (widget.trabajosAsignados.isNotEmpty
+                              ? 'Seleccionar asignación'
+                              : 'Seleccionar trabajo')
+                        : 'Seleccionar gasto',
+                    border: const OutlineInputBorder(),
+                  ),
+                  items: _buildRefItems(),
+                  onChanged: (val) {
+                    setState(() {
+                      _selectedRefId = val;
+                    });
+                  },
                 ),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  onPressed: _onGuardar,
-                  child: const Text('Guardar'),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _addressController,
+                decoration: const InputDecoration(
+                  labelText: 'Dirección (opcional)',
+                  border: OutlineInputBorder(),
                 ),
-              ],
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: _imageController,
+                decoration: const InputDecoration(
+                  labelText: 'Ruta de imagen (opcional)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () {
+                      widget.onCancel?.call();
+                      Navigator.of(context).maybePop();
+                    },
+                    child: const Text('Cancelar'),
+                  ),
+                  const SizedBox(width: 8),
+                  ElevatedButton(
+                    onPressed: _onGuardar,
+                    child: const Text('Guardar'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return SafeArea(
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height * 0.85,
+        child: Column(
+          children: [
+            // Encabezado con título y botón cerrar.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Nuevo problema',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                ],
+              ),
             ),
+            // Contenido desplazable
+            Expanded(child: _buildContent(context)),
           ],
         ),
       ),

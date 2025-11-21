@@ -1,43 +1,29 @@
 import 'package:flutter/material.dart';
 
 import 'package:anubis_gpt_logo/views/settings/user_settings_page.dart';
-import 'package:anubis_gpt_logo/widgets/mini_map.dart';
 import 'package:anubis_gpt_logo/models/job.dart';
+import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
+import 'package:anubis_gpt_logo/models/cliente.dart';
 import 'package:provider/provider.dart';
 import 'package:anubis_gpt_logo/views/jobs/job_form_page.dart';
 import 'package:anubis_gpt_logo/views/jobs/job_detail_page.dart';
-// Importar el viewmodel y modelo de problemas para mostrar
-// y registrar incidencias desde el icono de notificaciones.
-import 'package:anubis_gpt_logo/presentation/viewmodels/problemas_viewmodel.dart';
-import 'package:anubis_gpt_logo/models/problem.dart';
-// Importar viewmodels de trabajos y gastos para poder asociar
-// problemas a entidades específicas.  Estos se utilizan en el
-// formulario de reporte de problemas para seleccionar un trabajo
-// o gasto relacionado.
+
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
-// Importar la página de problemas para navegar desde el icono
+import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:anubis_gpt_logo/views/problems/problems_page.dart';
+import 'package:anubis_gpt_logo/models/usuario.dart';
 
-/// Esta página muestra la lista de trabajos asignados al técnico actual.
-/// Los datos se obtienen del controlador global de trabajos
-/// [ControladoresApp.trabajos], lo que garantiza que la información
-/// persista entre páginas.  El modelo [Trabajo] importado del paquete
-/// representa cada servicio asignado.
+import 'package:dropdown_search/dropdown_search.dart';
 
-/// Displays a list of the technician’s assigned jobs.  Each job
-/// includes its title, client, date range and status.  This
-/// implementation is static; in a full app the data would come
-/// from a remote source such as Firestore.
-/// Displays and manages a list of the technician’s assigned jobs.
-/// Users can add new jobs via a floating action button.  Jobs are
-/// stored in memory for the current session only.
 class MisTrabajosPage extends StatefulWidget {
   const MisTrabajosPage({
     super.key,
     required this.userName,
     required this.role,
   });
+
   final String userName;
   final String role;
 
@@ -46,16 +32,327 @@ class MisTrabajosPage extends StatefulWidget {
 }
 
 class _MisTrabajosPageState extends State<MisTrabajosPage> {
-  // Campo de búsqueda para filtrar los trabajos.
   final TextEditingController _searchController = TextEditingController();
+
+  // ----------------- CAMPOS DE FILTRO -----------------
+  // El filtro de estado ha sido eliminado.  La lista de trabajos se
+  // llena únicamente con los trabajos creados en el catálogo, por lo
+  // que ya no se filtra por el estado consolidado.  Se mantienen
+  // filtros de cliente y técnico.
+  String _filtroCliente = 'Todos';
+  String _filtroTecnico = 'Todos';
+  // Indica si los filtros están visibles debajo de la barra de búsqueda.
+  bool _filtrosVisibles = false;
+  // ----------------------------------------------------
+
+  /// Construye el panel de filtros para la página "Mis trabajos".
+  /// Este panel incluye desplegables para seleccionar estado,
+  /// cliente y técnico.  Se utiliza dentro de un AnimatedSwitcher
+  /// para animar su aparición y desaparición.  El parámetro
+  /// [estadosOpc], [clientesOpc] y [tecnicosOpc] deben incluir la
+  /// opción 'Todos' como primera entrada.
+  Widget _buildFilterPanel(List<String> clientesOpc, List<String> tecnicosOpc) {
+    // Panel de filtros que permite seleccionar cliente y técnico.  El
+    // filtro de estado ha sido eliminado, por lo que sólo se
+    // muestran dos desplegables.  La opción 'Todos' se pasa como
+    // primer elemento en las listas proporcionadas.
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: DropdownSearch<String>(
+                items: (String filter, LoadProps? loadProps) => clientesOpc,
+                selectedItem: _filtroCliente == 'Todos' ? null : _filtroCliente,
+                decoratorProps: const DropDownDecoratorProps(
+                  decoration: InputDecoration(
+                    labelText: 'Cliente',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                ),
+                popupProps: const PopupProps.menu(showSearchBox: true),
+                onChanged: (String? value) {
+                  setState(() {
+                    _filtroCliente = value ?? 'Todos';
+                  });
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: DropdownSearch<String>(
+                items: (String filter, LoadProps? loadProps) => tecnicosOpc,
+                selectedItem: _filtroTecnico == 'Todos' ? null : _filtroTecnico,
+                decoratorProps: const DropDownDecoratorProps(
+                  decoration: InputDecoration(
+                    labelText: 'Técnico',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                ),
+                popupProps: const PopupProps.menu(showSearchBox: true),
+                onChanged: (String? value) {
+                  setState(() {
+                    _filtroTecnico = value ?? 'Todos';
+                  });
+                },
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// Combina los trabajos del catálogo con sus asignaciones para
+  /// construir una lista que incluya todos los trabajos creados,
+  /// incluso aquellos sin asignaciones.  Las asignaciones se
+  /// utilizan para determinar un estado consolidado y las listas de
+  /// clientes y técnicos asociados.  Si un trabajo no tiene
+  /// asignaciones, se conserva el estado del catálogo (si existe) o
+  /// se marca como 'Pendiente'.  Las listas de clientes y
+  /// técnicos se construyen usando los nombres obtenidos a partir
+  /// de los IDs en los view models de clientes y usuarios.
+  List<Trabajo> _mergeJobsWithAssignments(
+    List<Trabajo> catalogo,
+    List<TrabajoAsignado> asignaciones,
+  ) {
+    final clientesVM = context.read<ClientesViewModel>();
+    final usuariosVM = context.read<UsuariosViewModel>();
+    final List<Trabajo> result = [];
+    // Definir la prioridad de los estados para consolidar múltiples
+    // asignaciones en un único estado.  Índice menor = mayor prioridad.
+    final List<String> statusOrder = [
+      'en progreso',
+      'pendiente',
+      'completo',
+      'finalizado',
+      'cancelado',
+    ];
+    for (final job in catalogo) {
+      // Obtener asignaciones de este trabajo
+      final jobAssignments = asignaciones
+          .where((a) => a.trabajoId == job.id && a.activo)
+          .toList();
+      // Determinar el estado consolidado.  Si no hay asignaciones
+      // utilizar el estado del catálogo o 'Pendiente'.
+      String consolidatedState = job.estado.isNotEmpty
+          ? job.estado.replaceAll('_', ' ')
+          : 'Pendiente';
+      if (jobAssignments.isNotEmpty) {
+        int bestIndex = statusOrder.length;
+        for (final a in jobAssignments) {
+          final s = a.estado.replaceAll('_', ' ').toLowerCase();
+          final idx = statusOrder.indexWhere((e) => e == s);
+          final index = idx == -1 ? statusOrder.length : idx;
+          if (index < bestIndex) {
+            bestIndex = index;
+            consolidatedState = a.estado.replaceAll('_', ' ');
+          }
+        }
+      }
+      // Construir lista de clientes asignados
+      final Set<String> clientNames = <String>{};
+      // Incluir cliente principal del trabajo si no está vacío
+      if (job.cliente.isNotEmpty) {
+        clientNames.add(job.cliente);
+      }
+      // Recorrer asignaciones para obtener nombres de clientes
+      for (final a in jobAssignments) {
+        if (a.clienteId.isNotEmpty) {
+          final client = clientesVM.clientes.firstWhere(
+            (c) => c.id == a.clienteId,
+            orElse: () => Cliente(
+              id: a.clienteId,
+              nombre: a.clienteId,
+              razonSocial: '',
+              personaContacto: '',
+              telefono: '',
+              correo: '',
+              direccion: '',
+            ),
+          );
+          if (client.nombre.isNotEmpty) {
+            clientNames.add(client.nombre);
+          }
+        }
+      }
+      // Construir lista de técnicos asignados
+      final Set<String> techNames = <String>{};
+      for (final a in jobAssignments) {
+        for (final techId in a.tecnicosAsignados) {
+          final user = usuariosVM.usuarios.firstWhere(
+            (u) => u.id == techId,
+            orElse: () => Usuario(
+              id: techId,
+              authUid: '',
+              nombre: techId,
+              email: '',
+              idEmpresa: '',
+              perfilId: '',
+            ),
+          );
+          if (user.nombre.isNotEmpty) {
+            techNames.add(user.nombre);
+          }
+        }
+      }
+      result.add(
+        job.copyWith(
+          estado: consolidatedState,
+          clientesAsignados: clientNames.toList(),
+          empleadosAsignados: techNames.toList(),
+        ),
+      );
+    }
+    // También incluir trabajos que existan sólo en asignaciones y no en el
+    // catálogo.  Esto permite mostrar asignaciones cuya definición
+    // del trabajo fue eliminada del catálogo pero siguen activas.
+    final Set<String> catalogIds = catalogo.map((t) => t.id).toSet();
+    final extraAssignments = asignaciones
+        .where((a) => !catalogIds.contains(a.trabajoId))
+        .toList();
+    for (final a in extraAssignments) {
+      // Construir un trabajo mínimo a partir de la asignación
+      String consolidatedState = a.estado.replaceAll('_', ' ');
+      final Set<String> clientNames = <String>{};
+      if (a.clienteId.isNotEmpty) {
+        final client = clientesVM.clientes.firstWhere(
+          (c) => c.id == a.clienteId,
+          orElse: () => Cliente(
+            id: a.clienteId,
+            nombre: a.clienteId,
+            razonSocial: '',
+            personaContacto: '',
+            telefono: '',
+            correo: '',
+            direccion: '',
+          ),
+        );
+        if (client.nombre.isNotEmpty) {
+          clientNames.add(client.nombre);
+        }
+      }
+      final Set<String> techNames = <String>{};
+      for (final techId in a.tecnicosAsignados) {
+        final user = usuariosVM.usuarios.firstWhere(
+          (u) => u.id == techId,
+          orElse: () => Usuario(
+            id: techId,
+            authUid: '',
+            nombre: techId,
+            email: '',
+            idEmpresa: '',
+            perfilId: '',
+          ),
+        );
+        techNames.add(user.nombre);
+      }
+      result.add(
+        Trabajo(
+          id: a.trabajoId,
+          titulo: a.tituloTrabajo.isNotEmpty ? a.tituloTrabajo : a.trabajoId,
+          cliente: clientNames.isNotEmpty ? clientNames.first : '',
+          fechaInicio: a.fechaInicio,
+          fechaFin: a.fechaFin,
+          estado: consolidatedState,
+          descripcion: '',
+          costo: a.precioFinal,
+          esCiclico: a.esCiclico,
+          frecuenciaCiclico: a.frecuenciaCiclico,
+          proximaFecha: a.proximaFecha,
+          empleadosAsignados: techNames.toList(),
+          clientesAsignados: clientNames.toList(),
+          clienteId: a.clienteId,
+          empresaId: a.empresaId,
+        ),
+      );
+    }
+    return result;
+  }
+
+  /// Agrupa una lista de trabajos que representan asignaciones
+  /// individuales en un único trabajo por identificador.  Cuando un
+  /// trabajo está asignado a múltiples clientes o técnicos, este
+  /// método consolida las listas de clientes y empleados evitando
+  /// duplicados.  También determina un estado representativo para el
+  /// trabajo en función del estado de sus asignaciones.  El estado
+  /// con mayor prioridad es 'En progreso', seguido de 'Pendiente',
+  /// luego 'Completo' o 'Finalizado' y finalmente 'Cancelado'.
+  List<Trabajo> _groupTrabajos(List<Trabajo> trabajos) {
+    // Mapear cada trabajo a una entrada única por id.
+    final Map<String, Trabajo> result = {};
+    final Map<String, Set<String>> clientSets = {};
+    final Map<String, Set<String>> techSets = {};
+    final Map<String, String> bestStatus = {};
+    // Definir el orden de prioridad de los estados.  Se comparan en
+    // minúsculas para evitar problemas por mayúsculas o guiones.
+    final List<String> statusOrder = [
+      'en progreso',
+      'pendiente',
+      'completo',
+      'finalizado',
+      'cancelado',
+    ];
+    for (final t in trabajos) {
+      final key = t.id;
+      // Inicializar las estructuras para este trabajo si no existen.
+      if (!result.containsKey(key)) {
+        result[key] = t;
+        clientSets[key] = <String>{};
+        techSets[key] = <String>{};
+        bestStatus[key] = t.estado;
+      }
+      final clients = clientSets[key]!;
+      // Agregar el cliente principal y la lista de clientes asignados.
+      if (t.cliente.isNotEmpty) clients.add(t.cliente);
+      clients.addAll(t.clientesAsignados);
+      final techs = techSets[key]!;
+      techs.addAll(t.empleadosAsignados);
+      // Determinar si este estado tiene mayor prioridad que el actual.
+      final currentBest = bestStatus[key] ?? t.estado;
+      final normalizedCurrent = currentBest.replaceAll('_', ' ').toLowerCase();
+      final normalizedNew = t.estado.replaceAll('_', ' ').toLowerCase();
+      int currentIndex = statusOrder.indexOf(normalizedCurrent);
+      int newIndex = statusOrder.indexOf(normalizedNew);
+      if (currentIndex == -1) currentIndex = statusOrder.length;
+      if (newIndex == -1) newIndex = statusOrder.length;
+      // Si el nuevo estado tiene índice menor (mayor prioridad),
+      // reemplazar el estado representativo.
+      if (newIndex < currentIndex) {
+        bestStatus[key] = t.estado;
+      }
+    }
+    // Construir la lista consolidada de trabajos.
+    return result.entries.map((entry) {
+      final id = entry.key;
+      final base = entry.value;
+      final clientsList = clientSets[id]!.where((c) => c.isNotEmpty).toList();
+      final techList = techSets[id]!.where((c) => c.isNotEmpty).toList();
+      final state = bestStatus[id] ?? base.estado;
+      return base.copyWith(
+        clientesAsignados: clientsList,
+        empleadosAsignados: techList,
+        estado: state,
+      );
+    }).toList();
+  }
 
   @override
   void initState() {
     super.initState();
     _searchController.addListener(_onSearchChanged);
-    // Cargar trabajos asignados cuando se inicializa la página.
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Cargar trabajos asignados para obtener el estado actual de cada trabajo
+      context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados();
+      // Cargar el catálogo de trabajos para disponer de títulos y costos
       context.read<TrabajosViewModel>().cargarTrabajos();
+      // Cargar clientes para poder mostrar los nombres en filtros y tarjetas
+      context.read<ClientesViewModel>().cargarClientes();
+      // Cargar usuarios para disponer de los nombres de técnicos
+      context.read<UsuariosViewModel>().cargarUsuarios();
     });
   }
 
@@ -65,27 +362,23 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
     super.dispose();
   }
 
-  /// Called whenever the text in the search field changes.  Performs
-  /// a case‑insensitive match against the job title, client and
-  /// location.  Updates [_filteredJobs] accordingly.
   void _onSearchChanged() {
     final query = _searchController.text.trim().toLowerCase();
-    // Delegar búsqueda al view model
+    // Buscar tanto en trabajos asignados como en el catálogo para
+    // aplicar el filtro de búsqueda sobre ambas listas.  El método
+    // buscar() del view model de trabajos actualiza la lista
+    // filtrada del catálogo; el de asignaciones filtra las
+    // asignaciones.  Se utilizan ambos resultados al combinar.
+    context.read<TrabajosAsignadosViewModel>().buscar(query);
     context.read<TrabajosViewModel>().buscar(query);
   }
 
-  /// Abre un diálogo para agregar un nuevo trabajo.  Los datos
-  /// introducidos se almacenan en el controlador global para que se
-  /// reflejen en la agenda, reportes y otras vistas.
-
-  /// Compute the initials of the current user's name.
   String _initials() {
     final parts = widget.userName.trim().split(RegExp(r'\s+'));
     if (parts.isEmpty) return '';
     if (parts.length == 1) {
       return parts.first.substring(0, 1).toUpperCase();
     }
-    // Usar interpolación en lugar de concatenación con + para construir las iniciales.
     return ('${parts.first[0]}${parts.last[0]}').toUpperCase();
   }
 
@@ -96,7 +389,6 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
         appBar: AppBar(
           title: const Text('Mis trabajos'),
           actions: [
-            // Icono de notificaciones para ver y reportar problemas.
             IconButton(
               icon: const Icon(Icons.notifications),
               onPressed: () {
@@ -139,37 +431,162 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              TextField(
-                controller: _searchController,
-                decoration: const InputDecoration(
-                  labelText: 'Buscar trabajo',
-                  prefixIcon: Icon(Icons.search),
-                  border: OutlineInputBorder(),
-                ),
+              // Búsqueda y filtro: barra de búsqueda y botón de filtros
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: const InputDecoration(
+                        labelText: 'Buscar trabajo',
+                        prefixIcon: Icon(Icons.search),
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    icon: Icon(
+                      _filtrosVisibles
+                          ? Icons.filter_alt_off
+                          : Icons.filter_alt,
+                      color: Colors.grey,
+                    ),
+                    tooltip: _filtrosVisibles
+                        ? 'Ocultar filtros'
+                        : 'Mostrar filtros',
+                    onPressed: () {
+                      setState(() {
+                        _filtrosVisibles = !_filtrosVisibles;
+                      });
+                    },
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
+              // Panel de filtros animado: se construye al vuelo
+              // utilizando los valores calculados del ViewModel y se
+              // envuelve en un AnimatedSwitcher para animar la
+              // expansión y contracción.
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                transitionBuilder: (child, animation) {
+                  return SizeTransition(
+                    sizeFactor: animation,
+                    axisAlignment: -1.0,
+                    child: child,
+                  );
+                },
+                child: _filtrosVisibles
+                    ? Consumer2<TrabajosAsignadosViewModel, TrabajosViewModel>(
+                        builder: (context, asignadosVM, trabajosVM, child) {
+                          // Combinar el catálogo de trabajos con las asignaciones para
+                          // construir la lista de trabajos a partir de la cual
+                          // derivar los filtros.
+                          final List<Trabajo> listaTrabajos =
+                              _mergeJobsWithAssignments(
+                                trabajosVM.trabajos,
+                                asignadosVM.trabajos,
+                              );
+                          final clientes = <String>{};
+                          final tecnicos = <String>{};
+                          for (final t in listaTrabajos) {
+                            // Añadir todos los clientes asignados para filtros
+                            for (final c in t.clientesAsignados) {
+                              if (c.isNotEmpty) clientes.add(c);
+                            }
+                            // Añadir técnicos asignados (nombres) a filtros
+                            for (final techName in t.empleadosAsignados) {
+                              if (techName.isNotEmpty) {
+                                tecnicos.add(techName);
+                              }
+                            }
+                          }
+                          final clientesOpc = [
+                            'Todos',
+                            ...clientes.toList()..sort(),
+                          ];
+                          final tecnicosOpc = [
+                            'Todos',
+                            ...tecnicos.toList()..sort(),
+                          ];
+                          return Padding(
+                            padding: const EdgeInsets.only(
+                              top: 8.0,
+                              bottom: 12.0,
+                            ),
+                            child: _buildFilterPanel(clientesOpc, tecnicosOpc),
+                          );
+                        },
+                      )
+                    : const SizedBox.shrink(),
+              ),
+              // Añadir espacio vertical cuando los filtros están ocultos
+              if (!_filtrosVisibles) const SizedBox(height: 12),
+              // -----------------------------------------------------
               Expanded(
-                child: Consumer<TrabajosViewModel>(
-                  builder: (context, viewModel, child) {
-                    // Filter jobs: technicians see only their assigned jobs,
-                    // other roles see all jobs.
-                    final allJobs = viewModel.trabajos;
-                    final filteredJobs = widget.role == 'PERF_TEC'
-                        ? allJobs
-                            .where((t) =>
-                                t.empleadosAsignados.contains(widget.userName))
-                            .toList()
-                        : allJobs;
+                child: Consumer2<TrabajosAsignadosViewModel, TrabajosViewModel>(
+                  builder: (context, asignadosVM, trabajosVM, child) {
+                    // Combinar trabajos del catálogo con asignaciones y
+                    // agruparlos por identificador.  Esto garantiza que un
+                    // mismo trabajo asignado a múltiples clientes se
+                    // represente como un único elemento en la lista.
+                    final List<Trabajo> merged = _mergeJobsWithAssignments(
+                      trabajosVM.trabajos,
+                      asignadosVM.trabajos,
+                    );
+                    final List<Trabajo> grouped = _groupTrabajos(merged);
+                    Iterable<Trabajo> trabajosBase = grouped;
+                    // Filtrar por rol (técnico ve solo los trabajos donde tiene asignaciones)
+                    if (widget.role == 'PERF_TEC') {
+                      // Obtener el id del usuario actual
+                      String currentUserId = '';
+                      try {
+                        final usuariosVM = context.read<UsuariosViewModel>();
+                        final user = usuariosVM.usuarios.firstWhere(
+                          (u) => u.nombre == widget.userName,
+                        );
+                        currentUserId = user.id;
+                      } catch (_) {
+                        currentUserId = '';
+                      }
+                      trabajosBase = trabajosBase.where((t) {
+                        // Revisar si existe alguna asignación activa con el id del usuario
+                        final assignmentsForJob = asignadosVM.trabajos.where(
+                          (a) => a.trabajoId == t.id && a.activo,
+                        );
+                        return assignmentsForJob.any(
+                          (a) => a.tecnicosAsignados.contains(currentUserId),
+                        );
+                      });
+                    }
+                    // Aplicar filtros de estado, cliente y técnico
+                    final List<Trabajo> filtered = trabajosBase.where((t) {
+                      // Filtrar por cliente si hay uno seleccionado.  El
+                      // filtro de estado se ha eliminado.
+                      if (_filtroCliente != 'Todos') {
+                        // Verificar si el cliente filtrado está en la lista de clientes asignados
+                        if (!t.clientesAsignados.contains(_filtroCliente)) {
+                          return false;
+                        }
+                      }
+                      if (_filtroTecnico != 'Todos') {
+                        // Verificar si el técnico filtrado está en la lista de empleados asignados (nombres)
+                        if (!t.empleadosAsignados.contains(_filtroTecnico)) {
+                          return false;
+                        }
+                      }
+                      return true;
+                    }).toList();
                     return ListView.builder(
-                      itemCount: filteredJobs.length,
+                      itemCount: filtered.length,
                       itemBuilder: (context, index) {
-                        final trabajo = filteredJobs[index];
-                        return _JobAccordion(
+                        final trabajo = filtered[index];
+                        return _JobCardOrAccordion(
                           trabajo: trabajo,
                           role: widget.role,
                           onTap: () async {
-                            // Capturar el viewmodel antes de navegar
-                            final trabajosVM = context.read<TrabajosViewModel>();
+                            final asignadosVM2 = context
+                                .read<TrabajosAsignadosViewModel>();
                             await Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (_) => JobDetailPage(
@@ -179,8 +596,10 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                                 ),
                               ),
                             );
-                            // Recargar trabajos usando el viewmodel capturado
-                            await trabajosVM.cargarTrabajos();
+                            await asignadosVM2.cargarTrabajosAsignados();
+                            await context
+                                .read<TrabajosViewModel>()
+                                .cargarTrabajos();
                           },
                         );
                       },
@@ -196,15 +615,13 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
             : FloatingActionButton(
                 onPressed: () async {
                   final trabajosVM = context.read<TrabajosViewModel>();
-                  // Navigate to the job form page for a new job
+
                   await Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (_) => JobFormPage(
-                        job: null,
-                        role: widget.role,
-                      ),
+                      builder: (_) => JobFormPage(job: null, role: widget.role),
                     ),
                   );
+
                   await trabajosVM.cargarTrabajos();
                 },
                 child: const Icon(Icons.add),
@@ -212,675 +629,134 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
       ),
     );
   }
+}
 
-  // Este método quedó sin uso tras la refactorización.  Se conserva
-  // únicamente como referencia y se ignora la advertencia de elemento
-  // no utilizado.
-  // ignore: unused_element
-  void _showAddTrabajoDialog() {
-    final titleController = TextEditingController();
-    final clientController = TextEditingController();
-    final locationController = TextEditingController();
-    final latController = TextEditingController();
-    final lngController = TextEditingController();
-    final costoController = TextEditingController();
-    DateTime? startDate;
-    DateTime? endDate;
-    String status = 'Pendiente';
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setStateModal) {
-            return AlertDialog(
-              title: const Text('Nuevo Trabajo'),
-              content: SingleChildScrollView(
+// ---------------------------------------------------------------------
+// TARJETA / ACORDEÓN DEL TRABAJO
+//  - PERF_TEC  -> tarjeta clickeable con descripción
+//  - otros     -> acordeón con botón "Ver detalle"
+// ---------------------------------------------------------------------
+class _JobCardOrAccordion extends StatelessWidget {
+  const _JobCardOrAccordion({
+    required this.trabajo,
+    required this.role,
+    required this.onTap,
+  });
+
+  final Trabajo trabajo;
+  final String role;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool canEdit = role != 'PERF_TEC';
+    final bool showCost = role != 'PERF_TEC' && trabajo.costo > 0;
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Card(
+        margin: const EdgeInsets.only(bottom: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    TextField(
-                      controller: titleController,
-                      decoration: const InputDecoration(
-                        labelText: 'Título del trabajo',
-                        border: OutlineInputBorder(),
+                    Text(
+                      trabajo.titulo,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: clientController,
-                      decoration: const InputDecoration(
-                        labelText: 'Cliente',
-                        border: OutlineInputBorder(),
+                    if (trabajo.descripcion.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        trabajo.descripcion,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodySmall?.copyWith(color: Colors.black87),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: locationController,
-                      decoration: const InputDecoration(
-                        labelText: 'Ubicación (nombre o dirección)',
-                        border: OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: latController,
-                      decoration: const InputDecoration(
-                        labelText: 'Latitud (opcional)',
-                        border: OutlineInputBorder(),
-                      ),
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                        signed: true,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: lngController,
-                      decoration: const InputDecoration(
-                        labelText: 'Longitud (opcional)',
-                        border: OutlineInputBorder(),
-                      ),
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                        signed: true,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    // Campo de costo del trabajo.  Permite indicar
-                    // cuánto se cobrará por completar este servicio.
-                    TextField(
-                      controller: costoController,
-                      decoration: const InputDecoration(
-                        labelText: 'Costo (ingreso) del trabajo',
-                        border: OutlineInputBorder(),
-                      ),
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                        signed: false,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    GestureDetector(
-                      onTap: () async {
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: startDate ?? DateTime.now(),
-                          firstDate: DateTime(DateTime.now().year - 1),
-                          lastDate: DateTime(DateTime.now().year + 2),
-                        );
-                        if (picked != null) {
-                          setStateModal(() => startDate = picked);
-                        }
-                      },
-                      child: AbsorbPointer(
-                        child: TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'Fecha de inicio',
-                            border: OutlineInputBorder(),
-                            suffixIcon: Icon(Icons.calendar_today),
-                          ),
-                          controller: TextEditingController(
-                            text: startDate == null
-                                ? ''
-                                : '${startDate!.day}/${startDate!.month}/${startDate!.year}',
-                          ),
+                    ],
+                    if (showCost) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Precio: \$${trabajo.costo.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.green,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    GestureDetector(
-                      onTap: () async {
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: endDate ?? startDate ?? DateTime.now(),
-                          firstDate: DateTime(DateTime.now().year - 1),
-                          lastDate: DateTime(DateTime.now().year + 2),
+                    ],
+                  ],
+                ),
+              ),
+              if (canEdit)
+                Column(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.edit, color: Colors.grey),
+                      tooltip: 'Editar trabajo',
+                      onPressed: () async {
+                        final asignadosVM = context
+                            .read<TrabajosAsignadosViewModel>();
+                        await asignadosVM.cargarTrabajosAsignados();
+                        final trabajosVM = context.read<TrabajosViewModel>();
+                        await Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                JobFormPage(job: trabajo, role: role),
+                          ),
                         );
-                        if (picked != null) {
-                          setStateModal(() => endDate = picked);
-                        }
+                        await trabajosVM.cargarTrabajos();
                       },
-                      child: AbsorbPointer(
-                        child: TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'Fecha de fin',
-                            border: OutlineInputBorder(),
-                            suffixIcon: Icon(Icons.calendar_today),
-                          ),
-                          controller: TextEditingController(
-                            text: endDate == null
-                                ? ''
-                                : '${endDate!.day}/${endDate!.month}/${endDate!.year}',
-                          ),
-                        ),
-                      ),
                     ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      initialValue: status,
-                      decoration: const InputDecoration(
-                        labelText: 'Estado',
-                        border: OutlineInputBorder(),
-                      ),
-                      items: const [
-                        DropdownMenuItem(
-                            value: 'Pendiente', child: Text('Pendiente')),
-                        DropdownMenuItem(
-                            value: 'En Progreso',
-                            child: Text('En Progreso')),
-                        DropdownMenuItem(
-                            value: 'Completo', child: Text('Completo')),
-                      ],
-                      onChanged: (value) {
-                        if (value != null) {
-                          setStateModal(() => status = value);
+                    IconButton(
+                      icon: const Icon(Icons.delete, color: Colors.grey),
+                      tooltip: 'Eliminar trabajo',
+                      onPressed: () async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) {
+                            return AlertDialog(
+                              title: const Text('Confirmar eliminación'),
+                              content: const Text(
+                                '¿Estás seguro de que deseas cancelar este trabajo?',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.of(ctx).pop(false),
+                                  child: const Text('No'),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.of(ctx).pop(true),
+                                  child: const Text('Sí'),
+                                ),
+                              ],
+                            );
+                          },
+                        );
+
+                        if (confirm == true) {
+                          final trabajosVM = context.read<TrabajosViewModel>();
+                          await trabajosVM.cancelar(trabajo.id);
+                          // Recargar la lista
+                          await trabajosVM.cargarTrabajos();
                         }
                       },
                     ),
                   ],
                 ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancelar'),
-                ),
-                ElevatedButton(
-                  onPressed: () {
-                    final title = titleController.text.trim();
-                    final client = clientController.text.trim();
-                    if (title.isNotEmpty &&
-                        client.isNotEmpty &&
-                        startDate != null &&
-                        endDate != null) {
-                      final String locText = locationController.text.trim();
-                      final String latText = latController.text.trim();
-                      final String lngText = lngController.text.trim();
-                      final double? latValue =
-                          latText.isNotEmpty ? double.tryParse(latText) : null;
-                      final double? lngValue =
-                          lngText.isNotEmpty ? double.tryParse(lngText) : null;
-                      // Crear el nuevo trabajo y agregarlo al
-                      // controlador global de trabajos.  Se utiliza
-                      // la clase [Trabajo] importada del modelo.
-                      // Parse the cost input; default to 0 if invalid.
-                      final costoTexto = costoController.text.trim();
-                      final double costoValue = costoTexto.isNotEmpty
-                          ? double.tryParse(costoTexto) ?? 0.0
-                          : 0.0;
-                      final nuevo = Trabajo(
-                        titulo: title,
-                        cliente: client,
-                        fechaInicio: startDate!,
-                        fechaFin: endDate!,
-                        estado: status,
-                        descripcion: '',
-                        ubicacion: locText.isEmpty
-                            ? 'Ubicación no especificada'
-                            : locText,
-                        latitud: latValue,
-                        longitud: lngValue,
-                        costo: costoValue,
-                        esCiclico: false,
-                        frecuenciaCiclico: null,
-                        proximaFecha: null,
-                        empleadosAsignados: const [],
-                      );
-                      // Agregar a través del view model
-                      context.read<TrabajosViewModel>().agregar(nuevo);
-                      Navigator.pop(context);
-                    }
-                  },
-                  child: const Text('Agregar'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-  }
-
-  /// Muestra un diálogo para ver y reportar problemas desde el icono de
-  /// notificaciones.  Los administradores ven todos los problemas
-  /// pendientes con opciones para ignorar o resolver.  Técnicos y
-  /// finanzas ven sólo sus problemas y pueden reportar uno nuevo.
-  // Este método se dejó de utilizar después de centralizar la navegación a
-  // `ProblemsPage`. Se mantiene para referencia y se ignora la
-  // advertencia de elemento no utilizado.
-  // ignore: unused_element
-  void _openProblemsDialog() {
-    final problemasVM = context.read<ProblemasViewModel>();
-    if (widget.role == 'PERF_ADMIN') {
-      // Administrador: mostrar lista de problemas con acciones
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) {
-          return StatefulBuilder(
-            builder: (context, setStateModal) {
-              final problems = problemasVM.problemas;
-              return AlertDialog(
-                title: const Text('Problemas Reportados'),
-                content: SizedBox(
-                  width: double.maxFinite,
-                  child: problems.isEmpty
-                      ? const Text('No hay problemas pendientes.')
-                      : ListView.builder(
-                          shrinkWrap: true,
-                          itemCount: problems.length,
-                          itemBuilder: (context, index) {
-                            final p = problems[index];
-                            return Container(
-                              margin: const EdgeInsets.only(bottom: 12),
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: Colors.grey[100],
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    p.title,
-                                    style: const TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(p.details),
-                                  if (p.address != null && p.address!.isNotEmpty)
-                                    Text('Dirección: ${p.address!}',
-                                        style:
-                                            const TextStyle(color: Colors.black54)),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      TextButton(
-                                        onPressed: () {
-                                          context.read<ProblemasViewModel>().ignorar(index);
-                                          setStateModal(() {});
-                                        },
-                                        child: const Text('Ignorar'),
-                                      ),
-                                      ElevatedButton(
-                                        onPressed: () {
-                                          context.read<ProblemasViewModel>().resolver(index);
-                                          setStateModal(() {});
-                                        },
-                                        child: const Text('Resolver'),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cerrar'),
-                  ),
-                ],
-              );
-            },
-          );
-        },
-      );
-    } else {
-      // Técnico o finanzas: mostrar sus problemas y permitir reportar uno nuevo.
-      final List<Problem> myProblems = problemasVM.problemas
-          .where((p) => p.reporterName == widget.userName)
-          .toList();
-      // Obtener listas de trabajos y gastos para relacionar problemas.
-      final trabajos = context.read<TrabajosViewModel>().trabajos;
-      final gastos = context.read<GastosViewModel>().gastos;
-      // Tipo de referencia definido según el rol.  Los técnicos
-      // reportan problemas de trabajos; las finanzas, de gastos;
-      // otros roles se consideran "Otro".
-      final String defaultTipo;
-      if (widget.role == 'PERF_TEC') {
-        defaultTipo = 'Trabajo';
-      } else if (widget.role == 'PERF_FIN') {
-        defaultTipo = 'Gasto';
-      } else {
-        defaultTipo = 'Otro';
-      }
-      String selectedTipo = defaultTipo;
-      String? selectedRefId;
-      final rootContext = context; // ignore: unused_local_variable
-      showDialog(
-        context: context,
-        barrierDismissible: true,
-        builder: (context) {
-          final titleController = TextEditingController();
-          final detailsController = TextEditingController();
-          final addressController = TextEditingController();
-          final imageController = TextEditingController();
-          return StatefulBuilder(
-            builder: (context, setStateDialog) {
-              // Construir lista de opciones de referencia según el tipo seleccionado
-              List<DropdownMenuItem<String>> buildRefItems() {
-                if (selectedTipo == 'Trabajo') {
-                  return trabajos
-                      .map((t) => DropdownMenuItem(
-                            value: t.id,
-                            child: Text(t.titulo),
-                          ))
-                      .toList();
-                } else if (selectedTipo == 'Gasto') {
-                  return gastos
-                      .map((g) => DropdownMenuItem(
-                            value: g.id,
-                            child: Text('Gasto ${g.monto.toStringAsFixed(2)}'),
-                          ))
-                      .toList();
-                } else {
-                  return [];
-                }
-              }
-              return AlertDialog(
-                title: const Text('Mis Problemas'),
-                content: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (myProblems.isEmpty)
-                        const Text('No hay problemas reportados.')
-                      else
-                        SizedBox(
-                          height: 200,
-                          child: ListView.builder(
-                            shrinkWrap: true,
-                            itemCount: myProblems.length,
-                            itemBuilder: (context, index) {
-                              final p = myProblems[index];
-                              return Container(
-                                margin: const EdgeInsets.only(bottom: 12),
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: Colors.grey[100],
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      p.title,
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(p.details),
-                                    if (p.address != null && p.address!.isNotEmpty)
-                                      Text('Dirección: ${p.address!}',
-                                          style: const TextStyle(color: Colors.black54)),
-                                  ],
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      const SizedBox(height: 12),
-                      const Divider(),
-                      const SizedBox(height: 8),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Reportar nuevo problema',
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      // Mostrar el tipo de referencia predefinido.  Este
-                      // valor no es editable por el usuario.
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text('Tipo de referencia: $selectedTipo',
-                            style: Theme.of(context).textTheme.bodyMedium),
-                      ),
-                      const SizedBox(height: 8),
-                      // Selección de la entidad según el tipo
-                      if (selectedTipo != 'Otro')
-                        DropdownButtonFormField<String>(
-                          decoration: InputDecoration(
-                            labelText: selectedTipo == 'Trabajo'
-                                ? 'Seleccionar trabajo'
-                                : 'Seleccionar gasto',
-                            border: const OutlineInputBorder(),
-                          ),
-                          initialValue: selectedRefId,
-                          items: buildRefItems(),
-                          onChanged: (val) {
-                            setStateDialog(() {
-                              selectedRefId = val;
-                            });
-                          },
-                        ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: titleController,
-                        decoration: const InputDecoration(
-                          labelText: 'Título',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: detailsController,
-                        decoration: const InputDecoration(
-                          labelText: 'Detalles del problema',
-                          border: OutlineInputBorder(),
-                        ),
-                        maxLines: 2,
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: addressController,
-                        decoration: const InputDecoration(
-                          labelText: 'Dirección (opcional)',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: imageController,
-                        decoration: const InputDecoration(
-                          labelText: 'Ruta de imagen (opcional)',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cerrar'),
-                  ),
-                  ElevatedButton(
-                    onPressed: () {
-                      final title = titleController.text.trim();
-                      final details = detailsController.text.trim();
-                      final addr = addressController.text.trim();
-                      final img = imageController.text.trim();
-                      if (title.isNotEmpty && details.isNotEmpty) {
-                        final nuevo = Problem(
-                          titulo: title,
-                          detalles: details,
-                          nombreReportante: widget.userName,
-                          rolReportante: widget.role,
-                          direccion: addr.isEmpty ? null : addr,
-                          rutaImagen: img.isEmpty ? null : img,
-                          referenciaTipo: selectedTipo,
-                          referenciaId: selectedTipo == 'Otro' ? null : selectedRefId,
-                        );
-                        problemasVM.agregar(nuevo);
-                        // Actualizar la lista local y limpiar campos sin cerrar el diálogo
-                        setStateDialog(() {
-                          myProblems.add(nuevo);
-                          titleController.clear();
-                          detailsController.clear();
-                          addressController.clear();
-                          imageController.clear();
-                          // Restablecer el tipo al predeterminado
-                          selectedTipo = defaultTipo;
-                          selectedRefId = null;
-                        });
-                        // No se muestra SnackBar en el diálogo.  El
-                        // problema aparecerá en la lista inmediatamente.
-                      }
-                    },
-                    child: const Text('Enviar'),
-                  ),
-                ],
-              );
-            },
-          );
-        },
-      );
-    }
-  }
-}
-
-
-/// Accordion widget to display a job with expandable details.  When
-/// collapsed it shows the title, client, date range and status.  When
-/// expanded it reveals the job's location and an optional mini map.
-class _JobAccordion extends StatelessWidget {
-  const _JobAccordion({
-    required this.trabajo,
-    required this.role,
-    this.onTap,
-  });
-  final Trabajo trabajo;
-  final String role;
-  final VoidCallback? onTap;
-
-  Color _statusColor(BuildContext context) {
-    // Select a color for the status chip based on the job status.
-    final scheme = Theme.of(context).colorScheme;
-    switch (trabajo.estado) {
-      case 'Pendiente':
-        return scheme.error; // use error for pending (red-ish)
-      case 'En Progreso':
-        return scheme.primary; // use primary (blue) for in progress
-      case 'Completo':
-        return Colors.green; // success color; may not be in scheme
-      default:
-        return Colors.grey;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final statusColor = _statusColor(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      child: ExpansionTile(
-        tilePadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(12))),
-        title: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                trabajo.titulo,
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.bold),
-              ),
-            ),
-            Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                // Aplica una semitransparencia al color de estado sin
-                // utilizar propiedades de color en desuso.  withAlpha
-                // multiplica la opacidad por 255.
-                color: statusColor.withAlpha((255 * 0.15).round()),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                trabajo.estado,
-                style: TextStyle(color: statusColor, fontSize: 12),
-              ),
-            ),
-          ],
-        ),
-        subtitle: Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Cliente: ${trabajo.cliente}',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: Colors.black54)),
-              const SizedBox(height: 2),
-              Text('Fechas: ${trabajo.rangoFechas}',
-                  style: Theme.of(context)
-                      .textTheme
-                      .bodySmall
-                      ?.copyWith(color: Colors.black54)),
             ],
           ),
         ),
-        childrenPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'Ubicación: ${trabajo.ubicacion ?? 'No especificada'}',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w600),
-            ),
-          ),
-          const SizedBox(height: 8),
-          if (trabajo.latitud != null && trabajo.longitud != null) ...[
-            MiniMap(
-              lat: trabajo.latitud!,
-              lng: trabajo.longitud!,
-              width: 900,
-              height: 320,
-            ),
-            const SizedBox(height: 16),
-          ],
-          // Mostrar el costo si está definido y es mayor que cero.
-          // Mostrar el costo solo si el usuario no es técnico.
-          if (role != 'PERF_TEC' && trabajo.costo > 0) ...[
-            Text(
-              'Costo: \$${trabajo.costo.toStringAsFixed(2)}',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 8),
-          ],
-          if (onTap != null)
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: onTap,
-                icon: const Icon(Icons.arrow_forward),
-                label: const Text('Ver detalle'),
-              ),
-            ),
-        ],
       ),
     );
   }

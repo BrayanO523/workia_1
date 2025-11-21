@@ -9,6 +9,8 @@ import 'package:anubis_gpt_logo/models/problem.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
 import 'package:anubis_gpt_logo/views/problems/problems_page.dart';
 
+// Importar dropdown_search para filtros con búsqueda.
+
 /// Page that displays and manages a list of jobs.  Users can
 /// search through existing jobs, view details, edit or delete
 /// them, and create new jobs.  Data is stored in memory via
@@ -16,6 +18,7 @@ import 'package:anubis_gpt_logo/views/problems/problems_page.dart';
 /// should be replaced with one that persists data to Firestore.
 class JobsPage extends StatefulWidget {
   const JobsPage({super.key, required this.role, required this.userName});
+
   /// Rol del usuario actual.  Se utiliza para determinar si
   /// puede crear nuevos trabajos y ver información sensible como
   /// el costo.
@@ -32,6 +35,11 @@ class JobsPage extends StatefulWidget {
 class _JobsPageState extends State<JobsPage> {
   // Controlador de búsqueda para filtrar trabajos.
   final TextEditingController _searchController = TextEditingController();
+
+  // Esta página ya no implementa filtros de estado.  Se conserva
+  // únicamente el campo de búsqueda para permitir localizar un
+  // trabajo por título.  Las variables y métodos relacionados con
+  // filtros de estado han sido eliminados.
 
   @override
   void initState() {
@@ -86,28 +94,38 @@ class _JobsPageState extends State<JobsPage> {
           padding: const EdgeInsets.all(16.0),
           child: Column(
             children: [
-              TextField(
-                controller: _searchController,
-                decoration: const InputDecoration(
-                  labelText: 'Buscar trabajo',
-                  prefixIcon: Icon(Icons.search),
-                  border: OutlineInputBorder(),
-                ),
+              // Búsqueda y filtro
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: const InputDecoration(
+                        labelText: 'Buscar trabajo',
+                        prefixIcon: Icon(Icons.search),
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               Expanded(
                 child: Consumer<TrabajosViewModel>(
                   builder: (context, viewModel, child) {
-                    final lista = viewModel.trabajos;
+                    // Filtrar la lista de trabajos únicamente por texto en el campo de búsqueda.
+                    final listaBase = viewModel.trabajos;
                     return ListView.builder(
-                      itemCount: lista.length,
+                      itemCount: listaBase.length,
                       itemBuilder: (context, index) {
-                        final job = lista[index];
+                        final job = listaBase[index];
                         return _JobListItem(
                           job: job,
+                          role: widget.role,
                           onTap: () async {
                             // Capturar el ViewModel antes de navegar para evitar usar context después del await
-                            final trabajosVM = context.read<TrabajosViewModel>();
+                            final trabajosVM = context
+                                .read<TrabajosViewModel>();
                             // Abrir página de detalle y recargar al volver
                             await Navigator.of(context).push(
                               MaterialPageRoute(
@@ -139,10 +157,7 @@ class _JobsPageState extends State<JobsPage> {
                   // Navegar al formulario de trabajo para un nuevo trabajo
                   await Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (_) => JobFormPage(
-                        job: null,
-                        role: widget.role,
-                      ),
+                      builder: (_) => JobFormPage(job: null, role: widget.role),
                     ),
                   );
                   // Recargar trabajos después de agregar usando el ViewModel capturado
@@ -192,25 +207,32 @@ class _JobsPageState extends State<JobsPage> {
                             final p = problems[index];
                             // Construir texto de referencia para mostrar
                             String refText = 'Tipo: ${p.referenciaTipo}';
-                            if (p.referenciaTipo == 'Trabajo' && p.referenciaId != null) {
+                            if (p.referenciaTipo == 'Trabajo' &&
+                                p.referenciaId != null) {
                               // Buscar el trabajo por ID usando where para obtener el primero
                               final matchingJobs = trabajosVM.trabajos
                                   .where((j) => j.id == p.referenciaId)
                                   .toList();
-                              final job = matchingJobs.isNotEmpty ? matchingJobs.first : null;
+                              final job = matchingJobs.isNotEmpty
+                                  ? matchingJobs.first
+                                  : null;
                               if (job != null) {
                                 refText = 'Trabajo: ${job.titulo}';
                               } else {
                                 refText = 'Trabajo id ${p.referenciaId}';
                               }
-                            } else if (p.referenciaTipo == 'Gasto' && p.referenciaId != null) {
+                            } else if (p.referenciaTipo == 'Gasto' &&
+                                p.referenciaId != null) {
                               // Buscar el gasto por ID de manera similar.
                               final matchingGastos = gastosVM.gastos
                                   .where((g) => g.id == p.referenciaId)
                                   .toList();
-                              final gasto = matchingGastos.isNotEmpty ? matchingGastos.first : null;
+                              final gasto = matchingGastos.isNotEmpty
+                                  ? matchingGastos.first
+                                  : null;
                               if (gasto != null) {
-                                refText = 'Gasto: \$${gasto.monto.toStringAsFixed(2)}';
+                                refText =
+                                    'Gasto: \$${gasto.monto.toStringAsFixed(2)}';
                               } else {
                                 refText = 'Gasto id ${p.referenciaId}';
                               }
@@ -236,15 +258,30 @@ class _JobsPageState extends State<JobsPage> {
                                   Text(p.details),
                                   const SizedBox(height: 4),
                                   // Mostrar el reportero y su rol
-                                  Text('Reportado por: ${p.reporterName} (${p.reporterRole})',
-                                      style: const TextStyle(fontStyle: FontStyle.italic, fontSize: 12)),
+                                  Text(
+                                    'Reportado por: ${p.reporterName} (${p.reporterRole})',
+                                    style: const TextStyle(
+                                      fontStyle: FontStyle.italic,
+                                      fontSize: 12,
+                                    ),
+                                  ),
                                   // Mostrar la referencia asociada, si existe
                                   if (p.referenciaTipo != 'Otro')
-                                    Text('Referencia: $refText',
-                                        style: const TextStyle(color: Colors.black87, fontSize: 12)),
-                                  if (p.address != null && p.address!.isNotEmpty)
-                                    Text('Dirección: ${p.address!}',
-                                        style: const TextStyle(color: Colors.black54)),
+                                    Text(
+                                      'Referencia: $refText',
+                                      style: const TextStyle(
+                                        color: Colors.black87,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  if (p.address != null &&
+                                      p.address!.isNotEmpty)
+                                    Text(
+                                      'Dirección: ${p.address!}',
+                                      style: const TextStyle(
+                                        color: Colors.black54,
+                                      ),
+                                    ),
                                   // Las acciones de ignorar y resolver se eliminaron.
                                 ],
                               ),
@@ -301,22 +338,27 @@ class _JobsPageState extends State<JobsPage> {
               List<DropdownMenuItem<String>> buildRefItems() {
                 if (selectedTipo == 'Trabajo') {
                   return trabajos
-                      .map((t) => DropdownMenuItem(
-                            value: t.id,
-                            child: Text(t.titulo),
-                          ))
+                      .map(
+                        (t) => DropdownMenuItem(
+                          value: t.id,
+                          child: Text(t.titulo),
+                        ),
+                      )
                       .toList();
                 } else if (selectedTipo == 'Gasto') {
                   return gastos
-                      .map((g) => DropdownMenuItem(
-                            value: g.id,
-                            child: Text('Gasto ${g.monto.toStringAsFixed(2)}'),
-                          ))
+                      .map(
+                        (g) => DropdownMenuItem(
+                          value: g.id,
+                          child: Text('Gasto ${g.monto.toStringAsFixed(2)}'),
+                        ),
+                      )
                       .toList();
                 } else {
                   return [];
                 }
               }
+
               return AlertDialog(
                 title: const Text('Mis Problemas'),
                 content: SingleChildScrollView(
@@ -335,25 +377,32 @@ class _JobsPageState extends State<JobsPage> {
                               final p = myProblems[index];
                               // Construir texto de referencia para mostrar al usuario
                               String refText = 'Tipo: ${p.referenciaTipo}';
-                              if (p.referenciaTipo == 'Trabajo' && p.referenciaId != null) {
+                              if (p.referenciaTipo == 'Trabajo' &&
+                                  p.referenciaId != null) {
                                 // Buscar el trabajo en la lista de trabajos usando where
                                 final matchingJobs = trabajos
                                     .where((j) => j.id == p.referenciaId)
                                     .toList();
-                                final job = matchingJobs.isNotEmpty ? matchingJobs.first : null;
+                                final job = matchingJobs.isNotEmpty
+                                    ? matchingJobs.first
+                                    : null;
                                 if (job != null) {
                                   refText = 'Trabajo: ${job.titulo}';
                                 } else {
                                   refText = 'Trabajo id ${p.referenciaId}';
                                 }
-                              } else if (p.referenciaTipo == 'Gasto' && p.referenciaId != null) {
+                              } else if (p.referenciaTipo == 'Gasto' &&
+                                  p.referenciaId != null) {
                                 // Buscar el gasto en la lista de gastos
                                 final matchingGastos = gastos
                                     .where((g) => g.id == p.referenciaId)
                                     .toList();
-                                final gasto = matchingGastos.isNotEmpty ? matchingGastos.first : null;
+                                final gasto = matchingGastos.isNotEmpty
+                                    ? matchingGastos.first
+                                    : null;
                                 if (gasto != null) {
-                                  refText = 'Gasto: \$${gasto.monto.toStringAsFixed(2)}';
+                                  refText =
+                                      'Gasto: \$${gasto.monto.toStringAsFixed(2)}';
                                 } else {
                                   refText = 'Gasto id ${p.referenciaId}';
                                 }
@@ -379,12 +428,19 @@ class _JobsPageState extends State<JobsPage> {
                                     Text(p.details),
                                     const SizedBox(height: 4),
                                     if (p.referenciaTipo != 'Otro')
-                                      Text('Referencia: $refText',
-                                          style: const TextStyle(fontSize: 12)),
-                                    if (p.address != null && p.address!.isNotEmpty)
-                                      Text('Dirección: ${p.address!}',
-                                          style:
-                                              const TextStyle(color: Colors.black54, fontSize: 12)),
+                                      Text(
+                                        'Referencia: $refText',
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                    if (p.address != null &&
+                                        p.address!.isNotEmpty)
+                                      Text(
+                                        'Dirección: ${p.address!}',
+                                        style: const TextStyle(
+                                          color: Colors.black54,
+                                          fontSize: 12,
+                                        ),
+                                      ),
                                   ],
                                 ),
                               );
@@ -406,8 +462,10 @@ class _JobsPageState extends State<JobsPage> {
                       Align(
                         alignment: Alignment.centerLeft,
                         // Mostrar el tipo de referencia seleccionado (fijo según el rol).
-                              child: Text('Tipo de referencia: $selectedTipo',
-                                  style: Theme.of(context).textTheme.bodyMedium),
+                        child: Text(
+                          'Tipo de referencia: $selectedTipo',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       if (selectedTipo != 'Otro')
@@ -482,7 +540,9 @@ class _JobsPageState extends State<JobsPage> {
                           direccion: addr.isEmpty ? null : addr,
                           rutaImagen: img.isEmpty ? null : img,
                           referenciaTipo: selectedTipo,
-                          referenciaId: selectedTipo == 'Otro' ? null : selectedRefId,
+                          referenciaId: selectedTipo == 'Otro'
+                              ? null
+                              : selectedRefId,
                         );
                         problemasVM.agregar(nuevo);
                         // Actualizar la lista local y limpiar campos para permitir
@@ -517,33 +577,89 @@ class _JobsPageState extends State<JobsPage> {
 /// the status.  Tapping the tile triggers the provided [onTap]
 /// callback.
 class _JobListItem extends StatelessWidget {
-  const _JobListItem({required this.job, required this.onTap});
+  const _JobListItem({
+    required this.job,
+    required this.onTap,
+    required this.role,
+  });
   final Job job;
   final VoidCallback onTap;
+  final String role;
+
   @override
   Widget build(BuildContext context) {
-    Color statusColor(String status) {
-      switch (status) {
-        case 'En Progreso':
-          return Colors.orange;
-        case 'Completo':
-          return Colors.green;
-        case 'Cancelado':
-          return Colors.red;
-        default:
-          return Colors.blue;
-      }
-    }
+    // El color del estado ya no se utiliza, ya que el chip con el
+    // estado se eliminó de la lista de trabajos.  Se deja esta
+    // función comentada para referencia futura.
+
+    final bool canEdit = role != 'PERF_TEC';
+    final bool showCost = role != 'PERF_TEC' && job.costo > 0;
+
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         leading: const CircleAvatar(child: Icon(Icons.work)),
         title: Text(job.titulo),
-        subtitle: Text('${job.cliente} • ${job.rangoFechas}'),
-        trailing: Chip(
-          label: Text(job.estado),
-          backgroundColor: statusColor(job.estado),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (job.descripcion.isNotEmpty)
+              Text(
+                job.descripcion,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            if (showCost) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Precio: \$${job.costo.toStringAsFixed(2)}',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.green,
+                ),
+              ),
+            ],
+          ],
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (canEdit) ...[
+              IconButton(
+                icon: const Icon(Icons.delete, color: Colors.grey),
+                tooltip: 'Eliminar trabajo',
+                onPressed: () async {
+                  final confirm = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) {
+                      return AlertDialog(
+                        title: const Text('Eliminar trabajo'),
+                        content: Text(
+                          '¿Está seguro de que desea cancelar el trabajo "${job.titulo}"?',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text('Cancelar'),
+                          ),
+                          ElevatedButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: const Text('Eliminar'),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                  if (confirm == true) {
+                    final trabajosVM = context.read<TrabajosViewModel>();
+                    await trabajosVM.cancelar(job.id);
+                  }
+                },
+              ),
+            ],
+          ],
         ),
         onTap: onTap,
       ),

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:anubis_gpt_logo/models/usuario.dart';
 import 'package:go_router/go_router.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 /// Página de registro que permite a los usuarios crear una cuenta nueva.
 /// El formulario recoge el nombre completo, correo electrónico,
@@ -50,8 +51,27 @@ class _RegisterPageState extends State<RegisterPage> {
     final password = _passwordController.text.trim();
     final name = _nameController.text.trim();
     final confirm = _confirmController.text.trim();
-    // Verificar si el correo ya existe mediante el viewmodel
-    final exists = await _usuariosVM.emailExistente(email);
+    // Verificar si el correo ya existe mediante el viewmodel.  Capturamos
+    // excepciones para evitar que se quede cargando indefinidamente si
+    // Firebase produce un error.
+    bool exists;
+    try {
+      exists = await _usuariosVM.emailExistente(email);
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message ?? 'Error al verificar el correo';
+        _isLoading = false;
+      });
+      return;
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Error inesperado al verificar el correo';
+        _isLoading = false;
+      });
+      return;
+    }
     if (!mounted) return;
     if (exists) {
       setState(() {
@@ -73,13 +93,35 @@ class _RegisterPageState extends State<RegisterPage> {
       idEmpresa: '',
       perfilId: _role,
     );
-    await _usuariosVM.agregar(newUser, password);
-    if (!mounted) return;
-    setState(() => _isLoading = false);
-    navigator.pop();
-    scaffoldMessenger.showSnackBar(
-      const SnackBar(content: Text('Cuenta creada con éxito')),
-    );
+    try {
+      // Intentar registrar el usuario utilizando Firebase Auth y Firestore.
+      await _usuariosVM.agregar(newUser, password);
+      if (!mounted) return;
+      setState(() => _isLoading = false);
+      // Regresamos a la pantalla de login y mostramos un mensaje de éxito.
+      // Al utilizar GoRouter es preferible usar context.go() en lugar de
+      // Navigator.pop() para evitar aserciones relacionadas con el
+      // estado bloqueado del Navigator【reply_user_followup】.  Esto garantiza una navegación
+      // correcta dentro del sistema de rutas.
+      context.go('/login');
+      scaffoldMessenger.showSnackBar(
+        const SnackBar(content: Text('Cuenta creada con éxito')),
+      );
+    } on FirebaseAuthException catch (e) {
+      // Si hay un error con Firebase (p.ej. contraseña débil, correo inválido)
+      if (!mounted) return;
+      setState(() {
+        _error = e.message ?? 'Error al registrar el usuario';
+        _isLoading = false;
+      });
+    } catch (e) {
+      // Cualquier otro error se muestra de forma genérica.
+      if (!mounted) return;
+      setState(() {
+        _error = 'Error inesperado: ${e.toString()}';
+        _isLoading = false;
+      });
+    }
   }
 
   @override

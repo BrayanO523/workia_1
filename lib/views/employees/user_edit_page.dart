@@ -75,35 +75,28 @@ class _UserEditPageState extends State<UserEditPage> {
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: SingleChildScrollView(
-          child: Card(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
-            elevation: 3,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  UsuarioForm(
-                    initial: widget.user,
-                    onSave: (usuario) {
-                      final usuariosVM = context.read<UsuariosViewModel>();
-                      usuariosVM.actualizar(usuario);
-                      Navigator.of(context).pop();
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: _delete,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.red,
-                    ),
-                    child: const Text('Eliminar'),
-                  ),
-                ],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // El formulario se muestra directamente sin tarjeta
+              UsuarioForm(
+                initial: widget.user,
+                onSave: (usuario) {
+                  final usuariosVM = context.read<UsuariosViewModel>();
+                  usuariosVM.actualizar(usuario);
+                  Navigator.of(context).pop();
+                },
               ),
-            ),
+              const SizedBox(height: 16),
+              // Botón para eliminar de forma lógica el usuario
+              ElevatedButton(
+                onPressed: _delete,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red,
+                ),
+                child: const Text('Eliminar'),
+              ),
+            ],
           ),
         ),
       ),

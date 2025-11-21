@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
+
 /// A model representing a problem reported by a technician.  Each
 /// problem contains a title, detailed description, an optional
 /// address where the issue was encountered and an optional path to
@@ -39,6 +41,12 @@ class Problema {
   /// Ruta a una imagen que ilustra el problema (opcional).
   final String? rutaImagen;
 
+  /// Fecha en que se creó el problema en la base de datos.
+  final DateTime? fechaCreacion;
+
+  /// Fecha de la última actualización registrada para el problema.
+  final DateTime? fechaActualizacion;
+
   /// Indica si el problema ha sido marcado como ignorado por un admin.
   bool ignorado;
 
@@ -51,6 +59,28 @@ class Problema {
 
   /// Identificador de la entidad referenciada por el problema.
   final String? referenciaId;
+
+  /// Identificador de la asignación de trabajo a la que se asocia este problema.
+  ///
+  /// Este campo se utiliza para vincular el problema con una ejecución
+  /// concreta de un servicio para un cliente.  Cuando el problema
+  /// corresponde a un trabajo asignado, se almacena aquí el ID de la
+  /// asignación.  También se copia el [trabajoId] y [clienteId] de
+  /// dicha asignación para facilitar filtrados y consultas sin
+  /// necesidad de recuperar la asignación completa.
+  final String trabajoAsignadoId;
+
+  /// Identificador del trabajo de catálogo asociado al problema.  Este
+  /// campo se establece a partir de la asignación de trabajo
+  /// correspondiente.  Puede estar vacío cuando el problema no se
+  /// relaciona con un trabajo.
+  final String trabajoId;
+
+  /// Identificador del cliente asociado al problema.  Se toma de la
+  /// asignación de trabajo para permitir consultas rápidas por
+  /// cliente sin realizar lecturas adicionales.  Puede permanecer
+  /// vacío cuando el problema no involucra a un cliente.
+  final String clienteId;
 
   /// Crea un nuevo [Problema].  Se aceptan parámetros en español y en inglés
   /// para mantener compatibilidad con código existente.  Si se
@@ -68,6 +98,11 @@ class Problema {
     this.resuelto = false,
     this.referenciaTipo = 'Otro',
     this.referenciaId,
+    this.fechaCreacion,
+    this.fechaActualizacion,
+    this.trabajoAsignadoId = '',
+    this.trabajoId = '',
+    this.clienteId = '',
     // Nombres en inglés (compatibilidad)
     String? title,
     String? details,
@@ -75,13 +110,12 @@ class Problema {
     String? reporterRole,
     String? address,
     String? imagePath,
-  })  :
-        titulo = titulo ?? title ?? '',
-        detalles = detalles ?? details ?? '',
-        nombreReportante = nombreReportante ?? reporterName ?? '',
-        rolReportante = rolReportante ?? reporterRole ?? '',
-        direccion = direccion ?? address,
-        rutaImagen = rutaImagen ?? imagePath;
+  }) : titulo = titulo ?? title ?? '',
+       detalles = detalles ?? details ?? '',
+       nombreReportante = nombreReportante ?? reporterName ?? '',
+       rolReportante = rolReportante ?? reporterRole ?? '',
+       direccion = direccion ?? address,
+       rutaImagen = rutaImagen ?? imagePath;
 
   // -------------------------------------------------------------------------
   // Sinónimos para compatibilidad con código previo
@@ -138,6 +172,11 @@ class Problema {
     bool? resuelto,
     String? referenciaTipo,
     String? referenciaId,
+    DateTime? fechaCreacion,
+    DateTime? fechaActualizacion,
+    String? trabajoAsignadoId,
+    String? trabajoId,
+    String? clienteId,
   }) {
     return Problema(
       id: id ?? this.id,
@@ -151,6 +190,11 @@ class Problema {
       resuelto: resuelto ?? this.resuelto,
       referenciaTipo: referenciaTipo ?? this.referenciaTipo,
       referenciaId: referenciaId ?? this.referenciaId,
+      fechaCreacion: fechaCreacion ?? this.fechaCreacion,
+      fechaActualizacion: fechaActualizacion ?? this.fechaActualizacion,
+      trabajoAsignadoId: trabajoAsignadoId ?? this.trabajoAsignadoId,
+      trabajoId: trabajoId ?? this.trabajoId,
+      clienteId: clienteId ?? this.clienteId,
     );
   }
 
@@ -163,14 +207,29 @@ class Problema {
       id: json['id'] as String? ?? '',
       titulo: json['titulo'] as String? ?? json['title'] as String? ?? '',
       detalles: json['detalles'] as String? ?? json['details'] as String? ?? '',
-      nombreReportante: json['nombreReportante'] as String? ?? json['reporterName'] as String? ?? '',
-      rolReportante: json['rolReportante'] as String? ?? json['reporterRole'] as String? ?? '',
+      nombreReportante:
+          json['nombreReportante'] as String? ??
+          json['reporterName'] as String? ??
+          '',
+      rolReportante:
+          json['rolReportante'] as String? ??
+          json['reporterRole'] as String? ??
+          '',
       direccion: json['direccion'] as String? ?? json['address'] as String?,
       rutaImagen: json['rutaImagen'] as String? ?? json['imagePath'] as String?,
       ignorado: json['ignorado'] as bool? ?? json['ignored'] as bool? ?? false,
       resuelto: json['resuelto'] as bool? ?? json['resolved'] as bool? ?? false,
       referenciaTipo: json['referenciaTipo'] as String? ?? '',
       referenciaId: json['referenciaId'] as String?,
+      fechaCreacion: _parseProblemaFecha(
+        json['fechaCreacion'] ?? json['createdAt'],
+      ),
+      fechaActualizacion: _parseProblemaFecha(
+        json['fechaActualizacion'] ?? json['updatedAt'],
+      ),
+      trabajoAsignadoId: json['trabajoAsignadoId'] as String? ?? json['trabajo_asignado_id'] as String? ?? '',
+      trabajoId: json['trabajoId'] as String? ?? json['id_trabajo'] as String? ?? '',
+      clienteId: json['clienteId'] as String? ?? json['id_cliente'] as String? ?? '',
     );
   }
 
@@ -186,10 +245,21 @@ class Problema {
       'rolReportante': rolReportante,
       if (direccion != null) 'direccion': direccion,
       if (rutaImagen != null) 'rutaImagen': rutaImagen,
+      if (fechaCreacion != null)
+        'fechaCreacion': fechaCreacion!.toIso8601String(),
+      if (fechaActualizacion != null)
+        'fechaActualizacion': fechaActualizacion!.toIso8601String(),
       'ignorado': ignorado,
       'resuelto': resuelto,
       'referenciaTipo': referenciaTipo,
       if (referenciaId != null) 'referenciaId': referenciaId,
+      // Identificadores relacionados para una estructura coherente con la
+      // base de datos: al asociar el problema con una asignación de trabajo
+      // concreta, también guardamos los IDs del trabajo y del cliente para
+      // facilitar consultas y filtrado sin lecturas adicionales.
+      if (trabajoAsignadoId.isNotEmpty) 'trabajoAsignadoId': trabajoAsignadoId,
+      if (trabajoId.isNotEmpty) 'trabajoId': trabajoId,
+      if (clienteId.isNotEmpty) 'clienteId': clienteId,
     };
   }
 }
@@ -198,3 +268,21 @@ class Problema {
 /// referencia al tipo `Problem`.  A partir de ahora se debe
 /// utilizar [Problema] como nombre de la clase.
 typedef Problem = Problema;
+
+DateTime? _parseProblemaFecha(dynamic valor) {
+  if (valor == null) return null;
+  if (valor is DateTime) return valor;
+  if (valor is Timestamp) return valor.toDate();
+  if (valor is int) return DateTime.fromMillisecondsSinceEpoch(valor);
+  if (valor is num) return DateTime.fromMillisecondsSinceEpoch(valor.toInt());
+  if (valor is String && valor.isNotEmpty) return DateTime.tryParse(valor);
+  if (valor is Map) {
+    final seconds = valor['_seconds'] ?? valor['seconds'];
+    final nanos = valor['_nanoseconds'] ?? valor['nanoseconds'];
+    if (seconds is num) {
+      final milliseconds = seconds * 1000 + (nanos is num ? nanos / 1e6 : 0);
+      return DateTime.fromMillisecondsSinceEpoch(milliseconds.round());
+    }
+  }
+  return null;
+}

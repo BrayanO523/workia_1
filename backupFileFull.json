@@ -1,0 +1,880 @@
+{
+  "actividades": {
+    "ACT_ASIG_TRB_NOSE__CL_PRUEBA_1763159460059_1763159629694": {
+      "descripcion": "pruebas",
+      "trabajoAsignadoId": "ASIG_TRB_NOSE__CL_PRUEBA_1763159460059",
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "fechaActividad": {
+        "__type__": "timestamp",
+        "_seconds": 1763159629,
+        "_nanoseconds": 693212000
+      },
+      "materialCostoUnitario": 12,
+      "notas": "pruebas2",
+      "trabajoId": "TRB_NOSE",
+      "clienteId": "CL_PRUEBA",
+      "tecnicoNombre": "Administrador",
+      "materialCantidad": 12,
+      "horasTrabajadas": 12,
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763159629,
+        "_nanoseconds": 693239000
+      },
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763159629,
+        "_nanoseconds": 693253000
+      },
+      "activo": true,
+      "materialNombre": "anubisclean",
+      "creadoPor": "USR_ADMIN",
+      "actualizadoPor": "USR_ADMIN",
+      "tecnicoId": "USR_TECNICO"
+    },
+    "ACT_ASIG_TRB_NOSE__CL_PRUEBA_1763159460059_1763389952288": {
+      "descripcion": "chamba",
+      "trabajoAsignadoId": "ASIG_TRB_NOSE__CL_PRUEBA_1763159460059",
+      "fechaActividad": {
+        "__type__": "timestamp",
+        "_seconds": 1763389952,
+        "_nanoseconds": 287204000
+      },
+      "materialCostoUnitario": 2,
+      "notas": "mucha chamba",
+      "trabajoId": "TRB_NOSE",
+      "creadoPor": "USR_ADMINISTRADOR",
+      "clienteId": "CL_PRUEBA",
+      "tecnicoNombre": "Administrador",
+      "materialCantidad": 230,
+      "tecnicoId": "USR_ADMINISTRADOR",
+      "horasTrabajadas": 12,
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763389952,
+        "_nanoseconds": 287225000
+      },
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763389952,
+        "_nanoseconds": 287240000
+      },
+      "actualizadoPor": "USR_ADMINISTRADOR",
+      "activo": true,
+      "materialNombre": "vritoStone",
+      "empresaId": "EMP_SERVICIOS_DEMO"
+    },
+    "ACT_ASIG_TRB_NOSE__CL_PRUEBA_1763159460059_1763394975994": {
+      "descripcion": "prueba2",
+      "trabajoAsignadoId": "ASIG_TRB_NOSE__CL_PRUEBA_1763159460059",
+      "fechaActividad": {
+        "__type__": "timestamp",
+        "_seconds": 1763394975,
+        "_nanoseconds": 993929000
+      },
+      "materialCostoUnitario": 10,
+      "notas": "prueba",
+      "trabajoId": "TRB_NOSE",
+      "creadoPor": "USR_ADMIN",
+      "clienteId": "CL_PRUEBA",
+      "tecnicoNombre": "admin",
+      "materialCantidad": 10,
+      "horasTrabajadas": 10,
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763394975,
+        "_nanoseconds": 993942000
+      },
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763394975,
+        "_nanoseconds": 993942000
+      },
+      "actualizadoPor": "USR_ADMIN",
+      "activo": true,
+      "materialNombre": "prueba",
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "tecnicoId": "USR_TECNICO"
+    },
+    "ACT_ESPERANZA_MENSUAL_01": {
+      "descripcion": "Revisión mensual de equipos.",
+      "trabajoAsignadoId": "ASIG_ESPERANZA_MENSUAL_2025_02",
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "fechaActividad": {
+        "__type__": "timestamp",
+        "_seconds": 1800021000,
+        "_nanoseconds": 0
+      },
+      "materialCostoUnitario": null,
+      "notas": "Un equipo con ruido leve.",
+      "trabajoId": "TRB_MANT_MENSUAL_LIGERO",
+      "clienteId": "CL_ESPERANZA",
+      "tecnicoNombre": "allamvrito",
+      "materialCantidad": null,
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1800023000,
+        "_nanoseconds": 0
+      },
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1800022000,
+        "_nanoseconds": 0
+      },
+      "horasTrabajadas": 2,
+      "activo": true,
+      "materialNombre": null,
+      "actualizadoPor": "USR_ADMIN",
+      "creadoPor": "USR_ADMIN",
+      "tecnicoId": "USR_TECNICO"
+    },
+    "ACT_PLAYA_MANT_01": {
+      "descripcion": "Revisión inicial de las unidades.",
+      "trabajoAsignadoId": "ASIG_PLAYA_MANT_ANUAL_2025_02",
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "fechaActividad": {
+        "__type__": "timestamp",
+        "_seconds": 1800015000,
+        "_nanoseconds": 0
+      },
+      "materialCostoUnitario": null,
+      "notas": "Todo OK en primera revisión.",
+      "trabajoId": "TRB_MANT_ANUAL_AIRES",
+      "creadoPor": "USR_TECNICO",
+      "clienteId": "CL_PLAYA_AZUL",
+      "tecnicoNombre": "Tecnico",
+      "materialCantidad": null,
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1800017000,
+        "_nanoseconds": 0
+      },
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1800016000,
+        "_nanoseconds": 0
+      },
+      "horasTrabajadas": 1,
+      "tecnicoId": "USR_TECNICO",
+      "actualizadoPor": "USR_TECNICO",
+      "activo": true,
+      "materialNombre": null
+    },
+    "ACT_PLAYA_MANT_02": {
+      "descripcion": "Cambio de filtros y limpieza.",
+      "trabajoAsignadoId": "ASIG_PLAYA_MANT_ANUAL_2025_02",
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "fechaActividad": {
+        "__type__": "timestamp",
+        "_seconds": 1800018000,
+        "_nanoseconds": 0
+      },
+      "materialCostoUnitario": 230,
+      "notas": "Se cambiaron 2 filtros.",
+      "trabajoId": "TRB_MANT_ANUAL_AIRES",
+      "creadoPor": "USR_TECNICO",
+      "clienteId": "CL_PLAYA_AZUL",
+      "tecnicoNombre": "Tecnico",
+      "materialCantidad": 2,
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1800020000,
+        "_nanoseconds": 0
+      },
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1800019000,
+        "_nanoseconds": 0
+      },
+      "horasTrabajadas": 1.5,
+      "tecnicoId": "USR_TECNICO",
+      "actualizadoPor": "USR_TECNICO",
+      "activo": true,
+      "materialNombre": "Filtro Modelo A"
+    }
+  },
+  "clientes": {
+    "CL_ALAMBRITO": {
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "direccion": "col",
+      "personaContacto": "allan",
+      "nombre": "Alamabrito",
+      "razonSocial": "alamabrito",
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1800004000,
+        "_nanoseconds": 0
+      },
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1800003000,
+        "_nanoseconds": 0
+      },
+      "telefono": "12345678",
+      "activo": true,
+      "latitud": 13.313983,
+      "longitud": -87.168698,
+      "email": "prueba2mesea@gmail.com",
+      "creadoPor": "USR_ADMIN",
+      "actualizadoPor": "USR_ADMIN"
+    },
+    "CL_ESPERANZA": {
+      "latitud": 13.315,
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "direccion": "Zona Industrial, Choluteca",
+      "personaContacto": "Lucía Martínez",
+      "nombre": "Fábrica La Esperanza",
+      "longitud": -87.172,
+      "razonSocial": "Fábrica La Esperanza S.A.",
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1762862400,
+        "_nanoseconds": 0
+      },
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1762862400,
+        "_nanoseconds": 0
+      },
+      "telefono": "22334455",
+      "email": "lucia@laesperanza.com",
+      "activo": true,
+      "actualizadoPor": "USR_ADMIN",
+      "creadoPor": "USR_ADMIN"
+    },
+    "CL_PLAYA_AZUL": {
+      "latitud": 13.31,
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "direccion": "Playa Azul, Choluteca",
+      "personaContacto": "Carlos García",
+      "nombre": "Hotel Playa Azul",
+      "longitud": -87.18,
+      "razonSocial": "Hotel Playa Azul S.A.",
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1762862400,
+        "_nanoseconds": 0
+      },
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1762862400,
+        "_nanoseconds": 0
+      },
+      "telefono": "22112211",
+      "email": "allantorres230@gmail.com",
+      "activo": true,
+      "creadoPor": "USR_ADMIN",
+      "actualizadoPor": "USR_ADMIN"
+    },
+    "CL_PRUEBA": {
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "personaContacto": "Prueba",
+      "direccion": "prueba",
+      "nombre": "Prueba",
+      "razonSocial": "Prueba",
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763156211,
+        "_nanoseconds": 194271000
+      },
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763156211,
+        "_nanoseconds": 194271000
+      },
+      "telefono": "12346578",
+      "email": "prueba@gmail.com",
+      "activo": true,
+      "latitud": 13.312253,
+      "longitud": -87.169169,
+      "creadoPor": "USR_ADMIN",
+      "actualizadoPor": "USR_ADMIN"
+    },
+    "CL_PRUEBA2": {
+      "latitud": 123,
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "personaContacto": "Prueba2",
+      "direccion": "Prueba",
+      "nombre": "Prueba2",
+      "creadoPor": "USR_ADMIN",
+      "razonSocial": "Prueba2",
+      "longitud": 123,
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763528233,
+        "_nanoseconds": 433922000
+      },
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763528233,
+        "_nanoseconds": 433922000
+      },
+      "telefono": "12345678",
+      "actualizadoPor": "USR_ADMIN",
+      "email": "prueba@gmail.com",
+      "activo": true
+    }
+  },
+  "empresa": {
+    "EMP_SERVICIOS_DEMO": {
+      "latitud": 13.3123,
+      "direccion": "Avenida Central 123, Choluteca",
+      "nombre": "Servicios Técnicos Demo",
+      "logoUrl": "https://example.com/logo_demo.png",
+      "longitud": -87.1754,
+      "razonSocial": "Servicios Técnicos Demo S.A.",
+      "nombreComercial": "Demo HVAC",
+      "telefono": "123456789",
+      "email": "allantorres230@gmail.com",
+      "activo": true,
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763564168,
+        "_nanoseconds": 462000000
+      },
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763564182,
+        "_nanoseconds": 459000000
+      },
+      "actualizadoPor": "USR_ADMIN",
+      "creadoPor": "USR_ADMIN"
+    }
+  },
+  "gastos": {
+    "GST_ESPERANZA_MENSUAL_MAT_01": {
+      "trabajoAsignadoId": "ASIG_ESPERANZA_MENSUAL_2025_02",
+      "urlComprobante": null,
+      "idTipoGasto": "TG_MAT",
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "notas": "Material de limpieza",
+      "trabajoId": "TRB_MANT_MENSUAL_LIGERO",
+      "fechaGasto": {
+        "__type__": "timestamp",
+        "_seconds": 1800029000,
+        "_nanoseconds": 0
+      },
+      "creadoPor": "USR_FINANZAS",
+      "monto": 120,
+      "clienteId": "CL_ESPERANZA",
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1800031000,
+        "_nanoseconds": 0
+      },
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1800030000,
+        "_nanoseconds": 0
+      },
+      "actualizadoPor": "USR_FINANZAS",
+      "activo": true
+    },
+    "GST_PLAYA_MANT_MAT_01": {
+      "trabajoAsignadoId": "ASIG_PLAYA_MANT_ANUAL_2025_02",
+      "urlComprobante": "https://example.com/factura_filtros.png",
+      "idTipoGasto": "TG_MAT",
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "notas": "Compra de 2 filtros Modelo A",
+      "trabajoId": "TRB_MANT_ANUAL_AIRES",
+      "fechaGasto": {
+        "__type__": "timestamp",
+        "_seconds": 1800026000,
+        "_nanoseconds": 0
+      },
+      "creadoPor": "USR_FINANZAS",
+      "monto": 460,
+      "clienteId": "CL_PLAYA_AZUL",
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1800028000,
+        "_nanoseconds": 0
+      },
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1800027000,
+        "_nanoseconds": 0
+      },
+      "actualizadoPor": "USR_FINANZAS",
+      "activo": true
+    }
+  },
+  "mensajes_ia": {
+    "1ecJuIm0p9WbKKreDve8": {
+      "estado": "enviado",
+      "destinatarios": [
+        "admin@gmail.com"
+      ],
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "clienteId": "CL_PLAYA_AZUL",
+      "error": "MENSAJE ENVIADO CON EXITO",
+      "fechaEnvio": {
+        "__type__": "timestamp",
+        "_seconds": 1763532318,
+        "_nanoseconds": 835000000
+      },
+      "trabajoId": "TRB_CHAMBA2"
+    },
+    "5CdPzz9rpKiSVVpABCU5": {
+      "estado": "enviado",
+      "destinatarios": [
+        "tec@gmail.com"
+      ],
+      "fechaEnvio": {
+        "__type__": "timestamp",
+        "_seconds": 1763561540,
+        "_nanoseconds": 612000000
+      },
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "clienteId": "CL_PLAYA_AZUL",
+      "error": "MENSAJE ENVIADO CON EXITO",
+      "trabajoId": "TRB_CHAMBA2"
+    },
+    "5FB5Nl9GgWNMFrdhfpat": {
+      "estado": "enviado",
+      "destinatarios": [
+        "admin@gmail.com"
+      ],
+      "fechaEnvio": {
+        "__type__": "timestamp",
+        "_seconds": 1763532045,
+        "_nanoseconds": 421000000
+      },
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "clienteId": "CL_PLAYA_AZUL",
+      "trabajoId": "TRB_CHAMBA2",
+      "error": "MENSAJE ENVIADO CON EXITO"
+    },
+    "IRJTvbfOErREdsJRwPjd": {
+      "fechaEnvio": {
+        "__type__": "timestamp",
+        "_seconds": 1763532045,
+        "_nanoseconds": 422000000
+      },
+      "destinatarios": [
+        "admin@gmail.com"
+      ],
+      "empresaId": "",
+      "trabajoId": "TRB_CHAMBA3",
+      "estado": "enviado",
+      "clienteId": "CL_ALAMBRITO",
+      "error": "MENSAJE ENVIADO CON EXITO"
+    },
+    "OqFGAvC2umW6RIya3PEU": {
+      "error": "MENSAJE ENVIADO CON EXITO",
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "clienteId": "CL_PLAYA_AZUL",
+      "destinatarios": [
+        "admin@gmail.com"
+      ],
+      "estado": "enviado",
+      "fechaEnvio": {
+        "__type__": "timestamp",
+        "_seconds": 1763532756,
+        "_nanoseconds": 770000000
+      },
+      "trabajoId": "TRB_CHAMBA2"
+    },
+    "Z5BaFFUL9ztVt9djhu8S": {
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "error": "MENSAJE ENVIADO CON EXITO",
+      "estado": "enviado",
+      "clienteId": "CL_PLAYA_AZUL",
+      "trabajoId": "TRB_CHAMBA2",
+      "fechaEnvio": {
+        "__type__": "timestamp",
+        "_seconds": 1763532893,
+        "_nanoseconds": 658000000
+      },
+      "destinatarios": [
+        ""
+      ]
+    },
+    "bz4OmKbEgbPgUwuLQemS": {
+      "error": "MENSAJE ENVIADO CON EXITO",
+      "fechaEnvio": {
+        "__type__": "timestamp",
+        "_seconds": 1763532893,
+        "_nanoseconds": 659000000
+      },
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "destinatarios": [
+        ""
+      ],
+      "trabajoId": "TRB_CHAMBA3",
+      "clienteId": "CL_ALAMBRITO",
+      "estado": "enviado"
+    },
+    "hhMTO85jgCjz86oZU90O": {
+      "destinatarios": [
+        "admin@gmail.com"
+      ],
+      "estado": "enviado",
+      "clienteId": "CL_ALAMBRITO",
+      "error": "MENSAJE ENVIADO CON EXITO",
+      "fechaEnvio": {
+        "__type__": "timestamp",
+        "_seconds": 1763532756,
+        "_nanoseconds": 772000000
+      },
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "trabajoId": "TRB_CHAMBA3"
+    },
+    "j6jAKcNitarA45kk3FMm": {
+      "destinatarios": [
+        "admin@gmail.com"
+      ],
+      "error": "MENSAJE ENVIADO CON EXITO",
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "trabajoId": "TRB_CHAMBA2",
+      "fechaEnvio": {
+        "__type__": "timestamp",
+        "_seconds": 1763531662,
+        "_nanoseconds": 219000000
+      },
+      "clienteId": "CL_PLAYA_AZUL",
+      "estado": "enviado"
+    },
+    "wqQIre1clINkAwkhUFfK": {
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "estado": "enviado",
+      "error": "MENSAJE ENVIADO CON EXITO",
+      "destinatarios": [
+        "tec@gmail.com"
+      ],
+      "fechaEnvio": {
+        "__type__": "timestamp",
+        "_seconds": 1763564410,
+        "_nanoseconds": 937000000
+      },
+      "clienteId": "CL_PLAYA_AZUL",
+      "trabajoId": "TRB_CHAMBA2"
+    },
+    "xFHaHdxA0awNCvrsPyk2": {
+      "fechaEnvio": {
+        "__type__": "timestamp",
+        "_seconds": 1763532318,
+        "_nanoseconds": 838000000
+      },
+      "error": "MENSAJE ENVIADO CON EXITO",
+      "destinatarios": [
+        "admin@gmail.com"
+      ],
+      "trabajoId": "TRB_CHAMBA3",
+      "clienteId": "CL_ALAMBRITO",
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "estado": "enviado"
+    }
+  },
+  "perfiles": {
+    "PERF_ADMIN": {
+      "descripcion": "Acceso total al sistema",
+      "pantallasPermitidas": [
+        "dashboard",
+        "clientes",
+        "trabajos",
+        "gastos",
+        "balance",
+        "usuarios",
+        "configuracion"
+      ],
+      "nombre": "Administrador",
+      "activo": true
+    },
+    "PERF_FIN": {
+      "descripcion": "Acceso a gastos y reportes financieros",
+      "pantallasPermitidas": [
+        "gastos",
+        "balance"
+      ],
+      "nombre": "Finanzas",
+      "activo": true
+    },
+    "PERF_TEC": {
+      "descripcion": "Acceso a sus trabajos y actividades",
+      "pantallasPermitidas": [
+        "dashboard",
+        "agenda",
+        "misTrabajos"
+      ],
+      "nombre": "Técnico",
+      "activo": true
+    }
+  },
+  "problemas": {
+    "PRB_PLAYA_MANT_01": {
+      "trabajoAsignadoId": "ASIG_PLAYA_MANT_ANUAL_2025_02",
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "direccion": "Hotel Playa Azul",
+      "titulo": "Filtro roto en unidad 2",
+      "trabajoId": "TRB_MANT_ANUAL_AIRES",
+      "nombreReportante": "Tecnico",
+      "resuelto": false,
+      "creadoPor": "USR_TECNICO",
+      "rolReportante": "Técnico",
+      "clienteId": "CL_PLAYA_AZUL",
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1800033000,
+        "_nanoseconds": 0
+      },
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1800032000,
+        "_nanoseconds": 0
+      },
+      "detalles": "Durante la limpieza, se encontró un filtro roto en la unidad 2.",
+      "ignorado": false,
+      "actualizadoPor": "USR_TECNICO",
+      "rutaImagen": "https://example.com/problema_filtro.jpg",
+      "activo": true
+    }
+  },
+  "tiposGasto": {
+    "TG_MAT": {
+      "creadoPor": "USR_ADMINISTRADOR",
+      "descripcion": "Compra de repuestos y filtros",
+      "codigo": "MAT",
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1800025000,
+        "_nanoseconds": 0
+      },
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1800024000,
+        "_nanoseconds": 0
+      },
+      "actualizadoPor": "USR_ADMINISTRADOR",
+      "nombre": "Materiales",
+      "activo": true
+    }
+  },
+  "trabajos": {
+    "TRB_CHAMBA": {
+      "descripcion": "Chamba1",
+      "costo": 523,
+      "titulo": "Chamba",
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763413488,
+        "_nanoseconds": 805053000
+      },
+      "activo": true,
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763533647,
+        "_nanoseconds": 728098000
+      }
+    },
+    "TRB_CHAMBA2": {
+      "descripcion": "Chamba2",
+      "costo": 230,
+      "titulo": "Chamba2",
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763413594,
+        "_nanoseconds": 839341000
+      },
+      "activo": true,
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763413678,
+        "_nanoseconds": 236499000
+      },
+      "empresaId": "EMP_SERVICIOS_DEMO"
+    },
+    "TRB_CHAMBA3": {
+      "descripcion": "Chamba3",
+      "costo": 1230,
+      "titulo": "Chamba3",
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763505793,
+        "_nanoseconds": 249427000
+      },
+      "activo": true,
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763533706,
+        "_nanoseconds": 831814000
+      }
+    }
+  },
+  "trabajosAsignados": {
+    "ASIG_TRB_CHAMBA2__CL_PLAYA_AZUL_1763413660359": {
+      "estado": "Pendiente",
+      "esCiclico": true,
+      "trabajoId": "TRB_CHAMBA2",
+      "precioFinal": 230,
+      "frecuenciaCiclico": "mensual",
+      "fechaFin": {
+        "__type__": "timestamp",
+        "_seconds": 1763413660,
+        "_nanoseconds": 359349000
+      },
+      "tecnicosAsignados": [
+        "USR_TECNICO"
+      ],
+      "clienteId": "CL_PLAYA_AZUL",
+      "fechaInicio": {
+        "__type__": "timestamp",
+        "_seconds": 1763413660,
+        "_nanoseconds": 359349000
+      },
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763413660,
+        "_nanoseconds": 359350000
+      },
+      "activo": true,
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763413678,
+        "_nanoseconds": 592267000
+      },
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "proximaFecha": {
+        "__type__": "timestamp",
+        "_seconds": 1763596800,
+        "_nanoseconds": 939000000
+      }
+    },
+    "ASIG_TRB_CHAMBA3__CL_ALAMBRITO_1763505793794": {
+      "estado": "Pendiente",
+      "esCiclico": true,
+      "trabajoId": "TRB_CHAMBA3",
+      "precioFinal": 1230,
+      "frecuenciaCiclico": "trimestral",
+      "fechaFin": {
+        "__type__": "timestamp",
+        "_seconds": 1763505793,
+        "_nanoseconds": 793710000
+      },
+      "clienteId": "CL_ALAMBRITO",
+      "fechaInicio": {
+        "__type__": "timestamp",
+        "_seconds": 1763505793,
+        "_nanoseconds": 793684000
+      },
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763505793,
+        "_nanoseconds": 793729000
+      },
+      "activo": true,
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "proximaFecha": {
+        "__type__": "timestamp",
+        "_seconds": 1771480800,
+        "_nanoseconds": 0
+      },
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763533707,
+        "_nanoseconds": 158442000
+      },
+      "tecnicosAsignados": []
+    },
+    "ASIG_TRB_CHAMBA__CL_ALAMBRITO_1763413525740": {
+      "esCiclico": true,
+      "trabajoId": "TRB_CHAMBA",
+      "precioFinal": 523,
+      "frecuenciaCiclico": "trimestral",
+      "clienteId": "CL_ALAMBRITO",
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763413525,
+        "_nanoseconds": 740923000
+      },
+      "activo": true,
+      "fechaInicio": {
+        "__type__": "timestamp",
+        "_seconds": 1763380800,
+        "_nanoseconds": 0
+      },
+      "actualizadoPor": "USR_ADMIN",
+      "fechaFin": {
+        "__type__": "timestamp",
+        "_seconds": 1763380800,
+        "_nanoseconds": 0
+      },
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "estado": "Finalizado",
+      "proximaFecha": {
+        "__type__": "timestamp",
+        "_seconds": 1771480800,
+        "_nanoseconds": 0
+      },
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763533648,
+        "_nanoseconds": 287558000
+      },
+      "tecnicosAsignados": [
+        "USR_TECNICO"
+      ]
+    }
+  },
+  "usuarios": {
+    "USR_ADMIN": {
+      "perfilId": "PERF_ADMIN",
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763392380,
+        "_nanoseconds": 71323000
+      },
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763392380,
+        "_nanoseconds": 71323000
+      },
+      "authUid": "9qzVwK5sxchSO6g2MuDe5HBZmJn2",
+      "email": "admin@gmail.com",
+      "activo": true,
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "nombre": "Anubis523",
+      "telefono": "31713603"
+    },
+    "USR_FINANZAS": {
+      "perfilId": "PERF_FIN",
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763389780,
+        "_nanoseconds": 40883000
+      },
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763389780,
+        "_nanoseconds": 40883000
+      },
+      "telefono": "",
+      "nombre": "Finanzas",
+      "authUid": "7ycoYOys6AStF7bIE1NPL0BPyuH3",
+      "email": "fin@gmail.com",
+      "activo": true,
+      "empresaId": "EMP_SERVICIOS_DEMO"
+    },
+    "USR_TECNICO": {
+      "perfilId": "PERF_TEC",
+      "fechaCreacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763389751,
+        "_nanoseconds": 873897000
+      },
+      "fechaActualizacion": {
+        "__type__": "timestamp",
+        "_seconds": 1763389751,
+        "_nanoseconds": 873897000
+      },
+      "nombre": "Tecnico",
+      "authUid": "dwx6sL150YU6oEXBjNFEpHqR0g22",
+      "email": "tec@gmail.com",
+      "activo": true,
+      "empresaId": "EMP_SERVICIOS_DEMO",
+      "telefono": "12345678"
+    }
+  }
+}

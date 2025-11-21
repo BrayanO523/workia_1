@@ -1,3 +1,5 @@
+import 'package:anubis_gpt_logo/domain/repositories/trabajo_repository.dart';
+
 import '../../repositories/trabajo_repository.dart';
 import '../../../models/job.dart';
 
