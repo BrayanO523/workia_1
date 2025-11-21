@@ -18,7 +18,8 @@ class TrabajoRepositoryFirestore implements TrabajoRepository {
 
   @override
   Future<List<Trabajo>> obtenerTrabajos() async {
-    final snapshot = await _coleccion.get();
+    // Filtrar solo los trabajos activos
+    final snapshot = await _coleccion.where('activo', isEqualTo: true).get();
     final trabajos = snapshot.docs.map(_desdeDocumento).toList();
     // Ordenar por título para una visualización coherente.  Ya no se
     // ordena por fecha de inicio porque ese campo ha dejado de ser
@@ -49,7 +50,8 @@ class TrabajoRepositoryFirestore implements TrabajoRepository {
   @override
   Future<void> cancelarTrabajo(String id) async {
     if (id.isEmpty) return;
-    await _coleccion.doc(id).update({'estado': 'Cancelado'});
+    // Eliminado lógico: establecer activo = false
+    await _coleccion.doc(id).update({'activo': false});
   }
 
   @override
@@ -105,9 +107,8 @@ class TrabajoRepositoryFirestore implements TrabajoRepository {
       'descripcion': trabajo.descripcion,
       'costo': trabajo.costo,
       'empresaId': trabajo.empresaId,
-      // Marcar el trabajo como activo por defecto.  Los trabajos se
-      // inactivan mediante cancelación.
-      'activo': true,
+      // Usar el campo activo del modelo
+      'activo': trabajo.activo,
     };
     // Agregar campos de auditoría y marcas de tiempo.
     if (trabajo.fechaCreacion != null) {

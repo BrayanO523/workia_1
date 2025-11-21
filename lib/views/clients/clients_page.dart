@@ -62,7 +62,7 @@ class _ClientsPageState extends State<ClientsPage> {
             items: (String filter, LoadProps? loadProps) => const [
               'Todos',
               'Activos',
-              'Inactivos'
+              'Inactivos',
             ],
             selectedItem: _estadoFiltro == 'Todos' ? null : _estadoFiltro,
             decoratorProps: const DropDownDecoratorProps(
@@ -86,7 +86,7 @@ class _ClientsPageState extends State<ClientsPage> {
             items: (String filter, LoadProps? loadProps) => const [
               'Todos',
               'Asignados',
-              'No asignados'
+              'No asignados',
             ],
             selectedItem: _asignadoFiltro == 'Todos' ? null : _asignadoFiltro,
             decoratorProps: const DropDownDecoratorProps(
@@ -267,8 +267,10 @@ class _ClientsPageState extends State<ClientsPage> {
       bool ok = true;
       if (_estadoFiltro == 'Activos' && !c.activo) ok = false;
       if (_estadoFiltro == 'Inactivos' && c.activo) ok = false;
-      if (_asignadoFiltro == 'Asignados' && !assignedClientIds.contains(c.id)) ok = false;
-      if (_asignadoFiltro == 'No asignados' && assignedClientIds.contains(c.id)) ok = false;
+      if (_asignadoFiltro == 'Asignados' && !assignedClientIds.contains(c.id))
+        ok = false;
+      if (_asignadoFiltro == 'No asignados' && assignedClientIds.contains(c.id))
+        ok = false;
       return ok;
     }).toList();
 
@@ -337,7 +339,9 @@ class _ClientsPageState extends State<ClientsPage> {
                   icon: Icon(
                     _filtrosVisibles ? Icons.filter_alt_off : Icons.filter_alt,
                   ),
-                  tooltip: _filtrosVisibles ? 'Ocultar filtros' : 'Mostrar filtros',
+                  tooltip: _filtrosVisibles
+                      ? 'Ocultar filtros'
+                      : 'Mostrar filtros',
                   onPressed: () {
                     setState(() {
                       _filtrosVisibles = !_filtrosVisibles;
@@ -377,37 +381,65 @@ class _ClientsPageState extends State<ClientsPage> {
                   final client = filteredClients[index];
                   return Card(
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(16),
                     ),
                     margin: const EdgeInsets.only(bottom: 12),
+                    elevation: 2,
+
                     child: ListTile(
-                      leading: const CircleAvatar(
-                        child: Icon(Icons.person),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      leading: CircleAvatar(
+                        backgroundColor: Colors.indigo,
+                        child: Text(
+                          client.nombre.isNotEmpty
+                              ? client.nombre[0].toUpperCase()
+                              : '?',
+                          style: const TextStyle(color: Colors.white),
+                        ),
                       ),
                       title: Text(
                         client.nombre,
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       subtitle: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'Contacto: ${client.personaContacto}',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodySmall
-                                ?.copyWith(color: Colors.black54),
-                          ),
+                          if (client.razonSocial.isNotEmpty)
+                            Text(
+                              client.razonSocial,
+                              style: const TextStyle(
+                                fontStyle: FontStyle.italic,
+                                color: Colors.black54,
+                              ),
+                            ),
+                          if (client.direccion.isNotEmpty)
+                            Text(client.direccion),
+                          if (client.personaContacto.isNotEmpty)
+                            Text(
+                              'Contacto: ${client.personaContacto}',
+                              style: const TextStyle(
+                                color: Colors.black54,
+                                fontSize: 12,
+                              ),
+                            ),
                           if (client.telefono.isNotEmpty)
                             Text(
                               'Tel: ${client.telefono}',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(color: Colors.black54),
+                              style: const TextStyle(
+                                color: Colors.black54,
+                                fontSize: 12,
+                              ),
+                            ),
+                          if (client.correo.isNotEmpty)
+                            Text(
+                              'Email: ${client.correo}',
+                              style: const TextStyle(
+                                color: Colors.black54,
+                                fontSize: 12,
+                              ),
                             ),
                         ],
                       ),

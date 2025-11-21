@@ -71,6 +71,9 @@ class Trabajo {
   /// Longitud de la ubicación del trabajo (colección `trabajos.longitud`).
   final double? longitud;
 
+  /// Indica si el trabajo está activo (eliminado lógicamente o no).
+  final bool activo;
+
   const Trabajo({
     this.id = '',
     required this.titulo,
@@ -93,6 +96,7 @@ class Trabajo {
     this.actualizadoPor = '',
     this.latitud,
     this.longitud,
+    this.activo = true,
   });
 
   /// Devuelve una copia del trabajo con algunos campos modificados.
@@ -118,6 +122,7 @@ class Trabajo {
     String? actualizadoPor,
     double? latitud,
     double? longitud,
+    bool? activo,
   }) {
     return Trabajo(
       id: id ?? this.id,
@@ -141,6 +146,7 @@ class Trabajo {
       actualizadoPor: actualizadoPor ?? this.actualizadoPor,
       latitud: latitud ?? this.latitud,
       longitud: longitud ?? this.longitud,
+      activo: activo ?? this.activo,
     );
   }
 
@@ -213,6 +219,7 @@ class Trabajo {
       actualizadoPor: json['actualizadoPor'] as String? ?? '',
       latitud: _parseDouble(json['latitud']),
       longitud: _parseDouble(json['longitud']),
+      activo: json['activo'] as bool? ?? true,
     );
   }
 
@@ -230,6 +237,7 @@ class Trabajo {
       'descripcion': descripcion,
       'costo': costo,
       'esCiclico': esCiclico,
+      'activo': activo,
     };
 
     if (frecuenciaCiclico != null) {

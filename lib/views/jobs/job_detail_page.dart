@@ -1,5 +1,5 @@
 import 'package:anubis_gpt_logo/models/usuario.dart';
-import 'package:flutter/material.dart';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 
@@ -18,6 +18,9 @@ import 'package:anubis_gpt_logo/models/cliente.dart';
 import 'package:anubis_gpt_logo/widgets/cliente_mini_map_section.dart';
 import 'package:anubis_gpt_logo/views/jobs/job_form_page.dart';
 import 'package:anubis_gpt_logo/widgets/activity_item.dart';
+import 'package:dropdown_search/dropdown_search.dart';
+import 'package:calendar_date_picker2/calendar_date_picker2.dart';
+import 'package:flutter/material.dart';
 
 class JobDetailPage extends StatefulWidget {
   const JobDetailPage({
@@ -70,58 +73,368 @@ class _JobDetailPageState extends State<JobDetailPage> {
   Widget build(BuildContext context) {
     final job = widget.job;
     return DefaultTabController(
-      // Mostrar solo dos pestañas: Clientes y Actividades.  La
-      // pestaña de técnicos se elimina porque la lista de técnicos
-      // se mostrará dentro del modal del cliente.
       length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(job.titulo),
-          actions: [
-            if (widget.role != 'PERF_TEC')
-              IconButton(
-                icon: const Icon(Icons.edit),
-                tooltip: 'Editar trabajo',
-                onPressed: () async {
-                  // Cargar asignaciones antes de editar para
-                  // pre‑seleccionar clientes y técnicos.
-                  final asignadosVM = context
-                      .read<TrabajosAsignadosViewModel>();
-                  await asignadosVM.cargarTrabajosAsignados();
-                  final trabajosVM = context.read<TrabajosViewModel>();
-                  await Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => JobFormPage(job: job, role: widget.role),
-                    ),
-                  );
-                  await trabajosVM.cargarTrabajos();
-                  // Forzar reconstrucción después de la edición
-                  setState(() {});
-                },
+      child: Builder(
+        builder: (context) {
+          // Usar Builder para obtener el TabController del contexto
+
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(job.titulo),
+              actions: [
+                if (widget.role != 'PERF_TEC')
+                  IconButton(
+                    icon: const Icon(Icons.edit),
+                    tooltip: 'Editar trabajo',
+                    onPressed: () async {
+                      final asignadosVM = context
+                          .read<TrabajosAsignadosViewModel>();
+                      await asignadosVM.cargarTrabajosAsignados();
+                      final trabajosVM = context.read<TrabajosViewModel>();
+                      await Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              JobFormPage(job: job, role: widget.role),
+                        ),
+                      );
+                      await trabajosVM.cargarTrabajos();
+                      setState(() {});
+                    },
+                  ),
+              ],
+              bottom: const TabBar(
+                tabs: [
+                  Tab(text: 'Clientes'),
+                  Tab(text: 'Actividades'),
+                ],
               ),
-          ],
-          bottom: const TabBar(
-            tabs: [
-              Tab(text: 'Clientes'),
-              Tab(text: 'Actividades'),
-            ],
-          ),
-        ),
-        body: TabBarView(
-          children: [
-            // Clientes
-            SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: _buildClientsTab(),
             ),
-            // Actividades
-            SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: _buildActivitiesTab(),
+            body: TabBarView(
+              children: [
+                SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: _buildClientsTab(),
+                ),
+                SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: _buildActivitiesTab(),
+                ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
+    );
+  }
+
+  /// Muestra un diálogo para asignar un cliente al trabajo o editar una asignación existente.
+  /// [assignment] es la asignación a editar (null si es nueva).
+  /// [preselectedClient] es el cliente a preseleccionar (útil si venimos de una tarjeta de cliente).
+  Future<void> _showAssignClientDialog({
+    TrabajoAsignado? assignment,
+    Cliente? preselectedClient,
+  }) async {
+    final clientesVM = context.read<ClientesViewModel>();
+    final asignadosVM = context.read<TrabajosAsignadosViewModel>();
+
+    // Variables de estado del diálogo
+    Cliente? selectedClient = preselectedClient;
+    if (assignment != null) {
+      try {
+        selectedClient = clientesVM.clientes.firstWhere(
+          (c) => c.id == assignment.clienteId,
+        );
+      } catch (_) {}
+    }
+
+    List<String> selectedTechIds = [];
+    if (assignment != null) {
+      selectedTechIds = List.from(assignment.tecnicosAsignados);
+    }
+
+    DateTime? startDate = assignment?.fechaInicio ?? DateTime.now();
+    DateTime? endDate = assignment?.fechaFin ?? DateTime.now();
+
+    bool isCyclic = assignment?.esCiclico ?? false;
+    String frequency = assignment?.frecuenciaCiclico ?? 'mensual';
+
+    await showDialog(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setStateDialog) {
+            return AlertDialog(
+              title: Text(
+                assignment == null ? 'Asignar Cliente' : 'Editar Asignación',
+              ),
+              content: SizedBox(
+                width: double.maxFinite,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Selección de Cliente
+                      if (assignment == null) ...[
+                        DropdownSearch<Cliente>(
+                          items: (String? filter, LoadProps? loadProps) =>
+                              clientesVM.clientes,
+                          itemAsString: (Cliente c) => c.nombre,
+                          selectedItem: selectedClient,
+                          popupProps: const PopupProps.menu(
+                            showSearchBox: true,
+                            searchFieldProps: TextFieldProps(
+                              decoration: InputDecoration(
+                                labelText: 'Buscar cliente',
+                                border: OutlineInputBorder(),
+                              ),
+                            ),
+                          ),
+                          decoratorProps: const DropDownDecoratorProps(
+                            decoration: InputDecoration(
+                              labelText: 'Cliente',
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          compareFn: (item, selectedItem) =>
+                              item.id == selectedItem.id,
+                          onChanged: (Cliente? data) {
+                            setStateDialog(() {
+                              selectedClient = data;
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 16),
+                      ] else ...[
+                        Text(
+                          'Cliente: ${selectedClient?.nombre ?? "Desconocido"}',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+
+                      // Selección de Técnicos
+                      Text(
+                        'Técnicos',
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      const SizedBox(height: 8),
+                      Consumer<UsuariosViewModel>(
+                        builder: (context, uVM, _) {
+                          final tecnicos = uVM.usuarios
+                              .where((u) => u.perfilId == 'PERF_TEC')
+                              .toList();
+                          final selectedTechs = tecnicos
+                              .where((t) => selectedTechIds.contains(t.id))
+                              .toList();
+
+                          return DropdownSearch<Usuario>.multiSelection(
+                            items: (String? filter, LoadProps? loadProps) =>
+                                tecnicos,
+                            itemAsString: (Usuario u) => u.nombre,
+                            selectedItems: selectedTechs,
+                            popupProps: const PopupPropsMultiSelection.menu(
+                              showSearchBox: true,
+                            ),
+                            decoratorProps: const DropDownDecoratorProps(
+                              decoration: InputDecoration(
+                                labelText: 'Seleccionar técnicos',
+                                border: OutlineInputBorder(),
+                              ),
+                            ),
+                            onChanged: (List<Usuario> data) {
+                              setStateDialog(() {
+                                selectedTechIds = data
+                                    .map((u) => u.id)
+                                    .toList();
+                              });
+                            },
+                            compareFn: (item, selectedItem) =>
+                                item.id == selectedItem.id,
+                          );
+                        },
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Rango de Fechas
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Rango de fechas'),
+                        subtitle: Text(
+                          '${startDate?.day}/${startDate?.month}/${startDate?.year} - ${endDate?.day}/${endDate?.month}/${endDate?.year}',
+                        ),
+                        trailing: const Icon(Icons.calendar_today),
+                        onTap: () async {
+                          final results = await showCalendarDatePicker2Dialog(
+                            context: context,
+                            config: CalendarDatePicker2WithActionButtonsConfig(
+                              calendarType: CalendarDatePicker2Type.range,
+                            ),
+                            dialogSize: const Size(325, 400),
+                            value: [startDate, endDate],
+                          );
+                          if (results != null && results.length >= 2) {
+                            setStateDialog(() {
+                              startDate = results[0];
+                              endDate = results[1];
+                            });
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Opciones Cíclicas
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: const Text('Trabajo cíclico'),
+                        value: isCyclic,
+                        onChanged: (val) {
+                          setStateDialog(() {
+                            isCyclic = val;
+                          });
+                        },
+                      ),
+                      if (isCyclic)
+                        DropdownButtonFormField<String>(
+                          value: frequency,
+                          decoration: const InputDecoration(
+                            labelText: 'Frecuencia',
+                            border: OutlineInputBorder(),
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'mensual',
+                              child: Text('Mensual'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'trimestral',
+                              child: Text('Trimestral'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'semestral',
+                              child: Text('Semestral'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'anual',
+                              child: Text('Anual'),
+                            ),
+                          ],
+                          onChanged: (val) {
+                            if (val != null) {
+                              setStateDialog(() {
+                                frequency = val;
+                              });
+                            }
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Cancelar'),
+                ),
+                ElevatedButton(
+                  onPressed: () async {
+                    if (selectedClient == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Debe seleccionar un cliente'),
+                        ),
+                      );
+                      return;
+                    }
+
+                    // Calcular próxima fecha si es cíclico
+                    DateTime? nextDate;
+                    if (isCyclic) {
+                      final baseDate = DateTime.now();
+                      switch (frequency) {
+                        case 'mensual':
+                          nextDate = DateTime(
+                            baseDate.year,
+                            baseDate.month + 1,
+                            baseDate.day,
+                          );
+                          break;
+                        case 'trimestral':
+                          nextDate = DateTime(
+                            baseDate.year,
+                            baseDate.month + 3,
+                            baseDate.day,
+                          );
+                          break;
+                        case 'semestral':
+                          nextDate = DateTime(
+                            baseDate.year,
+                            baseDate.month + 6,
+                            baseDate.day,
+                          );
+                          break;
+                        case 'anual':
+                          nextDate = DateTime(
+                            baseDate.year + 1,
+                            baseDate.month,
+                            baseDate.day,
+                          );
+                          break;
+                      }
+                    }
+
+                    if (assignment == null) {
+                      // Crear nueva asignación
+                      final newAssignment = TrabajoAsignado(
+                        id: '', // Se genera en el backend o repositorio
+                        trabajoId: widget.job.id,
+                        tituloTrabajo: widget.job.titulo,
+                        precioBase: widget.job.costo,
+                        precioFinal: widget.job.costo,
+                        clienteId: selectedClient!.id,
+                        estado: 'Pendiente',
+                        fechaInicio: startDate ?? DateTime.now(),
+                        fechaFin: endDate ?? DateTime.now(),
+                        proximaFecha: nextDate,
+                        esCiclico: isCyclic,
+                        frecuenciaCiclico: isCyclic ? frequency : null,
+                        tecnicosAsignados: selectedTechIds,
+                        empresaId: widget.job.empresaId,
+                        activo: true,
+                        fechaCreacion: DateTime.now(),
+                        fechaActualizacion: DateTime.now(),
+                        creadoPor: widget.userName, // O ID del usuario actual
+                        actualizadoPor: widget.userName,
+                      );
+                      await asignadosVM.agregar(newAssignment);
+                    } else {
+                      // Actualizar asignación existente
+                      final updatedAssignment = assignment.copyWith(
+                        fechaInicio: startDate,
+                        fechaFin: endDate,
+                        esCiclico: isCyclic,
+                        frecuenciaCiclico: isCyclic ? frequency : null,
+                        proximaFecha: nextDate,
+                        tecnicosAsignados: selectedTechIds,
+                        fechaActualizacion: DateTime.now(),
+                        actualizadoPor: widget.userName,
+                      );
+                      await asignadosVM.actualizar(updatedAssignment);
+                    }
+
+                    if (mounted) {
+                      Navigator.of(context).pop();
+                      // Recargar datos
+                      asignadosVM.cargarTrabajosAsignados();
+                    }
+                  },
+                  child: const Text('Guardar'),
+                ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 
@@ -448,18 +761,14 @@ class _JobDetailPageState extends State<JobDetailPage> {
     final asignadosVM = context.watch<TrabajosAsignadosViewModel>();
     final clientesVM = context.watch<ClientesViewModel>();
     final usuariosVM = context.watch<UsuariosViewModel>();
-    // Obtener todas las asignaciones asociadas a este trabajo.  Se
-    // consideran coincidencias por identificador del catálogo, por
-    // identificador del documento de asignación y por título para
-    // compatibilidad con registros antiguos.
+    // Obtener todas las asignaciones asociadas a este trabajo.
     var asignaciones = asignadosVM.trabajos.where((a) {
       final matchesId = a.trabajoId == widget.job.id || a.id == widget.job.id;
       final matchesTitle = a.tituloTrabajo == widget.job.titulo;
       return matchesId || matchesTitle;
     }).toList();
     // Si el usuario es técnico, filtrar sólo aquellas asignaciones en las
-    // que participa.  Se determina el id del usuario a partir de su
-    // nombre en el view model de usuarios.
+    // que participa.
     if (widget.role == 'PERF_TEC') {
       final currentUser = usuariosVM.usuarios.firstWhere(
         (u) => u.nombre == widget.userName,
@@ -479,27 +788,11 @@ class _JobDetailPageState extends State<JobDetailPage> {
             .toList();
       }
     }
-    // Si no hay asignaciones y no existen clientes adicionales en el
-    // catálogo, mostrar mensaje.
-    if (asignaciones.isEmpty &&
-        widget.job.clienteId.isEmpty &&
-        widget.job.clientesAsignados.isEmpty &&
-        widget.job.cliente.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.grey[200],
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: const Text('No hay clientes asignados a este trabajo.'),
-      );
-    }
+
     // Determinar la mejor asignación (según estado) por cada cliente.
     final Map<String, TrabajoAsignado> bestByClient = {};
     final Map<String, int> rankingIndexByClient = {};
-    // Prioridad de estados: 0=en progreso, 1=pendiente, 2=completo/finalizado,
-    // 3=cancelado.  Los estados no reconocidos obtienen un índice alto.
+
     int _indexOfStatus(String status) {
       final normalized = status.replaceAll('_', ' ').toLowerCase();
       switch (normalized) {
@@ -531,19 +824,25 @@ class _JobDetailPageState extends State<JobDetailPage> {
         }
       }
     }
-    // Incorporar el cliente principal y los clientes extra del catálogo
-    // cuando no haya asignaciones registradas para ellos.  Se asigna un
-    // estado vacío con prioridad baja para ordenarlos al final.
+
     void _addCatalogClient(String id) {
       if (id.isEmpty) return;
-      if (!bestByClient.containsKey(id)) {
-        bestByClient[id] = TrabajoAsignado(
+      String resolvedId = id;
+      try {
+        final client = clientesVM.clientes.firstWhere(
+          (c) => c.id == id || c.nombre == id,
+        );
+        resolvedId = client.id;
+      } catch (_) {}
+
+      if (!bestByClient.containsKey(resolvedId)) {
+        bestByClient[resolvedId] = TrabajoAsignado(
           id: '',
           trabajoId: widget.job.id,
           tituloTrabajo: widget.job.titulo,
           precioBase: 0.0,
           precioFinal: 0.0,
-          clienteId: id,
+          clienteId: resolvedId,
           estado: 'Pendiente',
           fechaInicio: DateTime.now(),
           fechaFin: DateTime.now(),
@@ -558,21 +857,21 @@ class _JobDetailPageState extends State<JobDetailPage> {
           creadoPor: '',
           actualizadoPor: '',
         );
-        rankingIndexByClient[id] = _indexOfStatus('Pendiente');
+        rankingIndexByClient[resolvedId] = _indexOfStatus('Pendiente');
       }
     }
 
-    _addCatalogClient(widget.job.clienteId);
+    if (widget.job.clienteId.isNotEmpty &&
+        !widget.job.clientesAsignados.contains(widget.job.clienteId)) {
+      _addCatalogClient(widget.job.clienteId);
+    }
+
     for (final c in widget.job.clientesAsignados) {
       _addCatalogClient(c);
     }
-    if (widget.job.cliente.isNotEmpty) {
-      _addCatalogClient(widget.job.cliente);
-    }
-    // Construir lista de pares cliente/asignación y ordenarla por estado.
+
     final List<Map<String, dynamic>> items = [];
     bestByClient.forEach((clientId, assign) {
-      // Buscar el cliente por id o nombre en el catálogo.
       final client = clientesVM.clientes.firstWhere(
         (c) => c.id == clientId || c.nombre == clientId,
         orElse: () => Cliente(
@@ -587,6 +886,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
       );
       items.add({'client': client, 'assignment': assign});
     });
+
     items.sort((a, b) {
       final ca =
           rankingIndexByClient[(a['assignment'] as TrabajoAsignado)
@@ -601,18 +901,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
       final c2 = (b['client'] as Cliente).nombre;
       return c1.compareTo(c2);
     });
-    if (items.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.grey[200],
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: const Text('No hay clientes asignados a este trabajo.'),
-      );
-    }
-    // Función local para obtener un color acorde al estado.
+
     Color _statusColor(String status) {
       final e = status.replaceAll('_', ' ').toLowerCase();
       final scheme = Theme.of(context).colorScheme;
@@ -631,131 +920,194 @@ class _JobDetailPageState extends State<JobDetailPage> {
       }
     }
 
+    final allClients = items.map((e) => e['client'] as Cliente).toList();
+
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          'Clientes asignados',
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        ...items.map((item) {
-          final Cliente client = item['client'] as Cliente;
-          final TrabajoAsignado assign = item['assignment'] as TrabajoAsignado;
-          final String estadoLabel = assign.estado.replaceAll('_', ' ');
-          return Card(
-            margin: const EdgeInsets.symmetric(vertical: 4),
-            child: ListTile(
-              leading: const Icon(Icons.person),
-              title: Text(client.nombre),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (client.personaContacto.isNotEmpty)
-                    Text(
-                      'Contacto: ${client.personaContacto}',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  if (client.telefono.isNotEmpty)
-                    Text(
-                      'Teléfono: ${client.telefono}',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                ],
+        if (widget.role != 'PERF_TEC') ...[
+          ElevatedButton.icon(
+            onPressed: () => _showAssignClientDialog(),
+            icon: const Icon(Icons.person_add),
+            label: const Text('Asignar Cliente'),
+          ),
+          const SizedBox(height: 16),
+        ],
+        if (allClients.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.grey[200],
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Text('No hay clientes asignados a este trabajo.'),
+          )
+        else
+          ...items.map((item) {
+            final client = item['client'] as Cliente;
+            final assign = item['assignment'] as TrabajoAsignado;
+            final isAssigned = assign.id.isNotEmpty;
+            final String estadoLabel = assign.estado.replaceAll('_', ' ');
+
+            return Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
               ),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: _statusColor(estadoLabel).withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      estadoLabel,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: _statusColor(estadoLabel),
-                      ),
+              color: isAssigned ? Colors.indigo.shade50 : Colors.white,
+              elevation: isAssigned ? 0 : 2,
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                leading: CircleAvatar(
+                  backgroundColor: isAssigned
+                      ? Colors.indigo
+                      : Colors.grey.shade300,
+                  child: Text(
+                    client.nombre.isNotEmpty
+                        ? client.nombre[0].toUpperCase()
+                        : '?',
+                    style: TextStyle(
+                      color: isAssigned ? Colors.white : Colors.black54,
                     ),
                   ),
-                  if (widget.role != 'PERF_TEC')
-                    PopupMenuButton<String>(
-                      icon: const Icon(
-                        Icons.arrow_drop_down,
-                        color: Colors.grey,
+                ),
+                title: Text(
+                  client.nombre,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (client.direccion.isNotEmpty == true)
+                      Text(client.direccion),
+                    if (isAssigned) ...[
+                      const SizedBox(height: 4),
+                      if (widget.role != 'PERF_TEC')
+                        PopupMenuButton<String>(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                estadoLabel,
+                                style: TextStyle(
+                                  color: _statusColor(assign.estado),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Icon(
+                                Icons.arrow_drop_down,
+                                color: _statusColor(assign.estado),
+                                size: 20,
+                              ),
+                            ],
+                          ),
+                          tooltip: 'Cambiar estado',
+                          onSelected: (String nuevoEstado) async {
+                            String estadoFirestore;
+                            switch (nuevoEstado.toLowerCase()) {
+                              case 'en progreso':
+                                estadoFirestore = 'En_progreso';
+                                break;
+                              case 'completo':
+                                estadoFirestore = 'Finalizado';
+                                break;
+                              case 'cancelado':
+                                estadoFirestore = 'Cancelado';
+                                break;
+                              default:
+                                estadoFirestore = 'Pendiente';
+                            }
+                            final asignadosVM = context
+                                .read<TrabajosAsignadosViewModel>();
+
+                            if (nuevoEstado.toLowerCase() == 'cancelado') {
+                              await asignadosVM.cancelar(assign.id);
+                            } else {
+                              final updated = assign.copyWith(
+                                estado: estadoFirestore,
+                                fechaActualizacion: DateTime.now(),
+                                actualizadoPor: '',
+                              );
+                              await asignadosVM.actualizar(updated);
+                            }
+                            await asignadosVM.cargarTrabajosAsignados();
+                            await context
+                                .read<TrabajosViewModel>()
+                                .cargarTrabajos();
+                            if (mounted) {
+                              setState(() {});
+                            }
+                          },
+                          itemBuilder: (context) => const [
+                            PopupMenuItem(
+                              value: 'Pendiente',
+                              child: Text('Pendiente'),
+                            ),
+                            PopupMenuItem(
+                              value: 'En progreso',
+                              child: Text('En progreso'),
+                            ),
+                            PopupMenuItem(
+                              value: 'Completo',
+                              child: Text('Completo'),
+                            ),
+                            PopupMenuItem(
+                              value: 'Cancelado',
+                              child: Text('Cancelado'),
+                            ),
+                          ],
+                        )
+                      else
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _statusColor(assign.estado),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            estadoLabel,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ],
+                ),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!isAssigned && widget.role != 'PERF_TEC')
+                      IconButton(
+                        icon: const Icon(Icons.add_circle_outline),
+                        color: Colors.indigo,
+                        onPressed: () =>
+                            _showAssignClientDialog(preselectedClient: client),
                       ),
-                      tooltip: 'Cambiar estado',
-                      onSelected: (String nuevoEstado) async {
-                        // Mapear el texto seleccionado al formato de Firestore.
-                        String estadoFirestore;
-                        switch (nuevoEstado.toLowerCase()) {
-                          case 'en progreso':
-                            estadoFirestore = 'En_progreso';
-                            break;
-                          case 'completo':
-                            estadoFirestore = 'Finalizado';
-                            break;
-                          case 'cancelado':
-                            estadoFirestore = 'Cancelado';
-                            break;
-                          default:
-                            estadoFirestore = 'Pendiente';
-                        }
-                        final asignadosVM = context
-                            .read<TrabajosAsignadosViewModel>();
-                        // Actualizar solo la asignación actual.
-                        if (nuevoEstado.toLowerCase() == 'cancelado') {
-                          await asignadosVM.cancelar(assign.id);
-                        } else {
-                          final updated = assign.copyWith(
-                            estado: estadoFirestore,
-                            fechaActualizacion: DateTime.now(),
-                            actualizadoPor: '',
-                          );
-                          await asignadosVM.actualizar(updated);
-                        }
-                        // Recargar asignaciones y trabajos para reflejar los cambios.
-                        await asignadosVM.cargarTrabajosAsignados();
-                        await context
-                            .read<TrabajosViewModel>()
-                            .cargarTrabajos();
-                        // Forzar reconstrucción de la vista si aún está montada.
-                        if (mounted) {
-                          setState(() {});
-                        }
-                      },
-                      itemBuilder: (context) => const [
-                        PopupMenuItem(
-                          value: 'Pendiente',
-                          child: Text('Pendiente'),
+                    if (isAssigned) ...[
+                      IconButton(
+                        icon: const Icon(Icons.edit, color: Colors.grey),
+                        tooltip: 'Editar asignación',
+                        onPressed: () => _showAssignClientDialog(
+                          assignment: assign,
+                          preselectedClient: client,
                         ),
-                        PopupMenuItem(
-                          value: 'En progreso',
-                          child: Text('En progreso'),
-                        ),
-                        PopupMenuItem(
-                          value: 'Completo',
-                          child: Text('Completo'),
-                        ),
-                        PopupMenuItem(
-                          value: 'Cancelado',
-                          child: Text('Cancelado'),
-                        ),
-                      ],
-                    ),
-                ],
+                      ),
+                    ],
+                  ],
+                ),
+                onTap: () => _showClientInfoModal(client),
               ),
-              onTap: () => _showClientInfoModal(client),
-            ),
-          );
-        }).toList(),
+            );
+          }).toList(),
       ],
     );
   }

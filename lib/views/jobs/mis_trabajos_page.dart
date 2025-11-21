@@ -51,10 +51,7 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
   /// para animar su aparición y desaparición.  El parámetro
   /// [estadosOpc], [clientesOpc] y [tecnicosOpc] deben incluir la
   /// opción 'Todos' como primera entrada.
-  Widget _buildFilterPanel(
-    List<String> clientesOpc,
-    List<String> tecnicosOpc,
-  ) {
+  Widget _buildFilterPanel(List<String> clientesOpc, List<String> tecnicosOpc) {
     // Panel de filtros que permite seleccionar cliente y técnico.  El
     // filtro de estado ha sido eliminado, por lo que sólo se
     // muestran dos desplegables.  La opción 'Todos' se pasa como
@@ -66,8 +63,7 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
             Expanded(
               child: DropdownSearch<String>(
                 items: (String filter, LoadProps? loadProps) => clientesOpc,
-                selectedItem:
-                    _filtroCliente == 'Todos' ? null : _filtroCliente,
+                selectedItem: _filtroCliente == 'Todos' ? null : _filtroCliente,
                 decoratorProps: const DropDownDecoratorProps(
                   decoration: InputDecoration(
                     labelText: 'Cliente',
@@ -87,8 +83,7 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
             Expanded(
               child: DropdownSearch<String>(
                 items: (String filter, LoadProps? loadProps) => tecnicosOpc,
-                selectedItem:
-                    _filtroTecnico == 'Todos' ? null : _filtroTecnico,
+                selectedItem: _filtroTecnico == 'Todos' ? null : _filtroTecnico,
                 decoratorProps: const DropDownDecoratorProps(
                   decoration: InputDecoration(
                     labelText: 'Técnico',
@@ -109,7 +104,6 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
       ],
     );
   }
-
 
   /// Combina los trabajos del catálogo con sus asignaciones para
   /// construir una lista que incluya todos los trabajos creados,
@@ -134,7 +128,7 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
       'pendiente',
       'completo',
       'finalizado',
-      'cancelado'
+      'cancelado',
     ];
     for (final job in catalogo) {
       // Obtener asignaciones de este trabajo
@@ -204,17 +198,21 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
           }
         }
       }
-      result.add(job.copyWith(
-        estado: consolidatedState,
-        clientesAsignados: clientNames.toList(),
-        empleadosAsignados: techNames.toList(),
-      ));
+      result.add(
+        job.copyWith(
+          estado: consolidatedState,
+          clientesAsignados: clientNames.toList(),
+          empleadosAsignados: techNames.toList(),
+        ),
+      );
     }
     // También incluir trabajos que existan sólo en asignaciones y no en el
     // catálogo.  Esto permite mostrar asignaciones cuya definición
     // del trabajo fue eliminada del catálogo pero siguen activas.
     final Set<String> catalogIds = catalogo.map((t) => t.id).toSet();
-    final extraAssignments = asignaciones.where((a) => !catalogIds.contains(a.trabajoId)).toList();
+    final extraAssignments = asignaciones
+        .where((a) => !catalogIds.contains(a.trabajoId))
+        .toList();
     for (final a in extraAssignments) {
       // Construir un trabajo mínimo a partir de la asignación
       String consolidatedState = a.estado.replaceAll('_', ' ');
@@ -295,7 +293,7 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
       'pendiente',
       'completo',
       'finalizado',
-      'cancelado'
+      'cancelado',
     ];
     for (final t in trabajos) {
       final key = t.id;
@@ -314,8 +312,7 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
       techs.addAll(t.empleadosAsignados);
       // Determinar si este estado tiene mayor prioridad que el actual.
       final currentBest = bestStatus[key] ?? t.estado;
-      final normalizedCurrent =
-          currentBest.replaceAll('_', ' ').toLowerCase();
+      final normalizedCurrent = currentBest.replaceAll('_', ' ').toLowerCase();
       final normalizedNew = t.estado.replaceAll('_', ' ').toLowerCase();
       int currentIndex = statusOrder.indexOf(normalizedCurrent);
       int newIndex = statusOrder.indexOf(normalizedNew);
@@ -331,12 +328,8 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
     return result.entries.map((entry) {
       final id = entry.key;
       final base = entry.value;
-      final clientsList = clientSets[id]!
-          .where((c) => c.isNotEmpty)
-          .toList();
-      final techList = techSets[id]!
-          .where((c) => c.isNotEmpty)
-          .toList();
+      final clientsList = clientSets[id]!.where((c) => c.isNotEmpty).toList();
+      final techList = techSets[id]!.where((c) => c.isNotEmpty).toList();
       final state = bestStatus[id] ?? base.estado;
       return base.copyWith(
         clientesAsignados: clientsList,
@@ -454,7 +447,9 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                   const SizedBox(width: 8),
                   IconButton(
                     icon: Icon(
-                      _filtrosVisibles ? Icons.filter_alt_off : Icons.filter_alt,
+                      _filtrosVisibles
+                          ? Icons.filter_alt_off
+                          : Icons.filter_alt,
                       color: Colors.grey,
                     ),
                     tooltip: _filtrosVisibles
@@ -489,9 +484,9 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                           // derivar los filtros.
                           final List<Trabajo> listaTrabajos =
                               _mergeJobsWithAssignments(
-                            trabajosVM.trabajos,
-                            asignadosVM.trabajos,
-                          );
+                                trabajosVM.trabajos,
+                                asignadosVM.trabajos,
+                              );
                           final clientes = <String>{};
                           final tecnicos = <String>{};
                           for (final t in listaTrabajos) {
@@ -506,15 +501,20 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                               }
                             }
                           }
-                          final clientesOpc = ['Todos', ...clientes.toList()..sort()];
-                          final tecnicosOpc = ['Todos', ...tecnicos.toList()..sort()];
+                          final clientesOpc = [
+                            'Todos',
+                            ...clientes.toList()..sort(),
+                          ];
+                          final tecnicosOpc = [
+                            'Todos',
+                            ...tecnicos.toList()..sort(),
+                          ];
                           return Padding(
                             padding: const EdgeInsets.only(
-                                top: 8.0, bottom: 12.0),
-                            child: _buildFilterPanel(
-                              clientesOpc,
-                              tecnicosOpc,
+                              top: 8.0,
+                              bottom: 12.0,
                             ),
+                            child: _buildFilterPanel(clientesOpc, tecnicosOpc),
                           );
                         },
                       )
@@ -551,8 +551,12 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                       }
                       trabajosBase = trabajosBase.where((t) {
                         // Revisar si existe alguna asignación activa con el id del usuario
-                        final assignmentsForJob = asignadosVM.trabajos.where((a) => a.trabajoId == t.id && a.activo);
-                        return assignmentsForJob.any((a) => a.tecnicosAsignados.contains(currentUserId));
+                        final assignmentsForJob = asignadosVM.trabajos.where(
+                          (a) => a.trabajoId == t.id && a.activo,
+                        );
+                        return assignmentsForJob.any(
+                          (a) => a.tecnicosAsignados.contains(currentUserId),
+                        );
                       });
                     }
                     // Aplicar filtros de estado, cliente y técnico
@@ -581,7 +585,8 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                           trabajo: trabajo,
                           role: widget.role,
                           onTap: () async {
-                            final asignadosVM2 = context.read<TrabajosAsignadosViewModel>();
+                            final asignadosVM2 = context
+                                .read<TrabajosAsignadosViewModel>();
                             await Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (_) => JobDetailPage(
@@ -592,7 +597,9 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                               ),
                             );
                             await asignadosVM2.cargarTrabajosAsignados();
-                            await context.read<TrabajosViewModel>().cargarTrabajos();
+                            await context
+                                .read<TrabajosViewModel>()
+                                .cargarTrabajos();
                           },
                         );
                       },
@@ -640,35 +647,10 @@ class _JobCardOrAccordion extends StatelessWidget {
   final String role;
   final VoidCallback onTap;
 
-  Color _statusColor(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    // Normalizar el estado reemplazando guiones bajos por espacios y
-    // convirtiendo a minúsculas para asegurar coincidencias
-    final e = trabajo.estado.replaceAll('_', ' ').toLowerCase();
-    switch (e) {
-      case 'pendiente':
-        return scheme.error;
-      case 'en progreso':
-        return scheme.primary;
-      case 'completo':
-      case 'finalizado':
-        return Colors.green;
-      case 'cancelado':
-        return Colors.grey;
-      default:
-        return Colors.grey;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final statusColor = _statusColor(context);
-    // Determinar si el usuario puede ver información extra (costo) y
-    // editar el trabajo.  Los técnicos únicamente ven una tarjeta
-    // simple, mientras que administradores/finanzas ven el costo y
-    // disponen de un botón de edición.
-    // Los técnicos sólo ven tarjetas simples; otros roles pueden editar.
     final bool canEdit = role != 'PERF_TEC';
+    final bool showCost = role != 'PERF_TEC' && trabajo.costo > 0;
 
     return InkWell(
       onTap: onTap,
@@ -678,110 +660,99 @@ class _JobCardOrAccordion extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          child: Column(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Título y estado
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          trabajo.titulo,
-                          style: Theme.of(context).textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            // Se ha eliminado el indicador de estado y el menú para
-                            // cambiar el estado desde la lista de trabajos.  El
-                            // estado de cada asignación ahora se edita dentro
-                            // de la vista de detalle del trabajo.  En la
-                            // tarjeta de mis trabajos sólo se muestra el
-                            // costo cuando corresponde.
-                            if (canEdit && trabajo.costo > 0)
-                              Padding(
-                                padding: const EdgeInsets.only(left: 0),
-                                child: Text(
-                                  '\$${trabajo.costo.toStringAsFixed(2)}',
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(
-                                        color: Colors.black87,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      trabajo.titulo,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                  ),
-                  if (canEdit)
+                    if (trabajo.descripcion.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        trabajo.descripcion,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodySmall?.copyWith(color: Colors.black87),
+                      ),
+                    ],
+                    if (showCost) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Precio: \$${trabajo.costo.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.green,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (canEdit)
+                Column(
+                  children: [
                     IconButton(
-                       icon: const Icon(Icons.edit, color: Colors.grey),
+                      icon: const Icon(Icons.edit, color: Colors.grey),
                       tooltip: 'Editar trabajo',
                       onPressed: () async {
-                        // Antes de navegar al formulario de edición,
-                        // asegurarnos de que las asignaciones estén
-                        // cargadas para poder pre‑seleccionar clientes
-                        // y técnicos.  Luego recargar el catálogo
-                        // de trabajos al volver.
-                        final asignadosVM = context.read<TrabajosAsignadosViewModel>();
+                        final asignadosVM = context
+                            .read<TrabajosAsignadosViewModel>();
                         await asignadosVM.cargarTrabajosAsignados();
                         final trabajosVM = context.read<TrabajosViewModel>();
                         await Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (_) => JobFormPage(job: trabajo, role: role),
+                            builder: (_) =>
+                                JobFormPage(job: trabajo, role: role),
                           ),
                         );
                         await trabajosVM.cargarTrabajos();
                       },
                     ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              // Mostrar uno o varios clientes de forma limpia.  Si hay
-              // múltiples clientes se usa el prefijo "Clientes".
-              Builder(
-                builder: (context) {
-                  final List<String> listaClientes = trabajo.clientesAsignados.isNotEmpty
-                      ? trabajo.clientesAsignados
-                      : (trabajo.cliente.isNotEmpty
-                          ? [trabajo.cliente]
-                          : <String>[]);
-                  final clientText = listaClientes.isNotEmpty
-                      ? listaClientes.join(', ')
-                      : '(Sin cliente)';
-                  final prefix = listaClientes.length > 1 ? 'Clientes: ' : 'Cliente: ';
-                  return Text(
-                    '$prefix$clientText',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: Colors.black54),
-                  );
-                },
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'Fechas: ${trabajo.rangoFechas}',
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: Colors.black54),
-              ),
-              const SizedBox(height: 4),
-              if (trabajo.descripcion.isNotEmpty)
-                Text(
-                  'Descripción: ${trabajo.descripcion}',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.bodySmall?.copyWith(color: Colors.black87),
+                    IconButton(
+                      icon: const Icon(Icons.delete, color: Colors.grey),
+                      tooltip: 'Eliminar trabajo',
+                      onPressed: () async {
+                        final confirm = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) {
+                            return AlertDialog(
+                              title: const Text('Confirmar eliminación'),
+                              content: const Text(
+                                '¿Estás seguro de que deseas cancelar este trabajo?',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.of(ctx).pop(false),
+                                  child: const Text('No'),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.of(ctx).pop(true),
+                                  child: const Text('Sí'),
+                                ),
+                              ],
+                            );
+                          },
+                        );
+
+                        if (confirm == true) {
+                          final trabajosVM = context.read<TrabajosViewModel>();
+                          await trabajosVM.cancelar(trabajo.id);
+                          // Recargar la lista
+                          await trabajosVM.cargarTrabajos();
+                        }
+                      },
+                    ),
+                  ],
                 ),
             ],
           ),

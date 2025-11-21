@@ -493,6 +493,10 @@ class _ClientTabsPageState extends State<ClientTabsPage>
     final selectedTechnicians = <String>{};
     final priceController = TextEditingController();
 
+    // Variables para opciones cíclicas
+    bool isCyclic = false;
+    String frequency = 'mensual';
+
     await showDialog(
       context: context,
       barrierDismissible: false,
@@ -571,6 +575,53 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       ),
                     ),
                     const SizedBox(height: 12),
+
+                    // Opciones Cíclicas
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Trabajo cíclico'),
+                      value: isCyclic,
+                      onChanged: (val) {
+                        setStateDialog(() {
+                          isCyclic = val;
+                        });
+                      },
+                    ),
+                    if (isCyclic)
+                      DropdownButtonFormField<String>(
+                        value: frequency,
+                        decoration: const InputDecoration(
+                          labelText: 'Frecuencia',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'mensual',
+                            child: Text('Mensual'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'trimestral',
+                            child: Text('Trimestral'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'semestral',
+                            child: Text('Semestral'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'anual',
+                            child: Text('Anual'),
+                          ),
+                        ],
+                        onChanged: (val) {
+                          if (val != null) {
+                            setStateDialog(() {
+                              frequency = val;
+                            });
+                          }
+                        },
+                      ),
+                    const SizedBox(height: 12),
+
                     // Selección de técnicos usando DropdownSearch multiselección con búsqueda
                     DropdownSearch<Usuario>.multiSelection(
                       items: (String? filter, LoadProps? props) => tecnicos,
@@ -644,8 +695,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                     );
 
                     DateTime? proxima;
-                    if (selectedTrabajo!.esCiclico) {
-                      switch (selectedTrabajo!.frecuenciaCiclico) {
+                    if (isCyclic) {
+                      switch (frequency) {
                         case 'mensual':
                           proxima = DateTime(
                             fin.year,
@@ -658,6 +709,14 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                           proxima = DateTime(
                             fin.year,
                             fin.month + 3,
+                            fin.day,
+                            12,
+                          );
+                          break;
+                        case 'semestral':
+                          proxima = DateTime(
+                            fin.year,
+                            fin.month + 6,
                             fin.day,
                             12,
                           );
@@ -693,8 +752,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       fechaInicio: inicio,
                       fechaFin: fin,
                       proximaFecha: proxima,
-                      esCiclico: selectedTrabajo!.esCiclico,
-                      frecuenciaCiclico: selectedTrabajo!.frecuenciaCiclico,
+                      esCiclico: isCyclic,
+                      frecuenciaCiclico: isCyclic ? frequency : null,
                       tecnicosAsignados: selectedTechnicians.toList(),
                       empresaId: widget.empresaId,
                       activo: true,
@@ -757,6 +816,10 @@ class _ClientTabsPageState extends State<ClientTabsPage>
     final priceController = TextEditingController(
       text: asignacion.precioFinal.toString(),
     );
+
+    // Variables para opciones cíclicas
+    bool isCyclic = asignacion.esCiclico;
+    String frequency = asignacion.frecuenciaCiclico ?? 'mensual';
 
     await showDialog(
       context: context,
@@ -834,6 +897,53 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       ),
                     ),
                     const SizedBox(height: 12),
+
+                    // Opciones Cíclicas
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Trabajo cíclico'),
+                      value: isCyclic,
+                      onChanged: (val) {
+                        setStateDialog(() {
+                          isCyclic = val;
+                        });
+                      },
+                    ),
+                    if (isCyclic)
+                      DropdownButtonFormField<String>(
+                        value: frequency,
+                        decoration: const InputDecoration(
+                          labelText: 'Frecuencia',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'mensual',
+                            child: Text('Mensual'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'trimestral',
+                            child: Text('Trimestral'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'semestral',
+                            child: Text('Semestral'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'anual',
+                            child: Text('Anual'),
+                          ),
+                        ],
+                        onChanged: (val) {
+                          if (val != null) {
+                            setStateDialog(() {
+                              frequency = val;
+                            });
+                          }
+                        },
+                      ),
+                    const SizedBox(height: 12),
+
                     // Selección de técnicos usando DropdownSearch con multiselección
                     DropdownSearch<Usuario>.multiSelection(
                       items: (String? filter, LoadProps? props) => tecnicos,
@@ -907,8 +1017,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                     );
 
                     DateTime? proxima;
-                    if (selectedTrabajo!.esCiclico) {
-                      switch (selectedTrabajo!.frecuenciaCiclico) {
+                    if (isCyclic) {
+                      switch (frequency) {
                         case 'mensual':
                           proxima = DateTime(
                             fin.year,
@@ -921,6 +1031,14 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                           proxima = DateTime(
                             fin.year,
                             fin.month + 3,
+                            fin.day,
+                            12,
+                          );
+                          break;
+                        case 'semestral':
+                          proxima = DateTime(
+                            fin.year,
+                            fin.month + 6,
                             fin.day,
                             12,
                           );
@@ -954,8 +1072,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       fechaInicio: inicio,
                       fechaFin: fin,
                       proximaFecha: proxima,
-                      esCiclico: selectedTrabajo!.esCiclico,
-                      frecuenciaCiclico: selectedTrabajo!.frecuenciaCiclico,
+                      esCiclico: isCyclic,
+                      frecuenciaCiclico: isCyclic ? frequency : null,
                       tecnicosAsignados: selectedTechnicians.toList(),
                       empresaId: widget.empresaId,
                       actualizadoPor: widget.userId,

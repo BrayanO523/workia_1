@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 /// Model representing basic information about a company.
 ///
@@ -61,8 +62,22 @@ class Empresa {
   });
 
   /// Creates a new [Empresa] from a JSON map.  Missing keys will
-  /// default to empty strings.
+  /// default to empty strings. Handles both Firestore Timestamp objects
+  /// and ISO8601 String dates for fechaCreacion and fechaActual ization.
   factory Empresa.fromJson(Map<String, dynamic> json) {
+    // Helper function to convert Firestore Timestamp or ISO String to DateTime
+    DateTime? parseDateTime(dynamic value) {
+      if (value == null) return null;
+      if (value is Timestamp) {
+        // Firestore returns Timestamp objects
+        return value.toDate();
+      } else if (value is String) {
+        // JSON APIs return ISO8601 strings
+        return DateTime.tryParse(value);
+      }
+      return null;
+    }
+
     return Empresa(
       id: json['id'] as String? ?? '',
       nombreComercial: json['nombreComercial'] as String? ?? '',
@@ -72,24 +87,16 @@ class Empresa {
       email: json['email'] as String? ?? '',
       logoUrl: json['logoUrl'] as String? ?? '',
       activo: json['activo'] as bool? ?? true,
-      fechaCreacion: json['fechaCreacion'] != null
-          ? DateTime.tryParse(json['fechaCreacion'] as String)
-          : null,
-      fechaActualizacion: json['fechaActualizacion'] != null
-          ? DateTime.tryParse(json['fechaActualizacion'] as String)
-          : null,
+      fechaCreacion: parseDateTime(json['fechaCreacion']),
+      fechaActualizacion: parseDateTime(json['fechaActualizacion']),
       creadoPor: json['creadoPor'] as String? ?? '',
       actualizadoPor: json['actualizadoPor'] as String? ?? '',
       latitud: json['latitud'] != null
           ? (json['latitud'] as num).toDouble()
-          : (json['lat'] != null
-              ? (json['lat'] as num).toDouble()
-              : null),
+          : (json['lat'] != null ? (json['lat'] as num).toDouble() : null),
       longitud: json['longitud'] != null
           ? (json['longitud'] as num).toDouble()
-          : (json['lng'] != null
-              ? (json['lng'] as num).toDouble()
-              : null),
+          : (json['lng'] != null ? (json['lng'] as num).toDouble() : null),
     );
   }
 
