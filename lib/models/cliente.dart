@@ -116,14 +116,10 @@ class Cliente {
       // aceptan tanto "latitud" y "longitud" como "lat" y "lng".
       lat: json['latitud'] != null
           ? (json['latitud'] as num).toDouble()
-          : (json['lat'] != null
-              ? (json['lat'] as num).toDouble()
-              : null),
+          : (json['lat'] != null ? (json['lat'] as num).toDouble() : null),
       lng: json['longitud'] != null
           ? (json['longitud'] as num).toDouble()
-          : (json['lng'] != null
-              ? (json['lng'] as num).toDouble()
-              : null),
+          : (json['lng'] != null ? (json['lng'] as num).toDouble() : null),
       empresaId: json['empresaId'] as String? ?? '',
       fechaCreacion: _parseDate(json['fechaCreacion']),
       fechaActualizacion: _parseDate(json['fechaActualizacion']),
@@ -146,8 +142,10 @@ class Cliente {
       if (lat != null) 'latitud': lat,
       if (lng != null) 'longitud': lng,
       if (empresaId.isNotEmpty) 'empresaId': empresaId,
-      if (fechaCreacion != null) 'fechaCreacion': fechaCreacion!.toIso8601String(),
-      if (fechaActualizacion != null) 'fechaActualizacion': fechaActualizacion!.toIso8601String(),
+      if (fechaCreacion != null)
+        'fechaCreacion': fechaCreacion!.toIso8601String(),
+      if (fechaActualizacion != null)
+        'fechaActualizacion': fechaActualizacion!.toIso8601String(),
       if (creadoPor.isNotEmpty) 'creadoPor': creadoPor,
       if (actualizadoPor.isNotEmpty) 'actualizadoPor': actualizadoPor,
     };

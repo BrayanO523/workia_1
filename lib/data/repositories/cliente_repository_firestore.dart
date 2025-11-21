@@ -10,8 +10,9 @@ import '../../models/cliente.dart';
 /// `toJson` del modelo [Cliente] para la conversión entre objetos
 /// Dart y mapas de Firestore.
 class ClienteRepositoryFirestore implements ClienteRepository {
-  final CollectionReference<Map<String, dynamic>> _coleccion =
-      FirebaseFirestore.instance.collection('clientes');
+  final CollectionReference<Map<String, dynamic>> _coleccion = FirebaseFirestore
+      .instance
+      .collection('clientes');
 
   @override
   Future<List<Cliente>> obtenerClientes() async {
@@ -36,6 +37,8 @@ class ClienteRepositoryFirestore implements ClienteRepository {
       final String id =
           'CL_' + cliente.nombre.replaceAll(RegExp(r'\s+'), '_').toUpperCase();
       final data = cliente.toJson();
+      // Remover el campo 'id' del objeto ya que Firestore usa el ID del documento
+      data.remove('id');
       // Convertir campos de fecha a Timestamp para Firestore.  Si las fechas
       // no están presentes se utilizan valores por defecto.
       if (cliente.fechaCreacion != null) {
