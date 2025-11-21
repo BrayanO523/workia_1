@@ -4,6 +4,8 @@ import 'package:anubis_gpt_logo/views/settings/user_settings_page.dart';
 import 'package:provider/provider.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/reportes_viewmodel.dart';
 import 'package:fl_chart/fl_chart.dart';
+import 'package:anubis_gpt_logo/services/export_service.dart';
+import 'package:anubis_gpt_logo/widgets/export_format_dialog.dart';
 
 /// Page summarizing financial performance such as income,
 /// expenses and net balance over a selected period.  This simple
@@ -11,13 +13,10 @@ import 'package:fl_chart/fl_chart.dart';
 /// time ranges.  A real implementation would include charts and
 /// dynamic data retrieval.
 class BalancePage extends StatefulWidget {
-  const BalancePage({
-    super.key,
-    required this.userName,
-    required this.role,
-  });
+  const BalancePage({super.key, required this.userName, required this.role});
   final String userName;
   final String role;
+
   /// Optional report controller.  If not provided a new
   /// controller will be created using default job and expenses
   /// controllers.
@@ -36,6 +35,9 @@ class BalancePage extends StatefulWidget {
 class _BalancePageState extends State<BalancePage> {
   String _selectedRange = 'Este Mes';
   final List<String> _ranges = ['Este Mes', 'Último Mes', 'Último Año'];
+  final ExportService _exportService = ExportService();
+  bool _exportando = false;
+
   @override
   void initState() {
     super.initState();
@@ -79,6 +81,70 @@ class _BalancePageState extends State<BalancePage> {
     }
     return (parts.first[0] + parts.last[0]).toUpperCase();
   }
+
+  /// Exporta los datos de balance en el formato seleccionado por el usuario.
+  Future<void> _exportarDatos() async {
+    // Mostrar diálogo de selección de formato
+    final formato = await ExportFormatDialog.show(context);
+    if (formato == null || !mounted) {
+      return;
+    }
+
+    setState(() {
+      _exportando = true;
+    });
+
+    try {
+      // Obtener datos del view model
+      final reportes = context.read<ReportesViewModel>();
+      final datos = reportes.obtenerDatosParaExportar();
+
+      // Exportar
+      final rutaArchivo = await _exportService.exportar(
+        formato,
+        datos,
+        _selectedRange,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _exportando = false;
+      });
+
+      // Mostrar mensaje de éxito con opción de compartir
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text('✓ Archivo guardado exitosamente'),
+          backgroundColor: Colors.green,
+          action: SnackBarAction(
+            label: 'Compartir',
+            textColor: Colors.white,
+            onPressed: () async {
+              await _exportService.compartirArchivo(rutaArchivo);
+            },
+          ),
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        _exportando = false;
+      });
+
+      // Mostrar mensaje de error
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error al exportar: $e'),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 4),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     // Obtenemos los datos calculados del view model.  Los valores
@@ -92,6 +158,22 @@ class _BalancePageState extends State<BalancePage> {
       appBar: AppBar(
         title: const Text('Balance'),
         actions: [
+          // Botón de exportación
+          IconButton(
+            icon: _exportando
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(Icons.download),
+            onPressed: _exportando ? null : _exportarDatos,
+            tooltip: 'Exportar datos',
+          ),
+          // Avatar del usuario
           GestureDetector(
             onTap: () {
               Navigator.of(context).push(
@@ -144,11 +226,7 @@ class _BalancePageState extends State<BalancePage> {
               color: Colors.green,
             ),
             const SizedBox(height: 12),
-            _SummaryCard(
-              label: 'Gastos',
-              amount: expenses,
-              color: Colors.red,
-            ),
+            _SummaryCard(label: 'Gastos', amount: expenses, color: Colors.red),
             const SizedBox(height: 12),
             _SummaryCard(
               label: 'Balance Neto',
@@ -232,9 +310,10 @@ class _SummaryCard extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label,
-              style: const TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.bold)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
           Text(
             '\$${amount.toStringAsFixed(2)}',
             style: TextStyle(
