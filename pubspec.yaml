@@ -89,10 +89,25 @@ dependencies:
   # habilitar esta funcionalidad en la vista de cliente.
   geolocator: ^10.1.0
 
+  # Geocoding permite convertir direcciones en coordenadas (lat/lng) sin usar
+  # la API de Google Places.  Se utiliza en el formulario de cliente para
+  # realizar búsqueda de ubicaciones y centrar el mapa en la dirección
+  # seleccionada por el usuario dentro de un modal.  Al añadir esta
+  # dependencia se requiere ejecutar `flutter pub get` antes de compilar.
+  geocoding: ^2.1.0
+
   # Selector de rango de fechas para el formulario de trabajos.  Este paquete
   # ofrece un calendario personalizable con soporte para selección de rangos.
   calendar_date_picker2: ^2.0.1
   google_maps_flutter: ^2.14.0
+
+  # Exportación de datos de balance en múltiples formatos
+  path_provider: ^2.1.0      # Obtener directorios del sistema
+  share_plus: ^7.0.0         # Compartir archivos
+  csv: ^6.0.0                # Generar archivos CSV
+  pdf: ^3.11.1               # Generar archivos PDF
+  excel: ^4.0.6              # Generar archivos Excel (compatible con intl 0.20.2)
+  permission_handler: ^11.3.1  # Manejar permisos de almacenamiento
 
 dev_dependencies:
   flutter_test:

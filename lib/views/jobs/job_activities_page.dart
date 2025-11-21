@@ -6,6 +6,8 @@ import 'package:provider/provider.dart';
 import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
 import 'package:anubis_gpt_logo/models/actividad.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/actividades_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import 'package:anubis_gpt_logo/widgets/activity_item.dart';
 
 /// Página que muestra las actividades registradas para un trabajo
 /// determinado y permite agregar nuevas actividades.  Cada
@@ -73,9 +75,7 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
   Widget build(BuildContext context) {
     final asig = widget.asignacion;
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Actividades - ${widget.tituloTrabajo}'),
-      ),
+      appBar: AppBar(title: Text('Actividades - ${widget.tituloTrabajo}')),
       body: Consumer<ActividadesViewModel>(
         builder: (context, actividadesVM, _) {
           final actividades = actividadesVM.obtenerActividades(asig.id);
@@ -86,47 +86,11 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
             return const Center(child: Text('No hay actividades registradas.'));
           }
           return ListView.builder(
+            padding: const EdgeInsets.all(16),
             itemCount: actividades.length,
             itemBuilder: (context, index) {
               final act = actividades[index];
-              final fecha = act.fechaActividad;
-              final material = act.materialesUsados;
-              return Card(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: ListTile(
-                  title: Text(act.descripcion.isEmpty
-                      ? '(Sin descripción)'
-                      : act.descripcion),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Fecha: ${fecha.day}/${fecha.month}/${fecha.year}',
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                      Text(
-                        'Horas trabajadas: ${act.horasTrabajadas.toStringAsFixed(1)}',
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                      if (act.tecnicoNombre.isNotEmpty)
-                        Text(
-                          'Técnico: ${act.tecnicoNombre}',
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      if (act.notas.trim().isNotEmpty)
-                        Text(
-                          'Notas: ${act.notas}',
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                      if (material != null && material.nombre.trim().isNotEmpty)
-                        Text(
-                          'Material: ${material.nombre} (${material.cantidad} x ${material.precioUnitario})',
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                    ],
-                  ),
-                ),
-              );
+              return ActivityItem(actividad: act, showClient: false);
             },
           );
         },
@@ -174,7 +138,9 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
                     labelText: 'Horas trabajadas',
                     border: OutlineInputBorder(),
                   ),
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 TextField(
@@ -209,7 +175,9 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
                     labelText: 'Costo unitario (opcional)',
                     border: OutlineInputBorder(),
                   ),
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                 ),
               ],
             ),
@@ -231,8 +199,12 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
                 final matNombre = materialNombreController.text.trim();
                 final matCantStr = materialCantidadController.text.trim();
                 final matCostoStr = materialCostoController.text.trim();
-                final int? matCantidad = matCantStr.isNotEmpty ? int.tryParse(matCantStr) : null;
-                final double? matCosto = matCostoStr.isNotEmpty ? double.tryParse(matCostoStr) : null;
+                final int? matCantidad = matCantStr.isNotEmpty
+                    ? int.tryParse(matCantStr)
+                    : null;
+                final double? matCosto = matCostoStr.isNotEmpty
+                    ? double.tryParse(matCostoStr)
+                    : null;
                 // Obtener la asignación asociada y preparar el modelo de actividad.
                 final asig = widget.asignacion;
                 // Obtener el nombre del técnico desde UsuariosViewModel.
@@ -249,7 +221,9 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
                 }
                 // Construir el objeto de materiales si se proporcionan todos los datos.
                 MaterialesUsados? materiales;
-                if (matNombre.isNotEmpty && matCantidad != null && matCosto != null) {
+                if (matNombre.isNotEmpty &&
+                    matCantidad != null &&
+                    matCosto != null) {
                   materiales = MaterialesUsados(
                     nombre: matNombre,
                     cantidad: matCantidad,
@@ -278,6 +252,11 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
                 // Guardar la actividad mediante el ViewModel.
                 final actividadesVM = context.read<ActividadesViewModel>();
                 await actividadesVM.agregar(actividad);
+                // Actualizar también el mapa de actividades en TrabajosAsignadosViewModel
+                // para que métricas como "Horas Registradas" se actualicen de inmediato.
+                final trabajosAsignadosVM = context
+                    .read<TrabajosAsignadosViewModel>();
+                trabajosAsignadosVM.agregarActividad(asig.id, actividad);
                 if (!mounted) return;
                 Navigator.of(context).pop();
               },

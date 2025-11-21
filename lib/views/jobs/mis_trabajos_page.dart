@@ -697,103 +697,15 @@ class _JobCardOrAccordion extends StatelessWidget {
                         const SizedBox(height: 4),
                         Row(
                           children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: statusColor.withOpacity(0.15),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Text(
-                                trabajo.estado,
-                                style: TextStyle(
-                                  color: statusColor,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ),
-                            // Botón para cambiar el estado del trabajo asignado.
-                            // Se muestra un menú desplegable con las
-                            // opciones de estado.  Al seleccionar
-                            // una opción se actualizan todas las
-                            // asignaciones del trabajo en el
-                            // provider.  El botón está separado por
-                            // un espacio horizontal.
-                            PopupMenuButton<String>(
-                              icon: const Icon(Icons.arrow_drop_down, color: Colors.grey),
-                              tooltip: 'Cambiar estado',
-                              onSelected: (String nuevoEstado) async {
-                                // Normalizar el estado para coincidir con
-                                // la forma almacenada en Firestore.  Por
-                                // ejemplo: 'En progreso' -> 'En_progreso'.
-                                String estadoFirestore;
-                                switch (nuevoEstado.toLowerCase()) {
-                                  case 'en progreso':
-                                    estadoFirestore = 'En_progreso';
-                                    break;
-                                  case 'completo':
-                                    estadoFirestore = 'Finalizado';
-                                    break;
-                                  case 'cancelado':
-                                    estadoFirestore = 'Cancelado';
-                                    break;
-                                  default:
-                                    estadoFirestore = 'Pendiente';
-                                }
-                                // Obtener el ViewModel de asignaciones
-                                final asignadosVM =
-                                    context.read<TrabajosAsignadosViewModel>();
-                                // Actualizar cada asignación que
-                                // corresponda a este trabajo.  Si
-                                // nuevoEstado es 'Cancelado' se
-                                // inactiva la asignación; de lo
-                                // contrario se actualiza el campo
-                                // estado.  También se actualiza
-                                // fechaActualizacion y
-                                // actualizadoPor con la hora actual y
-                                // un id vacío (o el nombre del
-                                // usuario si estuviera disponible).
-                                final now = DateTime.now();
-                                final matching = asignadosVM.trabajos.where(
-                                  (a) =>
-                                      a.trabajoId == trabajo.id ||
-                                      a.tituloTrabajo == trabajo.titulo,
-                                );
-                                for (final a in matching) {
-                                  if (nuevoEstado.toLowerCase() == 'cancelado') {
-                                    // Cancelar la asignación (lógica de borrado
-                                    // lógico).
-                                    await asignadosVM.cancelar(a.id);
-                                  } else {
-                                    final updated = a.copyWith(
-                                      estado: estadoFirestore,
-                                      fechaActualizacion: now,
-                                      actualizadoPor: '',
-                                    );
-                                    await asignadosVM.actualizar(updated);
-                                  }
-                                }
-                                // Volver a cargar trabajos asignados
-                                await asignadosVM.cargarTrabajosAsignados();
-                                // También recargar el catálogo de
-                                // trabajos para reflejar los cambios
-                                // en la lista general.
-                                await context
-                                    .read<TrabajosViewModel>()
-                                    .cargarTrabajos();
-                              },
-                              itemBuilder: (context) => const [
-                                PopupMenuItem(value: 'Pendiente', child: Text('Pendiente')),
-                                PopupMenuItem(value: 'En progreso', child: Text('En progreso')),
-                                PopupMenuItem(value: 'Completo', child: Text('Completo')),
-                                PopupMenuItem(value: 'Cancelado', child: Text('Cancelado')),
-                              ],
-                            ),
+                            // Se ha eliminado el indicador de estado y el menú para
+                            // cambiar el estado desde la lista de trabajos.  El
+                            // estado de cada asignación ahora se edita dentro
+                            // de la vista de detalle del trabajo.  En la
+                            // tarjeta de mis trabajos sólo se muestra el
+                            // costo cuando corresponde.
                             if (canEdit && trabajo.costo > 0)
                               Padding(
-                                padding: const EdgeInsets.only(left: 8),
+                                padding: const EdgeInsets.only(left: 0),
                                 child: Text(
                                   '\$${trabajo.costo.toStringAsFixed(2)}',
                                   style: Theme.of(context).textTheme.bodySmall

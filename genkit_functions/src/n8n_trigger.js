@@ -1,0 +1,43 @@
+import { onDocumentCreated } from 'firebase-functions/v2/firestore';
+
+// ---------------- Trigger: onUserCreate (n8n Integration) ----------------
+export const onUserCreate = onDocumentCreated('usuarios/{userId}', async (event) => {
+    const snapshot = event.data;
+    if (!snapshot) {
+        console.log("No data associated with the event");
+        return;
+    }
+    const userData = snapshot.data();
+    const userId = event.params.userId;
+
+    console.log(`[Cloud Function] Nuevo usuario creado: ${userId}`);
+
+    try {
+        // Configuración de autenticación básica para n8n
+        const username = 'anubis';  // ⚠️ REEMPLAZA con tu usuario de n8n
+        const password = '123456';  // ⚠️ REEMPLAZA con tu contraseña de n8n
+        const credentials = Buffer.from(`${username}:${password}`).toString('base64');
+
+        const response = await fetch('https://brayan523.app.n8n.cloud/webhook/nuevo-usuario', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Basic ${credentials}`
+            },
+            body: JSON.stringify({
+                userId: userId,
+                email: userData.email,
+                nombre: userData.nombre
+            })
+        });
+
+        if (!response.ok) {
+            const text = await response.text();
+            console.error(`Error n8n: ${response.status} - ${text}`);
+            return;
+        }
+        console.log('Datos enviados a n8n exitosamente');
+    } catch (error) {
+        console.error('Error enviando a n8n:', error);
+    }
+});
