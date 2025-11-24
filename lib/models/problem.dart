@@ -82,6 +82,18 @@ class Problema {
   /// vacío cuando el problema no involucra a un cliente.
   final String clienteId;
 
+  /// Identificador de la empresa a la que pertenece el problema.
+  final String empresaId;
+
+  /// Indica si el registro está activo (borrado lógico).
+  final bool activo;
+
+  /// Usuario que creó el registro.
+  final String creadoPor;
+
+  /// Usuario que actualizó por última vez el registro.
+  final String actualizadoPor;
+
   /// Crea un nuevo [Problema].  Se aceptan parámetros en español y en inglés
   /// para mantener compatibilidad con código existente.  Si se
   /// proporcionan ambas variantes, prevalece la versión en español.
@@ -103,6 +115,10 @@ class Problema {
     this.trabajoAsignadoId = '',
     this.trabajoId = '',
     this.clienteId = '',
+    this.empresaId = '',
+    this.activo = true,
+    this.creadoPor = '',
+    this.actualizadoPor = '',
     // Nombres en inglés (compatibilidad)
     String? title,
     String? details,
@@ -177,6 +193,10 @@ class Problema {
     String? trabajoAsignadoId,
     String? trabajoId,
     String? clienteId,
+    String? empresaId,
+    bool? activo,
+    String? creadoPor,
+    String? actualizadoPor,
   }) {
     return Problema(
       id: id ?? this.id,
@@ -195,6 +215,10 @@ class Problema {
       trabajoAsignadoId: trabajoAsignadoId ?? this.trabajoAsignadoId,
       trabajoId: trabajoId ?? this.trabajoId,
       clienteId: clienteId ?? this.clienteId,
+      empresaId: empresaId ?? this.empresaId,
+      activo: activo ?? this.activo,
+      creadoPor: creadoPor ?? this.creadoPor,
+      actualizadoPor: actualizadoPor ?? this.actualizadoPor,
     );
   }
 
@@ -227,9 +251,19 @@ class Problema {
       fechaActualizacion: _parseProblemaFecha(
         json['fechaActualizacion'] ?? json['updatedAt'],
       ),
-      trabajoAsignadoId: json['trabajoAsignadoId'] as String? ?? json['trabajo_asignado_id'] as String? ?? '',
-      trabajoId: json['trabajoId'] as String? ?? json['id_trabajo'] as String? ?? '',
-      clienteId: json['clienteId'] as String? ?? json['id_cliente'] as String? ?? '',
+      trabajoAsignadoId:
+          json['trabajoAsignadoId'] as String? ??
+          json['trabajo_asignado_id'] as String? ??
+          '',
+      trabajoId:
+          json['trabajoId'] as String? ?? json['id_trabajo'] as String? ?? '',
+      clienteId:
+          json['clienteId'] as String? ?? json['id_cliente'] as String? ?? '',
+      empresaId:
+          json['empresaId'] as String? ?? json['id_empresa'] as String? ?? '',
+      activo: json['activo'] as bool? ?? true,
+      creadoPor: json['creadoPor'] as String? ?? '',
+      actualizadoPor: json['actualizadoPor'] as String? ?? '',
     );
   }
 
@@ -260,6 +294,10 @@ class Problema {
       if (trabajoAsignadoId.isNotEmpty) 'trabajoAsignadoId': trabajoAsignadoId,
       if (trabajoId.isNotEmpty) 'trabajoId': trabajoId,
       if (clienteId.isNotEmpty) 'clienteId': clienteId,
+      'empresaId': empresaId,
+      'activo': activo,
+      'creadoPor': creadoPor,
+      'actualizadoPor': actualizadoPor,
     };
   }
 }

@@ -227,7 +227,7 @@ class _AgendaPageState extends State<AgendaPage> {
     // Cargar problemas pendientes al iniciar la página.  Se usa un
     // callback post‑frame para acceder al contexto de Provider.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<ProblemasViewModel>().cargarProblemas();
+      context.read<ProblemasViewModel>().cargarProblemas(widget.empresaId);
       // Cargar trabajos asignados para mostrar el estado correcto en la agenda.
       context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados();
       // Cargar catálogo de trabajos para obtener información de título, cliente y costos.

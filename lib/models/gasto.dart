@@ -50,6 +50,9 @@ class Gasto {
   /// documento en la colección `tiposGasto`.
   final String idTipoGasto;
 
+  /// Descripción del gasto.
+  final String descripcion;
+
   /// Fecha de creación del documento en Firestore.  Puede ser nula
   /// cuando el gasto aún no se ha persistido.
   final DateTime? fechaCreacion;
@@ -74,6 +77,7 @@ class Gasto {
     this.activo = true,
     this.urlComprobante = '',
     required this.idTipoGasto,
+    this.descripcion = '',
     this.fechaCreacion,
     this.fechaActualizacion,
     this.creadoPor = '',
@@ -96,6 +100,7 @@ class Gasto {
     bool? activo,
     String? urlComprobante,
     String? idTipoGasto,
+    String? descripcion,
     DateTime? fechaCreacion,
     DateTime? fechaActualizacion,
     String? creadoPor,
@@ -113,6 +118,7 @@ class Gasto {
       activo: activo ?? this.activo,
       urlComprobante: urlComprobante ?? this.urlComprobante,
       idTipoGasto: idTipoGasto ?? this.idTipoGasto,
+      descripcion: descripcion ?? this.descripcion,
       fechaCreacion: fechaCreacion ?? this.fechaCreacion,
       fechaActualizacion: fechaActualizacion ?? this.fechaActualizacion,
       creadoPor: creadoPor ?? responsable ?? this.creadoPor,
@@ -129,36 +135,49 @@ class Gasto {
         final nanos = valor['_nanoseconds'] as int?;
         if (seconds != null && nanos != null) {
           return DateTime.fromMillisecondsSinceEpoch(
-              seconds * 1000 + nanos ~/ 1000000);
+            seconds * 1000 + nanos ~/ 1000000,
+          );
         }
       }
       return null;
     }
+
     return Gasto(
       id: json['id'] as String? ?? '',
-      fechaGasto: _parseFecha(json['fechaGasto'] ?? json['fecha_gasto']) ??
+      fechaGasto:
+          _parseFecha(json['fechaGasto'] ?? json['fecha_gasto']) ??
           DateTime.now(),
       monto: (json['monto'] as num?)?.toDouble() ?? 0.0,
       empresaId:
           json['empresaId'] as String? ?? json['id_empresa'] as String? ?? '',
-      trabajoAsignadoId: json['trabajoAsignadoId'] as String? ?? json['trabajo_asignado_id'] as String? ?? '',
-      trabajoId: json['trabajoId'] as String? ?? json['id_trabajo'] as String? ?? '',
-      clienteId: json['clienteId'] as String? ?? json['id_cliente'] as String? ?? '',
+      trabajoAsignadoId:
+          json['trabajoAsignadoId'] as String? ??
+          json['trabajo_asignado_id'] as String? ??
+          '',
+      trabajoId:
+          json['trabajoId'] as String? ?? json['id_trabajo'] as String? ?? '',
+      clienteId:
+          json['clienteId'] as String? ?? json['id_cliente'] as String? ?? '',
       activo: json['activo'] as bool? ?? true,
-      urlComprobante: json['urlComprobante'] as String? ??
+      urlComprobante:
+          json['urlComprobante'] as String? ??
           json['url_comprobante'] as String? ??
           '',
-      idTipoGasto: json['idTipoGasto'] as String? ??
+      idTipoGasto:
+          json['idTipoGasto'] as String? ??
           json['idtipogasto'] as String? ??
           '',
-      fechaCreacion:
-          _parseFecha(json['fechaCreacion'] ?? json['fecha_creacion']),
-      fechaActualizacion:
-          _parseFecha(json['fechaActualizacion'] ?? json['fecha_actualizacion']),
-      creadoPor: json['creadoPor'] as String? ??
-          json['responsable'] as String? ??
-          '',
-      actualizadoPor: json['actualizadoPor'] as String? ??
+      descripcion: json['descripcion'] as String? ?? '',
+      fechaCreacion: _parseFecha(
+        json['fechaCreacion'] ?? json['fecha_creacion'],
+      ),
+      fechaActualizacion: _parseFecha(
+        json['fechaActualizacion'] ?? json['fecha_actualizacion'],
+      ),
+      creadoPor:
+          json['creadoPor'] as String? ?? json['responsable'] as String? ?? '',
+      actualizadoPor:
+          json['actualizadoPor'] as String? ??
           json['responsable'] as String? ??
           '',
     );
@@ -166,7 +185,7 @@ class Gasto {
 
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{
-      'id': id,
+      // No incluir 'id' - Firestore lo genera automáticamente
       'fechaGasto': fechaGasto.toIso8601String(),
       'monto': monto,
       'empresaId': empresaId,
@@ -181,6 +200,7 @@ class Gasto {
       'activo': activo,
       'urlComprobante': urlComprobante,
       'idTipoGasto': idTipoGasto,
+      'descripcion': descripcion,
       'creadoPor': creadoPor,
       'actualizadoPor': actualizadoPor,
     };

@@ -5,7 +5,7 @@ class IgnorarProblema {
   final ProblemaRepository _repository;
   IgnorarProblema(this._repository);
 
-  Future<void> call(int indice) {
-    return _repository.ignorarProblema(indice);
+  Future<void> call(String id, String empresaId, String userName) {
+    return _repository.ignorarProblemaPorId(id, empresaId, userName);
   }
 }

@@ -92,6 +92,7 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/empresa_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/mensajes_ia_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/problemas_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/providers/user_session_provider.dart';
 
 /// Entry point for the STGF mobile application.
 ///
@@ -229,17 +230,27 @@ class STGFApp extends StatelessWidget {
     // datos iniciales inmediatamente.
     return MultiProvider(
       providers: [
-        Provider<ClienteRepository>(create: (_) => ClienteRepositoryFirestore()),
-        Provider<TrabajoRepository>(create: (_) => TrabajoRepositoryFirestore()),
+        Provider<ClienteRepository>(
+          create: (_) => ClienteRepositoryFirestore(),
+        ),
+        Provider<TrabajoRepository>(
+          create: (_) => TrabajoRepositoryFirestore(),
+        ),
         // Repositorio para trabajos asignados (órdenes de trabajo)
         Provider<TrabajoAsignadoRepository>(
           create: (_) => TrabajoAsignadoRepositoryFirestore(),
         ),
         Provider<GastoRepository>(create: (_) => GastoRepositoryFirestore()),
-        Provider<EmpresaRepository>(create: (_) => EmpresaRepositoryFirestore()),
+        Provider<EmpresaRepository>(
+          create: (_) => EmpresaRepositoryFirestore(),
+        ),
         Provider<MensajeIARepository>(create: (_) => MensajeIARepositoryImpl()),
-        Provider<ProblemaRepository>(create: (_) => ProblemaRepositoryFirestore()),
-        Provider<UsuarioRepository>(create: (_) => UsuarioRepositoryFirestore()),
+        Provider<ProblemaRepository>(
+          create: (_) => ProblemaRepositoryFirestore(),
+        ),
+        Provider<UsuarioRepository>(
+          create: (_) => UsuarioRepositoryFirestore(),
+        ),
         // Repositorio para actividades registradas.
         Provider<ActividadRepository>(
           create: (_) => ActividadRepositoryFirestore(),
@@ -269,7 +280,9 @@ class STGFApp extends StatelessWidget {
           create: (context) => TrabajosAsignadosViewModel(
             ObtenerTrabajosAsignados(context.read<TrabajoAsignadoRepository>()),
             AgregarTrabajoAsignado(context.read<TrabajoAsignadoRepository>()),
-            ActualizarTrabajoAsignado(context.read<TrabajoAsignadoRepository>()),
+            ActualizarTrabajoAsignado(
+              context.read<TrabajoAsignadoRepository>(),
+            ),
             CancelarTrabajoAsignado(context.read<TrabajoAsignadoRepository>()),
             BuscarTrabajosAsignados(context.read<TrabajoAsignadoRepository>()),
           )..cargarTrabajosAsignados(),
@@ -317,23 +330,19 @@ class STGFApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<ProblemasViewModel>(
           create: (context) => ProblemasViewModel(
-            ObtenerProblemasPendientes(context.read<ProblemaRepository>()),
+            ObtenerProblemas(context.read<ProblemaRepository>()),
             AgregarProblema(context.read<ProblemaRepository>()),
             IgnorarProblema(context.read<ProblemaRepository>()),
             ResolverProblema(context.read<ProblemaRepository>()),
-          )..cargarProblemas(),
+          ),
         ),
         // ViewModel para actividades.  No se cargan actividades
         // inicialmente; se cargarán bajo demanda en las vistas de
         // actividades.
         ChangeNotifierProvider<ActividadesViewModel>(
           create: (context) => ActividadesViewModel(
-            ObtenerActividades(
-              context.read<ActividadRepository>(),
-            ),
-            AgregarActividad(
-              context.read<ActividadRepository>(),
-            ),
+            ObtenerActividades(context.read<ActividadRepository>()),
+            AgregarActividad(context.read<ActividadRepository>()),
           ),
         ),
 
@@ -345,13 +354,15 @@ class STGFApp extends StatelessWidget {
         ChangeNotifierProvider<ReportesViewModel>(
           create: (context) => ReportesViewModel(
             obtenerTrabajos: null,
-            obtenerGastos: ObtenerGastos(
-              context.read<GastoRepository>(),
-            ),
+            obtenerGastos: ObtenerGastos(context.read<GastoRepository>()),
             obtenerTrabajosAsignados: ObtenerTrabajosAsignados(
               context.read<TrabajoAsignadoRepository>(),
             ),
           ),
+        ),
+        // Provider para la sesión del usuario (multi-tenancy)
+        ChangeNotifierProvider<UserSessionProvider>(
+          create: (_) => UserSessionProvider(),
         ),
       ],
       child: MaterialApp.router(

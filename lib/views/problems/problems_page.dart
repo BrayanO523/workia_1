@@ -10,6 +10,7 @@ import '../../models/job.dart';
 import '../../models/gasto.dart';
 import '../../models/trabajo_asignado.dart';
 import '../../presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import '../../presentation/providers/user_session_provider.dart';
 
 /// Página para visualizar y reportar problemas.
 ///
@@ -38,57 +39,116 @@ class ProblemsPage extends StatefulWidget {
 /// interacción con la lista de problemas, así como la apertura
 /// de diálogos para mostrar detalles.
 class _ProblemsPageState extends State<ProblemsPage> {
-  // Controlador de búsqueda para filtrar por título o detalles.
-  final TextEditingController _searchController = TextEditingController();
-  // Rol del reportante seleccionado para filtrar.  "Todos" indica
-  // que no se aplica un filtro por rol.
-  String _selectedRole = 'Todos';
-  // Estado seleccionado para filtrar: Pendientes, Resueltos,
-  // Ignorados o Todos.
-  String _selectedStatus = 'Todos';
+  // Controladores de búsqueda independientes
+  final TextEditingController _pendingSearchController =
+      TextEditingController();
+  final TextEditingController _historySearchController =
+      TextEditingController();
+
+  // Roles seleccionados independientes
+  String _pendingSelectedRole = 'Todos';
+  String _historySelectedRole = 'Todos';
 
   @override
   void initState() {
     super.initState();
-    // Al cambiar el texto de búsqueda, volver a construir la lista.
-    _searchController.addListener(() => setState(() {}));
+    // Listeners para actualizar la UI al escribir
+    _pendingSearchController.addListener(() => setState(() {}));
+    _historySearchController.addListener(() => setState(() {}));
   }
 
   @override
   void dispose() {
-    _searchController.dispose();
+    _pendingSearchController.dispose();
+    _historySearchController.dispose();
     super.dispose();
   }
 
-  /// Aplica los filtros de búsqueda, tipo y estado a la lista de problemas.
-  List<Problem> _applyFilters(List<Problem> problems) {
+  /// Aplica filtros a una lista de problemas
+  List<Problem> _applyFilters(
+    List<Problem> problems,
+    String query,
+    String role,
+  ) {
     var list = problems;
-    final query = _searchController.text.trim().toLowerCase();
-    // Filtrar por texto en título o detalles.
-    if (query.isNotEmpty) {
+    final q = query.trim().toLowerCase();
+
+    // Filtrar por texto
+    if (q.isNotEmpty) {
       list = list
           .where(
             (p) =>
-                p.title.toLowerCase().contains(query) ||
-                p.details.toLowerCase().contains(query),
+                p.title.toLowerCase().contains(q) ||
+                p.details.toLowerCase().contains(q),
           )
           .toList();
     }
-    // Filtrar por rol del reportante si no es "Todos".
-    if (_selectedRole != 'Todos') {
-      list = list.where((p) => p.reporterRole == _selectedRole).toList();
+
+    // Filtrar por rol
+    if (role != 'Todos') {
+      list = list.where((p) => p.reporterRole == role).toList();
     }
-    // Filtrar por estado si no es "Todos".
-    if (_selectedStatus != 'Todos') {
-      if (_selectedStatus == 'Resueltos') {
-        list = list.where((p) => p.resolved).toList();
-      } else if (_selectedStatus == 'Ignorados') {
-        list = list.where((p) => p.ignored).toList();
-      } else if (_selectedStatus == 'Pendientes') {
-        list = list.where((p) => !p.resolved && !p.ignored).toList();
-      }
-    }
+
     return list;
+  }
+
+  /// Verifica si el usuario actual es técnico asignado al trabajo
+  bool _esTecnicoAsignado(Problem problem) {
+    if (widget.role != 'PERF_TEC') return false;
+
+    final trabajosAsignadosVM = context.read<TrabajosAsignadosViewModel>();
+
+    // Caso A: Problema vinculado a una asignación específica
+    if (problem.trabajoAsignadoId.isNotEmpty) {
+      try {
+        final trabajo = trabajosAsignadosVM.trabajos.firstWhere(
+          (t) => t.id == problem.trabajoAsignadoId,
+        );
+        if (trabajo.tecnicosAsignados.contains(widget.userName)) {
+          return true;
+        }
+      } catch (_) {}
+    }
+
+    // Caso B: Problema vinculado a un trabajo genérico
+    if (problem.trabajoId.isNotEmpty) {
+      final tieneAsignacion = trabajosAsignadosVM.trabajos.any(
+        (t) =>
+            t.trabajoId == problem.trabajoId &&
+            t.tecnicosAsignados.contains(widget.userName),
+      );
+      if (tieneAsignacion) return true;
+    }
+
+    return false;
+  }
+
+  /// Confirmar y marcar como resuelto
+  Future<void> _confirmarResolver(BuildContext context, Problem problem) async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Confirmar'),
+        content: const Text('¿Marcar este problema como resuelto?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Confirmar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmar == true && context.mounted) {
+      Navigator.of(context).pop(); // Cerrar diálogo de detalles
+      final problemasVM = context.read<ProblemasViewModel>();
+      final empresaId = context.read<UserSessionProvider>().empresaId;
+      await problemasVM.resolver(problem.id, empresaId, widget.userName);
+    }
   }
 
   /// Muestra los detalles completos de un problema en un diálogo.
@@ -139,9 +199,14 @@ class _ProblemsPageState extends State<ProblemsPage> {
         refText = 'Gasto id ${problem.referenciaId}';
       }
     }
+
     showDialog(
       context: context,
       builder: (context) {
+        // Verificar permisos
+        final puedeModificar =
+            widget.role == 'PERF_ADMIN' || _esTecnicoAsignado(problem);
+
         return AlertDialog(
           title: Text(problem.title),
           content: SingleChildScrollView(
@@ -177,14 +242,25 @@ class _ProblemsPageState extends State<ProblemsPage> {
                       ),
                     ),
                   ),
-                if (widget.role == 'PERF_ADMIN')
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    'Reportado por: ${problem.reporterName} (${problem.reporterRole})',
+                    style: const TextStyle(
+                      fontStyle: FontStyle.italic,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+                if (problem.resuelto)
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(
-                      'Reportado por: ${problem.reporterName} (${problem.reporterRole})',
+                      'Resuelto por: ${problem.actualizadoPor}',
                       style: const TextStyle(
                         fontStyle: FontStyle.italic,
                         fontSize: 12,
+                        color: Colors.green,
                       ),
                     ),
                   ),
@@ -192,6 +268,13 @@ class _ProblemsPageState extends State<ProblemsPage> {
             ),
           ),
           actions: [
+            if (puedeModificar && !problem.resuelto) ...[
+              TextButton.icon(
+                icon: const Icon(Icons.check_circle),
+                label: const Text('Marcar como Resuelto'),
+                onPressed: () => _confirmarResolver(context, problem),
+              ),
+            ],
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: const Text('Cerrar'),
@@ -202,165 +285,215 @@ class _ProblemsPageState extends State<ProblemsPage> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final problemasVM = context.watch<ProblemasViewModel>();
+  /// Construye el contenido de una pestaña con sus propios filtros y lista
+  Widget _buildTabContent({
+    required List<Problem> problems,
+    required TextEditingController searchController,
+    required String selectedRole,
+    required List<String> roleOptions,
+    required Function(String?) onRoleChanged,
+    required String emptyMessage,
+  }) {
     final trabajosVM = context.read<TrabajosViewModel>();
     final gastosVM = context.read<GastosViewModel>();
     final trabajosAsignadosVM = context.read<TrabajosAsignadosViewModel>();
-    // Filtrar problemas según el rol.
+
+    // Aplicar filtros específicos de esta pestaña
+    final filtered = _applyFilters(
+      problems,
+      searchController.text,
+      selectedRole,
+    );
+
+    return Column(
+      children: [
+        // Filtros específicos
+        Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              TextField(
+                controller: searchController,
+                decoration: const InputDecoration(
+                  labelText: 'Buscar problema',
+                  prefixIcon: Icon(Icons.search),
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                value: selectedRole,
+                decoration: const InputDecoration(
+                  labelText: 'Rol del reportante',
+                  border: OutlineInputBorder(),
+                ),
+                items: roleOptions
+                    .map(
+                      (rol) => DropdownMenuItem(value: rol, child: Text(rol)),
+                    )
+                    .toList(),
+                onChanged: onRoleChanged,
+              ),
+            ],
+          ),
+        ),
+        // Lista de problemas
+        Expanded(
+          child: filtered.isEmpty
+              ? Center(child: Text(emptyMessage))
+              : ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: filtered.length,
+                  itemBuilder: (context, index) {
+                    final problema = filtered[index];
+                    return _ProblemCard(
+                      problem: problema,
+                      role: widget.role,
+                      trabajos: trabajosVM.trabajos,
+                      gastos: gastosVM.gastos,
+                      trabajosAsignados: trabajosAsignadosVM.trabajos,
+                      onTap: () => _showProblemDetails(context, problema),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final problemasVM = context.watch<ProblemasViewModel>();
+    // Necesitamos escuchar cambios en asignaciones para filtrar correctamente
+    // los problemas asignados al técnico.
+    context.watch<TrabajosAsignadosViewModel>();
+
+    // Filtrar problemas base según el rol del usuario (Admin ve todo, otros solo lo suyo)
+    // Filtrar problemas base según el rol del usuario
+    // Filtrar problemas base según el rol del usuario
     final List<Problem> baseProblems = widget.role == 'PERF_ADMIN'
         ? problemasVM.problemas
-        : problemasVM.problemas
-              .where((p) => p.reporterName == widget.userName)
-              .toList();
-    final List<Problem> filtered = _applyFilters(baseProblems);
+        : problemasVM.problemas.where((p) {
+            // 1. Reportado por el usuario
+            if (p.reporterName == widget.userName) return true;
 
-    // Construir lista de roles únicos para el filtro de rol.  Si no se
-    // encuentra ningún rol distinto, sólo se mostrará 'Todos'.
+            // 2. Técnico asignado (vía TrabajoAsignado específico)
+            if (widget.role == 'PERF_TEC') {
+              final trabajosAsignadosVM = context
+                  .read<TrabajosAsignadosViewModel>();
+
+              // Caso A: Problema vinculado a una asignación específica
+              if (p.trabajoAsignadoId.isNotEmpty) {
+                try {
+                  final trabajo = trabajosAsignadosVM.trabajos.firstWhere(
+                    (t) => t.id == p.trabajoAsignadoId,
+                  );
+                  if (trabajo.tecnicosAsignados.contains(widget.userName)) {
+                    return true;
+                  }
+                } catch (_) {}
+              }
+
+              // Caso B: Problema vinculado a un trabajo genérico (verificar si tengo asignación activa de ese trabajo)
+              if (p.trabajoId.isNotEmpty) {
+                final tieneAsignacion = trabajosAsignadosVM.trabajos.any(
+                  (t) =>
+                      t.trabajoId == p.trabajoId &&
+                      t.tecnicosAsignados.contains(widget.userName),
+                );
+                if (tieneAsignacion) return true;
+              }
+            }
+            return false;
+          }).toList();
+
+    // Separar en pendientes e historial (solo resueltos)
+    final List<Problem> pendingProblems = baseProblems
+        .where((p) => !p.resolved)
+        .toList();
+
+    final List<Problem> historyProblems = baseProblems
+        .where((p) => p.resolved)
+        .toList();
+
+    // Construir lista de roles únicos para el filtro de rol.
     final Set<String> roleSet = baseProblems.map((p) => p.reporterRole).toSet();
     final List<String> roleOptions = ['Todos', ...roleSet];
-    return Scaffold(
-      appBar: AppBar(title: const Text('Problemas')),
-      body: Column(
-        children: [
-          // Filtros de búsqueda y selección.
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              children: [
-                TextField(
-                  controller: _searchController,
-                  decoration: const InputDecoration(
-                    labelText: 'Buscar problema',
-                    prefixIcon: Icon(Icons.search),
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        value: _selectedRole,
-                        decoration: const InputDecoration(
-                          labelText: 'Rol del reportante',
-                          border: OutlineInputBorder(),
-                        ),
-                        items: roleOptions
-                            .map(
-                              (rol) => DropdownMenuItem(
-                                value: rol,
-                                child: Text(rol),
-                              ),
-                            )
-                            .toList(),
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() => _selectedRole = value);
-                          }
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        value: _selectedStatus,
-                        decoration: const InputDecoration(
-                          labelText: 'Estado',
-                          border: OutlineInputBorder(),
-                        ),
-                        items: const [
-                          DropdownMenuItem(
-                            value: 'Todos',
-                            child: Text('Todos'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'Pendientes',
-                            child: Text('Pendientes'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'Resueltos',
-                            child: Text('Resueltos'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'Ignorados',
-                            child: Text('Ignorados'),
-                          ),
-                        ],
-                        onChanged: (value) {
-                          if (value != null) {
-                            setState(() => _selectedStatus = value);
-                          }
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Problemas'),
+          bottom: const TabBar(
+            tabs: [
+              Tab(text: 'Pendientes'),
+              Tab(text: 'Resueltos'),
+            ],
           ),
-          Expanded(
-            child: filtered.isEmpty
-                ? const Center(
-                    child: Text(
-                      'No hay problemas que coincidan con los filtros.',
-                    ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: filtered.length,
-                    itemBuilder: (context, index) {
-                      final problema = filtered[index];
-                      return _ProblemCard(
-                        problem: problema,
-                        role: widget.role,
-                        trabajos: trabajosVM.trabajos,
-                        gastos: gastosVM.gastos,
-                        trabajosAsignados: trabajosAsignadosVM.trabajos,
-                        onTap: () => _showProblemDetails(context, problema),
-                      );
-                    },
-                  ),
-          ),
-        ],
-      ),
-      floatingActionButton: widget.role == 'PERF_ADMIN'
-          ? null
-          : FloatingActionButton(
-              onPressed: () {
-                // Mostrar el diálogo reutilizable para reportar problema.
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  enableDrag: false,
-                  isDismissible: false,
-                  builder: (_) => DialogoReporteProblema(
-                    userName: widget.userName,
-                    role: widget.role,
-                    jobs: trabajosVM.trabajos,
-                    gastos: gastosVM.gastos,
-                    trabajosAsignados: trabajosAsignadosVM.trabajos,
-                    onSave: (problema) {
-                      // Agregar el problema al ViewModel correspondiente.
-                      problemasVM.agregar(problema);
-                    },
-                  ),
-                );
+        ),
+        body: TabBarView(
+          children: [
+            // Pestaña Pendientes
+            _buildTabContent(
+              problems: pendingProblems,
+              searchController: _pendingSearchController,
+              selectedRole: _pendingSelectedRole,
+              roleOptions: roleOptions,
+              onRoleChanged: (val) {
+                if (val != null) setState(() => _pendingSelectedRole = val);
               },
-              child: const Icon(Icons.add),
+              emptyMessage: 'No hay problemas pendientes.',
             ),
+            // Pestaña Historial
+            _buildTabContent(
+              problems: historyProblems,
+              searchController: _historySearchController,
+              selectedRole: _historySelectedRole,
+              roleOptions: roleOptions,
+              onRoleChanged: (val) {
+                if (val != null) setState(() => _historySelectedRole = val);
+              },
+              emptyMessage: 'No hay problemas en el historial.',
+            ),
+          ],
+        ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () {
+            // Mostrar el diálogo reutilizable para reportar problema.
+            final empresaId = context.read<UserSessionProvider>().empresaId;
+            final trabajosVM = context.read<TrabajosViewModel>();
+            final gastosVM = context.read<GastosViewModel>();
+            final trabajosAsignadosVM = context
+                .read<TrabajosAsignadosViewModel>();
+
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              enableDrag: false,
+              isDismissible: false,
+              builder: (_) => DialogoReporteProblema(
+                userName: widget.userName,
+                role: widget.role,
+                jobs: trabajosVM.trabajos,
+                gastos: gastosVM.gastos,
+                trabajosAsignados: trabajosAsignadosVM.trabajos,
+                onSave: (problema) {
+                  // Agregar el problema al ViewModel correspondiente.
+                  final p = problema.copyWith(empresaId: empresaId);
+                  problemasVM.agregar(p);
+                },
+              ),
+            );
+          },
+          child: const Icon(Icons.add),
+        ),
+      ),
     );
   }
 }
 
-/// Tarjeta para mostrar un problema individual en la lista.  Esta
-/// tarjeta es táctil para permitir abrir un diálogo con los
-/// detalles completos al pulsarla.  Se encarga de construir el
-/// texto de referencia en función del tipo e identificador
-/// relacionados.  La tarjeta muestra título, detalles, referencia
-/// (si aplica), dirección e imagen, así como el reportante si el
-/// rol actual es administrador.
+/// Tarjeta para mostrar un problema individual en la lista.
 class _ProblemCard extends StatelessWidget {
   const _ProblemCard({
     required this.problem,
@@ -420,6 +553,28 @@ class _ProblemCard extends StatelessWidget {
         refText = 'Gasto id ${problem.referenciaId}';
       }
     }
+
+    // Determinar badge de estado
+    Widget? statusBadge;
+    if (problem.resuelto) {
+      statusBadge = Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: Colors.green.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.green),
+        ),
+        child: const Text(
+          'Resuelto',
+          style: TextStyle(
+            fontSize: 10,
+            color: Colors.green,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      );
+    }
+
     return InkWell(
       onTap: onTap,
       child: Container(
@@ -432,45 +587,37 @@ class _ProblemCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              problem.title,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    problem.title,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                if (statusBadge != null) ...[
+                  const SizedBox(width: 8),
+                  statusBadge,
+                ],
+              ],
             ),
             const SizedBox(height: 4),
-            Text(problem.details),
-            if (problem.referenciaTipo != 'Otro')
+            Text(
+              'Reportado por: ${problem.reporterName}',
+              style: const TextStyle(fontSize: 13, color: Colors.black87),
+            ),
+            const SizedBox(height: 4),
+            if (problem.referenciaTipo == 'Trabajo' &&
+                problem.referenciaId != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text(
                   'Referencia: $refText',
                   style: const TextStyle(fontSize: 12),
-                ),
-              ),
-            if (problem.address != null && problem.address!.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  'Dirección: ${problem.address!}',
-                  style: const TextStyle(color: Colors.black54, fontSize: 12),
-                ),
-              ),
-            if (problem.imagePath != null && problem.imagePath!.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  'Imagen: ${problem.imagePath!}',
-                  style: const TextStyle(color: Colors.black54, fontSize: 12),
-                ),
-              ),
-            if (role == 'PERF_ADMIN')
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  'Reportado por: ${problem.reporterName} (${problem.reporterRole})',
-                  style: const TextStyle(
-                    fontStyle: FontStyle.italic,
-                    fontSize: 12,
-                  ),
                 ),
               ),
           ],

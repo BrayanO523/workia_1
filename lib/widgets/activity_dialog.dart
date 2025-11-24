@@ -1,0 +1,427 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:anubis_gpt_logo/models/actividad.dart';
+import 'package:anubis_gpt_logo/models/gasto.dart';
+import 'package:anubis_gpt_logo/models/cliente.dart';
+import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/actividades_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import 'package:dropdown_search/dropdown_search.dart';
+
+/// Diálogo reutilizable para registrar una actividad.
+///
+/// Permite ingresar descripción, horas, notas y materiales opcionales.
+/// Si se ingresan materiales, se crea automáticamente un gasto asociado.
+class ActivityDialog extends StatefulWidget {
+  final String trabajoId;
+  final String trabajoAsignadoId; // Puede estar vacío si se selecciona cliente
+  final String clienteId; // Puede estar vacío si se selecciona cliente
+  final String empresaId;
+  final String userId;
+  final String userName; // Para fallback si no se encuentra el usuario
+  final List<Cliente>?
+  availableClients; // Lista de clientes disponibles para seleccionar
+  final List<TrabajoAsignado>? availableAssignments; // Asignaciones disponibles
+
+  const ActivityDialog({
+    super.key,
+    required this.trabajoId,
+    required this.trabajoAsignadoId,
+    required this.clienteId,
+    required this.empresaId,
+    required this.userId,
+    required this.userName,
+    this.availableClients,
+    this.availableAssignments,
+  });
+
+  @override
+  State<ActivityDialog> createState() => _ActivityDialogState();
+}
+
+class _ActivityDialogState extends State<ActivityDialog> {
+  final _descripcionCtrl = TextEditingController();
+  final _horasCtrl = TextEditingController();
+  final _notasCtrl = TextEditingController();
+  final _materialNombreCtrl = TextEditingController();
+  final _materialCantidadCtrl = TextEditingController();
+  final _materialCostoCtrl = TextEditingController();
+
+  Cliente? _selectedCliente;
+  bool _materialsExpanded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Si hay un clienteId pre-asignado y una lista de clientes disponibles,
+    // seleccionar el cliente correspondiente
+    if (widget.clienteId.isNotEmpty && widget.availableClients != null) {
+      try {
+        _selectedCliente = widget.availableClients!.firstWhere(
+          (c) => c.id == widget.clienteId,
+        );
+      } catch (_) {}
+    }
+
+    // Cargar tipos de gasto para asegurar que estén disponibles
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final gastosVM = context.read<GastosViewModel>();
+      if (gastosVM.tipos.isEmpty) {
+        gastosVM.cargarTipos();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _descripcionCtrl.dispose();
+    _horasCtrl.dispose();
+    _notasCtrl.dispose();
+    _materialNombreCtrl.dispose();
+    _materialCantidadCtrl.dispose();
+    _materialCostoCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final showClientSelector =
+        widget.availableClients != null && widget.availableClients!.isNotEmpty;
+
+    return AlertDialog(
+      title: const Text('Registrar actividad'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Selector de cliente (si hay múltiples clientes disponibles)
+            if (showClientSelector) ...[
+              DropdownSearch<Cliente>(
+                items: (String? filter, LoadProps? loadProps) {
+                  // Debug: imprimir cuántos clientes hay
+                  print(
+                    'DEBUG: availableClients count = ${widget.availableClients!.length}',
+                  );
+                  for (var c in widget.availableClients!) {
+                    print('DEBUG: Cliente ID=${c.id}, nombre=${c.nombre}');
+                  }
+                  return widget.availableClients!;
+                },
+                itemAsString: (Cliente c) => c.nombre,
+                selectedItem: _selectedCliente,
+                popupProps: const PopupProps.menu(
+                  showSearchBox: true,
+                  searchFieldProps: TextFieldProps(
+                    decoration: InputDecoration(
+                      labelText: 'Buscar cliente',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                ),
+                decoratorProps: const DropDownDecoratorProps(
+                  decoration: InputDecoration(
+                    labelText: 'Cliente *',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                compareFn: (item, selectedItem) => item.id == selectedItem.id,
+                onChanged: (Cliente? data) {
+                  setState(() {
+                    _selectedCliente = data;
+                  });
+                },
+              ),
+              const SizedBox(height: 12),
+            ],
+            TextField(
+              controller: _descripcionCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Descripción de la actividad *',
+                border: OutlineInputBorder(),
+              ),
+              maxLines: 2,
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _horasCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Horas trabajadas *',
+                border: OutlineInputBorder(),
+              ),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _notasCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Notas (opcional)',
+                border: OutlineInputBorder(),
+              ),
+              maxLines: 2,
+            ),
+            const SizedBox(height: 16),
+            // Sección de materiales como acordeón con diseño mejorado
+            Card(
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+                side: BorderSide(color: Colors.grey.shade300),
+              ),
+              child: ExpansionTile(
+                leading: Icon(
+                  Icons.construction,
+                  color: Theme.of(context).primaryColor,
+                ),
+                title: const Text(
+                  'Materiales (Opcional)',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                initiallyExpanded: _materialsExpanded,
+                onExpansionChanged: (bool expanded) {
+                  setState(() {
+                    _materialsExpanded = expanded;
+                  });
+                },
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                    child: Column(
+                      children: [
+                        TextField(
+                          controller: _materialNombreCtrl,
+                          decoration: const InputDecoration(
+                            labelText: 'Nombre del material',
+                            border: OutlineInputBorder(),
+                            isDense: true,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _materialCantidadCtrl,
+                                decoration: const InputDecoration(
+                                  labelText: 'Cantidad',
+                                  border: OutlineInputBorder(),
+                                  isDense: true,
+                                ),
+                                keyboardType: TextInputType.number,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: TextField(
+                                controller: _materialCostoCtrl,
+                                decoration: const InputDecoration(
+                                  labelText: 'Costo Unitario',
+                                  border: OutlineInputBorder(),
+                                  isDense: true,
+                                ),
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          child: const Text('Cancelar'),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        ElevatedButton(child: const Text('Guardar'), onPressed: _saveActivity),
+      ],
+    );
+  }
+
+  Future<void> _saveActivity() async {
+    final desc = _descripcionCtrl.text.trim();
+    final notas = _notasCtrl.text.trim();
+    final horasText = _horasCtrl.text.trim();
+
+    if (desc.isEmpty || horasText.isEmpty) {
+      // Validar campos requeridos
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Descripción y horas son obligatorios.')),
+      );
+      return;
+    }
+
+    // Si hay selector de cliente, validar que se haya seleccionado
+    final showClientSelector =
+        widget.availableClients != null && widget.availableClients!.isNotEmpty;
+    if (showClientSelector && _selectedCliente == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Debe seleccionar un cliente.')),
+      );
+      return;
+    }
+
+    final horas = double.tryParse(horasText) ?? 0.0;
+
+    // Parsear materiales
+    final matNombre = _materialNombreCtrl.text.trim();
+    final matCantStr = _materialCantidadCtrl.text.trim();
+    final matCostoStr = _materialCostoCtrl.text.trim();
+    MaterialesUsados? materiales;
+
+    if (matNombre.isNotEmpty &&
+        matCantStr.isNotEmpty &&
+        matCostoStr.isNotEmpty) {
+      final cant = int.tryParse(matCantStr) ?? 0;
+      final costo = double.tryParse(matCostoStr) ?? 0.0;
+      if (cant > 0 && costo >= 0) {
+        materiales = MaterialesUsados(
+          nombre: matNombre,
+          cantidad: cant,
+          precioUnitario: costo,
+        );
+      }
+    }
+
+    // Determinar clienteId y trabajoAsignadoId
+    String finalClienteId = widget.clienteId;
+    String finalTrabajoAsignadoId = widget.trabajoAsignadoId;
+
+    if (_selectedCliente != null) {
+      finalClienteId = _selectedCliente!.id;
+      // Buscar la asignación correspondiente al cliente seleccionado
+      if (widget.availableAssignments != null) {
+        try {
+          final assignment = widget.availableAssignments!.firstWhere(
+            (a) => a.clienteId == _selectedCliente!.id,
+          );
+          finalTrabajoAsignadoId = assignment.id;
+        } catch (_) {
+          // Si no se encuentra asignación, dejar vacío
+          finalTrabajoAsignadoId = '';
+        }
+      }
+    }
+
+    // Obtener información del usuario actual
+    final usuariosVM = context.read<UsuariosViewModel>();
+    String tecnicoId = widget.userId;
+    String tecnicoNombre = widget.userName;
+    try {
+      // Intentar buscar por ID primero, luego por nombre
+      final usuario = usuariosVM.usuarios.firstWhere(
+        (u) => u.id == widget.userId || u.nombre == widget.userName,
+      );
+      tecnicoId = usuario.id;
+      tecnicoNombre = usuario.nombre;
+    } catch (_) {
+      // Mantener valores por defecto
+    }
+
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final actividadId = 'ACT_${widget.trabajoId}_$timestamp';
+
+    final actividad = Actividad(
+      id: actividadId,
+      trabajoId: widget.trabajoId,
+      trabajoAsignadoId: finalTrabajoAsignadoId,
+      clienteId: finalClienteId,
+      empresaId: widget.empresaId,
+      tecnicoId: tecnicoId,
+      tecnicoNombre: tecnicoNombre,
+      fechaActividad: DateTime.now(),
+      descripcion: desc,
+      horasTrabajadas: horas,
+      materialesUsados: materiales,
+      notas: notas,
+      activo: true,
+      creadoPor: tecnicoId,
+      actualizadoPor: tecnicoId,
+      fechaCreacion: DateTime.now(),
+      fechaActualizacion: DateTime.now(),
+    );
+
+    // Guardar actividad
+    final actividadesVM = context.read<ActividadesViewModel>();
+    await actividadesVM.agregar(actividad);
+
+    // Si hay asignación, actualizar TrabajosAsignadosViewModel para métricas
+    if (finalTrabajoAsignadoId.isNotEmpty) {
+      final trabajosAsignadosVM = context.read<TrabajosAsignadosViewModel>();
+      trabajosAsignadosVM.agregarActividad(finalTrabajoAsignadoId, actividad);
+    }
+
+    // Crear gasto automático si hay materiales
+    if (materiales != null) {
+      final gastosVM = context.read<GastosViewModel>();
+      String tipoGastoId = '';
+      try {
+        final tipo = gastosVM.tipos.firstWhere(
+          (t) => t.nombre.toLowerCase().contains('material'),
+          orElse: () => gastosVM.tipos.isNotEmpty
+              ? gastosVM.tipos.first
+              : throw Exception('No types'),
+        );
+        tipoGastoId = tipo.id;
+      } catch (_) {}
+
+      // Asegurar que se carguen los tipos si no están disponibles
+      if (gastosVM.tipos.isEmpty) {
+        await gastosVM.cargarTipos();
+        // Reintentar obtener el tipo después de cargar
+        try {
+          final tipo = gastosVM.tipos.firstWhere(
+            (t) => t.nombre.toLowerCase().contains('material'),
+            orElse: () => gastosVM.tipos.isNotEmpty
+                ? gastosVM.tipos.first
+                : throw Exception('No types'),
+          );
+          tipoGastoId = tipo.id;
+        } catch (_) {}
+      }
+
+      final totalMaterial = materiales.cantidad * materiales.precioUnitario;
+      final nuevoGasto = Gasto(
+        fechaGasto: DateTime.now(),
+        monto: totalMaterial,
+        empresaId: widget.empresaId,
+        trabajoId: widget.trabajoId,
+        clienteId: finalClienteId,
+        trabajoAsignadoId: finalTrabajoAsignadoId,
+        idTipoGasto: tipoGastoId,
+        descripcion:
+            'Materiales para actividad: $desc - ${materiales.nombre} (x${materiales.cantidad})',
+        creadoPor: tecnicoId,
+        actualizadoPor: tecnicoId,
+      );
+      await gastosVM.agregar(nuevoGasto);
+    }
+
+    if (mounted) {
+      Navigator.of(context).pop();
+      if (materiales != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Actividad y gasto de materiales registrados.'),
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Actividad registrada correctamente.')),
+        );
+      }
+    }
+  }
+}

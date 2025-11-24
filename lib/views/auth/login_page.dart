@@ -15,6 +15,7 @@ import 'package:anubis_gpt_logo/views/settings/user_settings_page.dart';
 
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:anubis_gpt_logo/models/usuario.dart';
+import 'package:anubis_gpt_logo/presentation/providers/user_session_provider.dart';
 
 /// A simple login page that demonstrates role‑based navigation.
 ///
@@ -271,6 +272,17 @@ class _MainAppState extends State<MainApp> {
   @override
   void initState() {
     super.initState();
+
+    // Inicializar la sesión del usuario en el Provider global
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<UserSessionProvider>().setSession(
+        empresaId: widget.empresaId,
+        userId: widget.userId,
+        userName: widget.userName,
+        userRole: widget.role,
+      );
+    });
+
     // Determine which pages go in the bottom nav and which go in
     // the overflow (Más) menu.  We limit the bottom nav to at
     // most three items; remaining pages go to overflow.

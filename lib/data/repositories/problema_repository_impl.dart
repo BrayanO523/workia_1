@@ -13,9 +13,11 @@ class ProblemaRepositoryImpl implements ProblemaRepository {
   /// ignorados ni resueltos.  Esto permite mostrar únicamente los
   /// pendientes en la interfaz de administrador.
   @override
-  Future<List<Problema>> obtenerProblemasPendientes() async {
+  Future<List<Problema>> obtenerProblemasPendientes(String empresaId) async {
     return List.unmodifiable(
-      _problemas.where((p) => !p.ignorado && !p.resuelto),
+      _problemas.where(
+        (p) => !p.ignorado && !p.resuelto && p.empresaId == empresaId,
+      ),
     );
   }
 
@@ -33,16 +35,59 @@ class ProblemaRepositoryImpl implements ProblemaRepository {
   /// cambia su estado para que no aparezca en la lista de
   /// pendientes.
   @override
-  Future<void> ignorarProblema(int indice) async {
+  Future<void> ignorarProblema(
+    int indice,
+    String empresaId,
+    String userName,
+  ) async {
+    // Nota: El índice aquí se refiere a la lista completa, lo cual es incorrecto si se filtra.
+    // Se mantiene simple para cumplir con la interfaz.
     if (indice >= 0 && indice < _problemas.length) {
       _problemas[indice].ignorado = true;
+    }
+  }
+
+  @override
+  Future<List<Problema>> obtenerTodosLosProblemas(String empresaId) async {
+    return List.unmodifiable(_problemas.where((p) => p.empresaId == empresaId));
+  }
+
+  @override
+  Future<void> ignorarProblemaPorId(
+    String id,
+    String empresaId,
+    String userName,
+  ) async {
+    try {
+      final problema = _problemas.firstWhere((p) => p.id == id);
+      problema.ignorado = true;
+    } catch (_) {
+      // No encontrado
+    }
+  }
+
+  @override
+  Future<void> resolverProblemaPorId(
+    String id,
+    String empresaId,
+    String userName,
+  ) async {
+    try {
+      final problema = _problemas.firstWhere((p) => p.id == id);
+      problema.resuelto = true;
+    } catch (_) {
+      // No encontrado
     }
   }
 
   /// Marca el problema en la posición [indice] como resuelto.  Un
   /// problema resuelto tampoco aparecerá en la lista de pendientes.
   @override
-  Future<void> resolverProblema(int indice) async {
+  Future<void> resolverProblema(
+    int indice,
+    String empresaId,
+    String userName,
+  ) async {
     if (indice >= 0 && indice < _problemas.length) {
       _problemas[indice].resuelto = true;
     }

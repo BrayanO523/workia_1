@@ -8,7 +8,7 @@ import '../../models/problem.dart';
 
 /// ViewModel para gestionar problemas reportados por técnicos.
 class ProblemasViewModel extends ChangeNotifier {
-  final ObtenerProblemasPendientes _obtenerProblemas;
+  final ObtenerProblemas _obtenerProblemas;
   final AgregarProblema _agregarProblema;
   final IgnorarProblema _ignorarProblema;
   final ResolverProblema _resolverProblema;
@@ -26,26 +26,28 @@ class ProblemasViewModel extends ChangeNotifier {
   List<Problema> get problemas => _problemas;
   bool get cargando => _cargando;
 
-  Future<void> cargarProblemas() async {
+  Future<void> cargarProblemas(String empresaId) async {
     _cargando = true;
     notifyListeners();
-    _problemas = await _obtenerProblemas();
+    _problemas = await _obtenerProblemas(empresaId);
     _cargando = false;
     notifyListeners();
   }
 
   Future<void> agregar(Problema problema) async {
     await _agregarProblema(problema);
-    await cargarProblemas();
+    if (problema.empresaId.isNotEmpty) {
+      await cargarProblemas(problema.empresaId);
+    }
   }
 
-  Future<void> ignorar(int indice) async {
-    await _ignorarProblema(indice);
-    await cargarProblemas();
+  Future<void> ignorar(String id, String empresaId, String userName) async {
+    await _ignorarProblema(id, empresaId, userName);
+    await cargarProblemas(empresaId);
   }
 
-  Future<void> resolver(int indice) async {
-    await _resolverProblema(indice);
-    await cargarProblemas();
+  Future<void> resolver(String id, String empresaId, String userName) async {
+    await _resolverProblema(id, empresaId, userName);
+    await cargarProblemas(empresaId);
   }
 }

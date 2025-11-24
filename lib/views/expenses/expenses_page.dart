@@ -745,7 +745,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                         clienteId: cli?.id ?? '',
                         idTipoGasto: selectedTypeId,
                         urlComprobante: '',
-                        // Establecemos creador y actualizador a partir del nombre de usuario.
+                        descripcion: descriptionController.text,
                         creadoPor: widget.userName,
                         actualizadoPor: widget.userName,
                       );

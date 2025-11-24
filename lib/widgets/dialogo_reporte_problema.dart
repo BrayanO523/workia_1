@@ -10,6 +10,7 @@ import '../models/trabajo_asignado.dart';
 // pantalla que lo invoque.
 import 'package:provider/provider.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
 
 /// Diálogo reutilizable para reportar un nuevo problema.
 ///
@@ -85,6 +86,13 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
     super.initState();
     // Establecer tipo predeterminado según el rol o allowedTipos.
     _selectedTipo = _getDefaultTipo();
+
+    // Si es Admin, asegurar que las asignaciones estén cargadas
+    if (widget.role == 'PERF_ADMIN') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados();
+      });
+    }
   }
 
   String _getDefaultTipo() {
@@ -93,7 +101,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
       return widget.allowedTipos!.first;
     }
     // Determinar tipo por rol.
-    if (widget.role == 'PERF_TEC') {
+    if (widget.role == 'PERF_TEC' || widget.role == 'PERF_ADMIN') {
       return 'Trabajo';
     } else if (widget.role == 'PERF_FIN') {
       return 'Gasto';
@@ -101,38 +109,50 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
     return 'Otro';
   }
 
-  List<DropdownMenuItem<String>> _buildRefItems() {
+  List<DropdownMenuItem<String>> _buildRefItems(BuildContext context) {
     if (_selectedTipo == 'Trabajo') {
-      // Determinar la lista de asignaciones disponibles.  Si se
-      // proporcionan desde el widget se usan esas; en caso
-      // contrario se intentan obtener desde el ViewModel sin
-      // escuchar cambios (listen: false).  Esto evita que la
-      // interfaz dependa de que la llamada pase explícitamente las
-      // asignaciones y permite que AgendaPage siga funcionando.
+      // Determinar la lista de asignaciones disponibles.
       List<TrabajoAsignado> asignaciones = widget.trabajosAsignados;
-      if (asignaciones.isEmpty) {
+
+      // Si es Admin o la lista está vacía, intentar cargar todas las asignaciones del VM
+      if (widget.role == 'PERF_ADMIN' || asignaciones.isEmpty) {
         try {
-          final vm = context.read<TrabajosAsignadosViewModel>();
+          // Usamos el VM que se pasa como argumento (obtenido via watch en build)
+          final vm = context.watch<TrabajosAsignadosViewModel>();
           asignaciones = vm.trabajos;
         } catch (_) {
-          asignaciones = [];
+          // Mantener la lista actual si falla
         }
       }
+
       if (asignaciones.isNotEmpty) {
-        return asignaciones
-            .map(
-              (a) => DropdownMenuItem(
-                value: a.id,
-                child: Text(
-                  a.tituloTrabajo.isNotEmpty ? a.tituloTrabajo : a.trabajoId,
-                ),
-              ),
-            )
-            .toList();
+        return asignaciones.map((a) {
+          String titulo = a.tituloTrabajo;
+          if (titulo.isEmpty) {
+            // Intentar buscar el título en la lista de trabajos genéricos
+            try {
+              final job = widget.jobs.firstWhere((j) => j.id == a.trabajoId);
+              titulo = job.titulo;
+            } catch (_) {
+              titulo = a.trabajoId;
+            }
+          }
+          return DropdownMenuItem(value: a.id, child: Text(titulo));
+        }).toList();
       }
-      // Fallback: utilizar trabajos del catálogo cuando no hay
-      // asignaciones disponibles.
-      return widget.jobs
+
+      // Fallback: utilizar trabajos del catálogo
+      List<Job> genericJobs = widget.jobs;
+      if (genericJobs.isEmpty) {
+        try {
+          final vm = context.read<TrabajosViewModel>();
+          genericJobs = vm.trabajos;
+        } catch (_) {
+          // Ignorar
+        }
+      }
+
+      return genericJobs
           .map((t) => DropdownMenuItem(value: t.id, child: Text(t.titulo)))
           .toList();
     } else if (_selectedTipo == 'Gasto') {
@@ -211,6 +231,8 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
       trabajoAsignadoId: trabajoAsignadoId,
       trabajoId: trabajoId,
       clienteId: clienteId,
+      creadoPor: widget.userName,
+      actualizadoPor: widget.userName,
     );
     widget.onSave(problema);
     Navigator.of(context).maybePop();
@@ -286,7 +308,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                         : 'Seleccionar gasto',
                     border: const OutlineInputBorder(),
                   ),
-                  items: _buildRefItems(),
+                  items: _buildRefItems(context),
                   onChanged: (val) {
                     setState(() {
                       _selectedRefId = val;
