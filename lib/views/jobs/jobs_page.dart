@@ -309,7 +309,7 @@ class _JobsPageState extends State<JobsPage> {
       // para reportar uno nuevo.  El tipo de referencia se determina
       // automáticamente según el rol del usuario: 'Trabajo' para
       // técnicos, 'Gasto' para finanzas y 'Otro' para otros roles.
-      final List<Problem> myProblems = problemasVM.problemas
+      final List<Problema> myProblems = problemasVM.problemas
           .where((p) => p.reporterName == widget.userName)
           .toList();
       // Listas para construir opciones de referencia
@@ -536,7 +536,7 @@ class _JobsPageState extends State<JobsPage> {
                       final addr = addressController.text.trim();
                       final img = imageController.text.trim();
                       if (title.isNotEmpty && details.isNotEmpty) {
-                        final nuevo = Problem(
+                        final nuevo = Problema(
                           titulo: title,
                           detalles: details,
                           nombreReportante: widget.userName,

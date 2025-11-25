@@ -1,29 +1,16 @@
 import 'package:flutter/material.dart';
-// Importar UsuariosViewModel para obtener el nombre del técnico
-import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:provider/provider.dart';
 
 import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
 import 'package:anubis_gpt_logo/models/actividad.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/actividades_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 import 'package:anubis_gpt_logo/widgets/activity_item.dart';
 import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
-/// Página que muestra las actividades registradas para un trabajo
-/// determinado y permite agregar nuevas actividades.  Cada
-/// actividad almacena la descripción, horas trabajadas, fecha y
-/// notas.  Al agregar una actividad se guarda de manera local
-/// mediante el [TrabajosViewModel].
 /// Página que muestra las actividades registradas para una
 /// asignación de trabajo y permite registrar nuevas actividades.
-///
-/// En esta versión las actividades se recuperan y persisten
-/// utilizando un [ActividadesViewModel], el cual delega en un
-/// repositorio que se conecta a la colección `actividades` de
-/// Firestore.  Cada actividad está ligada a un documento de
-/// [TrabajoAsignado] mediante el campo `trabajoAsignadoId` y
-/// opcionalmente al catálogo de trabajos a través de `trabajoId`.
 class JobActivitiesPage extends StatefulWidget {
   const JobActivitiesPage({
     super.key,
@@ -38,16 +25,13 @@ class JobActivitiesPage extends StatefulWidget {
   final TrabajoAsignado asignacion;
 
   /// Título del trabajo original, utilizado para mostrar en la
-  /// AppBar.  El modelo de asignación no almacena el título del
-  /// catálogo, por lo que se pasa como parámetro.
+  /// AppBar.
   final String tituloTrabajo;
 
-  /// Rol del usuario actual (por ejemplo, "PERF_TEC" o "PERF_ADMIN").
+  /// Rol del usuario actual.
   final String role;
 
-  /// Identificador del usuario autenticado.  Se utiliza como
-  /// técnicoId, tecnicoNombre, creadoPor y actualizadoPor en las
-  /// actividades.
+  /// Identificador del usuario autenticado.
   final String userId;
 
   @override
@@ -55,6 +39,27 @@ class JobActivitiesPage extends StatefulWidget {
 }
 
 class _JobActivitiesPageState extends State<JobActivitiesPage> {
+  // Controladores para el formulario de nueva actividad
+  final TextEditingController descController = TextEditingController();
+  final TextEditingController horasController = TextEditingController();
+  final TextEditingController notasController = TextEditingController();
+  final TextEditingController materialNombreController =
+      TextEditingController();
+  final TextEditingController materialCantidadController =
+      TextEditingController();
+  final TextEditingController materialCostoController = TextEditingController();
+
+  @override
+  void dispose() {
+    descController.dispose();
+    horasController.dispose();
+    notasController.dispose();
+    materialNombreController.dispose();
+    materialCantidadController.dispose();
+    materialCostoController.dispose();
+    super.dispose();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -63,8 +68,7 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       actividadesVM.cargarActividades(widget.asignacion.id);
       // Asegurar que la lista de usuarios esté cargada para mostrar
-      // el nombre del técnico.  Si la lista está vacía se
-      // solicita cargar usuarios desde el repositorio.
+      // el nombre del técnico.
       final usuariosVM = context.read<UsuariosViewModel>();
       if (usuariosVM.usuarios.isEmpty) {
         usuariosVM.cargarUsuarios();
@@ -104,17 +108,8 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
   }
 
   /// Muestra un cuadro de diálogo para registrar una nueva actividad
-  /// vinculada al trabajo asignado.  Se incluyen campos para la
-  /// descripción, horas, notas y materiales opcionales.  La nueva
-  /// actividad se guarda en la base de datos a través del
-  /// [ActividadesViewModel].
+  /// vinculada al trabajo asignado.
   void _showAddActivityDialog(BuildContext context) {
-    final descController = TextEditingController();
-    final horasController = TextEditingController();
-    final notasController = TextEditingController();
-    final materialNombreController = TextEditingController();
-    final materialCantidadController = TextEditingController();
-    final materialCostoController = TextEditingController();
     showDialog(
       context: context,
       builder: (context) {

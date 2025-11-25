@@ -84,6 +84,7 @@ import 'package:anubis_gpt_logo/domain/usecases/problemas/agregar_problema.dart'
 import 'package:anubis_gpt_logo/domain/usecases/problemas/ignorar_problema.dart';
 import 'package:anubis_gpt_logo/domain/usecases/problemas/resolver_problema.dart';
 import 'package:anubis_gpt_logo/domain/usecases/problemas/obtener_problemas.dart';
+import 'package:anubis_gpt_logo/domain/usecases/problemas/actualizar_problema.dart';
 
 import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
@@ -95,6 +96,7 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/empresa_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/mensajes_ia_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/problemas_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/providers/user_session_provider.dart';
 
 /// Entry point for the STGF mobile application.
 ///
@@ -342,11 +344,12 @@ class STGFApp extends StatelessWidget {
         ),
         ChangeNotifierProvider<ProblemasViewModel>(
           create: (context) => ProblemasViewModel(
-            ObtenerProblemasPendientes(context.read<ProblemaRepository>()),
+            ObtenerProblemas(context.read<ProblemaRepository>()),
             AgregarProblema(context.read<ProblemaRepository>()),
             IgnorarProblema(context.read<ProblemaRepository>()),
             ResolverProblema(context.read<ProblemaRepository>()),
-          )..cargarProblemas(),
+            ActualizarProblema(context.read<ProblemaRepository>()),
+          ),
         ),
         // ViewModel para actividades.  No se cargan actividades
         // inicialmente; se cargarán bajo demanda en las vistas de
@@ -373,6 +376,10 @@ class STGFApp extends StatelessWidget {
           ),
         ),
         ChangeNotifierProvider(create: (_) => LocaleProvider()),
+        // Provider para la sesión del usuario (multi-tenancy)
+        ChangeNotifierProvider<UserSessionProvider>(
+          create: (_) => UserSessionProvider(),
+        ),
       ],
       child: Consumer<LocaleProvider>(
         builder: (context, localeProvider, child) {
@@ -451,6 +458,16 @@ class _MainAppState extends State<MainApp> {
   @override
   void initState() {
     super.initState();
+
+    // Inicializar la sesión del usuario en el Provider global
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<UserSessionProvider>().setSession(
+        empresaId: widget.empresaId,
+        userId: widget.userId,
+        userName: widget.userName,
+        userRole: widget.role,
+      );
+    });
     // Determine which pages go in the bottom nav and which go in
     // the overflow (Más) menu.  We limit the bottom nav to at
     // most three items; remaining pages go to overflow.

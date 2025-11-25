@@ -11,6 +11,9 @@ import '../models/trabajo_asignado.dart';
 import 'package:provider/provider.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
+import '../presentation/providers/user_session_provider.dart';
+import '../presentation/viewmodels/usuarios_viewmodel.dart';
 
 /// Diálogo reutilizable para reportar un nuevo problema.
 ///
@@ -37,6 +40,7 @@ class DialogoReporteProblema extends StatefulWidget {
     this.gastos = const [],
     this.allowedTipos,
     this.trabajosAsignados = const [],
+    this.problema,
   });
 
   /// Nombre del usuario que reporta el problema.
@@ -61,6 +65,9 @@ class DialogoReporteProblema extends StatefulWidget {
   /// determinará a partir del rol del usuario.
   final List<String>? allowedTipos;
 
+  /// Problema existente para editar (opcional).
+  final Problema? problema;
+
   /// Callback que se ejecuta cuando el usuario confirma.  Se
   /// proporciona la nueva instancia de [Problema].
   final void Function(Problema) onSave;
@@ -81,11 +88,39 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
   late String _selectedTipo;
   String? _selectedRefId;
 
+  // Campos para edición avanzada (Admin)
+  String? _selectedReporterId;
+  String? _selectedResolverId;
+
   @override
   void initState() {
     super.initState();
     // Establecer tipo predeterminado según el rol o allowedTipos.
     _selectedTipo = _getDefaultTipo();
+
+    // Si estamos editando, pre-llenar datos
+    if (widget.problema != null) {
+      _titleController.text = widget.problema!.titulo;
+      _detailsController.text = widget.problema!.descripcion;
+      _addressController.text = widget.problema!.direccion ?? '';
+      _imageController.text = widget.problema!.fotoUrl ?? '';
+      _selectedTipo = widget.problema!.referenciaTipo;
+      _selectedRefId = widget.problema!.referenciaId;
+      _selectedReporterId = widget.problema!.reportadoPorId;
+      _selectedResolverId = widget.problema!.resueltoPorId;
+    } else {
+      // Si es nuevo, el reportante es el usuario actual
+      final userId = context.read<UserSessionProvider>().userId;
+      _selectedReporterId = userId;
+    }
+
+    // Si es Admin, asegurar que las asignaciones estén cargadas
+    if (widget.role == 'PERF_ADMIN') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados();
+        context.read<UsuariosViewModel>().cargarUsuarios();
+      });
+    }
   }
 
   String _getDefaultTipo() {
@@ -94,7 +129,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
       return widget.allowedTipos!.first;
     }
     // Determinar tipo por rol.
-    if (widget.role == 'PERF_TEC') {
+    if (widget.role == 'PERF_TEC' || widget.role == 'PERF_ADMIN') {
       return 'Trabajo';
     } else if (widget.role == 'PERF_FIN') {
       return 'Gasto';
@@ -102,38 +137,68 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
     return 'Otro';
   }
 
-  List<DropdownMenuItem<String>> _buildRefItems() {
+  String _formatRole(String role) {
+    switch (role) {
+      case 'PERF_ADMIN':
+        return 'Administrador';
+      case 'PERF_TEC':
+        return 'Técnico';
+      case 'PERF_FIN':
+        return 'Finanzas';
+      default:
+        return role;
+    }
+  }
+
+  List<DropdownMenuItem<String>> _buildRefItems(BuildContext context) {
     if (_selectedTipo == 'Trabajo') {
-      // Determinar la lista de asignaciones disponibles.  Si se
-      // proporcionan desde el widget se usan esas; en caso
-      // contrario se intentan obtener desde el ViewModel sin
-      // escuchar cambios (listen: false).  Esto evita que la
-      // interfaz dependa de que la llamada pase explícitamente las
-      // asignaciones y permite que AgendaPage siga funcionando.
+      // Determinar la lista de asignaciones disponibles.
       List<TrabajoAsignado> asignaciones = widget.trabajosAsignados;
-      if (asignaciones.isEmpty) {
+
+      // Si es Admin o la lista está vacía, intentar cargar todas las asignaciones del VM
+      if (widget.role == 'PERF_ADMIN' || asignaciones.isEmpty) {
         try {
-          final vm = context.read<TrabajosAsignadosViewModel>();
+          // Usamos el VM que se pasa como argumento (obtenido via watch en build)
+          final vm = context.watch<TrabajosAsignadosViewModel>();
           asignaciones = vm.trabajos;
         } catch (_) {
-          asignaciones = [];
+          // Mantener la lista actual si falla
         }
       }
+
       if (asignaciones.isNotEmpty) {
-        return asignaciones
-            .map(
-              (a) => DropdownMenuItem(
-                value: a.id,
-                child: Text(
-                  a.tituloTrabajo.isNotEmpty ? a.tituloTrabajo : a.trabajoId,
-                ),
-              ),
-            )
-            .toList();
+        return asignaciones.map((a) {
+          String titulo = a.tituloTrabajo;
+          if (titulo.isEmpty) {
+            // Intentar buscar el título en la lista de trabajos genéricos
+            try {
+              final job = widget.jobs.firstWhere((j) => j.id == a.trabajoId);
+              titulo = job.titulo;
+            } catch (_) {
+              titulo = a.trabajoId;
+            }
+          }
+          return DropdownMenuItem(
+            value: a.id,
+            child: Text(
+              '$titulo - ${a.fechaInicio.day}/${a.fechaInicio.month}/${a.fechaInicio.year}',
+            ),
+          );
+        }).toList();
       }
-      // Fallback: utilizar trabajos del catálogo cuando no hay
-      // asignaciones disponibles.
-      return widget.jobs
+
+      // Fallback: utilizar trabajos del catálogo
+      List<Job> genericJobs = widget.jobs;
+      if (genericJobs.isEmpty) {
+        try {
+          final vm = context.read<TrabajosViewModel>();
+          genericJobs = vm.trabajos;
+        } catch (_) {
+          // Ignorar
+        }
+      }
+
+      return genericJobs
           .map((t) => DropdownMenuItem(value: t.id, child: Text(t.titulo)))
           .toList();
     } else if (_selectedTipo == 'Gasto') {
@@ -158,18 +223,11 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
       // Campos obligatorios
       return;
     }
-    // Construir la instancia de Problema.  Dependiendo del tipo de
-    // referencia y la selección realizada, se asignan también los
-    // identificadores de asignación, trabajo y cliente.  Esto permite
-    // vincular el problema a una ejecución concreta del servicio o a
-    // un gasto específico.
+    // Construir la instancia de Problema.
     String trabajoAsignadoId = '';
     String trabajoId = '';
     String clienteId = '';
     if (_selectedTipo == 'Trabajo' && _selectedRefId != null) {
-      // Buscar en la lista de asignaciones; si existe, utilizar sus
-      // campos.  En caso contrario, buscar en la lista de trabajos
-      // genéricos (catalogo) y dejar otros campos vacíos.
       TrabajoAsignado? asig;
       try {
         asig = widget.trabajosAsignados.firstWhere(
@@ -184,10 +242,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
         clienteId = asig.clienteId;
       }
     } else if (_selectedTipo == 'Gasto' && _selectedRefId != null) {
-      // Si el problema referencia a un gasto, copiar los IDs de la
-      // asignación, del trabajo y del cliente del gasto.  Esto sólo
-      // funciona si el gasto contiene esos campos (modificado en el
-      // modelo de Gasto).
       Gasto? gasto;
       try {
         gasto = widget.gastos.firstWhere((g) => g.id == _selectedRefId);
@@ -200,19 +254,61 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
         clienteId = gasto.clienteId;
       }
     }
-    final problema = Problema(
-      titulo: title,
-      detalles: details,
-      nombreReportante: widget.userName,
-      rolReportante: widget.role,
-      direccion: address.isEmpty ? null : address,
-      rutaImagen: image.isEmpty ? null : image,
-      referenciaTipo: _selectedTipo,
-      referenciaId: _selectedTipo == 'Otro' ? null : _selectedRefId,
-      trabajoAsignadoId: trabajoAsignadoId,
-      trabajoId: trabajoId,
-      clienteId: clienteId,
-    );
+    // Obtener ID de usuario actual (reportante por defecto)
+    final userId = context.read<UserSessionProvider>().userId;
+
+    // Usar los IDs seleccionados si existen (Admin), sino usar el actual
+    final reportadoPor = _selectedReporterId ?? userId;
+    final resueltoPor = _selectedResolverId ?? '';
+    final estado = resueltoPor.isNotEmpty ? 'resuelto' : 'pendiente';
+
+    // Buscar nombre y rol del reportante seleccionado para campos transitorios
+    String nombreReportante = widget.userName;
+    String rolReportante = widget.role;
+    if (reportadoPor != userId) {
+      try {
+        final u = context.read<UsuariosViewModel>().usuarios.firstWhere(
+          (u) => u.id == reportadoPor,
+        );
+        nombreReportante = u.nombre;
+        rolReportante = u.perfilId;
+      } catch (_) {}
+    }
+
+    final problema = widget.problema != null
+        ? widget.problema!.copyWith(
+            titulo: title,
+            descripcion: details,
+            direccion: address.isEmpty ? null : address,
+            fotoUrl: image.isEmpty ? null : image,
+            referenciaTipo: _selectedTipo,
+            referenciaId: _selectedTipo == 'Otro' ? null : _selectedRefId,
+            trabajoAsignadoId: trabajoAsignadoId,
+            trabajoId: trabajoId,
+            clienteId: clienteId,
+            actualizadoPorId: userId,
+            reportadoPorId: reportadoPor,
+            resueltoPorId: resueltoPor,
+            estado: widget.problema!.resuelto ? 'resuelto' : estado,
+          )
+        : Problema(
+            titulo: title,
+            descripcion: details,
+            reportadoPorId: reportadoPor,
+            rolReportante: rolReportante,
+            nombreReportante: nombreReportante,
+            direccion: address.isEmpty ? null : address,
+            fotoUrl: image.isEmpty ? null : image,
+            referenciaTipo: _selectedTipo,
+            referenciaId: _selectedTipo == 'Otro' ? null : _selectedRefId,
+            trabajoAsignadoId: trabajoAsignadoId,
+            trabajoId: trabajoId,
+            clienteId: clienteId,
+            creadoPorId: userId,
+            actualizadoPorId: userId,
+            estado: estado,
+            resueltoPorId: resueltoPor,
+          );
     widget.onSave(problema);
     Navigator.of(context).maybePop();
   }
@@ -220,9 +316,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
   @override
   Widget build(BuildContext context) {
     // Construir el contenido principal del diálogo en un método para
-    // simplificar la estructura.  Este contenido se insertará dentro de
-    // un DraggableScrollableSheet para permitir el desplazamiento y
-    // evitar que el bottom sheet se cierre al arrastrar hacia abajo.
+    // simplificar la estructura.
     Widget _buildContent(BuildContext context) {
       return SingleChildScrollView(
         child: Padding(
@@ -252,8 +346,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                 maxLines: 3,
               ),
               const SizedBox(height: 8),
-              // Mostrar tipo de referencia.  Si hay más de un tipo
-              // permitido, mostrar selector; de lo contrario, un texto
               if ((widget.allowedTipos ?? [_selectedTipo]).length > 1)
                 DropdownButtonFormField<String>(
                   value: _selectedTipo,
@@ -279,7 +371,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                 DropdownButtonFormField<String>(
                   value: _selectedRefId,
                   decoration: InputDecoration(
-                    // Cambiar la etiqueta según si se usan asignaciones.
                     labelText: _selectedTipo == 'Trabajo'
                         ? (widget.trabajosAsignados.isNotEmpty
                               ? 'Seleccionar asignación'
@@ -287,7 +378,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                         : 'Seleccionar gasto',
                     border: const OutlineInputBorder(),
                   ),
-                  items: _buildRefItems(),
+                  items: _buildRefItems(context),
                   onChanged: (val) {
                     setState(() {
                       _selectedRefId = val;
@@ -311,6 +402,83 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                 ),
               ),
               const SizedBox(height: 12),
+              if (widget.role == 'PERF_ADMIN') ...[
+                ExpansionTile(
+                  title: const Text(
+                    'Gestión de Responsables',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  ),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Column(
+                        children: [
+                          Consumer<UsuariosViewModel>(
+                            builder: (context, usuariosVM, child) {
+                              return DropdownButtonFormField<String>(
+                                value: _selectedReporterId,
+                                decoration: const InputDecoration(
+                                  labelText: 'Reportado por',
+                                  border: OutlineInputBorder(),
+                                ),
+                                items: usuariosVM.usuarios.map((u) {
+                                  return DropdownMenuItem(
+                                    value: u.id,
+                                    child: Text(
+                                      '${u.nombre} (${_formatRole(u.perfilId)})',
+                                    ),
+                                  );
+                                }).toList(),
+                                onChanged: (val) {
+                                  setState(() {
+                                    _selectedReporterId = val;
+                                  });
+                                },
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 8),
+                          Consumer<UsuariosViewModel>(
+                            builder: (context, usuariosVM, child) {
+                              return DropdownButtonFormField<String>(
+                                value:
+                                    _selectedResolverId != null &&
+                                        _selectedResolverId!.isNotEmpty
+                                    ? _selectedResolverId
+                                    : null,
+                                decoration: const InputDecoration(
+                                  labelText: 'Resuelto por',
+                                  border: OutlineInputBorder(),
+                                ),
+                                items: [
+                                  const DropdownMenuItem(
+                                    value: null,
+                                    child: Text('No resuelto'),
+                                  ),
+                                  ...usuariosVM.usuarios.map((u) {
+                                    return DropdownMenuItem(
+                                      value: u.id,
+                                      child: Text(
+                                        '${u.nombre} (${_formatRole(u.perfilId)})',
+                                      ),
+                                    );
+                                  }),
+                                ],
+                                onChanged: (val) {
+                                  setState(() {
+                                    _selectedResolverId = val;
+                                  });
+                                },
+                              );
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
@@ -339,15 +507,16 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
         height: MediaQuery.of(context).size.height * 0.85,
         child: Column(
           children: [
-            // Encabezado con título y botón cerrar.
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Nuevo problema',
-                      style: TextStyle(
+                      widget.problema != null
+                          ? 'Editar problema'
+                          : 'Nuevo problema',
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
@@ -360,7 +529,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                 ],
               ),
             ),
-            // Contenido desplazable
             Expanded(child: _buildContent(context)),
           ],
         ),

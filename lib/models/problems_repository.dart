@@ -56,7 +56,12 @@ class ProblemsRepository {
     final unresolvedProblems = unresolved;
     if (index < 0 || index >= unresolvedProblems.length) return;
     final Problema problem = unresolvedProblems[index];
-    problem.ignorado = true;
+
+    // Encontrar el índice en la lista principal
+    final mainIndex = _problems.indexOf(problem);
+    if (mainIndex != -1) {
+      _problems[mainIndex] = problem.copyWith(estado: 'ignorado');
+    }
   }
 
   /// Marks the problem at [index] in the unresolved list as
@@ -67,6 +72,11 @@ class ProblemsRepository {
     final unresolvedProblems = unresolved;
     if (index < 0 || index >= unresolvedProblems.length) return;
     final Problema problem = unresolvedProblems[index];
-    problem.resuelto = true;
+
+    // Encontrar el índice en la lista principal
+    final mainIndex = _problems.indexOf(problem);
+    if (mainIndex != -1) {
+      _problems[mainIndex] = problem.copyWith(estado: 'resuelto');
+    }
   }
 }

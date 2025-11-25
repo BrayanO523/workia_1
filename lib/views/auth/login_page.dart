@@ -125,10 +125,7 @@ class _LoginPageState extends State<LoginPage> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Display the Workia logo above the login heading.  The
-                  // image asset is registered in pubspec.yaml under
-                  // assets/images/workia_logo.png.  Adjust the height
-                  // as needed to fit the design.
+                  // Display the Workia logo above the login heading.
                   Image.asset(
                     'assets/images/workia_logo.png',
                     width:
@@ -136,12 +133,6 @@ class _LoginPageState extends State<LoginPage> {
                         0.6, // 60% del ancho
                     fit: BoxFit.contain,
                   ),
-
-                  // Image.asset(
-                  //  'assets/images/workia_logo.png',
-                  //   height: 10,
-                  //   fit: BoxFit.contain,
-                  //   ),
                   const SizedBox(height: 24),
                   Text(
                     AppLocalizations.of(context)!.loginTitle,

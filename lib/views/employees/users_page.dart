@@ -225,7 +225,7 @@ class _UsersPageState extends State<UsersPage> {
         },
       );
     } else {
-      final List<Problem> myProblems = problemasVM.problemas
+      final List<Problema> myProblems = problemasVM.problemas
           .where((p) => p.reporterName == widget.userName)
           .toList();
       showDialog(
@@ -345,7 +345,7 @@ class _UsersPageState extends State<UsersPage> {
                       final addr = addressController.text.trim();
                       final img = imageController.text.trim();
                       if (title.isNotEmpty && details.isNotEmpty) {
-                        final nuevo = Problem(
+                        final nuevo = Problema(
                           titulo: title,
                           detalles: details,
                           nombreReportante: widget.userName,

@@ -138,9 +138,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                   );
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(t.assignExpenseSuccessMessage),
-                    ),
+                    SnackBar(content: Text(t.assignExpenseSuccessMessage)),
                   );
                 }
               },
@@ -239,7 +237,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
         },
       );
     } else {
-      final List<Problem> myProblems = problemasVM.problemas
+      final List<Problema> myProblems = problemasVM.problemas
           .where((p) => p.reporterName == widget.userName)
           .toList();
       showDialog(
@@ -360,7 +358,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                       final addr = addressController.text.trim();
                       final img = imageController.text.trim();
                       if (title.isNotEmpty && details.isNotEmpty) {
-                        final nuevo = Problem(
+                        final nuevo = Problema(
                           titulo: title,
                           detalles: details,
                           nombreReportante: widget.userName,
@@ -606,8 +604,8 @@ class _ExpensesPageState extends State<ExpensesPage> {
                             asignacionesCliente,
                         itemAsString: (TrabajoAsignado t) =>
                             t.tituloTrabajo.isNotEmpty
-                                ? t.tituloTrabajo
-                                : t.trabajoId,
+                            ? t.tituloTrabajo
+                            : t.trabajoId,
                         selectedItem: asignacionesCliente.firstWhere(
                           (a) => a.id == selectedAsignadoId,
                           orElse: () => asignacionesCliente.first,
@@ -712,7 +710,9 @@ class _ExpensesPageState extends State<ExpensesPage> {
                     final amountText = amountController.text.trim();
                     final amount = double.tryParse(amountText);
                     // For a valid expense a date, an amount and a type must be selected.
-                    if (date != null && amount != null && selectedTypeId.isNotEmpty) {
+                    if (date != null &&
+                        amount != null &&
+                        selectedTypeId.isNotEmpty) {
                       // Determine the selected assignment, if any.
                       TrabajoAsignado? asig;
                       if (selectedAsignadoId != null) {
@@ -744,6 +744,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                         clienteId: cli?.id ?? '',
                         idTipoGasto: selectedTypeId,
                         urlComprobante: '',
+                        descripcion: descriptionController.text,
                         creadoPor: widget.userName,
                         actualizadoPor: widget.userName,
                       );
@@ -751,9 +752,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                       context.read<GastosViewModel>().agregar(nuevoGasto);
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(t.expenseAddedSuccessMessage),
-                        ),
+                        SnackBar(content: Text(t.expenseAddedSuccessMessage)),
                       );
                     }
                   },
@@ -832,8 +831,7 @@ class _PendingExpenseItem extends StatelessWidget {
               backgroundColor: Colors.purple,
               foregroundColor: Colors.white,
             ),
-            child: Text(AppLocalizations.of(context)!
-                .assignAmountButtonLabel),
+            child: Text(AppLocalizations.of(context)!.assignAmountButtonLabel),
           ),
         ],
       ),

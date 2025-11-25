@@ -1,109 +1,109 @@
 import 'package:cloud_firestore/cloud_firestore.dart' show Timestamp;
 
-/// A model representing a problem reported by a technician.  Each
-/// problem contains a title, detailed description, an optional
-/// address where the issue was encountered and an optional path to
-/// an image illustrating the problem.  Problems can be marked as
-/// ignored or resolved by an administrator.
-/// Modelo que representa un problema reportado por un técnico.
+/// A model representing a problem reported by a technician.
 ///
-/// Cada problema contiene un identificador único [id], un título
-/// descriptivo [titulo], una descripción detallada [detalles], el
-/// nombre y rol del usuario que lo reporta ([nombreReportante] y
-/// [rolReportante]), así como campos opcionales para la ubicación
-/// [direccion] y la ruta de la imagen [rutaImagen].  Además, incluye
-/// banderas [ignorado] y [resuelto] que permiten marcar el estado del
-/// problema desde la interfaz de administrador.  Los campos
-/// [referenciaTipo] y [referenciaId] permiten asociar el problema con
-/// otra entidad de la aplicación como un trabajo o un gasto.
+/// Refactored to match the simplified schema:
+/// - empresaId: string
+/// - trabajoAsignadoId: string
+/// - titulo: string
+/// - descripcion: string
+/// - direccion: string | null
+/// - fotoUrl: string | null
+/// - reportadoPorId: string
+/// - estado: 'pendiente' | 'resuelto'
+/// - activo: boolean
+/// - creadoPorId: string
+/// - actualizadoPorId: string
+/// - fechaCreacion: Timestamp
+/// - fechaActualizacion: Timestamp
 class Problema {
-  /// Identificador único del problema.  Si no se especifica, se
-  /// generará automáticamente en la implementación del repositorio.
+  /// Identificador único del problema.
   final String id;
 
   /// Título breve que describe el problema.
   final String titulo;
 
-  /// Descripción más detallada del problema.
-  final String detalles;
+  /// Descripción detallada del problema (antes detalles).
+  final String descripcion;
 
-  /// Nombre del usuario que reportó el problema.  Permite que los
-  /// administradores identifiquen quién lo creó.
-  final String nombreReportante;
+  /// ID del usuario que reportó el problema.
+  final String reportadoPorId;
 
-  /// Rol del usuario que reportó el problema.  Por ejemplo, PERF_TEC
-  /// para técnicos.  Ayuda a clasificar los problemas por perfiles.
-  final String rolReportante;
+  /// Estado del problema: 'pendiente' | 'resuelto'.
+  final String estado;
 
   /// Ubicación o dirección asociada al problema (opcional).
   final String? direccion;
 
-  /// Ruta a una imagen que ilustra el problema (opcional).
-  final String? rutaImagen;
+  /// URL de la foto de evidencia (antes rutaImagen).
+  final String? fotoUrl;
 
-  /// Fecha en que se creó el problema en la base de datos.
+  /// Fecha en que se creó el problema.
   final DateTime? fechaCreacion;
 
-  /// Fecha de la última actualización registrada para el problema.
+  /// Fecha de la última actualización.
   final DateTime? fechaActualizacion;
 
-  /// Indica si el problema ha sido marcado como ignorado por un admin.
-  bool ignorado;
-
-  /// Indica si el problema ha sido marcado como resuelto por un admin.
-  bool resuelto;
-
-  /// Tipo de referencia asociada al problema.  Puede ser 'Trabajo',
-  /// 'Gasto', 'Ingreso' u 'Otro'.
-  final String referenciaTipo;
-
-  /// Identificador de la entidad referenciada por el problema.
-  final String? referenciaId;
-
-  /// Identificador de la asignación de trabajo a la que se asocia este problema.
-  ///
-  /// Este campo se utiliza para vincular el problema con una ejecución
-  /// concreta de un servicio para un cliente.  Cuando el problema
-  /// corresponde a un trabajo asignado, se almacena aquí el ID de la
-  /// asignación.  También se copia el [trabajoId] y [clienteId] de
-  /// dicha asignación para facilitar filtrados y consultas sin
-  /// necesidad de recuperar la asignación completa.
+  /// Identificador de la asignación de trabajo.
   final String trabajoAsignadoId;
 
-  /// Identificador del trabajo de catálogo asociado al problema.  Este
-  /// campo se establece a partir de la asignación de trabajo
-  /// correspondiente.  Puede estar vacío cuando el problema no se
-  /// relaciona con un trabajo.
-  final String trabajoId;
+  /// Identificador de la empresa.
+  final String empresaId;
 
-  /// Identificador del cliente asociado al problema.  Se toma de la
-  /// asignación de trabajo para permitir consultas rápidas por
-  /// cliente sin realizar lecturas adicionales.  Puede permanecer
-  /// vacío cuando el problema no involucra a un cliente.
+  /// Indica si el registro está activo.
+  final bool activo;
+
+  /// ID del usuario que creó el registro.
+  final String creadoPorId;
+
+  /// ID del usuario que actualizó por última vez el registro.
+  final String actualizadoPorId;
+
+  /// ID del usuario que resolvió el problema.
+  final String resueltoPorId;
+
+  // --- Campos Transitorios (No guardados en DB, usados en UI) ---
+  // Estos campos se mantienen para compatibilidad con la UI actual,
+  // pero no se guardan directamente en la colección 'problemas' bajo este nombre
+  // o se derivan de los IDs.
+
+  final String nombreReportante;
+  final String rolReportante;
+  final String? rolResueltoPor;
+  final String referenciaTipo;
+  final String? referenciaId;
+  final String trabajoId;
   final String clienteId;
 
-  /// Crea un nuevo [Problema].  Se aceptan parámetros en español y en inglés
-  /// para mantener compatibilidad con código existente.  Si se
-  /// proporcionan ambas variantes, prevalece la versión en español.
   Problema({
     this.id = '',
-    // Nombres en español
     String? titulo,
-    String? detalles,
-    String? nombreReportante,
-    String? rolReportante,
-    String? direccion,
-    String? rutaImagen,
-    this.ignorado = false,
-    this.resuelto = false,
-    this.referenciaTipo = 'Otro',
-    this.referenciaId,
+    String? descripcion,
+    String? reportadoPorId,
+    String? estado,
+    this.direccion,
+    String? fotoUrl,
     this.fechaCreacion,
     this.fechaActualizacion,
     this.trabajoAsignadoId = '',
+    this.empresaId = '',
+    this.activo = true,
+    String? creadoPorId,
+    String? actualizadoPorId,
+    this.resueltoPorId = '',
+    // Campos transitorios / compatibilidad
+    String? detalles, // Alias para descripcion
+    String? rutaImagen, // Alias para fotoUrl
+    bool? ignorado, // Alias para estado
+    bool? resuelto, // Alias para estado
+    this.nombreReportante = '',
+    this.rolReportante = '',
+    this.rolResueltoPor,
+    this.referenciaTipo = 'Otro',
+    this.referenciaId,
     this.trabajoId = '',
     this.clienteId = '',
-    // Nombres en inglés (compatibilidad)
+    // Compatibilidad inglés
     String? title,
     String? details,
     String? reporterName,
@@ -111,163 +111,236 @@ class Problema {
     String? address,
     String? imagePath,
   }) : titulo = titulo ?? title ?? '',
-       detalles = detalles ?? details ?? '',
-       nombreReportante = nombreReportante ?? reporterName ?? '',
-       rolReportante = rolReportante ?? reporterRole ?? '',
-       direccion = direccion ?? address,
-       rutaImagen = rutaImagen ?? imagePath;
+       descripcion = descripcion ?? details ?? detalles ?? '',
+       reportadoPorId = reportadoPorId ?? '',
+       estado =
+           estado ??
+           ((resuelto == true)
+               ? 'resuelto'
+               : (ignorado == true ? 'ignorado' : 'pendiente')),
+       fotoUrl = fotoUrl ?? imagePath ?? rutaImagen,
+       // Si no se pasa creadoPorId, usamos reportadoPorId como fallback o vacío
+       creadoPorId = creadoPorId ?? '',
+       actualizadoPorId = actualizadoPorId ?? '';
 
   // -------------------------------------------------------------------------
-  // Sinónimos para compatibilidad con código previo
-  //
-  // Algunos widgets existentes hacen referencia a propiedades en inglés como
-  // `title`, `details`, `reporterName`, `reporterRole`, `address`,
-  // `imagePath`, `ignored` y `resolved`.  Para mantener compatibilidad
-  // sin romper la interfaz, se exponen getters y setters que delegan
-  // hacia los nuevos campos en español.  A partir de ahora se deben
-  // utilizar los nombres en español, pero estos miembros se conservan
-  // para evitar errores en el código de presentación.
+  // Getters de compatibilidad
+  // -------------------------------------------------------------------------
 
-  /// Versión en inglés de [titulo].  No modifique directamente este
-  /// valor; utilice [titulo] en su lugar.
   String get title => titulo;
-
-  /// Versión en inglés de [detalles].
-  String get details => detalles;
-
-  /// Versión en inglés de [nombreReportante].
+  String get details => descripcion;
+  String get detalles => descripcion;
   String get reporterName => nombreReportante;
-
-  /// Versión en inglés de [rolReportante].
   String get reporterRole => rolReportante;
-
-  /// Versión en inglés de [direccion].
   String? get address => direccion;
+  String? get imagePath => fotoUrl;
+  String? get rutaImagen => fotoUrl;
 
-  /// Versión en inglés de [rutaImagen].
-  String? get imagePath => rutaImagen;
+  bool get ignored => estado == 'ignorado';
+  bool get ignorado => estado == 'ignorado';
+  bool get resolved => estado == 'resuelto';
+  bool get resuelto => estado == 'resuelto';
+  String get creadoPor => creadoPorId;
+  String get actualizadoPor => actualizadoPorId;
 
-  /// Getter en inglés de [ignorado].
-  bool get ignored => ignorado;
-
-  /// Setter en inglés de [ignorado].
-  set ignored(bool value) => ignorado = value;
-
-  /// Getter en inglés de [resuelto].
-  bool get resolved => resuelto;
-
-  /// Setter en inglés de [resuelto].
-  set resolved(bool value) => resuelto = value;
+  // Setters de compatibilidad (actualizan estado, pero Problema es inmutable,
+  // así que esto solo sirve si se usa en lógica mutable que no debería existir)
+  set ignored(bool value) {
+    // No-op en objeto inmutable, usar copyWith
+  }
+  set resuelto(bool value) {
+    // No-op
+  }
 
   /// Crea una copia del objeto actual con los campos modificados.
   Problema copyWith({
     String? id,
     String? titulo,
-    String? detalles,
-    String? nombreReportante,
-    String? rolReportante,
+    String? descripcion,
+    String? reportadoPorId,
+    String? estado,
     String? direccion,
-    String? rutaImagen,
-    bool? ignorado,
-    bool? resuelto,
-    String? referenciaTipo,
-    String? referenciaId,
+    String? fotoUrl,
     DateTime? fechaCreacion,
     DateTime? fechaActualizacion,
     String? trabajoAsignadoId,
+    String? empresaId,
+    bool? activo,
+    String? creadoPorId,
+    String? actualizadoPorId,
+    String? resueltoPorId,
+    // Transitorios
+    String? nombreReportante,
+    String? rolReportante,
+    String? rolResueltoPor,
+    String? referenciaTipo,
+    String? referenciaId,
     String? trabajoId,
     String? clienteId,
+    // Compatibilidad
+    String? detalles,
+    String? rutaImagen,
+    bool? ignorado,
+    bool? resuelto,
+    String? creadoPor,
+    String? actualizadoPor,
   }) {
+    // Lógica para estado
+    String? nuevoEstado = estado;
+    if (resuelto != null) {
+      nuevoEstado = resuelto ? 'resuelto' : 'pendiente';
+    } else if (ignorado != null) {
+      nuevoEstado = ignorado ? 'ignorado' : 'pendiente';
+    }
+
     return Problema(
       id: id ?? this.id,
       titulo: titulo ?? this.titulo,
-      detalles: detalles ?? this.detalles,
-      nombreReportante: nombreReportante ?? this.nombreReportante,
-      rolReportante: rolReportante ?? this.rolReportante,
+      descripcion: descripcion ?? detalles ?? this.descripcion,
+      reportadoPorId: reportadoPorId ?? this.reportadoPorId,
+      estado: nuevoEstado ?? this.estado,
       direccion: direccion ?? this.direccion,
-      rutaImagen: rutaImagen ?? this.rutaImagen,
-      ignorado: ignorado ?? this.ignorado,
-      resuelto: resuelto ?? this.resuelto,
-      referenciaTipo: referenciaTipo ?? this.referenciaTipo,
-      referenciaId: referenciaId ?? this.referenciaId,
+      fotoUrl: fotoUrl ?? rutaImagen ?? this.fotoUrl,
       fechaCreacion: fechaCreacion ?? this.fechaCreacion,
       fechaActualizacion: fechaActualizacion ?? this.fechaActualizacion,
       trabajoAsignadoId: trabajoAsignadoId ?? this.trabajoAsignadoId,
+      empresaId: empresaId ?? this.empresaId,
+      activo: activo ?? this.activo,
+      creadoPorId: creadoPorId ?? creadoPor ?? this.creadoPorId,
+      actualizadoPorId:
+          actualizadoPorId ?? actualizadoPor ?? this.actualizadoPorId,
+      resueltoPorId: resueltoPorId ?? this.resueltoPorId,
+      nombreReportante: nombreReportante ?? this.nombreReportante,
+      rolReportante: rolReportante ?? this.rolReportante,
+      rolResueltoPor: rolResueltoPor ?? this.rolResueltoPor,
+      referenciaTipo: referenciaTipo ?? this.referenciaTipo,
+      referenciaId: referenciaId ?? this.referenciaId,
       trabajoId: trabajoId ?? this.trabajoId,
       clienteId: clienteId ?? this.clienteId,
     );
   }
 
-  /// Crea una instancia [Problema] a partir de un mapa JSON.  Se
-  /// utilizan claves en español pero también se aceptan las claves
-  /// antiguas en inglés para mantener compatibilidad con datos
-  /// persistidos previamente.
+  /// Crea una instancia [Problema] a partir de un mapa JSON.
+  /// Soporta tanto el esquema nuevo como el antiguo para migración suave.
   factory Problema.fromJson(Map<String, dynamic> json) {
+    // Mapeo de campos antiguos a nuevos
+    final String titulo =
+        json['titulo'] as String? ?? json['title'] as String? ?? '';
+    final String descripcion =
+        json['descripcion'] as String? ??
+        json['detalles'] as String? ??
+        json['details'] as String? ??
+        '';
+    final String? direccion =
+        json['direccion'] as String? ?? json['address'] as String?;
+    final String? fotoUrl =
+        json['fotoUrl'] as String? ??
+        json['rutaImagen'] as String? ??
+        json['imagePath'] as String?;
+
+    // Estado
+    String estado = json['estado'] as String? ?? 'pendiente';
+    if (json.containsKey('resuelto') && json['resuelto'] == true) {
+      estado = 'resuelto';
+    } else if (json.containsKey('ignorado') && json['ignorado'] == true) {
+      estado = 'ignorado';
+    }
+
+    // IDs de usuario
+    // Si no existe reportadoPorId, intentamos usar el nombre como fallback temporal
+    // o lo dejamos vacío.
+    final String reportadoPorId =
+        json['reportadoPorId'] as String? ??
+        json['creadoPorId'] as String? ??
+        ''; // Fallback
+    final String creadoPorId =
+        json['creadoPorId'] as String? ??
+        json['creadoPor'] as String? ??
+        reportadoPorId;
+    final String actualizadoPorId =
+        json['actualizadoPorId'] as String? ??
+        json['actualizadoPor'] as String? ??
+        '';
+
+    // Campos transitorios (si existen en DB antigua o se pasan)
+    final String nombreReportante =
+        json['nombreReportante'] as String? ??
+        json['reporterName'] as String? ??
+        '';
+    final String rolReportante =
+        json['rolReportante'] as String? ??
+        json['reporterRole'] as String? ??
+        '';
+    final String? rolResueltoPor = json['rolResueltoPor'] as String?;
+
     return Problema(
       id: json['id'] as String? ?? '',
-      titulo: json['titulo'] as String? ?? json['title'] as String? ?? '',
-      detalles: json['detalles'] as String? ?? json['details'] as String? ?? '',
-      nombreReportante:
-          json['nombreReportante'] as String? ??
-          json['reporterName'] as String? ??
-          '',
-      rolReportante:
-          json['rolReportante'] as String? ??
-          json['reporterRole'] as String? ??
-          '',
-      direccion: json['direccion'] as String? ?? json['address'] as String?,
-      rutaImagen: json['rutaImagen'] as String? ?? json['imagePath'] as String?,
-      ignorado: json['ignorado'] as bool? ?? json['ignored'] as bool? ?? false,
-      resuelto: json['resuelto'] as bool? ?? json['resolved'] as bool? ?? false,
-      referenciaTipo: json['referenciaTipo'] as String? ?? '',
-      referenciaId: json['referenciaId'] as String?,
+      titulo: titulo,
+      descripcion: descripcion,
+      reportadoPorId: reportadoPorId,
+      estado: estado,
+      direccion: direccion,
+      fotoUrl: fotoUrl,
       fechaCreacion: _parseProblemaFecha(
         json['fechaCreacion'] ?? json['createdAt'],
       ),
       fechaActualizacion: _parseProblemaFecha(
         json['fechaActualizacion'] ?? json['updatedAt'],
       ),
-      trabajoAsignadoId: json['trabajoAsignadoId'] as String? ?? json['trabajo_asignado_id'] as String? ?? '',
-      trabajoId: json['trabajoId'] as String? ?? json['id_trabajo'] as String? ?? '',
-      clienteId: json['clienteId'] as String? ?? json['id_cliente'] as String? ?? '',
+      trabajoAsignadoId:
+          json['trabajoAsignadoId'] as String? ??
+          json['trabajo_asignado_id'] as String? ??
+          '',
+      empresaId:
+          json['empresaId'] as String? ?? json['id_empresa'] as String? ?? '',
+      activo: json['activo'] as bool? ?? true,
+      creadoPorId: creadoPorId,
+      actualizadoPorId: actualizadoPorId,
+      resueltoPorId:
+          json['resueltoPorId'] as String? ??
+          json['resuelto_por'] as String? ??
+          '',
+      // Transitorios
+      nombreReportante: nombreReportante,
+      rolReportante: rolReportante,
+      rolResueltoPor: rolResueltoPor,
+      referenciaTipo: (json['trabajoAsignadoId'] as String? ?? '').isNotEmpty
+          ? 'Trabajo'
+          : (json['referenciaTipo'] as String? ?? 'Otro'),
+      referenciaId: (json['trabajoAsignadoId'] as String? ?? '').isNotEmpty
+          ? (json['trabajoAsignadoId'] as String?)
+          : (json['referenciaId'] as String?),
+      trabajoId:
+          json['trabajoId'] as String? ?? json['id_trabajo'] as String? ?? '',
+      clienteId:
+          json['clienteId'] as String? ?? json['id_cliente'] as String? ?? '',
     );
   }
 
-  /// Convierte esta instancia en un mapa JSON.  Las claves están en
-  /// español para mantener coherencia con la app.  Sólo se incluyen
-  /// los campos opcionales cuando tienen valor.
+  /// Convierte esta instancia en un mapa JSON siguiendo ESTRICTAMENTE el nuevo esquema.
   Map<String, dynamic> toJson() {
     return {
-      'id': id,
+      'empresaId': empresaId,
+      'trabajoAsignadoId': trabajoAsignadoId,
       'titulo': titulo,
-      'detalles': detalles,
-      'nombreReportante': nombreReportante,
-      'rolReportante': rolReportante,
+      'descripcion': descripcion,
       if (direccion != null) 'direccion': direccion,
-      if (rutaImagen != null) 'rutaImagen': rutaImagen,
+      if (fotoUrl != null) 'fotoUrl': fotoUrl,
+      'reportadoPorId': reportadoPorId,
+      'estado': estado,
+      'activo': activo,
+      'creadoPorId': creadoPorId,
+      'actualizadoPorId': actualizadoPorId,
+      'resueltoPorId': resueltoPorId,
       if (fechaCreacion != null)
         'fechaCreacion': fechaCreacion!.toIso8601String(),
       if (fechaActualizacion != null)
         'fechaActualizacion': fechaActualizacion!.toIso8601String(),
-      'ignorado': ignorado,
-      'resuelto': resuelto,
-      'referenciaTipo': referenciaTipo,
-      if (referenciaId != null) 'referenciaId': referenciaId,
-      // Identificadores relacionados para una estructura coherente con la
-      // base de datos: al asociar el problema con una asignación de trabajo
-      // concreta, también guardamos los IDs del trabajo y del cliente para
-      // facilitar consultas y filtrado sin lecturas adicionales.
-      if (trabajoAsignadoId.isNotEmpty) 'trabajoAsignadoId': trabajoAsignadoId,
-      if (trabajoId.isNotEmpty) 'trabajoId': trabajoId,
-      if (clienteId.isNotEmpty) 'clienteId': clienteId,
+      // NOTA: Se omiten campos antiguos para cumplir con "solo estos deberá guardar"
+      // nombreReportante, rolReportante, referenciaTipo, etc. NO se guardan.
     };
   }
 }
-
-/// Alias para mantener compatibilidad con código existente que hace
-/// referencia al tipo `Problem`.  A partir de ahora se debe
-/// utilizar [Problema] como nombre de la clase.
-typedef Problem = Problema;
 
 DateTime? _parseProblemaFecha(dynamic valor) {
   if (valor == null) return null;

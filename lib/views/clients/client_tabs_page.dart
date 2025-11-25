@@ -277,9 +277,9 @@ class _ClientTabsPageState extends State<ClientTabsPage>
             .where((a) => a.clienteId == _currentClient.id && a.activo)
             .toList();
 
-    // Localization helper
-    final t = AppLocalizations.of(context)!;
-    return Padding(
+        // Localization helper
+        final t = AppLocalizations.of(context)!;
+        return Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -290,8 +290,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                 label: Text(t.newAssignedJobButton),
               ),
               const SizedBox(height: 16),
-              if (lista.isEmpty)
-                Text(t.noAssignedJobsMessage),
+              if (lista.isEmpty) Text(t.noAssignedJobsMessage),
               if (lista.isNotEmpty)
                 Expanded(
                   child: ListView.builder(
@@ -379,8 +378,9 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                       Icons.edit,
                                       color: Colors.grey,
                                     ),
-                                    tooltip:
-                                        AppLocalizations.of(context)!.editButton,
+                                    tooltip: AppLocalizations.of(
+                                      context,
+                                    )!.editButton,
                                     onPressed: () {
                                       _showEditAssignmentDialog(a);
                                     },
@@ -390,8 +390,9 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                       Icons.list_alt,
                                       color: Colors.grey,
                                     ),
-                                    tooltip: AppLocalizations.of(context)!
-                                        .viewActivitiesTooltip,
+                                    tooltip: AppLocalizations.of(
+                                      context,
+                                    )!.viewActivitiesTooltip,
                                     onPressed: () {
                                       Navigator.of(context).push(
                                         MaterialPageRoute(
@@ -411,35 +412,29 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                       Icons.delete,
                                       color: Colors.grey,
                                     ),
-                                    tooltip:
-                                        AppLocalizations.of(context)!
-                                            .unassignTooltip,
+                                    tooltip: AppLocalizations.of(
+                                      context,
+                                    )!.unassignTooltip,
                                     onPressed: () async {
                                       final confirm = await showDialog<bool>(
                                         context: context,
                                         builder: (ctx) {
-                                          final t =
-                                              AppLocalizations.of(ctx)!;
+                                          final t = AppLocalizations.of(ctx)!;
                                           return AlertDialog(
-                                            title: Text(
-                                              t.unassignTooltip,
-                                            ),
+                                            title: Text(t.unassignTooltip),
                                             content: Text(
                                               '¿Está seguro de desasignar el trabajo "${trabajo.titulo}" de este cliente?',
                                             ),
                                             actions: [
                                               TextButton(
                                                 onPressed: () =>
-                                                    Navigator.pop(
-                                                        ctx, false),
+                                                    Navigator.pop(ctx, false),
                                                 child: Text(t.cancelButton),
                                               ),
                                               ElevatedButton(
                                                 onPressed: () =>
-                                                    Navigator.pop(
-                                                        ctx, true),
-                                                child: Text(
-                                                    t.unassignTooltip),
+                                                    Navigator.pop(ctx, true),
+                                                child: Text(t.unassignTooltip),
                                               ),
                                             ],
                                           );
@@ -457,8 +452,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                           SnackBar(
                                             content: Text(
                                               AppLocalizations.of(
-                                                      context)!
-                                                  .jobUnassignedSuccessfullyMessage,
+                                                context,
+                                              )!.jobUnassignedSuccessfullyMessage,
                                             ),
                                           ),
                                         );
@@ -488,28 +483,42 @@ class _ClientTabsPageState extends State<ClientTabsPage>
   void _showAssignJobDialog() async {
     final trabajosVM = context.read<TrabajosViewModel>();
     final usuariosVM = context.read<UsuariosViewModel>();
+    final asignadosVM = context.read<TrabajosAsignadosViewModel>();
+
     // Asegurarse de que la lista de trabajos esté cargada antes de mostrar
-    // el diálogo.  Siempre cargamos para tener la información más
-    // reciente.  Esto evita que el combo aparezca vacío si la lista
-    // aún no se ha poblado.
+    // el diálogo.
     await trabajosVM.cargarTrabajos();
-    // También cargamos los usuarios para tener los nombres de los técnicos.
     await usuariosVM.cargarUsuarios();
+
     List<Trabajo> trabajos = List<Trabajo>.from(trabajosVM.trabajos);
     trabajos = trabajos
         .where((t) => t.empresaId.isEmpty || t.empresaId == widget.empresaId)
         .toList();
-    // Si no hay trabajos después de filtrar por empresa, mostrar todos
+
     if (trabajos.isEmpty) {
       trabajos = List<Trabajo>.from(trabajosVM.trabajos);
     }
+
     final tecnicos = usuariosVM.usuarios
         .where(
           (u) => u.perfilId == 'PERF_TEC' && (u.idEmpresa == widget.empresaId),
         )
         .toList();
 
-    Trabajo? selectedTrabajo;
+    // Obtener asignaciones actuales para preselección
+    final currentAssignments = asignadosVM.trabajos
+        .where((a) => a.clienteId == _currentClient.id && a.activo)
+        .toList();
+    final assignedJobIds = currentAssignments.map((a) => a.trabajoId).toSet();
+
+    List<Trabajo> selectedJobs = [];
+    // Preseleccionar trabajos ya asignados
+    for (final t in trabajos) {
+      if (assignedJobIds.contains(t.id)) {
+        selectedJobs.add(t);
+      }
+    }
+
     DateTime? startDate;
     DateTime? endDate;
     final selectedTechnicians = <String>{};
@@ -527,34 +536,75 @@ class _ClientTabsPageState extends State<ClientTabsPage>
         return StatefulBuilder(
           builder: (context, setStateDialog) {
             return AlertDialog(
-              title: const Text('Asignar nuevo trabajo'),
+              title: const Text('Asignar trabajos'),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Selección de trabajo
-                    DropdownButtonFormField<Trabajo>(
-                      decoration: const InputDecoration(
-                        labelText: 'Trabajo',
-                        border: OutlineInputBorder(),
+                    // Selección de trabajos (Multi)
+                    DropdownSearch<Trabajo>.multiSelection(
+                      items: (String? filter, LoadProps? props) => trabajos,
+                      itemAsString: (Trabajo t) => t.titulo,
+                      selectedItems: selectedJobs,
+                      popupProps: const PopupPropsMultiSelection.menu(
+                        showSearchBox: true,
+                        searchFieldProps: TextFieldProps(
+                          decoration: InputDecoration(
+                            labelText: 'Buscar trabajos',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
                       ),
-                      value: selectedTrabajo,
-                      items: trabajos
-                          .map(
-                            (t) => DropdownMenuItem(
-                              value: t,
-                              child: Text(t.titulo),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (value) {
-                        setStateDialog(() => selectedTrabajo = value);
-                        if (value != null) {
-                          priceController.text = value.costo.toString();
-                        }
+                      decoratorProps: const DropDownDecoratorProps(
+                        decoration: InputDecoration(
+                          labelText: 'Trabajos',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      compareFn: (item, selectedItem) =>
+                          item.id == selectedItem.id,
+                      onChanged: (List<Trabajo> data) {
+                        setStateDialog(() {
+                          selectedJobs = data;
+                          // Si se selecciona un solo trabajo y el precio está vacío,
+                          // sugerir el precio de ese trabajo.
+                          if (data.length == 1 &&
+                              priceController.text.isEmpty) {
+                            priceController.text = data.first.costo.toString();
+                          }
+                        });
                       },
                     ),
                     const SizedBox(height: 12),
+
+                    // Selección de técnicos
+                    DropdownSearch<Usuario>.multiSelection(
+                      items: (String? filter, LoadProps? props) => tecnicos,
+                      itemAsString: (Usuario u) => u.nombre,
+                      selectedItems: tecnicos
+                          .where((u) => selectedTechnicians.contains(u.id))
+                          .toList(),
+                      popupProps: const PopupPropsMultiSelection.menu(
+                        showSearchBox: true,
+                      ),
+                      onChanged: (List<Usuario> selected) {
+                        setStateDialog(() {
+                          selectedTechnicians
+                            ..clear()
+                            ..addAll(selected.map((u) => u.id));
+                        });
+                      },
+                      compareFn: (Usuario? a, Usuario? b) =>
+                          (a == null || b == null) ? false : a.id == b.id,
+                      decoratorProps: const DropDownDecoratorProps(
+                        decoration: InputDecoration(
+                          labelText: 'Técnicos',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
                     // Campo de precio final
                     TextField(
                       controller: priceController,
@@ -562,39 +612,10 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                         decimal: true,
                       ),
                       decoration: const InputDecoration(
-                        labelText: 'Precio final',
+                        labelText: 'Precio final (Opcional)',
+                        hintText:
+                            'Dejar vacío para usar precio base de cada trabajo',
                         border: OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    // Selección de rango de fechas.  Se utiliza un diálogo
-                    // compacto del paquete `calendar_date_picker2` para
-                    // proporcionar una interfaz más pequeña que el
-                    // `showDateRangePicker` por defecto.
-                    ElevatedButton(
-                      onPressed: () async {
-                        final List<DateTime?> initialValues = [];
-                        if (startDate != null) initialValues.add(startDate);
-                        if (endDate != null) initialValues.add(endDate);
-                        final results = await showCalendarDatePicker2Dialog(
-                          context: context,
-                          config: CalendarDatePicker2WithActionButtonsConfig(
-                            calendarType: CalendarDatePicker2Type.range,
-                          ),
-                          dialogSize: const Size(325, 400),
-                          value: initialValues,
-                        );
-                        if (results != null && results.length >= 2) {
-                          setStateDialog(() {
-                            startDate = results[0] as DateTime?;
-                            endDate = results[1] as DateTime?;
-                          });
-                        }
-                      },
-                      child: Text(
-                        (startDate != null && endDate != null)
-                            ? 'Rango: ${_formatDate(startDate!)} - ${_formatDate(endDate!)}'
-                            : 'Seleccionar rango de fechas',
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -645,35 +666,34 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       ),
                     const SizedBox(height: 12),
 
-                    // Selección de técnicos usando DropdownSearch multiselección con búsqueda
-                    DropdownSearch<Usuario>.multiSelection(
-                      items: (String? filter, LoadProps? props) => tecnicos,
-                      itemAsString: (Usuario u) => u.nombre,
-                      selectedItems: tecnicos
-                          .where((u) => selectedTechnicians.contains(u.id))
-                          .toList(),
-                      popupProps: const PopupPropsMultiSelection.menu(
-                        showSearchBox: true,
-                      ),
-                      onChanged: (List<Usuario> selected) {
-                        setStateDialog(() {
-                          selectedTechnicians
-                            ..clear()
-                            ..addAll(selected.map((u) => u.id));
-                        });
+                    // Selección de rango de fechas
+                    ElevatedButton(
+                      onPressed: () async {
+                        final List<DateTime?> initialValues = [];
+                        if (startDate != null) initialValues.add(startDate);
+                        if (endDate != null) initialValues.add(endDate);
+                        final results = await showCalendarDatePicker2Dialog(
+                          context: context,
+                          config: CalendarDatePicker2WithActionButtonsConfig(
+                            calendarType: CalendarDatePicker2Type.range,
+                          ),
+                          dialogSize: const Size(325, 400),
+                          value: initialValues,
+                        );
+                        if (results != null && results.length >= 2) {
+                          setStateDialog(() {
+                            startDate = results[0] as DateTime?;
+                            endDate = results[1] as DateTime?;
+                          });
+                        }
                       },
-                      // Especificar cómo comparar objetos Usuario.  Sin esta función
-                      // DropdownSearch no sabe cómo determinar la igualdad entre
-                      // elementos de tipo personalizado y arroja una aserción.
-                      compareFn: (Usuario? a, Usuario? b) =>
-                          (a == null || b == null) ? false : a.id == b.id,
-                      decoratorProps: const DropDownDecoratorProps(
-                        decoration: InputDecoration(
-                          labelText: 'Técnicos',
-                          border: OutlineInputBorder(),
-                        ),
+                      child: Text(
+                        (startDate != null && endDate != null)
+                            ? 'Rango: ${_formatDate(startDate!)} - ${_formatDate(endDate!)}'
+                            : 'Seleccionar rango de fechas',
                       ),
                     ),
+                    const SizedBox(height: 12),
                   ],
                 ),
               ),
@@ -684,22 +704,27 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                 ),
                 ElevatedButton(
                   onPressed: () async {
-                    if (selectedTrabajo == null ||
-                        startDate == null ||
-                        endDate == null) {
+                    if (selectedJobs.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(t.selectJobAndDateRangeMessage),
+                        SnackBar(content: Text(t.selectJobAndDateRangeMessage)),
+                      );
+                      return;
+                    }
+
+                    if (startDate == null || endDate == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Seleccione un rango de fechas'),
                         ),
                       );
                       return;
                     }
 
-                    double precio = selectedTrabajo!.costo;
+                    // Determinar precio manual si existe
+                    double? manualPrice;
                     final txt = priceController.text.trim();
                     if (txt.isNotEmpty) {
-                      final parsed = double.tryParse(txt);
-                      if (parsed != null) precio = parsed;
+                      manualPrice = double.tryParse(txt);
                     }
 
                     final inicio = DateTime(
@@ -760,42 +785,58 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       }
                     }
 
-                    final asignadosVM = context
-                        .read<TrabajosAsignadosViewModel>();
-                    final nuevo = TrabajoAsignado(
-                      id: '',
-                      clienteId: _currentClient.id,
-                      trabajoId: selectedTrabajo!.id,
-                      tituloTrabajo: selectedTrabajo!.titulo,
-                      precioBase: selectedTrabajo!.costo,
-                      precioFinal: precio,
-                      estado: 'Pendiente',
-                      fechaInicio: inicio,
-                      fechaFin: fin,
-                      proximaFecha: proxima,
-                      esCiclico: isCyclic,
-                      frecuenciaCiclico: isCyclic ? frequency : null,
-                      tecnicosAsignados: selectedTechnicians.toList(),
-                      empresaId: widget.empresaId,
-                      activo: true,
-                      fechaCreacion: DateTime.now(),
-                      fechaActualizacion: DateTime.now(),
-                      creadoPor: widget.userId,
-                      actualizadoPor: widget.userId,
-                    );
-                    await asignadosVM.agregar(nuevo);
+                    int addedCount = 0;
+
+                    for (final job in selectedJobs) {
+                      // Verificar si ya está asignado
+                      if (assignedJobIds.contains(job.id)) {
+                        continue;
+                      }
+
+                      // Usar precio manual o el costo base del trabajo
+                      final finalPrice = manualPrice ?? job.costo;
+
+                      final nuevo = TrabajoAsignado(
+                        id: '',
+                        clienteId: _currentClient.id,
+                        trabajoId: job.id,
+                        tituloTrabajo: job.titulo,
+                        precioBase: job.costo,
+                        precioFinal: finalPrice,
+                        estado: 'Pendiente',
+                        fechaInicio: inicio,
+                        fechaFin: fin,
+                        proximaFecha: proxima,
+                        esCiclico: isCyclic,
+                        frecuenciaCiclico: isCyclic ? frequency : null,
+                        tecnicosAsignados: selectedTechnicians.toList(),
+                        empresaId: widget.empresaId,
+                        activo: true,
+                        fechaCreacion: DateTime.now(),
+                        fechaActualizacion: DateTime.now(),
+                        creadoPor: widget.userId,
+                        actualizadoPor: widget.userId,
+                      );
+
+                      await asignadosVM.agregar(nuevo);
+                      addedCount++;
+                    }
+
                     await asignadosVM.cargarTrabajosAsignados();
                     if (!context.mounted) return;
                     Navigator.of(context).pop();
                     // Show success message using localized text.
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          AppLocalizations.of(context)!
-                              .jobAssignedSuccessfullyMessage,
+                    if (addedCount > 0) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            AppLocalizations.of(
+                              context,
+                            )!.jobAssignedSuccessfullyMessage,
+                          ),
                         ),
-                      ),
-                    );
+                      );
+                    }
                   },
                   // Use localized Save button label
                   child: Text(AppLocalizations.of(context)!.saveButton),
@@ -1015,11 +1056,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                         startDate == null ||
                         endDate == null) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            t.selectJobAndDateRangeMessage,
-                          ),
-                        ),
+                        SnackBar(content: Text(t.selectJobAndDateRangeMessage)),
                       );
                       return;
                     }
@@ -1113,9 +1150,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                     if (!context.mounted) return;
                     Navigator.of(context).pop();
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(t.assignmentUpdatedMessage),
-                      ),
+                      SnackBar(content: Text(t.assignmentUpdatedMessage)),
                     );
                   },
                   child: Text(t.saveButton),

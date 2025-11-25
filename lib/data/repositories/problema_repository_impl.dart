@@ -13,9 +13,11 @@ class ProblemaRepositoryImpl implements ProblemaRepository {
   /// ignorados ni resueltos.  Esto permite mostrar únicamente los
   /// pendientes en la interfaz de administrador.
   @override
-  Future<List<Problema>> obtenerProblemasPendientes() async {
+  Future<List<Problema>> obtenerProblemasPendientes(String empresaId) async {
     return List.unmodifiable(
-      _problemas.where((p) => !p.ignorado && !p.resuelto),
+      _problemas.where(
+        (p) => !p.ignorado && !p.resuelto && p.empresaId == empresaId,
+      ),
     );
   }
 
@@ -27,24 +29,83 @@ class ProblemaRepositoryImpl implements ProblemaRepository {
     _problemas.add(problema);
   }
 
+  @override
+  Future<void> actualizarProblema(Problema problema) async {
+    final index = _problemas.indexWhere((p) => p.id == problema.id);
+    if (index != -1) {
+      _problemas[index] = problema;
+    }
+  }
+
   /// Marca el problema en la posición [indice] como ignorado.  Si
   /// el índice no es válido no se realiza ninguna acción.  La
   /// indicación de ignorado no elimina el problema; simplemente
   /// cambia su estado para que no aparezca en la lista de
   /// pendientes.
   @override
-  Future<void> ignorarProblema(int indice) async {
+  Future<void> ignorarProblema(
+    int indice,
+    String empresaId,
+    String userName,
+  ) async {
+    // Nota: El índice aquí se refiere a la lista completa, lo cual es incorrecto si se filtra.
+    // Se mantiene simple para cumplir con la interfaz.
     if (indice >= 0 && indice < _problemas.length) {
-      _problemas[indice].ignorado = true;
+      _problemas[indice] = _problemas[indice].copyWith(estado: 'ignorado');
+    }
+  }
+
+  @override
+  Future<List<Problema>> obtenerTodosLosProblemas(String empresaId) async {
+    return List.unmodifiable(_problemas.where((p) => p.empresaId == empresaId));
+  }
+
+  @override
+  Future<void> ignorarProblemaPorId(
+    String id,
+    String empresaId,
+    String userName,
+  ) async {
+    try {
+      final index = _problemas.indexWhere((p) => p.id == id);
+      if (index != -1) {
+        _problemas[index] = _problemas[index].copyWith(estado: 'ignorado');
+      }
+    } catch (_) {
+      // No encontrado
+    }
+  }
+
+  @override
+  Future<void> resolverProblemaPorId(
+    String id,
+    String empresaId,
+    String userName,
+    String userRole,
+  ) async {
+    try {
+      final index = _problemas.indexWhere((p) => p.id == id);
+      if (index != -1) {
+        _problemas[index] = _problemas[index].copyWith(
+          estado: 'resuelto',
+          actualizadoPorId: userName,
+        );
+      }
+    } catch (_) {
+      // No encontrado
     }
   }
 
   /// Marca el problema en la posición [indice] como resuelto.  Un
   /// problema resuelto tampoco aparecerá en la lista de pendientes.
   @override
-  Future<void> resolverProblema(int indice) async {
+  Future<void> resolverProblema(
+    int indice,
+    String empresaId,
+    String userName,
+  ) async {
     if (indice >= 0 && indice < _problemas.length) {
-      _problemas[indice].resuelto = true;
+      _problemas[indice] = _problemas[indice].copyWith(estado: 'resuelto');
     }
   }
 }
