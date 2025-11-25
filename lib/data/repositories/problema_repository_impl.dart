@@ -29,6 +29,14 @@ class ProblemaRepositoryImpl implements ProblemaRepository {
     _problemas.add(problema);
   }
 
+  @override
+  Future<void> actualizarProblema(Problema problema) async {
+    final index = _problemas.indexWhere((p) => p.id == problema.id);
+    if (index != -1) {
+      _problemas[index] = problema;
+    }
+  }
+
   /// Marca el problema en la posición [indice] como ignorado.  Si
   /// el índice no es válido no se realiza ninguna acción.  La
   /// indicación de ignorado no elimina el problema; simplemente
@@ -43,7 +51,7 @@ class ProblemaRepositoryImpl implements ProblemaRepository {
     // Nota: El índice aquí se refiere a la lista completa, lo cual es incorrecto si se filtra.
     // Se mantiene simple para cumplir con la interfaz.
     if (indice >= 0 && indice < _problemas.length) {
-      _problemas[indice].ignorado = true;
+      _problemas[indice] = _problemas[indice].copyWith(estado: 'ignorado');
     }
   }
 
@@ -59,8 +67,10 @@ class ProblemaRepositoryImpl implements ProblemaRepository {
     String userName,
   ) async {
     try {
-      final problema = _problemas.firstWhere((p) => p.id == id);
-      problema.ignorado = true;
+      final index = _problemas.indexWhere((p) => p.id == id);
+      if (index != -1) {
+        _problemas[index] = _problemas[index].copyWith(estado: 'ignorado');
+      }
     } catch (_) {
       // No encontrado
     }
@@ -71,10 +81,16 @@ class ProblemaRepositoryImpl implements ProblemaRepository {
     String id,
     String empresaId,
     String userName,
+    String userRole,
   ) async {
     try {
-      final problema = _problemas.firstWhere((p) => p.id == id);
-      problema.resuelto = true;
+      final index = _problemas.indexWhere((p) => p.id == id);
+      if (index != -1) {
+        _problemas[index] = _problemas[index].copyWith(
+          estado: 'resuelto',
+          actualizadoPorId: userName,
+        );
+      }
     } catch (_) {
       // No encontrado
     }
@@ -89,7 +105,7 @@ class ProblemaRepositoryImpl implements ProblemaRepository {
     String userName,
   ) async {
     if (indice >= 0 && indice < _problemas.length) {
-      _problemas[indice].resuelto = true;
+      _problemas[indice] = _problemas[indice].copyWith(estado: 'resuelto');
     }
   }
 }

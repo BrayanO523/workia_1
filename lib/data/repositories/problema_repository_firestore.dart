@@ -23,8 +23,7 @@ class ProblemaRepositoryFirestore implements ProblemaRepository {
   Future<List<Problema>> obtenerProblemasPendientes(String empresaId) async {
     final snapshot = await _coleccion
         .where('empresaId', isEqualTo: empresaId)
-        .where('ignorado', isEqualTo: false)
-        .where('resuelto', isEqualTo: false)
+        .where('estado', isEqualTo: 'pendiente')
         .orderBy('fechaCreacion', descending: true)
         .get();
     return snapshot.docs.map((doc) {
@@ -45,10 +44,7 @@ class ProblemaRepositoryFirestore implements ProblemaRepository {
     data['fechaActualizacion'] = Timestamp.fromDate(
       problema.fechaActualizacion ?? DateTime.now(),
     );
-    // Generar identificador personalizado para el problema basado en su
-    // título.  Se antepone "PRB_", se reemplazan espacios por guiones
-    // bajos, se transforma en mayúsculas y se añade un timestamp para
-    // evitar colisiones.
+    // Generar identificador personalizado
     final String id =
         'PRB_' +
         problema.title.replaceAll(RegExp(r'\s+'), '_').toUpperCase() +
@@ -57,11 +53,17 @@ class ProblemaRepositoryFirestore implements ProblemaRepository {
     await _coleccion.doc(id).set(data);
   }
 
+  @override
+  Future<void> actualizarProblema(Problema problema) async {
+    final data = problema.toJson();
+    data['fechaActualizacion'] = Timestamp.fromDate(DateTime.now());
+    // Asegurar que no se sobrescriba fechaCreacion si no es necesario,
+    // pero toJson ya lo maneja.
+    await _coleccion.doc(problema.id).update(data);
+  }
+
   /// Actualiza el estado de un problema en la posición [indice] de la
-  /// lista de pendientes.  Recupera la lista actual de pendientes y
-  /// actualiza el documento correspondiente.  Si el índice no
-  /// corresponde a un elemento existente no se realiza ninguna
-  /// acción.
+  /// lista de pendientes.
   Future<void> _actualizarProblemaPorIndice(
     int indice,
     String empresaId,
@@ -92,11 +94,15 @@ class ProblemaRepositoryFirestore implements ProblemaRepository {
   Future<void> ignorarProblemaPorId(
     String id,
     String empresaId,
-    String userName,
+    String userId,
   ) async {
+    // Nota: 'ignorado' ya no es un estado oficial en el nuevo esquema,
+    // pero si se requiere, se mapea a 'ignorado' o se elimina.
+    // Asumimos que se mapea a estado 'ignorado' para mantener compatibilidad lógica.
     await _coleccion.doc(id).update({
-      'ignorado': true,
-      'actualizadoPor': userName,
+      'estado': 'ignorado',
+      'actualizadoPorId':
+          userId, // Asumimos que userId es el ID en este contexto nuevo
       'fechaActualizacion': Timestamp.fromDate(DateTime.now()),
     });
   }
@@ -105,11 +111,13 @@ class ProblemaRepositoryFirestore implements ProblemaRepository {
   Future<void> resolverProblemaPorId(
     String id,
     String empresaId,
-    String userName,
+    String userId,
+    String userRole,
   ) async {
     await _coleccion.doc(id).update({
-      'resuelto': true,
-      'actualizadoPor': userName,
+      'estado': 'resuelto',
+      'actualizadoPorId': userId,
+      'resueltoPorId': userId, // Guardar ID del resolutor
       'fechaActualizacion': Timestamp.fromDate(DateTime.now()),
     });
   }
@@ -121,11 +129,9 @@ class ProblemaRepositoryFirestore implements ProblemaRepository {
     String empresaId,
     String userName,
   ) async {
-    // This legacy method relies on fetching pending problems to find the ID.
-    // It's inefficient and prone to race conditions, but kept for compatibility.
     await _actualizarProblemaPorIndice(indice, empresaId, {
-      'ignorado': true,
-      'actualizadoPor': userName,
+      'estado': 'ignorado',
+      'actualizadoPorId': userName,
     });
   }
 
@@ -136,11 +142,9 @@ class ProblemaRepositoryFirestore implements ProblemaRepository {
     String empresaId,
     String userName,
   ) async {
-    // This legacy method relies on fetching pending problems to find the ID.
-    // It's inefficient and prone to race conditions, but kept for compatibility.
     await _actualizarProblemaPorIndice(indice, empresaId, {
-      'resuelto': true,
-      'actualizadoPor': userName,
+      'estado': 'resuelto',
+      'actualizadoPorId': userName,
     });
   }
 }

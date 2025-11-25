@@ -5,7 +5,12 @@ class ResolverProblema {
   final ProblemaRepository _repository;
   ResolverProblema(this._repository);
 
-  Future<void> call(String id, String empresaId, String userName) {
-    return _repository.resolverProblemaPorId(id, empresaId, userName);
+  Future<void> call(
+    String id,
+    String empresaId,
+    String userId,
+    String userRole,
+  ) {
+    return _repository.resolverProblemaPorId(id, empresaId, userId, userRole);
   }
 }

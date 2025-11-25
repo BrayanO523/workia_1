@@ -80,6 +80,7 @@ import 'package:anubis_gpt_logo/domain/usecases/problemas/agregar_problema.dart'
 import 'package:anubis_gpt_logo/domain/usecases/problemas/ignorar_problema.dart';
 import 'package:anubis_gpt_logo/domain/usecases/problemas/resolver_problema.dart';
 import 'package:anubis_gpt_logo/domain/usecases/problemas/obtener_problemas.dart';
+import 'package:anubis_gpt_logo/domain/usecases/problemas/actualizar_problema.dart';
 import 'package:anubis_gpt_logo/domain/usecases/trabajos_asignados/obtener_trabajos_asignados.dart';
 
 import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
@@ -334,6 +335,7 @@ class STGFApp extends StatelessWidget {
             AgregarProblema(context.read<ProblemaRepository>()),
             IgnorarProblema(context.read<ProblemaRepository>()),
             ResolverProblema(context.read<ProblemaRepository>()),
+            ActualizarProblema(context.read<ProblemaRepository>()),
           ),
         ),
         // ViewModel para actividades.  No se cargan actividades

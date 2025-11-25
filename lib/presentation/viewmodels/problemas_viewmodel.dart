@@ -4,6 +4,7 @@ import '../../domain/usecases/problemas/obtener_problemas.dart';
 import '../../domain/usecases/problemas/agregar_problema.dart';
 import '../../domain/usecases/problemas/ignorar_problema.dart';
 import '../../domain/usecases/problemas/resolver_problema.dart';
+import '../../domain/usecases/problemas/actualizar_problema.dart';
 import '../../models/problem.dart';
 
 /// ViewModel para gestionar problemas reportados por técnicos.
@@ -12,12 +13,14 @@ class ProblemasViewModel extends ChangeNotifier {
   final AgregarProblema _agregarProblema;
   final IgnorarProblema _ignorarProblema;
   final ResolverProblema _resolverProblema;
+  final ActualizarProblema _actualizarProblema;
 
   ProblemasViewModel(
     this._obtenerProblemas,
     this._agregarProblema,
     this._ignorarProblema,
     this._resolverProblema,
+    this._actualizarProblema,
   );
 
   List<Problema> _problemas = [];
@@ -41,13 +44,25 @@ class ProblemasViewModel extends ChangeNotifier {
     }
   }
 
+  Future<void> actualizar(Problema problema) async {
+    await _actualizarProblema(problema);
+    if (problema.empresaId.isNotEmpty) {
+      await cargarProblemas(problema.empresaId);
+    }
+  }
+
   Future<void> ignorar(String id, String empresaId, String userName) async {
     await _ignorarProblema(id, empresaId, userName);
     await cargarProblemas(empresaId);
   }
 
-  Future<void> resolver(String id, String empresaId, String userName) async {
-    await _resolverProblema(id, empresaId, userName);
+  Future<void> resolver(
+    String id,
+    String empresaId,
+    String userId,
+    String userRole,
+  ) async {
+    await _resolverProblema(id, empresaId, userId, userRole);
     await cargarProblemas(empresaId);
   }
 }

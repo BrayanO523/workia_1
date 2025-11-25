@@ -139,8 +139,39 @@ class _JobDetailPageState extends State<JobDetailPage> {
     final asignadosVM = context.read<TrabajosAsignadosViewModel>();
 
     // Variables de estado del diálogo
+    // Para edición (assignment != null), usamos single selection
     Cliente? selectedClient = preselectedClient;
-    if (assignment != null) {
+
+    // Para nueva asignación (assignment == null), usamos multi selection
+    List<Cliente> selectedClients = [];
+
+    // Cargar clientes ya asignados para preselección en modo multi
+    if (assignment == null) {
+      // Obtener asignaciones actuales de este trabajo
+      final currentAssignments = asignadosVM.trabajos
+          .where((a) => a.trabajoId == widget.job.id || a.id == widget.job.id)
+          .toList();
+
+      final assignedClientIds = currentAssignments
+          .map((a) => a.clienteId)
+          .toSet();
+
+      // Si hay un cliente preseleccionado (desde el botón + de la tarjeta), agregarlo
+      if (preselectedClient != null) {
+        selectedClients.add(preselectedClient);
+      }
+
+      // Agregar los ya asignados a la lista de seleccionados
+      for (final client in clientesVM.clientes) {
+        if (assignedClientIds.contains(client.id)) {
+          // Evitar duplicados si preselectedClient ya estaba asignado
+          if (!selectedClients.any((c) => c.id == client.id)) {
+            selectedClients.add(client);
+          }
+        }
+      }
+    } else {
+      // Modo edición: cargar el cliente de la asignación
       try {
         selectedClient = clientesVM.clientes.firstWhere(
           (c) => c.id == assignment.clienteId,
@@ -166,7 +197,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
           builder: (context, setStateDialog) {
             return AlertDialog(
               title: Text(
-                assignment == null ? 'Asignar Cliente' : 'Editar Asignación',
+                assignment == null ? 'Asignar Clientes' : 'Editar Asignación',
               ),
               content: SizedBox(
                 width: double.maxFinite,
@@ -177,33 +208,38 @@ class _JobDetailPageState extends State<JobDetailPage> {
                     children: [
                       // Selección de Cliente
                       if (assignment == null) ...[
-                        DropdownSearch<Cliente>(
+                        DropdownSearch<Cliente>.multiSelection(
                           items: (String? filter, LoadProps? loadProps) =>
                               clientesVM.clientes,
                           itemAsString: (Cliente c) => c.nombre,
-                          selectedItem: selectedClient,
-                          popupProps: const PopupProps.menu(
+                          selectedItems: selectedClients,
+                          popupProps: const PopupPropsMultiSelection.menu(
                             showSearchBox: true,
                             searchFieldProps: TextFieldProps(
                               decoration: InputDecoration(
-                                labelText: 'Buscar cliente',
+                                labelText: 'Buscar clientes',
                                 border: OutlineInputBorder(),
                               ),
                             ),
                           ),
                           decoratorProps: const DropDownDecoratorProps(
                             decoration: InputDecoration(
-                              labelText: 'Cliente',
+                              labelText: 'Clientes',
                               border: OutlineInputBorder(),
                             ),
                           ),
                           compareFn: (item, selectedItem) =>
                               item.id == selectedItem.id,
-                          onChanged: (Cliente? data) {
+                          onChanged: (List<Cliente> data) {
                             setStateDialog(() {
-                              selectedClient = data;
+                              selectedClients = data;
                             });
                           },
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Nota: Los clientes ya asignados aparecen seleccionados. Deseleccionarlos no eliminará la asignación existente.',
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
                         ),
                         const SizedBox(height: 16),
                       ] else ...[
@@ -339,10 +375,10 @@ class _JobDetailPageState extends State<JobDetailPage> {
                 ),
                 ElevatedButton(
                   onPressed: () async {
-                    if (selectedClient == null) {
+                    if (assignment == null && selectedClients.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Debe seleccionar un cliente'),
+                          content: Text('Debe seleccionar al menos un cliente'),
                         ),
                       );
                       return;
@@ -385,29 +421,60 @@ class _JobDetailPageState extends State<JobDetailPage> {
                     }
 
                     if (assignment == null) {
-                      // Crear nueva asignación
-                      final newAssignment = TrabajoAsignado(
-                        id: '', // Se genera en el backend o repositorio
-                        trabajoId: widget.job.id,
-                        tituloTrabajo: widget.job.titulo,
-                        precioBase: widget.job.costo,
-                        precioFinal: widget.job.costo,
-                        clienteId: selectedClient!.id,
-                        estado: 'Pendiente',
-                        fechaInicio: startDate ?? DateTime.now(),
-                        fechaFin: endDate ?? DateTime.now(),
-                        proximaFecha: nextDate,
-                        esCiclico: isCyclic,
-                        frecuenciaCiclico: isCyclic ? frequency : null,
-                        tecnicosAsignados: selectedTechIds,
-                        empresaId: widget.job.empresaId,
-                        activo: true,
-                        fechaCreacion: DateTime.now(),
-                        fechaActualizacion: DateTime.now(),
-                        creadoPor: widget.userName, // O ID del usuario actual
-                        actualizadoPor: widget.userName,
-                      );
-                      await asignadosVM.agregar(newAssignment);
+                      // Crear nuevas asignaciones para los clientes seleccionados
+                      // que NO tengan ya una asignación
+                      final currentAssignments = asignadosVM.trabajos
+                          .where(
+                            (a) =>
+                                a.trabajoId == widget.job.id ||
+                                a.id == widget.job.id,
+                          )
+                          .toList();
+                      final assignedClientIds = currentAssignments
+                          .map((a) => a.clienteId)
+                          .toSet();
+
+                      int addedCount = 0;
+
+                      for (final client in selectedClients) {
+                        if (assignedClientIds.contains(client.id)) {
+                          continue; // Ya asignado, saltar
+                        }
+
+                        final newAssignment = TrabajoAsignado(
+                          id: '', // Se genera en el backend o repositorio
+                          trabajoId: widget.job.id,
+                          tituloTrabajo: widget.job.titulo,
+                          precioBase: widget.job.costo,
+                          precioFinal: widget.job.costo,
+                          clienteId: client.id,
+                          estado: 'Pendiente',
+                          fechaInicio: startDate ?? DateTime.now(),
+                          fechaFin: endDate ?? DateTime.now(),
+                          proximaFecha: nextDate,
+                          esCiclico: isCyclic,
+                          frecuenciaCiclico: isCyclic ? frequency : null,
+                          tecnicosAsignados: selectedTechIds,
+                          empresaId: widget.job.empresaId,
+                          activo: true,
+                          fechaCreacion: DateTime.now(),
+                          fechaActualizacion: DateTime.now(),
+                          creadoPor: widget.userName,
+                          actualizadoPor: widget.userName,
+                        );
+                        await asignadosVM.agregar(newAssignment);
+                        addedCount++;
+                      }
+
+                      if (mounted && addedCount > 0) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Se asignaron $addedCount clientes correctamente',
+                            ),
+                          ),
+                        );
+                      }
                     } else {
                       // Actualizar asignación existente
                       final updatedAssignment = assignment.copyWith(

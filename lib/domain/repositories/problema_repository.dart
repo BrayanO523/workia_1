@@ -12,20 +12,20 @@ abstract class ProblemaRepository {
   /// Agrega un nuevo problema al repositorio.
   Future<void> agregarProblema(Problema problema);
 
+  /// Actualiza un problema existente.
+  Future<void> actualizarProblema(Problema problema);
+
   /// Marca el problema con [id] como ignorado.
   /// [userName] se guarda en el campo actualizadoPor.
-  Future<void> ignorarProblemaPorId(
-    String id,
-    String empresaId,
-    String userName,
-  );
+  Future<void> ignorarProblemaPorId(String id, String empresaId, String userId);
 
   /// Marca el problema con [id] como resuelto.
   /// [userName] se guarda en el campo actualizadoPor.
   Future<void> resolverProblemaPorId(
     String id,
     String empresaId,
-    String userName,
+    String userId,
+    String userRole,
   );
 
   /// DEPRECATED: Use ignorarProblemaPorId instead.
