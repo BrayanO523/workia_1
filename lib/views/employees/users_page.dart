@@ -453,7 +453,9 @@ class _UsersPageState extends State<UsersPage> {
                     _filtrosVisibles ? Icons.filter_alt_off : Icons.filter_alt,
                     color: Colors.grey,
                   ),
-                  tooltip: _filtrosVisibles ? t.hideFiltersTooltip : t.showFiltersTooltip,
+                  tooltip: _filtrosVisibles
+                      ? t.hideFiltersTooltip
+                      : t.showFiltersTooltip,
                   onPressed: () {
                     setState(() {
                       _filtrosVisibles = !_filtrosVisibles;
@@ -528,7 +530,9 @@ class _UsersPageState extends State<UsersPage> {
                                     Icons.edit,
                                     color: Colors.grey,
                                   ),
-                                  tooltip: AppLocalizations.of(context)!.editUserTooltip,
+                                  tooltip: AppLocalizations.of(
+                                    context,
+                                  )!.editUserTooltip,
                                   onPressed: () async {
                                     final usuariosVM = context
                                         .read<UsuariosViewModel>();
@@ -573,12 +577,18 @@ class _UsersPageState extends State<UsersPage> {
                                     Icons.delete,
                                     color: Colors.grey,
                                   ),
-                                  tooltip: AppLocalizations.of(context)!.deleteUserTooltip,
+                                  tooltip: AppLocalizations.of(
+                                    context,
+                                  )!.deleteUserTooltip,
                                   onPressed: () async {
                                     final confirm = await showDialog<bool>(
                                       context: context,
                                       builder: (ctx) => AlertDialog(
-                                        title: Text(AppLocalizations.of(context)!.deleteUserTooltip),
+                                        title: Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.deleteUserTooltip,
+                                        ),
                                         content: Text(
                                           '¿Desea desactivar al usuario "${user.nombre}"?',
                                         ),
@@ -586,12 +596,20 @@ class _UsersPageState extends State<UsersPage> {
                                           TextButton(
                                             onPressed: () =>
                                                 Navigator.pop(ctx, false),
-                                            child: Text(AppLocalizations.of(context)!.cancelButton),
+                                            child: Text(
+                                              AppLocalizations.of(
+                                                context,
+                                              )!.cancelButton,
+                                            ),
                                           ),
                                           ElevatedButton(
                                             onPressed: () =>
                                                 Navigator.pop(ctx, true),
-                                            child: Text(AppLocalizations.of(context)!.deleteButton),
+                                            child: Text(
+                                              AppLocalizations.of(
+                                                context,
+                                              )!.deleteButton,
+                                            ),
                                           ),
                                         ],
                                       ),
