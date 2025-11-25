@@ -16,16 +16,21 @@ import 'package:anubis_gpt_logo/views/problems/problems_page.dart';
 import 'package:anubis_gpt_logo/models/usuario.dart';
 
 import 'package:dropdown_search/dropdown_search.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 class MisTrabajosPage extends StatefulWidget {
   const MisTrabajosPage({
     super.key,
     required this.userName,
     required this.role,
+    required this.userId,
+    required this.empresaId,
   });
 
   final String userName;
   final String role;
+  final String userId;
+  final String empresaId;
 
   @override
   State<MisTrabajosPage> createState() => _MisTrabajosPageState();
@@ -39,6 +44,11 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
   // llena únicamente con los trabajos creados en el catálogo, por lo
   // que ya no se filtra por el estado consolidado.  Se mantienen
   // filtros de cliente y técnico.
+  // Track the selected filter values.  These default to the localized
+  // "all" option but are initialized with the Spanish string so that
+  // existing persisted values still compare correctly.  When the
+  // language changes, the current value will be compared against the
+  // translated label as well.
   String _filtroCliente = 'Todos';
   String _filtroTecnico = 'Todos';
   // Indica si los filtros están visibles debajo de la barra de búsqueda.
@@ -56,6 +66,8 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
     // filtro de estado ha sido eliminado, por lo que sólo se
     // muestran dos desplegables.  La opción 'Todos' se pasa como
     // primer elemento en las listas proporcionadas.
+    final t = AppLocalizations.of(context)!;
+    final allOption = t.allOption;
     return Column(
       children: [
         Row(
@@ -63,18 +75,22 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
             Expanded(
               child: DropdownSearch<String>(
                 items: (String filter, LoadProps? loadProps) => clientesOpc,
-                selectedItem: _filtroCliente == 'Todos' ? null : _filtroCliente,
-                decoratorProps: const DropDownDecoratorProps(
+                // When the filter is the "all" option we show the hint rather than a selected value.
+                selectedItem: (_filtroCliente == 'Todos' || _filtroCliente == allOption)
+                    ? null
+                    : _filtroCliente,
+                decoratorProps: DropDownDecoratorProps(
                   decoration: InputDecoration(
-                    labelText: 'Cliente',
-                    border: OutlineInputBorder(),
+                    labelText: t.clientLabel,
+                    border: const OutlineInputBorder(),
                     isDense: true,
                   ),
                 ),
                 popupProps: const PopupProps.menu(showSearchBox: true),
                 onChanged: (String? value) {
                   setState(() {
-                    _filtroCliente = value ?? 'Todos';
+                    // Store the translated value when available; fall back to the Spanish default.
+                    _filtroCliente = value ?? allOption;
                   });
                 },
               ),
@@ -83,18 +99,20 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
             Expanded(
               child: DropdownSearch<String>(
                 items: (String filter, LoadProps? loadProps) => tecnicosOpc,
-                selectedItem: _filtroTecnico == 'Todos' ? null : _filtroTecnico,
-                decoratorProps: const DropDownDecoratorProps(
+                selectedItem: (_filtroTecnico == 'Todos' || _filtroTecnico == allOption)
+                    ? null
+                    : _filtroTecnico,
+                decoratorProps: DropDownDecoratorProps(
                   decoration: InputDecoration(
-                    labelText: 'Técnico',
-                    border: OutlineInputBorder(),
+                    labelText: t.technicianLabel,
+                    border: const OutlineInputBorder(),
                     isDense: true,
                   ),
                 ),
                 popupProps: const PopupProps.menu(showSearchBox: true),
                 onChanged: (String? value) {
                   setState(() {
-                    _filtroTecnico = value ?? 'Todos';
+                    _filtroTecnico = value ?? allOption;
                   });
                 },
               ),
@@ -384,10 +402,12 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Obtain the localization instance once for this build.
+    final t = AppLocalizations.of(context)!;
     return SafeArea(
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Mis trabajos'),
+          title: Text(AppLocalizations.of(context)!.navMyJobs),
           actions: [
             IconButton(
               icon: const Icon(Icons.notifications),
@@ -437,10 +457,10 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                   Expanded(
                     child: TextField(
                       controller: _searchController,
-                      decoration: const InputDecoration(
-                        labelText: 'Buscar trabajo',
-                        prefixIcon: Icon(Icons.search),
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: t.searchJobLabel,
+                        prefixIcon: const Icon(Icons.search),
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                   ),
@@ -453,8 +473,8 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                       color: Colors.grey,
                     ),
                     tooltip: _filtrosVisibles
-                        ? 'Ocultar filtros'
-                        : 'Mostrar filtros',
+                        ? t.hideFiltersTooltip
+                        : t.showFiltersTooltip,
                     onPressed: () {
                       setState(() {
                         _filtrosVisibles = !_filtrosVisibles;
@@ -501,12 +521,19 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                               }
                             }
                           }
+                          // Prefix the list of client and technician filters with the localized
+                          // "all" option.  Fall back to the Spanish default if localization
+                          // hasn't been initialized yet.
+                          final tLocal = AppLocalizations.of(context);
+                          final allOption = tLocal == null
+                              ? 'Todos'
+                              : tLocal.allOption;
                           final clientesOpc = [
-                            'Todos',
+                            allOption,
                             ...clientes.toList()..sort(),
                           ];
                           final tecnicosOpc = [
-                            'Todos',
+                            allOption,
                             ...tecnicos.toList()..sort(),
                           ];
                           return Padding(
@@ -560,18 +587,20 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                       });
                     }
                     // Aplicar filtros de estado, cliente y técnico
-                    final List<Trabajo> filtered = trabajosBase.where((t) {
-                      // Filtrar por cliente si hay uno seleccionado.  El
-                      // filtro de estado se ha eliminado.
-                      if (_filtroCliente != 'Todos') {
-                        // Verificar si el cliente filtrado está en la lista de clientes asignados
-                        if (!t.clientesAsignados.contains(_filtroCliente)) {
+                    final List<Trabajo> filtered = trabajosBase.where((tJob) {
+                      // When the selected value is neither the Spanish default ('Todos')
+                      // nor the localized "all" option, filter by client and
+                      // technician.  Otherwise include all.
+                      final localAll = AppLocalizations.of(context)!.allOption;
+                      // Client filter
+                      if (_filtroCliente != 'Todos' && _filtroCliente != localAll) {
+                        if (!tJob.clientesAsignados.contains(_filtroCliente)) {
                           return false;
                         }
                       }
-                      if (_filtroTecnico != 'Todos') {
-                        // Verificar si el técnico filtrado está en la lista de empleados asignados (nombres)
-                        if (!t.empleadosAsignados.contains(_filtroTecnico)) {
+                      // Technician filter
+                      if (_filtroTecnico != 'Todos' && _filtroTecnico != localAll) {
+                        if (!tJob.empleadosAsignados.contains(_filtroTecnico)) {
                           return false;
                         }
                       }
@@ -726,18 +755,24 @@ class _JobCardOrAccordion extends StatelessWidget {
                           context: context,
                           builder: (ctx) {
                             return AlertDialog(
-                              title: const Text('Confirmar eliminación'),
-                              content: const Text(
-                                '¿Estás seguro de que deseas cancelar este trabajo?',
+                              title: Text(
+                                AppLocalizations.of(ctx)!.confirmDeleteTitle,
+                              ),
+                              content: Text(
+                                AppLocalizations.of(ctx)!.confirmDeleteMessage,
                               ),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.of(ctx).pop(false),
-                                  child: const Text('No'),
+                                  child: Text(
+                                    AppLocalizations.of(ctx)!.noButton,
+                                  ),
                                 ),
                                 TextButton(
                                   onPressed: () => Navigator.of(ctx).pop(true),
-                                  child: const Text('Sí'),
+                                  child: Text(
+                                    AppLocalizations.of(ctx)!.yesButton,
+                                  ),
                                 ),
                               ],
                             );

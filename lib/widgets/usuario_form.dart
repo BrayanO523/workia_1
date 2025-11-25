@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 import '../models/usuario.dart';
 
 /// Formulario reutilizable para editar usuarios existentes.
@@ -8,11 +9,7 @@ import '../models/usuario.dart';
 /// instancia de [Usuario] modificada.  Este formulario no
 /// permite modificar la contraseña ni el estado de activación.
 class UsuarioForm extends StatefulWidget {
-  const UsuarioForm({
-    super.key,
-    required this.initial,
-    required this.onSave,
-  });
+  const UsuarioForm({super.key, required this.initial, required this.onSave});
 
   final Usuario initial;
   final void Function(Usuario) onSave;
@@ -62,6 +59,7 @@ class _UsuarioFormState extends State<UsuarioForm> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     return Form(
       key: _formKey,
       child: Column(
@@ -69,53 +67,45 @@ class _UsuarioFormState extends State<UsuarioForm> {
         children: [
           TextFormField(
             controller: _nameController,
-            decoration: const InputDecoration(
-              labelText: 'Nombre',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: t.nameLabel,
+              border: const OutlineInputBorder(),
             ),
             validator: (value) =>
-                value == null || value.trim().isEmpty ? 'Requerido' : null,
+                value == null || value.trim().isEmpty ? t.requiredError : null,
           ),
           const SizedBox(height: 12),
           TextFormField(
             controller: _emailController,
-            decoration: const InputDecoration(
-              labelText: 'Correo',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: t.emailLabel,
+              border: const OutlineInputBorder(),
             ),
             keyboardType: TextInputType.emailAddress,
-            validator: (value) =>
-                value != null && value.contains('@') ? null : 'Correo inválido',
+            validator: (value) => value != null && value.contains('@')
+                ? null
+                : t.invalidEmailError,
           ),
           const SizedBox(height: 12),
           TextFormField(
             controller: _phoneController,
-            decoration: const InputDecoration(
-              labelText: 'Teléfono',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: t.phoneLabel,
+              border: const OutlineInputBorder(),
             ),
             keyboardType: TextInputType.phone,
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             initialValue: _role,
-            decoration: const InputDecoration(
-              labelText: 'Perfil',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: t.profileLabel,
+              border: const OutlineInputBorder(),
             ),
-            items: const [
-              DropdownMenuItem(
-                value: 'PERF_ADMIN',
-                child: Text('Administrador'),
-              ),
-              DropdownMenuItem(
-                value: 'PERF_FIN',
-                child: Text('Finanzas'),
-              ),
-              DropdownMenuItem(
-                value: 'PERF_TEC',
-                child: Text('Técnico'),
-              ),
+            items: [
+              DropdownMenuItem(value: 'PERF_ADMIN', child: Text(t.roleAdmin)),
+              DropdownMenuItem(value: 'PERF_FIN', child: Text(t.roleFinance)),
+              DropdownMenuItem(value: 'PERF_TEC', child: Text(t.roleTech)),
             ],
             onChanged: (val) {
               if (val != null) {
@@ -124,10 +114,7 @@ class _UsuarioFormState extends State<UsuarioForm> {
             },
           ),
           const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: _handleSave,
-            child: const Text('Guardar'),
-          ),
+          ElevatedButton(onPressed: _handleSave, child: Text(t.saveButton)),
         ],
       ),
     );

@@ -8,6 +8,7 @@ import 'package:anubis_gpt_logo/models/actividad.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/actividades_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 import 'package:anubis_gpt_logo/widgets/activity_item.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 /// Página que muestra las actividades registradas para un trabajo
 /// determinado y permite agregar nuevas actividades.  Cada
@@ -185,7 +186,7 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancelar'),
+              child: Text(AppLocalizations.of(context)!.cancelButton),
             ),
             ElevatedButton(
               onPressed: () async {
@@ -260,7 +261,7 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
                 if (!mounted) return;
                 Navigator.of(context).pop();
               },
-              child: const Text('Guardar'),
+              child: Text(AppLocalizations.of(context)!.saveButton),
             ),
           ],
         );

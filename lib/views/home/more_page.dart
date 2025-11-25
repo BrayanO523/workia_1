@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:anubis_gpt_logo/views/expenses/expenses_page.dart';
 import 'package:anubis_gpt_logo/views/reports/balance_page.dart';
 import 'package:anubis_gpt_logo/views/settings/config_page.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 import 'package:anubis_gpt_logo/views/employees/users_page.dart';
 import 'package:anubis_gpt_logo/views/ai/messages_page.dart';
 
@@ -16,29 +17,41 @@ class MorePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-        appBar: AppBar(title: const Text('Más')),
+        appBar: AppBar(
+          title: Text(AppLocalizations.of(context)!.morePageTitle),
+        ),
         body: ListView(
           children: [
             ListTile(
               leading: const Icon(Icons.receipt_long),
-              title: const Text('Gastos'),
+              title: Text(AppLocalizations.of(context)!.expensesMenuOption),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => const ExpensesPage(userName: '', role: ''),
+                    builder: (_) => const ExpensesPage(
+                      userName: '',
+                      role: '',
+                      userId: '',
+                      empresaId: '',
+                    ),
                   ),
                 );
               },
             ),
             ListTile(
               leading: const Icon(Icons.bar_chart),
-              title: const Text('Balance'),
+              title: Text(AppLocalizations.of(context)!.balanceMenuOption),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => const BalancePage(userName: '', role: ''),
+                    builder: (_) => const BalancePage(
+                      userName: '',
+                      role: '',
+                      userId: '',
+                      empresaId: '',
+                    ),
                   ),
                 );
               },
@@ -46,36 +59,51 @@ class MorePage extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.settings),
               // Provide a clearer description for company settings
-              title: const Text('Datos de la Empresa'),
+              title: Text(AppLocalizations.of(context)!.companyDataMenuOption),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => const ConfigPage(userName: '', role: ''),
+                    builder: (_) => const ConfigPage(
+                      userName: '',
+                      role: '',
+                      userId: '',
+                      empresaId: '',
+                    ),
                   ),
                 );
               },
             ),
             ListTile(
               leading: const Icon(Icons.people),
-              title: const Text('Usuarios'),
+              title: Text(AppLocalizations.of(context)!.usersMenuOption),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => const UsersPage(userName: '', role: ''),
+                    builder: (_) => const UsersPage(
+                      userName: '',
+                      role: '',
+                      userId: '',
+                      empresaId: '',
+                    ),
                   ),
                 );
               },
             ),
             ListTile(
               leading: const Icon(Icons.message),
-              title: const Text('Mensajes IA'),
+              title: Text(AppLocalizations.of(context)!.aiMessagesMenuOption),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => const MessagesPage(userName: '', role: ''),
+                    builder: (_) => const MessagesPage(
+                      userName: '',
+                      role: '',
+                      userId: '',
+                      empresaId: '',
+                    ),
                   ),
                 );
               },

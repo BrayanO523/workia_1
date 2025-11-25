@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:anubis_gpt_logo/models/usuario.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -45,7 +46,6 @@ class _RegisterPageState extends State<RegisterPage> {
     });
     // Capturar Navigator y ScaffoldMessenger antes de cualquier await para evitar
     // usar BuildContext después de un posible desmontaje.
-    final navigator = Navigator.of(context);
     final scaffoldMessenger = ScaffoldMessenger.of(context);
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
@@ -60,14 +60,14 @@ class _RegisterPageState extends State<RegisterPage> {
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.message ?? 'Error al verificar el correo';
+        _error = e.message ?? AppLocalizations.of(context)!.emailVerificationError;
         _isLoading = false;
       });
       return;
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = 'Error inesperado al verificar el correo';
+        _error = AppLocalizations.of(context)!.unexpectedEmailVerificationError;
         _isLoading = false;
       });
       return;
@@ -75,14 +75,14 @@ class _RegisterPageState extends State<RegisterPage> {
     if (!mounted) return;
     if (exists) {
       setState(() {
-        _error = 'El correo ya está registrado';
+        _error = AppLocalizations.of(context)!.emailAlreadyRegisteredError;
         _isLoading = false;
       });
       return;
     }
     if (password != confirm) {
       setState(() {
-        _error = 'Las contraseñas no coinciden';
+        _error = AppLocalizations.of(context)!.passwordsDoNotMatchError;
         _isLoading = false;
       });
       return;
@@ -105,20 +105,23 @@ class _RegisterPageState extends State<RegisterPage> {
       // correcta dentro del sistema de rutas.
       context.go('/login');
       scaffoldMessenger.showSnackBar(
-        const SnackBar(content: Text('Cuenta creada con éxito')),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.accountCreatedSuccessMessage),
+        ),
       );
     } on FirebaseAuthException catch (e) {
       // Si hay un error con Firebase (p.ej. contraseña débil, correo inválido)
       if (!mounted) return;
       setState(() {
-        _error = e.message ?? 'Error al registrar el usuario';
+        _error = e.message ?? AppLocalizations.of(context)!.userRegistrationError;
         _isLoading = false;
       });
     } catch (e) {
       // Cualquier otro error se muestra de forma genérica.
       if (!mounted) return;
       setState(() {
-        _error = 'Error inesperado: ${e.toString()}';
+        // Mostrar el mensaje de error inesperado incluyendo el texto original.
+        _error = AppLocalizations.of(context)!.unexpectedError(e.toString());
         _isLoading = false;
       });
     }
@@ -130,7 +133,8 @@ class _RegisterPageState extends State<RegisterPage> {
     _usuariosVM = context.watch<UsuariosViewModel>();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Registro'),
+        // Usar traducción para el título de la página de registro
+        title: Text(AppLocalizations.of(context)!.registerTitle),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
@@ -153,8 +157,9 @@ class _RegisterPageState extends State<RegisterPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // Texto de encabezado para crear una nueva cuenta
                     Text(
-                      'Crear cuenta',
+                      AppLocalizations.of(context)!.createAccountTitle,
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -163,65 +168,73 @@ class _RegisterPageState extends State<RegisterPage> {
                     const SizedBox(height: 16),
                     TextFormField(
                       controller: _nameController,
-                      decoration: const InputDecoration(
-                        labelText: 'Nombre',
-                        prefixIcon: Icon(Icons.person),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)!.nameLabel,
+                        prefixIcon: const Icon(Icons.person),
                       ),
                       validator: (value) =>
-                          value != null && value.isNotEmpty ? null : 'Requerido',
+                          value != null && value.isNotEmpty
+                              ? null
+                              : AppLocalizations.of(context)!.requiredError,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _emailController,
-                      decoration: const InputDecoration(
-                        labelText: 'Correo',
-                        prefixIcon: Icon(Icons.email),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)!.emailFieldLabel,
+                        prefixIcon: const Icon(Icons.email),
                       ),
                       keyboardType: TextInputType.emailAddress,
                       validator: (value) =>
-                          value != null && value.contains('@') ? null : 'Correo inválido',
+                          value != null && value.contains('@')
+                              ? null
+                              : AppLocalizations.of(context)!.invalidEmailError,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _passwordController,
-                      decoration: const InputDecoration(
-                        labelText: 'Contraseña',
-                        prefixIcon: Icon(Icons.lock),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)!.passwordLabel,
+                        prefixIcon: const Icon(Icons.lock),
                       ),
                       obscureText: true,
                       validator: (value) =>
-                          value != null && value.length >= 3 ? null : 'Mínimo 3 caracteres',
+                          value != null && value.length >= 3
+                              ? null
+                              : AppLocalizations.of(context)!.minimumCharactersError,
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _confirmController,
-                      decoration: const InputDecoration(
-                        labelText: 'Confirmar Contraseña',
-                        prefixIcon: Icon(Icons.lock_outline),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)!.confirmPasswordLabel,
+                        prefixIcon: const Icon(Icons.lock_outline),
                       ),
                       obscureText: true,
                       validator: (value) =>
-                          value != null && value.length >= 3 ? null : 'Mínimo 3 caracteres',
+                          value != null && value.length >= 3
+                              ? null
+                              : AppLocalizations.of(context)!.minimumCharactersError,
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: _role,
-                      decoration: const InputDecoration(
-                        labelText: 'Perfil de usuario',
-                        prefixIcon: Icon(Icons.badge),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)!.userProfileLabel,
+                        prefixIcon: const Icon(Icons.badge),
                       ),
-                      items: const [
+                      items: [
                         DropdownMenuItem(
                           value: 'PERF_ADMIN',
-                          child: Text('Administrador'),
+                          child: Text(AppLocalizations.of(context)!.administratorRole),
                         ),
                         DropdownMenuItem(
                           value: 'PERF_FIN',
-                          child: Text('Finanzas'),
+                          child: Text(AppLocalizations.of(context)!.financeRole),
                         ),
                         DropdownMenuItem(
                           value: 'PERF_TEC',
-                          child: Text('Técnico'),
+                          child: Text(AppLocalizations.of(context)!.technicianRole),
                         ),
                       ],
                       onChanged: (val) {
@@ -246,7 +259,7 @@ class _RegisterPageState extends State<RegisterPage> {
                               height: 20,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : const Text('Registrar'),
+                          : Text(AppLocalizations.of(context)!.registerButtonLabel),
                     ),
                   ],
                 ),

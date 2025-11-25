@@ -4,24 +4,17 @@ import 'package:anubis_gpt_logo/models/cliente.dart';
 import 'package:anubis_gpt_logo/views/clients/client_edit_page.dart';
 import 'package:anubis_gpt_logo/views/settings/user_settings_page.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
-// Importar viewmodel y modelo de problemas para mostrar desde el
-// icono de notificaciones.
-import 'package:anubis_gpt_logo/presentation/viewmodels/problemas_viewmodel.dart';
-import 'package:anubis_gpt_logo/models/problem.dart';
 import 'package:anubis_gpt_logo/models/job.dart';
-// Importar viewmodels para trabajos y gastos para asociar problemas a
-// entidades específicas (trabajos o gastos) desde esta página.
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
-// Importar la página de problemas para navegar desde el icono
 import 'package:anubis_gpt_logo/views/problems/problems_page.dart';
-// Nueva vista detallada del cliente con pestañas
 import 'package:anubis_gpt_logo/views/clients/client_tabs_page.dart';
-
+// Importar viewmodel y modelo de problemas para mostrar desde el
+// icono de notificaciones.
 // Importar dropdown_search para filtros con búsqueda
 import 'package:dropdown_search/dropdown_search.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 class ClientsPage extends StatefulWidget {
   const ClientsPage({
@@ -64,11 +57,22 @@ class _ClientsPageState extends State<ClientsPage> {
               'Activos',
               'Inactivos',
             ],
+            itemAsString: (item) {
+              if (item == 'Todos')
+                return AppLocalizations.of(context)!.allLabel;
+              if (item == 'Activos') {
+                return AppLocalizations.of(context)!.activeFilter;
+              }
+              if (item == 'Inactivos') {
+                return AppLocalizations.of(context)!.inactiveFilter;
+              }
+              return item;
+            },
             selectedItem: _estadoFiltro == 'Todos' ? null : _estadoFiltro,
-            decoratorProps: const DropDownDecoratorProps(
+            decoratorProps: DropDownDecoratorProps(
               decoration: InputDecoration(
-                labelText: 'Estado',
-                border: OutlineInputBorder(),
+                labelText: AppLocalizations.of(context)!.statusLabel,
+                border: const OutlineInputBorder(),
                 isDense: true,
               ),
             ),
@@ -88,11 +92,22 @@ class _ClientsPageState extends State<ClientsPage> {
               'Asignados',
               'No asignados',
             ],
+            itemAsString: (item) {
+              if (item == 'Todos')
+                return AppLocalizations.of(context)!.allLabel;
+              if (item == 'Asignados') {
+                return AppLocalizations.of(context)!.assignedFilter;
+              }
+              if (item == 'No asignados') {
+                return AppLocalizations.of(context)!.unassignedFilter;
+              }
+              return item;
+            },
             selectedItem: _asignadoFiltro == 'Todos' ? null : _asignadoFiltro,
-            decoratorProps: const DropDownDecoratorProps(
+            decoratorProps: DropDownDecoratorProps(
               decoration: InputDecoration(
-                labelText: 'Asignados',
-                border: OutlineInputBorder(),
+                labelText: AppLocalizations.of(context)!.assignedFilter,
+                border: const OutlineInputBorder(),
                 isDense: true,
               ),
             ),
@@ -119,7 +134,9 @@ class _ClientsPageState extends State<ClientsPage> {
         return StatefulBuilder(
           builder: (context, setStateDialog) {
             return AlertDialog(
-              title: Text('Asignar trabajos a ${client.nombre}'),
+              title: Text(
+                AppLocalizations.of(context)!.assignJobsTitle(client.nombre),
+              ),
               content: SizedBox(
                 width: double.maxFinite,
                 child: ListView(
@@ -129,7 +146,7 @@ class _ClientsPageState extends State<ClientsPage> {
                       CheckboxListTile(
                         title: Text(t.titulo),
                         subtitle: Text(
-                          'Costo: \$${t.costo.toStringAsFixed(2)}',
+                          '${AppLocalizations.of(context)!.costPrefix}\$${t.costo.toStringAsFixed(2)}',
                         ),
                         value: tempSelected.contains(t.id),
                         onChanged: (checked) {
@@ -148,7 +165,7 @@ class _ClientsPageState extends State<ClientsPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cancelar'),
+                  child: Text(AppLocalizations.of(context)!.cancelButton),
                 ),
                 ElevatedButton(
                   onPressed: () async {
@@ -186,12 +203,14 @@ class _ClientsPageState extends State<ClientsPage> {
                     await asignadosVM.cargarTrabajosAsignados();
                     navigator.pop();
                     scaffoldMessenger.showSnackBar(
-                      const SnackBar(
-                        content: Text('Trabajos asignados correctamente.'),
+                      SnackBar(
+                        content: Text(
+                          AppLocalizations.of(context)!.jobsAssignedMessage,
+                        ),
                       ),
                     );
                   },
-                  child: const Text('Asignar'),
+                  child: Text(AppLocalizations.of(context)!.assignButton),
                 ),
               ],
             );
@@ -276,7 +295,7 @@ class _ClientsPageState extends State<ClientsPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Clientes'),
+        title: Text(AppLocalizations.of(context)!.clientsTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.notifications),
@@ -327,10 +346,12 @@ class _ClientsPageState extends State<ClientsPage> {
                 Expanded(
                   child: TextField(
                     controller: _searchController,
-                    decoration: const InputDecoration(
-                      labelText: 'Buscar cliente',
-                      prefixIcon: Icon(Icons.search),
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(
+                        context,
+                      )!.searchClientLabel,
+                      prefixIcon: const Icon(Icons.search),
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -340,8 +361,8 @@ class _ClientsPageState extends State<ClientsPage> {
                     _filtrosVisibles ? Icons.filter_alt_off : Icons.filter_alt,
                   ),
                   tooltip: _filtrosVisibles
-                      ? 'Ocultar filtros'
-                      : 'Mostrar filtros',
+                      ? AppLocalizations.of(context)!.hideFiltersTooltip
+                      : AppLocalizations.of(context)!.showFiltersTooltip,
                   onPressed: () {
                     setState(() {
                       _filtrosVisibles = !_filtrosVisibles;
@@ -419,7 +440,7 @@ class _ClientsPageState extends State<ClientsPage> {
                             Text(client.direccion),
                           if (client.personaContacto.isNotEmpty)
                             Text(
-                              'Contacto: ${client.personaContacto}',
+                              '${AppLocalizations.of(context)!.contactPrefix}${client.personaContacto}',
                               style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -427,7 +448,7 @@ class _ClientsPageState extends State<ClientsPage> {
                             ),
                           if (client.telefono.isNotEmpty)
                             Text(
-                              'Tel: ${client.telefono}',
+                              '${AppLocalizations.of(context)!.phonePrefix}${client.telefono}',
                               style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -435,7 +456,7 @@ class _ClientsPageState extends State<ClientsPage> {
                             ),
                           if (client.correo.isNotEmpty)
                             Text(
-                              'Email: ${client.correo}',
+                              '${AppLocalizations.of(context)!.emailPrefix}${client.correo}',
                               style: const TextStyle(
                                 color: Colors.black54,
                                 fontSize: 12,
@@ -445,7 +466,7 @@ class _ClientsPageState extends State<ClientsPage> {
                       ),
                       trailing: IconButton(
                         icon: const Icon(Icons.edit),
-                        tooltip: 'Editar',
+                        tooltip: AppLocalizations.of(context)!.editTooltip,
                         color: Colors.grey,
                         onPressed: () async {
                           final clientesVM = context.read<ClientesViewModel>();

@@ -10,6 +10,7 @@ import '../models/trabajo_asignado.dart';
 // pantalla que lo invoque.
 import 'package:provider/provider.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 /// Diálogo reutilizable para reportar un nuevo problema.
 ///
@@ -318,12 +319,12 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                       widget.onCancel?.call();
                       Navigator.of(context).maybePop();
                     },
-                    child: const Text('Cancelar'),
+                    child: Text(AppLocalizations.of(context)!.cancelButton),
                   ),
                   const SizedBox(width: 8),
                   ElevatedButton(
                     onPressed: _onGuardar,
-                    child: const Text('Guardar'),
+                    child: Text(AppLocalizations.of(context)!.saveButton),
                   ),
                 ],
               ),

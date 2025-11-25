@@ -6,16 +6,25 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/mensajes_ia_viewmodel.da
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
 import 'package:anubis_gpt_logo/models/job.dart';
 import 'package:anubis_gpt_logo/models/mensaje.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 /// Page for reviewing AI‑generated messages before sending.  In
 /// this example the messages are static and the approve action
 /// merely shows a snackbar.  Real logic would persist approval
 /// state and perhaps send notifications.
 class MessagesPage extends StatefulWidget {
-  const MessagesPage({super.key, required this.userName, required this.role});
+  const MessagesPage({
+    super.key,
+    required this.userName,
+    required this.role,
+    required this.userId,
+    required this.empresaId,
+  });
 
   final String userName;
   final String role;
+  final String userId;
+  final String empresaId;
 
   @override
   State<MessagesPage> createState() => _MessagesPageState();
@@ -192,7 +201,7 @@ class _MessagesPageState extends State<MessagesPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cancelar'),
+                  child: Text(AppLocalizations.of(context)!.cancelButton),
                 ),
                 TextButton(
                   onPressed: () async {

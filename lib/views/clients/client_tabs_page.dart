@@ -15,6 +15,7 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart'
 
 import 'package:anubis_gpt_logo/views/clients/client_edit_page.dart';
 import 'package:anubis_gpt_logo/views/jobs/job_activities_page.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 // Importar calendario compacto con rango de fechas.  Se utiliza en los
 // diálogos de asignación y edición para permitir seleccionar un rango
 // de fechas en un cuadro de diálogo pequeño.
@@ -72,14 +73,15 @@ class _ClientTabsPageState extends State<ClientTabsPage>
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
         title: Text(_currentClient.nombre),
         bottom: TabBar(
           controller: _tabController,
-          tabs: const [
-            Tab(text: 'Info'),
-            Tab(text: 'Trabajos'),
+          tabs: [
+            Tab(text: t.infoTab),
+            Tab(text: t.jobsTab),
           ],
         ),
       ),
@@ -96,6 +98,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
 
   Widget _buildInfoTab() {
     final cliente = _currentClient;
+    // Localization instance for this tab
+    final t = AppLocalizations.of(context)!;
 
     final hasCoords =
         cliente.lat != null &&
@@ -129,7 +133,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                     await launchUrl(uri, mode: LaunchMode.externalApplication);
                   },
                   icon: const Icon(Icons.map),
-                  label: const Text('Abrir en Google Maps'),
+                  label: Text(t.openInGoogleMapsButton),
                 ),
               ),
               const SizedBox(height: 24),
@@ -147,20 +151,20 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildInfoRow('Nombre', cliente.nombre),
+                    _buildInfoRow(t.nameLabel, cliente.nombre),
                     const SizedBox(height: 12),
-                    _buildInfoRow('Razón social', cliente.razonSocial),
+                    _buildInfoRow(t.legalNameLabel, cliente.razonSocial),
                     const SizedBox(height: 12),
                     _buildInfoRow(
-                      'Persona de contacto',
+                      t.contactPersonLabel,
                       cliente.personaContacto,
                     ),
                     const SizedBox(height: 12),
-                    _buildInfoRow('Correo', cliente.correo),
+                    _buildInfoRow(t.emailLabel, cliente.correo),
                     const SizedBox(height: 12),
-                    _buildInfoRow('Teléfono', cliente.telefono),
+                    _buildInfoRow(t.phoneLabel, cliente.telefono),
                     const SizedBox(height: 12),
-                    _buildInfoRow('Dirección', cliente.direccion),
+                    _buildInfoRow(t.addressLabel, cliente.direccion),
                     const SizedBox(height: 16),
 
                     // Botones tipo icono alineados a la derecha (como en tarjeta de trabajos)
@@ -168,12 +172,12 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         IconButton(
-                          tooltip: 'Editar',
+                          tooltip: AppLocalizations.of(context)!.editButton,
                           icon: const Icon(Icons.edit),
                           onPressed: _editClient,
                         ),
                         IconButton(
-                          tooltip: 'Eliminar',
+                          tooltip: AppLocalizations.of(context)!.deleteButton,
                           icon: const Icon(Icons.delete_outline),
                           onPressed: _deleteClient,
                         ),
@@ -235,20 +239,23 @@ class _ClientTabsPageState extends State<ClientTabsPage>
     final clientesVM = context.read<ClientesViewModel>();
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Eliminar cliente'),
-        content: const Text('¿Está seguro de que desea eliminar este cliente?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancelar'),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Eliminar'),
-          ),
-        ],
-      ),
+      builder: (dialogContext) {
+        final t = AppLocalizations.of(dialogContext)!;
+        return AlertDialog(
+          title: Text(t.deleteClientTitle),
+          content: Text(t.deleteClientConfirmation),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(t.cancelButton),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(t.deleteButton),
+            ),
+          ],
+        );
+      },
     );
     if (confirm ?? false) {
       await clientesVM.eliminar(_currentClient.id);
@@ -270,7 +277,9 @@ class _ClientTabsPageState extends State<ClientTabsPage>
             .where((a) => a.clienteId == _currentClient.id && a.activo)
             .toList();
 
-        return Padding(
+    // Localization helper
+    final t = AppLocalizations.of(context)!;
+    return Padding(
           padding: const EdgeInsets.all(16.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -278,11 +287,11 @@ class _ClientTabsPageState extends State<ClientTabsPage>
               ElevatedButton.icon(
                 onPressed: _showAssignJobDialog,
                 icon: const Icon(Icons.add),
-                label: const Text('Nuevo trabajo asignado'),
+                label: Text(t.newAssignedJobButton),
               ),
               const SizedBox(height: 16),
               if (lista.isEmpty)
-                const Text('No hay trabajos asignados a este cliente.'),
+                Text(t.noAssignedJobsMessage),
               if (lista.isNotEmpty)
                 Expanded(
                   child: ListView.builder(
@@ -357,7 +366,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                     return u.nombre;
                                   }).toList();
                                   return Text(
-                                    'Técnicos: ${nombresTecs.join(', ')}',
+                                    '${t.techniciansLabel}: ${nombresTecs.join(', ')}',
                                   );
                                 },
                               ),
@@ -370,7 +379,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                       Icons.edit,
                                       color: Colors.grey,
                                     ),
-                                    tooltip: 'Editar',
+                                    tooltip:
+                                        AppLocalizations.of(context)!.editButton,
                                     onPressed: () {
                                       _showEditAssignmentDialog(a);
                                     },
@@ -380,7 +390,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                       Icons.list_alt,
                                       color: Colors.grey,
                                     ),
-                                    tooltip: 'Ver actividades',
+                                    tooltip: AppLocalizations.of(context)!
+                                        .viewActivitiesTooltip,
                                     onPressed: () {
                                       Navigator.of(context).push(
                                         MaterialPageRoute(
@@ -394,36 +405,45 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                       );
                                     },
                                   ),
-                                  // Botón para desasignar (cancelar) el trabajo asignado.
+                                  // Button to unassign (cancel) the assigned job.
                                   IconButton(
                                     icon: const Icon(
                                       Icons.delete,
                                       color: Colors.grey,
                                     ),
-                                    tooltip: 'Desasignar trabajo',
+                                    tooltip:
+                                        AppLocalizations.of(context)!
+                                            .unassignTooltip,
                                     onPressed: () async {
                                       final confirm = await showDialog<bool>(
                                         context: context,
-                                        builder: (ctx) => AlertDialog(
-                                          title: const Text(
-                                            'Desasignar trabajo',
-                                          ),
-                                          content: Text(
-                                            '¿Está seguro de desasignar el trabajo "${trabajo.titulo}" de este cliente?',
-                                          ),
-                                          actions: [
-                                            TextButton(
-                                              onPressed: () =>
-                                                  Navigator.pop(ctx, false),
-                                              child: const Text('Cancelar'),
+                                        builder: (ctx) {
+                                          final t =
+                                              AppLocalizations.of(ctx)!;
+                                          return AlertDialog(
+                                            title: Text(
+                                              t.unassignTooltip,
                                             ),
-                                            ElevatedButton(
-                                              onPressed: () =>
-                                                  Navigator.pop(ctx, true),
-                                              child: const Text('Desasignar'),
+                                            content: Text(
+                                              '¿Está seguro de desasignar el trabajo "${trabajo.titulo}" de este cliente?',
                                             ),
-                                          ],
-                                        ),
+                                            actions: [
+                                              TextButton(
+                                                onPressed: () =>
+                                                    Navigator.pop(
+                                                        ctx, false),
+                                                child: Text(t.cancelButton),
+                                              ),
+                                              ElevatedButton(
+                                                onPressed: () =>
+                                                    Navigator.pop(
+                                                        ctx, true),
+                                                child: Text(
+                                                    t.unassignTooltip),
+                                              ),
+                                            ],
+                                          );
+                                        },
                                       );
                                       if (confirm == true) {
                                         final asignadosVM = context
@@ -434,9 +454,11 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                         ScaffoldMessenger.of(
                                           context,
                                         ).showSnackBar(
-                                          const SnackBar(
+                                          SnackBar(
                                             content: Text(
-                                              'Trabajo desasignado correctamente.',
+                                              AppLocalizations.of(
+                                                      context)!
+                                                  .jobUnassignedSuccessfullyMessage,
                                             ),
                                           ),
                                         );
@@ -500,7 +522,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
     await showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) {
+      builder: (dialogContext) {
+        final t = AppLocalizations.of(dialogContext)!;
         return StatefulBuilder(
           builder: (context, setStateDialog) {
             return AlertDialog(
@@ -656,8 +679,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
               ),
               actions: [
                 TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cancelar'),
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: Text(t.cancelButton),
                 ),
                 ElevatedButton(
                   onPressed: () async {
@@ -665,10 +688,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                         startDate == null ||
                         endDate == null) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Seleccione un trabajo y un rango de fechas',
-                          ),
+                        SnackBar(
+                          content: Text(t.selectJobAndDateRangeMessage),
                         ),
                       );
                       return;
@@ -766,13 +787,18 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                     await asignadosVM.cargarTrabajosAsignados();
                     if (!context.mounted) return;
                     Navigator.of(context).pop();
+                    // Show success message using localized text.
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Trabajo asignado correctamente.'),
+                      SnackBar(
+                        content: Text(
+                          AppLocalizations.of(context)!
+                              .jobAssignedSuccessfullyMessage,
+                        ),
                       ),
                     );
                   },
-                  child: const Text('Guardar'),
+                  // Use localized Save button label
+                  child: Text(AppLocalizations.of(context)!.saveButton),
                 ),
               ],
             );
@@ -825,25 +851,26 @@ class _ClientTabsPageState extends State<ClientTabsPage>
       context: context,
       barrierDismissible: false,
       builder: (context) {
+        final t = AppLocalizations.of(context)!;
         return StatefulBuilder(
           builder: (context, setStateDialog) {
             return AlertDialog(
-              title: const Text('Editar asignación de trabajo'),
+              title: Text(t.editAssignmentTitle),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     DropdownButtonFormField<Trabajo>(
-                      decoration: const InputDecoration(
-                        labelText: 'Trabajo',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: t.jobLabel,
+                        border: const OutlineInputBorder(),
                       ),
                       value: selectedTrabajo,
                       items: trabajos
                           .map(
-                            (t) => DropdownMenuItem(
-                              value: t,
-                              child: Text(t.titulo),
+                            (trab) => DropdownMenuItem(
+                              value: trab,
+                              child: Text(trab.titulo),
                             ),
                           )
                           .toList(),
@@ -861,9 +888,9 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      decoration: const InputDecoration(
-                        labelText: 'Precio final',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: t.finalPriceLabel,
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -892,8 +919,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       },
                       child: Text(
                         (startDate != null && endDate != null)
-                            ? 'Rango: ${_formatDate(startDate!)} - ${_formatDate(endDate!)}'
-                            : 'Seleccionar rango de fechas',
+                            ? '${t.rangeLabel}: ${_formatDate(startDate!)} - ${_formatDate(endDate!)}'
+                            : t.selectDateRangeButton,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -901,7 +928,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                     // Opciones Cíclicas
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Trabajo cíclico'),
+                      title: Text(t.cyclicalJobLabel),
                       value: isCyclic,
                       onChanged: (val) {
                         setStateDialog(() {
@@ -912,26 +939,26 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                     if (isCyclic)
                       DropdownButtonFormField<String>(
                         value: frequency,
-                        decoration: const InputDecoration(
-                          labelText: 'Frecuencia',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: t.frequencyLabel,
+                          border: const OutlineInputBorder(),
                         ),
-                        items: const [
+                        items: [
                           DropdownMenuItem(
                             value: 'mensual',
-                            child: Text('Mensual'),
+                            child: Text(t.monthlyOption),
                           ),
                           DropdownMenuItem(
                             value: 'trimestral',
-                            child: Text('Trimestral'),
+                            child: Text(t.quarterlyOption),
                           ),
                           DropdownMenuItem(
                             value: 'semestral',
-                            child: Text('Semestral'),
+                            child: Text(t.semiannualOption),
                           ),
                           DropdownMenuItem(
                             value: 'anual',
-                            child: Text('Anual'),
+                            child: Text(t.annualOption),
                           ),
                         ],
                         onChanged: (val) {
@@ -966,10 +993,10 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       // String/int/double.  Compara por id del usuario.
                       compareFn: (Usuario? a, Usuario? b) =>
                           (a == null || b == null) ? false : a.id == b.id,
-                      decoratorProps: const DropDownDecoratorProps(
+                      decoratorProps: DropDownDecoratorProps(
                         decoration: InputDecoration(
-                          labelText: 'Técnicos',
-                          border: OutlineInputBorder(),
+                          labelText: t.techniciansLabel,
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                     ),
@@ -979,7 +1006,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cancelar'),
+                  // Use localized cancel button label
+                  child: Text(t.cancelButton),
                 ),
                 ElevatedButton(
                   onPressed: () async {
@@ -987,9 +1015,9 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                         startDate == null ||
                         endDate == null) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text(
-                            'Seleccione un trabajo y un rango de fechas',
+                            t.selectJobAndDateRangeMessage,
                           ),
                         ),
                       );
@@ -1085,12 +1113,12 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                     if (!context.mounted) return;
                     Navigator.of(context).pop();
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Asignación actualizada correctamente.'),
+                      SnackBar(
+                        content: Text(t.assignmentUpdatedMessage),
                       ),
                     );
                   },
-                  child: const Text('Guardar'),
+                  child: Text(t.saveButton),
                 ),
               ],
             );

@@ -25,7 +25,9 @@ import 'package:anubis_gpt_logo/widgets/dialogo_reporte_problema.dart';
 // Para obtener nombres de clientes desde las asignaciones
 import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
 import 'package:anubis_gpt_logo/models/cliente.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:intl/intl.dart';
 
 /// Página de agenda que combina un resumen del tablero con un
 /// calendario, los trabajos del día, acciones rápidas y un
@@ -283,7 +285,7 @@ class _AgendaPageState extends State<AgendaPage> {
           builder: (context, setStateModal) {
             return AlertDialog(
               title: Text(
-                'Asignar tarea - ${date.day}/${date.month}/${date.year}',
+                '${AppLocalizations.of(context)!.assignTaskTitle} - ${date.day}/${date.month}/${date.year}',
               ),
               content: SingleChildScrollView(
                 child: Column(
@@ -291,25 +293,29 @@ class _AgendaPageState extends State<AgendaPage> {
                   children: [
                     TextField(
                       controller: taskNameController,
-                      decoration: const InputDecoration(
-                        labelText: 'Nombre de la tarea',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(context)!.taskNameLabel,
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: descriptionController,
                       maxLines: 2,
-                      decoration: const InputDecoration(
-                        labelText: 'Descripción (opcional)',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(
+                          context,
+                        )!.descriptionLabel,
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      decoration: const InputDecoration(
-                        labelText: 'Asignar empleado',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(
+                          context,
+                        )!.assignEmployeeLabel,
+                        border: const OutlineInputBorder(),
                       ),
                       initialValue: selectedEmployee,
                       items: _employeeNames
@@ -334,10 +340,12 @@ class _AgendaPageState extends State<AgendaPage> {
                       },
                       child: AbsorbPointer(
                         child: TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'Hora de inicio',
-                            border: OutlineInputBorder(),
-                            suffixIcon: Icon(Icons.access_time),
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(
+                              context,
+                            )!.startTimeLabel,
+                            border: const OutlineInputBorder(),
+                            suffixIcon: const Icon(Icons.access_time),
                           ),
                           controller: TextEditingController(
                             text: startTime == null
@@ -361,10 +369,12 @@ class _AgendaPageState extends State<AgendaPage> {
                       },
                       child: AbsorbPointer(
                         child: TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'Hora de fin',
-                            border: OutlineInputBorder(),
-                            suffixIcon: Icon(Icons.access_time),
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(
+                              context,
+                            )!.endTimeLabel,
+                            border: const OutlineInputBorder(),
+                            suffixIcon: const Icon(Icons.access_time),
                           ),
                           controller: TextEditingController(
                             text: endTime == null
@@ -380,7 +390,7 @@ class _AgendaPageState extends State<AgendaPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cancelar'),
+                  child: Text(AppLocalizations.of(context)!.cancelButton),
                 ),
                 ElevatedButton(
                   onPressed: () {
@@ -397,7 +407,7 @@ class _AgendaPageState extends State<AgendaPage> {
                       );
                     }
                   },
-                  child: const Text('Asignar'),
+                  child: Text(AppLocalizations.of(context)!.assignButton),
                 ),
               ],
             );
@@ -421,7 +431,9 @@ class _AgendaPageState extends State<AgendaPage> {
         return StatefulBuilder(
           builder: (context, setStateModal) {
             return AlertDialog(
-              title: const Text('Registrar gasto de materiales'),
+              title: Text(
+                AppLocalizations.of(context)!.registerMaterialExpenseTitle,
+              ),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -430,9 +442,11 @@ class _AgendaPageState extends State<AgendaPage> {
                     // list should come from Firestore (tipos de gastos).
                     DropdownButtonFormField<String>(
                       initialValue: selectedType,
-                      decoration: const InputDecoration(
-                        labelText: 'Tipo de gasto',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(
+                          context,
+                        )!.expenseTypeLabel,
+                        border: const OutlineInputBorder(),
                       ),
                       items: const [
                         DropdownMenuItem(
@@ -461,9 +475,11 @@ class _AgendaPageState extends State<AgendaPage> {
                     const SizedBox(height: 12),
                     TextField(
                       controller: descriptionController,
-                      decoration: const InputDecoration(
-                        labelText: 'Descripción del gasto',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: AppLocalizations.of(
+                          context,
+                        )!.expenseDescriptionLabel,
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                   ],
@@ -472,7 +488,7 @@ class _AgendaPageState extends State<AgendaPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancelar'),
+                  child: Text(AppLocalizations.of(context)!.cancelButton),
                 ),
                 ElevatedButton(
                   onPressed: () {
@@ -484,15 +500,17 @@ class _AgendaPageState extends State<AgendaPage> {
                       );
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
+                        SnackBar(
                           content: Text(
-                            'Gasto registrado y pendiente de aprobación.',
+                            AppLocalizations.of(
+                              context,
+                            )!.expenseRegisteredMessage,
                           ),
                         ),
                       );
                     }
                   },
-                  child: const Text('Registrar'),
+                  child: Text(AppLocalizations.of(context)!.registerButton),
                 ),
               ],
             );
@@ -520,11 +538,11 @@ class _AgendaPageState extends State<AgendaPage> {
     // progreso puede registrar actividad; en otros estados solo ver detalles.
     switch (normalized) {
       case 'pendiente':
-        return 'Iniciar Trabajo';
+        return AppLocalizations.of(context)!.startJobButton;
       case 'en progreso':
-        return 'Registrar Actividad';
+        return AppLocalizations.of(context)!.registerActivityButton;
       default:
-        return 'Ver Detalles';
+        return AppLocalizations.of(context)!.viewDetailsButton;
     }
   }
 
@@ -548,14 +566,14 @@ class _AgendaPageState extends State<AgendaPage> {
               _buildTopBar(context),
               const SizedBox(height: 16),
               Text(
-                'Mi Agenda de Trabajo',
+                AppLocalizations.of(context)!.agendaTitle,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                'Gestiona tus trabajos asignados y registra actividades diarias',
+                AppLocalizations.of(context)!.agendaSubtitle,
                 style: Theme.of(
                   context,
                 ).textTheme.bodySmall?.copyWith(color: Colors.grey[700]),
@@ -597,11 +615,11 @@ class _AgendaPageState extends State<AgendaPage> {
     String roleLabel() {
       switch (widget.role) {
         case 'PERF_ADMIN':
-          return 'Administrador';
+          return AppLocalizations.of(context)!.roleAdmin;
         case 'PERF_FIN':
-          return 'Finanzas';
+          return AppLocalizations.of(context)!.roleFinance;
         case 'PERF_TEC':
-          return 'Técnico';
+          return AppLocalizations.of(context)!.roleTech;
         default:
           return widget.role;
       }
@@ -722,7 +740,9 @@ class _AgendaPageState extends State<AgendaPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Trabajos para ${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}',
+              AppLocalizations.of(context)!.jobsForDateTitle(
+                '${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}',
+              ),
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -739,12 +759,12 @@ class _AgendaPageState extends State<AgendaPage> {
                   return all.where((e) => e.toLowerCase().contains(f)).toList();
                 },
                 selectedItem: selectedStatuses.isEmpty
-                    ? 'Todos'
+                    ? AppLocalizations.of(context)!.allLabel
                     : selectedStatuses.first,
-                decoratorProps: const DropDownDecoratorProps(
+                decoratorProps: DropDownDecoratorProps(
                   decoration: InputDecoration(
-                    labelText: 'Estado',
-                    border: OutlineInputBorder(),
+                    labelText: AppLocalizations.of(context)!.statusLabel,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 popupProps: const PopupProps.menu(showSearchBox: true),
@@ -767,12 +787,12 @@ class _AgendaPageState extends State<AgendaPage> {
                   return all.where((e) => e.toLowerCase().contains(f)).toList();
                 },
                 selectedItem: selectedClients.isEmpty
-                    ? 'Todos'
+                    ? AppLocalizations.of(context)!.allLabel
                     : selectedClients.first,
-                decoratorProps: const DropDownDecoratorProps(
+                decoratorProps: DropDownDecoratorProps(
                   decoration: InputDecoration(
-                    labelText: 'Cliente',
-                    border: OutlineInputBorder(),
+                    labelText: AppLocalizations.of(context)!.clientLabel,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 popupProps: const PopupProps.menu(showSearchBox: true),
@@ -795,12 +815,12 @@ class _AgendaPageState extends State<AgendaPage> {
                   return all.where((e) => e.toLowerCase().contains(f)).toList();
                 },
                 selectedItem: selectedTechnicians.isEmpty
-                    ? 'Todos'
+                    ? AppLocalizations.of(context)!.allLabel
                     : selectedTechnicians.first,
-                decoratorProps: const DropDownDecoratorProps(
+                decoratorProps: DropDownDecoratorProps(
                   decoration: InputDecoration(
-                    labelText: 'Técnico',
-                    border: OutlineInputBorder(),
+                    labelText: AppLocalizations.of(context)!.technicianLabel,
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 popupProps: const PopupProps.menu(showSearchBox: true),
@@ -815,7 +835,7 @@ class _AgendaPageState extends State<AgendaPage> {
               ),
             if (technicians.isNotEmpty) const SizedBox(height: 8),
             if (filtered.isEmpty)
-              const Text('No hay trabajos que coincidan con los filtros.')
+              Text(AppLocalizations.of(context)!.noJobsFilterMessage)
             else
               ListView.builder(
                 shrinkWrap: true,
@@ -910,7 +930,8 @@ class _AgendaPageState extends State<AgendaPage> {
               .where((t) => t.empleadosAsignados.contains(widget.userName))
               .toList()
         : converted;
-    if (metric == 'Trabajos Hoy') {
+    // Comparar contra la traducción para soportar múltiples idiomas.
+    if (metric == AppLocalizations.of(context)!.jobsTodayMetric) {
       final today = DateTime.now();
       final jobsToday = relevant
           .where(
@@ -921,7 +942,7 @@ class _AgendaPageState extends State<AgendaPage> {
           )
           .toList();
       _showJobsModal(
-        title: 'Trabajos de Hoy',
+        title: AppLocalizations.of(context)!.jobsTodayMetric,
         jobs: jobsToday,
         showStatusFilter: true,
         showClientFilter: true,
@@ -929,7 +950,7 @@ class _AgendaPageState extends State<AgendaPage> {
       );
       return;
     }
-    if (metric == 'Trabajos Completados') {
+    if (metric == AppLocalizations.of(context)!.completedJobsMetric) {
       final completed = relevant
           .where(
             (t) =>
@@ -938,7 +959,7 @@ class _AgendaPageState extends State<AgendaPage> {
           )
           .toList();
       _showJobsModal(
-        title: 'Trabajos completados',
+        title: AppLocalizations.of(context)!.completedJobsMetric,
         jobs: completed,
         showStatusFilter: false,
         showClientFilter: true,
@@ -946,12 +967,12 @@ class _AgendaPageState extends State<AgendaPage> {
       );
       return;
     }
-    if (metric == 'Pendientes') {
+    if (metric == AppLocalizations.of(context)!.pendingJobsMetric) {
       final pending = relevant
           .where((t) => t.estado.toLowerCase() == 'pendiente')
           .toList();
       _showJobsModal(
-        title: 'Trabajos pendientes',
+        title: AppLocalizations.of(context)!.pendingJobsMetric,
         jobs: pending,
         showStatusFilter: false,
         showClientFilter: true,
@@ -959,7 +980,7 @@ class _AgendaPageState extends State<AgendaPage> {
       );
       return;
     }
-    if (metric == 'Horas Registradas') {
+    if (metric == AppLocalizations.of(context)!.registeredHoursMetric) {
       final Map<String, double> horasPorTecnico = {};
       final actividadesMap = asignadosVM.actividadesPorTrabajoAsignado;
       actividadesMap.forEach((id, acts) {
@@ -1012,7 +1033,9 @@ class _AgendaPageState extends State<AgendaPage> {
                           children: [
                             Expanded(
                               child: Text(
-                                'Horas registradas',
+                                AppLocalizations.of(
+                                  context,
+                                )!.registeredHoursMetric,
                                 style: Theme.of(context).textTheme.titleLarge
                                     ?.copyWith(fontWeight: FontWeight.bold),
                               ),
@@ -1032,7 +1055,11 @@ class _AgendaPageState extends State<AgendaPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 ExpansionTile(
-                                  title: const Text('Filtrar por técnico'),
+                                  title: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    )!.filterByTechnician,
+                                  ),
                                   children: [
                                     Wrap(
                                       spacing: 4,
@@ -1059,9 +1086,13 @@ class _AgendaPageState extends State<AgendaPage> {
                                 ),
                                 const SizedBox(height: 8),
                                 if (filteredHours.isEmpty)
-                                  const Padding(
-                                    padding: EdgeInsets.all(8.0),
-                                    child: Text('No se han registrado horas.'),
+                                  Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      )!.noHoursRegistered,
+                                    ),
                                   )
                                 else
                                   ListView(
@@ -1078,8 +1109,12 @@ class _AgendaPageState extends State<AgendaPage> {
                                           : hours.toStringAsFixed(1);
                                       return ListTile(
                                         leading: const Icon(Icons.access_time),
-                                        title: Text('Técnico: ${entry.key}'),
-                                        subtitle: Text('Horas: $hoursStr'),
+                                        title: Text(
+                                          '${AppLocalizations.of(context)!.technicianPrefix}${entry.key}',
+                                        ),
+                                        subtitle: Text(
+                                          '${AppLocalizations.of(context)!.hoursPrefix}$hoursStr',
+                                        ),
                                       );
                                     }).toList(),
                                   ),
@@ -1139,7 +1174,7 @@ class _AgendaPageState extends State<AgendaPage> {
         '${selectedDay.day}/${selectedDay.month}/${selectedDay.year}';
     // Mostrar el modal y, al cerrarse, limpiar la selección y la lista de trabajos.
     _showJobsModal(
-      title: 'Trabajos para $formattedDate',
+      title: AppLocalizations.of(context)!.jobsForDateTitle(formattedDate),
       jobs: jobsForDate,
       showStatusFilter: true,
       showClientFilter: true,
@@ -1279,7 +1314,9 @@ class _AgendaPageState extends State<AgendaPage> {
                             children: [
                               // Filtros agrupados en acordeón
                               ExpansionTile(
-                                title: const Text("Filtros"),
+                                title: Text(
+                                  AppLocalizations.of(context)!.filtersTitle,
+                                ),
                                 children: [
                                   const SizedBox(height: 8),
 
@@ -1302,15 +1339,18 @@ class _AgendaPageState extends State<AgendaPage> {
                                             .toList();
                                       },
                                       selectedItem: selectedStatuses.isEmpty
-                                          ? 'Todos'
+                                          ? AppLocalizations.of(
+                                              context,
+                                            )!.allLabel
                                           : selectedStatuses.first,
-                                      decoratorProps:
-                                          const DropDownDecoratorProps(
-                                            decoration: InputDecoration(
-                                              labelText: "Estado",
-                                              border: OutlineInputBorder(),
-                                            ),
-                                          ),
+                                      decoratorProps: DropDownDecoratorProps(
+                                        decoration: InputDecoration(
+                                          labelText: AppLocalizations.of(
+                                            context,
+                                          )!.statusLabel,
+                                          border: const OutlineInputBorder(),
+                                        ),
+                                      ),
                                       popupProps: const PopupProps.menu(
                                         showSearchBox: true,
                                       ),
@@ -1346,15 +1386,18 @@ class _AgendaPageState extends State<AgendaPage> {
                                             .toList();
                                       },
                                       selectedItem: selectedClients.isEmpty
-                                          ? 'Todos'
+                                          ? AppLocalizations.of(
+                                              context,
+                                            )!.allLabel
                                           : selectedClients.first,
-                                      decoratorProps:
-                                          const DropDownDecoratorProps(
-                                            decoration: InputDecoration(
-                                              labelText: "Cliente",
-                                              border: OutlineInputBorder(),
-                                            ),
-                                          ),
+                                      decoratorProps: DropDownDecoratorProps(
+                                        decoration: InputDecoration(
+                                          labelText: AppLocalizations.of(
+                                            context,
+                                          )!.clientLabel,
+                                          border: const OutlineInputBorder(),
+                                        ),
+                                      ),
                                       popupProps: const PopupProps.menu(
                                         showSearchBox: true,
                                       ),
@@ -1391,15 +1434,18 @@ class _AgendaPageState extends State<AgendaPage> {
                                             .toList();
                                       },
                                       selectedItem: selectedTechnicians.isEmpty
-                                          ? 'Todos'
+                                          ? AppLocalizations.of(
+                                              context,
+                                            )!.allLabel
                                           : selectedTechnicians.first,
-                                      decoratorProps:
-                                          const DropDownDecoratorProps(
-                                            decoration: InputDecoration(
-                                              labelText: "Técnico",
-                                              border: OutlineInputBorder(),
-                                            ),
-                                          ),
+                                      decoratorProps: DropDownDecoratorProps(
+                                        decoration: InputDecoration(
+                                          labelText: AppLocalizations.of(
+                                            context,
+                                          )!.technicianLabel,
+                                          border: const OutlineInputBorder(),
+                                        ),
+                                      ),
                                       popupProps: const PopupProps.menu(
                                         showSearchBox: true,
                                       ),
@@ -1420,8 +1466,10 @@ class _AgendaPageState extends State<AgendaPage> {
 
                               const SizedBox(height: 8),
                               if (filtered.isEmpty)
-                                const Text(
-                                  'No hay trabajos que coincidan con los filtros.',
+                                Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.noJobsFilterMessage,
                                 )
                               else
                                 ListView.builder(
@@ -1469,11 +1517,15 @@ class _AgendaPageState extends State<AgendaPage> {
                                           Text(
                                             clientNames.isNotEmpty
                                                 ? clientNames
-                                                : '(Sin cliente)',
+                                                : AppLocalizations.of(
+                                                    context,
+                                                  )!.withoutClient,
                                           ),
                                           Text(timeRange),
                                           if (techNames.isNotEmpty)
-                                            Text('Técnicos: $techNames'),
+                                            Text(
+                                              '${AppLocalizations.of(context)!.techniciansPrefix}$techNames',
+                                            ),
                                         ],
                                       ),
                                       trailing: Chip(
@@ -1594,28 +1646,31 @@ class _AgendaPageState extends State<AgendaPage> {
       physics: const NeverScrollableScrollPhysics(),
       children: [
         _MetricCard(
-          title: 'Trabajos Hoy',
+          title: AppLocalizations.of(context)!.jobsTodayMetric,
           value: '${jobsToday.length}',
           color: Colors.blue,
-          onTap: () => _showMetricDetails('Trabajos Hoy'),
+          // Pasar el texto traducido como identificador de métrica.  Esto permite
+          // que el método _showMetricDetails compare contra el valor
+          // traducido y funcione independientemente del idioma seleccionado.
+          onTap: () => _showMetricDetails(AppLocalizations.of(context)!.jobsTodayMetric),
         ),
         _MetricCard(
-          title: 'Horas Registradas',
+          title: AppLocalizations.of(context)!.registeredHoursMetric,
           value: horasStr,
           color: Colors.green,
-          onTap: () => _showMetricDetails('Horas Registradas'),
+          onTap: () => _showMetricDetails(AppLocalizations.of(context)!.registeredHoursMetric),
         ),
         _MetricCard(
-          title: 'Trabajos Completados',
+          title: AppLocalizations.of(context)!.completedJobsMetric,
           value: '${completedJobs.length}',
           color: Colors.purple,
-          onTap: () => _showMetricDetails('Trabajos Completados'),
+          onTap: () => _showMetricDetails(AppLocalizations.of(context)!.completedJobsMetric),
         ),
         _MetricCard(
-          title: 'Pendientes',
+          title: AppLocalizations.of(context)!.pendingJobsMetric,
           value: '${pendingJobs.length}',
           color: Colors.orange,
-          onTap: () => _showMetricDetails('Pendientes'),
+          onTap: () => _showMetricDetails(AppLocalizations.of(context)!.pendingJobsMetric),
         ),
       ],
     );
@@ -1624,25 +1679,11 @@ class _AgendaPageState extends State<AgendaPage> {
   /// Calendar heading and a basic placeholder grid for dates.
   Widget _buildCalendarSection(BuildContext context) {
     // Lista de nombres de los meses en español.
-    const monthNames = [
-      'Enero',
-      'Febrero',
-      'Marzo',
-      'Abril',
-      'Mayo',
-      'Junio',
-      'Julio',
-      'Agosto',
-      'Septiembre',
-      'Octubre',
-      'Noviembre',
-      'Diciembre',
-    ];
+    final locale = Localizations.localeOf(context).toString();
     final TextStyle? headingStyle = Theme.of(
       context,
     ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold);
-    final monthLabel =
-        '${monthNames[_currentMonth.month - 1]} ${_currentMonth.year}';
+    final monthLabel = DateFormat.yMMMM(locale).format(_currentMonth);
 
     // Calcular los días del mes y las celdas necesarias para construir
     // el calendario.  Cada fila tiene siete columnas (lunes‑domingo).
@@ -1876,14 +1917,42 @@ class _AgendaPageState extends State<AgendaPage> {
         // Encabezados de días de la semana (lunes a domingo)
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: const [
-            Expanded(child: Center(child: Text('Lun'))),
-            Expanded(child: Center(child: Text('Mar'))),
-            Expanded(child: Center(child: Text('Mié'))),
-            Expanded(child: Center(child: Text('Jue'))),
-            Expanded(child: Center(child: Text('Vie'))),
-            Expanded(child: Center(child: Text('Sáb'))),
-            Expanded(child: Center(child: Text('Dom'))),
+          children: [
+            Expanded(
+              child: Center(
+                child: Text(DateFormat.E(locale).format(DateTime(2024, 1, 1))),
+              ),
+            ), // Monday
+            Expanded(
+              child: Center(
+                child: Text(DateFormat.E(locale).format(DateTime(2024, 1, 2))),
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: Text(DateFormat.E(locale).format(DateTime(2024, 1, 3))),
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: Text(DateFormat.E(locale).format(DateTime(2024, 1, 4))),
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: Text(DateFormat.E(locale).format(DateTime(2024, 1, 5))),
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: Text(DateFormat.E(locale).format(DateTime(2024, 1, 6))),
+              ),
+            ),
+            Expanded(
+              child: Center(
+                child: Text(DateFormat.E(locale).format(DateTime(2024, 1, 7))),
+              ),
+            ),
           ],
         ),
         const SizedBox(height: 8),
@@ -1931,7 +2000,10 @@ class _AgendaPageState extends State<AgendaPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Trabajos de Hoy', style: sectionTitleStyle),
+        Text(
+          AppLocalizations.of(context)!.jobsTodayMetric,
+          style: sectionTitleStyle,
+        ),
         Text(
           // Mostrar la fecha de hoy en formato simple
           '${hoy.day}/${hoy.month}/${hoy.year}',
@@ -1941,7 +2013,7 @@ class _AgendaPageState extends State<AgendaPage> {
         ),
         const SizedBox(height: 8),
         if (trabajosHoy.isEmpty)
-          const Text('No hay trabajos asignados para hoy.')
+          Text(AppLocalizations.of(context)!.noJobsTodayMessage)
         else
           for (int i = 0; i < trabajosHoy.length; i++) ...[
             _JobCard(
@@ -1979,11 +2051,14 @@ class _AgendaPageState extends State<AgendaPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Acciones Rápidas', style: sectionTitleStyle),
+        Text(
+          AppLocalizations.of(context)!.quickActionsTitle,
+          style: sectionTitleStyle,
+        ),
         const SizedBox(height: 8),
         // Removed "Registrar Llegada" action (admins/technicians no longer track arrivals).
         _ActionButton(
-          label: 'Reportar Problema',
+          label: AppLocalizations.of(context)!.reportProblemAction,
           color: Colors.red,
           // Al presionar se muestra un diálogo reutilizable para reportar
           // problemas (DialogoReporteProblema) que gestiona el formulario.
@@ -2015,14 +2090,14 @@ class _AgendaPageState extends State<AgendaPage> {
         // Technicians register material expenses; other roles keep the original button.
         if (widget.role == 'PERF_TEC') ...[
           _ActionButton(
-            label: 'Registrar Materiales',
+            label: AppLocalizations.of(context)!.registerMaterialsAction,
             color: Colors.purple,
             onTap: _showRegisterMaterialExpenseDialog,
           ),
           const SizedBox(height: 6),
         ] else ...[
           _ActionButton(
-            label: 'Solicitar Materiales',
+            label: AppLocalizations.of(context)!.requestMaterialsAction,
             color: Colors.purple,
             onTap: () {},
           ),
@@ -2032,7 +2107,7 @@ class _AgendaPageState extends State<AgendaPage> {
         // Only administrators can view the list of reported problems.
         if (widget.role == 'PERF_ADMIN') ...[
           _ActionButton(
-            label: 'Ver Problemas',
+            label: AppLocalizations.of(context)!.viewProblemsAction,
             color: Colors.orange,
             onTap: () {
               // Navegar a la página de problemas para que los

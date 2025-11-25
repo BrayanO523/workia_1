@@ -75,6 +75,8 @@ dependencies:
 
   # Formateo de fechas y horas usado por las funciones de IA.
   intl: ^0.20.2
+  flutter_localizations:
+    sdk: flutter
 
   # Dropdown search widget used for the advanced filter UI in the agenda panel.
   # Provides searchable drop‑downs and multi‑selection capabilities with
@@ -108,6 +110,7 @@ dependencies:
   pdf: ^3.11.1               # Generar archivos PDF
   excel: ^4.0.6              # Generar archivos Excel (compatible con intl 0.20.2)
   permission_handler: ^11.3.1  # Manejar permisos de almacenamiento
+  flutter_gen: ^5.10.0
 
 dev_dependencies:
   flutter_test:
@@ -125,6 +128,7 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

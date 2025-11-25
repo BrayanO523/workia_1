@@ -8,6 +8,7 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/problemas_viewmodel.dart
 import 'package:anubis_gpt_logo/models/problem.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
 import 'package:anubis_gpt_logo/views/problems/problems_page.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 // Importar dropdown_search para filtros con búsqueda.
 
@@ -66,10 +67,13 @@ class _JobsPageState extends State<JobsPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Obtain localized strings
+    final t = AppLocalizations.of(context)!;
     return SafeArea(
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('Trabajos'),
+          // Use localized title for jobs page
+          title: Text(t.jobsTitle),
           actions: [
             // Icono de notificaciones para ver problemas.  Utiliza
             // un diálogo similar al de AgendaPage.  Técnicos y
@@ -100,10 +104,10 @@ class _JobsPageState extends State<JobsPage> {
                   Expanded(
                     child: TextField(
                       controller: _searchController,
-                      decoration: const InputDecoration(
-                        labelText: 'Buscar trabajo',
-                        prefixIcon: Icon(Icons.search),
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: t.searchJobLabel,
+                        prefixIcon: const Icon(Icons.search),
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                   ),
@@ -642,11 +646,11 @@ class _JobListItem extends StatelessWidget {
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(ctx, false),
-                            child: const Text('Cancelar'),
+                            child: Text(AppLocalizations.of(context)!.cancelButton),
                           ),
                           ElevatedButton(
                             onPressed: () => Navigator.pop(ctx, true),
-                            child: const Text('Eliminar'),
+                            child: Text(AppLocalizations.of(context)!.deleteButton),
                           ),
                         ],
                       );

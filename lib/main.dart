@@ -2,6 +2,10 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+
+import 'package:anubis_gpt_logo/providers/locale_provider.dart';
 
 // Importamos vistas
 import 'package:anubis_gpt_logo/views/auth/login_page.dart';
@@ -80,7 +84,6 @@ import 'package:anubis_gpt_logo/domain/usecases/problemas/agregar_problema.dart'
 import 'package:anubis_gpt_logo/domain/usecases/problemas/ignorar_problema.dart';
 import 'package:anubis_gpt_logo/domain/usecases/problemas/resolver_problema.dart';
 import 'package:anubis_gpt_logo/domain/usecases/problemas/obtener_problemas.dart';
-import 'package:anubis_gpt_logo/domain/usecases/trabajos_asignados/obtener_trabajos_asignados.dart';
 
 import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
@@ -103,6 +106,16 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/problemas_viewmodel.dart
 /// messages) can be reached via the “More” page.
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+
+import 'package:anubis_gpt_logo/views/agenda/agenda_page.dart';
+import 'package:anubis_gpt_logo/views/clients/clients_page.dart';
+import 'package:anubis_gpt_logo/views/expenses/expenses_page.dart';
+import 'package:anubis_gpt_logo/views/reports/balance_page.dart';
+import 'package:anubis_gpt_logo/views/settings/config_page.dart';
+import 'package:anubis_gpt_logo/views/employees/users_page.dart';
+import 'package:anubis_gpt_logo/views/ai/messages_page.dart';
+import 'package:anubis_gpt_logo/views/jobs/mis_trabajos_page.dart';
+import 'package:anubis_gpt_logo/views/settings/user_settings_page.dart';
 
 Future<void> main() async {
   // Inicializamos Firebase para habilitar Firestore y Cloud Functions.
@@ -229,17 +242,27 @@ class STGFApp extends StatelessWidget {
     // datos iniciales inmediatamente.
     return MultiProvider(
       providers: [
-        Provider<ClienteRepository>(create: (_) => ClienteRepositoryFirestore()),
-        Provider<TrabajoRepository>(create: (_) => TrabajoRepositoryFirestore()),
+        Provider<ClienteRepository>(
+          create: (_) => ClienteRepositoryFirestore(),
+        ),
+        Provider<TrabajoRepository>(
+          create: (_) => TrabajoRepositoryFirestore(),
+        ),
         // Repositorio para trabajos asignados (órdenes de trabajo)
         Provider<TrabajoAsignadoRepository>(
           create: (_) => TrabajoAsignadoRepositoryFirestore(),
         ),
         Provider<GastoRepository>(create: (_) => GastoRepositoryFirestore()),
-        Provider<EmpresaRepository>(create: (_) => EmpresaRepositoryFirestore()),
+        Provider<EmpresaRepository>(
+          create: (_) => EmpresaRepositoryFirestore(),
+        ),
         Provider<MensajeIARepository>(create: (_) => MensajeIARepositoryImpl()),
-        Provider<ProblemaRepository>(create: (_) => ProblemaRepositoryFirestore()),
-        Provider<UsuarioRepository>(create: (_) => UsuarioRepositoryFirestore()),
+        Provider<ProblemaRepository>(
+          create: (_) => ProblemaRepositoryFirestore(),
+        ),
+        Provider<UsuarioRepository>(
+          create: (_) => UsuarioRepositoryFirestore(),
+        ),
         // Repositorio para actividades registradas.
         Provider<ActividadRepository>(
           create: (_) => ActividadRepositoryFirestore(),
@@ -269,7 +292,9 @@ class STGFApp extends StatelessWidget {
           create: (context) => TrabajosAsignadosViewModel(
             ObtenerTrabajosAsignados(context.read<TrabajoAsignadoRepository>()),
             AgregarTrabajoAsignado(context.read<TrabajoAsignadoRepository>()),
-            ActualizarTrabajoAsignado(context.read<TrabajoAsignadoRepository>()),
+            ActualizarTrabajoAsignado(
+              context.read<TrabajoAsignadoRepository>(),
+            ),
             CancelarTrabajoAsignado(context.read<TrabajoAsignadoRepository>()),
             BuscarTrabajosAsignados(context.read<TrabajoAsignadoRepository>()),
           )..cargarTrabajosAsignados(),
@@ -328,12 +353,8 @@ class STGFApp extends StatelessWidget {
         // actividades.
         ChangeNotifierProvider<ActividadesViewModel>(
           create: (context) => ActividadesViewModel(
-            ObtenerActividades(
-              context.read<ActividadRepository>(),
-            ),
-            AgregarActividad(
-              context.read<ActividadRepository>(),
-            ),
+            ObtenerActividades(context.read<ActividadRepository>()),
+            AgregarActividad(context.read<ActividadRepository>()),
           ),
         ),
 
@@ -345,20 +366,285 @@ class STGFApp extends StatelessWidget {
         ChangeNotifierProvider<ReportesViewModel>(
           create: (context) => ReportesViewModel(
             obtenerTrabajos: null,
-            obtenerGastos: ObtenerGastos(
-              context.read<GastoRepository>(),
-            ),
+            obtenerGastos: ObtenerGastos(context.read<GastoRepository>()),
             obtenerTrabajosAsignados: ObtenerTrabajosAsignados(
               context.read<TrabajoAsignadoRepository>(),
             ),
           ),
         ),
+        ChangeNotifierProvider(create: (_) => LocaleProvider()),
       ],
-      child: MaterialApp.router(
-        title: 'Workia',
-        theme: _buildWorkiaTheme(),
-        routerConfig: router,
+      child: Consumer<LocaleProvider>(
+        builder: (context, localeProvider, child) {
+          return MaterialApp.router(
+            title: 'Workia',
+            theme: _buildWorkiaTheme(),
+            routerConfig: router,
+            locale: localeProvider.locale,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [
+              Locale('en'), // English
+              Locale('es'), // Spanish
+            ],
+          );
+        },
       ),
     );
+  }
+}
+
+/// Main application scaffold with dynamic navigation based on a
+/// user’s role.  The [allowedPages] list determines which
+/// sections appear in the bottom navigation bar and in the
+/// overflow “Más” menu.  The [role] identifier can be used to
+/// customize display (e.g. show avatar initials, etc.).
+class MainApp extends StatefulWidget {
+  const MainApp({
+    super.key,
+    required this.role,
+    required this.allowedPages,
+    required this.userName,
+    required this.userId,
+    required this.empresaId,
+  });
+  final String role;
+  final List<String> allowedPages;
+  final String userName;
+
+  /// Identificador único del usuario autenticado.  Se utiliza para
+  /// auditar las operaciones de creación y actualización en los
+  /// repositorios.
+  final String userId;
+
+  /// Identificador de la empresa asociada al usuario.  Se asigna a
+  /// los registros creados para filtrar datos por empresa.
+  final String empresaId;
+  @override
+  State<MainApp> createState() => _MainAppState();
+}
+
+class _MainAppState extends State<MainApp> {
+  int _selectedIndex = 0;
+
+  late List<String> _bottomNavPages;
+  late List<String> _overflowPages;
+
+  // Map the page key to its corresponding widget, label and icon.
+  late final Map<String, Widget> _pageWidgets;
+
+  final Map<String, IconData> _pageIcons = {
+    'agenda': Icons.calendar_today,
+    'clientes': Icons.group,
+    'mis_trabajos': Icons.work,
+    'gastos': Icons.receipt_long,
+    'balance': Icons.bar_chart,
+    'usuarios': Icons.people,
+    'configuracion': Icons.settings,
+    'ia': Icons.message,
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    // Determine which pages go in the bottom nav and which go in
+    // the overflow (Más) menu.  We limit the bottom nav to at
+    // most three items; remaining pages go to overflow.
+    final allowed = widget.allowedPages;
+    if (allowed.length <= 3) {
+      _bottomNavPages = List.from(allowed);
+      _overflowPages = [];
+    } else {
+      _bottomNavPages = allowed.take(3).toList();
+      _overflowPages = allowed.skip(3).toList();
+    }
+    // Build the page widgets with the current user's information.
+    _pageWidgets = {
+      'agenda': AgendaPage(
+        userName: widget.userName,
+        role: widget.role,
+        userId: widget.userId,
+        empresaId: widget.empresaId,
+      ),
+      'clientes': ClientsPage(
+        userName: widget.userName,
+        role: widget.role,
+        userId: widget.userId,
+        empresaId: widget.empresaId,
+      ),
+      'mis_trabajos': MisTrabajosPage(
+        userName: widget.userName,
+        role: widget.role,
+        userId: widget.userId,
+        empresaId: widget.empresaId,
+      ),
+      'gastos': ExpensesPage(
+        userName: widget.userName,
+        role: widget.role,
+        userId: widget.userId,
+        empresaId: widget.empresaId,
+      ),
+      'balance': BalancePage(
+        userName: widget.userName,
+        role: widget.role,
+        userId: widget.userId,
+        empresaId: widget.empresaId,
+      ),
+      'usuarios': UsersPage(
+        userName: widget.userName,
+        role: widget.role,
+        userId: widget.userId,
+        empresaId: widget.empresaId,
+      ),
+      'configuracion': ConfigPage(
+        userName: widget.userName,
+        role: widget.role,
+        userId: widget.userId,
+        empresaId: widget.empresaId,
+      ),
+      'ia': MessagesPage(
+        userName: widget.userName,
+        role: widget.role,
+        userId: widget.userId,
+        empresaId: widget.empresaId,
+      ),
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Generate localized labels
+    final Map<String, String> pageLabels = {
+      'agenda': AppLocalizations.of(context)!.navAgenda,
+      'clientes': AppLocalizations.of(context)!.navClients,
+      'mis_trabajos': AppLocalizations.of(context)!.navMyJobs,
+      'gastos': AppLocalizations.of(context)!.navExpenses,
+      'balance': AppLocalizations.of(context)!.navBalance,
+      'usuarios': AppLocalizations.of(context)!.navUsers,
+      'configuracion': AppLocalizations.of(context)!.navCompanyData,
+      'ia': AppLocalizations.of(context)!.navAIMessages,
+    };
+
+    // Build list of widgets for bottom nav pages.
+    final List<Widget> pageWidgets = _bottomNavPages
+        .map((key) => _pageWidgets[key]!)
+        .toList();
+    // Add a placeholder for overflow if needed.
+    if (_overflowPages.isNotEmpty) {
+      pageWidgets.add(
+        _MoreOverflowPage(
+          overflowPages: _overflowPages,
+          pageWidgets: _pageWidgets,
+          pageIcons: _pageIcons,
+          pageLabels: pageLabels,
+          userName: widget.userName,
+          role: widget.role,
+        ),
+      );
+    }
+
+    return Scaffold(
+      body: pageWidgets[_selectedIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedIndex,
+        onTap: (index) {
+          setState(() => _selectedIndex = index);
+        },
+        type: BottomNavigationBarType.fixed,
+        items: [
+          for (final key in _bottomNavPages)
+            BottomNavigationBarItem(
+              icon: Icon(_pageIcons[key]),
+              label: pageLabels[key],
+            ),
+          if (_overflowPages.isNotEmpty)
+            BottomNavigationBarItem(
+              icon: const Icon(Icons.more_horiz),
+              label: AppLocalizations.of(context)!.navMore,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A page that lists additional pages not shown in the bottom nav.
+class _MoreOverflowPage extends StatelessWidget {
+  const _MoreOverflowPage({
+    required this.overflowPages,
+    required this.pageWidgets,
+    required this.pageIcons,
+    required this.pageLabels,
+    required this.userName,
+    required this.role,
+  });
+  final List<String> overflowPages;
+  final Map<String, Widget> pageWidgets;
+  final Map<String, IconData> pageIcons;
+  final Map<String, String> pageLabels;
+  final String userName;
+  final String role;
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context)!.navMore),
+        actions: [
+          GestureDetector(
+            onTap: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) =>
+                      UserSettingsPage(userName: userName, role: role),
+                ),
+              );
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: CircleAvatar(
+                radius: 16,
+                backgroundColor: Colors.blue,
+                child: Text(
+                  _initials(userName),
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      body: ListView(
+        children: [
+          for (final key in overflowPages)
+            ListTile(
+              leading: Icon(pageIcons[key]),
+              title: Text(pageLabels[key] ?? key),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => pageWidgets[key]!));
+              },
+            ),
+          // Se eliminó la opción de "Cerrar sesión" en esta sección
+          // porque la funcionalidad de cerrar sesión está disponible
+          // desde la página de configuración del usuario (UserSettingsPage).
+        ],
+      ),
+    );
+  }
+
+  /// Helper to compute initials from a name.
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty) return '';
+    if (parts.length == 1) {
+      return parts.first.substring(0, 1).toUpperCase();
+    }
+    return (parts.first[0] + parts.last[0]).toUpperCase();
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/export_service.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 /// Diálogo para seleccionar el formato de exportación.
 ///
@@ -31,14 +32,14 @@ class ExportFormatDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Seleccionar Formato',
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          Text(
+            AppLocalizations.of(context)!.selectFormatTitle,
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          const Text(
-            'Elige el formato en el que deseas exportar el reporte',
-            style: TextStyle(fontSize: 14, color: Colors.grey),
+          Text(
+            AppLocalizations.of(context)!.selectFormatMessage,
+            style: const TextStyle(fontSize: 14, color: Colors.grey),
           ),
           const SizedBox(height: 20),
 
@@ -46,8 +47,8 @@ class ExportFormatDialog extends StatelessWidget {
           _FormatOption(
             icon: Icons.description,
             iconColor: Colors.green,
-            title: 'CSV',
-            description: 'Simple, se abre en Excel',
+            title: AppLocalizations.of(context)!.csvFormatLabel,
+            description: AppLocalizations.of(context)!.csvDescription,
             onTap: () => Navigator.pop(context, FormatoExportacion.csv),
           ),
           const Divider(),
@@ -56,8 +57,8 @@ class ExportFormatDialog extends StatelessWidget {
           _FormatOption(
             icon: Icons.picture_as_pdf,
             iconColor: Colors.red,
-            title: 'PDF',
-            description: 'Profesional con tablas formateadas',
+            title: AppLocalizations.of(context)!.pdfFormatLabel,
+            description: AppLocalizations.of(context)!.pdfDescription,
             onTap: () => Navigator.pop(context, FormatoExportacion.pdf),
           ),
           const Divider(),
@@ -66,8 +67,8 @@ class ExportFormatDialog extends StatelessWidget {
           _FormatOption(
             icon: Icons.table_chart,
             iconColor: Colors.blue,
-            title: 'Excel (.xlsx)',
-            description: 'Completo y editable',
+            title: AppLocalizations.of(context)!.excelFormatLabel,
+            description: AppLocalizations.of(context)!.excelDescription,
             onTap: () => Navigator.pop(context, FormatoExportacion.excel),
           ),
 

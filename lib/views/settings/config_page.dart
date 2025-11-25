@@ -4,6 +4,7 @@ import 'package:anubis_gpt_logo/views/settings/user_settings_page.dart';
 import 'package:anubis_gpt_logo/models/empresa.dart';
 import 'package:provider/provider.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/empresa_viewmodel.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 /// Settings page allowing an administrator to configure company
 /// information.  Fields are static in this example and not bound to
@@ -13,9 +14,13 @@ class ConfigPage extends StatefulWidget {
     super.key,
     required this.userName,
     required this.role,
+    required this.userId,
+    required this.empresaId,
   });
   final String userName;
   final String role;
+  final String userId;
+  final String empresaId;
 
   @override
   State<ConfigPage> createState() => _ConfigPageState();
@@ -83,10 +88,11 @@ class _ConfigPageState extends State<ConfigPage> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
         // Display a more descriptive title for company details
-        title: const Text('Datos de la Empresa'),
+        title: Text(t.companyDataTitle),
         actions: [
           GestureDetector(
             onTap: () {
@@ -118,49 +124,48 @@ class _ConfigPageState extends State<ConfigPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Datos de la Empresa',
-              style: TextStyle(
-                  fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              t.companyDataTitle,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             _buildTextField(
               controller: _companyNameController,
-              label: 'Nombre Comercial',
+              label: t.commercialNameLabel,
             ),
             const SizedBox(height: 12),
             _buildTextField(
               controller: _legalNameController,
-              label: 'Razón Social',
+              label: t.legalNameLabel,
             ),
             const SizedBox(height: 12),
             _buildTextField(
               controller: _phoneController,
-              label: 'Teléfono',
+              label: t.phoneLabel,
               keyboardType: TextInputType.phone,
             ),
             const SizedBox(height: 12),
             _buildTextField(
               controller: _addressController,
-              label: 'Dirección',
+              label: t.addressLabel,
               maxLines: 2,
             ),
             const SizedBox(height: 12),
             _buildTextField(
               controller: _emailController,
-              label: 'Correo Electrónico',
+              label: t.emailLabel,
               keyboardType: TextInputType.emailAddress,
             ),
             const SizedBox(height: 12),
             _buildTextField(
               controller: _logoUrlController,
-              label: 'URL del Logo',
+              label: t.logoUrlLabel,
               keyboardType: TextInputType.url,
             ),
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
-            child: ElevatedButton(
+              child: ElevatedButton(
                 onPressed: () async {
                   // Capturar Navigator/ScaffoldMessenger y ViewModel al inicio para no usar context después de await
                   final empresaVM = context.read<EmpresaViewModel>();
@@ -183,18 +188,20 @@ class _ConfigPageState extends State<ConfigPage> {
                     _savedCompany = nuevaEmpresa;
                   });
                   scaffoldMessenger.showSnackBar(
-                    const SnackBar(content: Text('Datos guardados')),
+                    SnackBar(content: Text(t.dataSavedMessage)),
                   );
                 },
-                child: const Text('Guardar Cambios'),
+                child: Text(t.saveChangesButton),
               ),
             ),
             if (_savedCompany != null) ...[
               const SizedBox(height: 24),
-              const Text(
-                'Datos Guardados',
-                style: TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.bold),
+              Text(
+                t.savedDataTitle,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 8),
               Card(
@@ -206,18 +213,20 @@ class _ConfigPageState extends State<ConfigPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Nombre Comercial: ${_savedCompany!.nombreComercial}'),
+                      Text(
+                        '${t.commercialNamePrefix}${_savedCompany!.nombreComercial}',
+                      ),
                       const SizedBox(height: 4),
-                      Text('Razón Social: ${_savedCompany!.razonSocial}'),
+                      Text('${t.legalNamePrefix}${_savedCompany!.razonSocial}'),
                       const SizedBox(height: 4),
-                      Text('Teléfono: ${_savedCompany!.telefono}'),
+                      Text('${t.phonePrefix}${_savedCompany!.telefono}'),
                       const SizedBox(height: 4),
-                      Text('Dirección: ${_savedCompany!.direccion}'),
+                      Text('${t.addressPrefix}${_savedCompany!.direccion}'),
                       const SizedBox(height: 4),
-                      Text('Correo: ${_savedCompany!.email}'),
+                      Text('${t.emailPrefix}${_savedCompany!.email}'),
                       if (_savedCompany!.logoUrl.isNotEmpty) ...[
                         const SizedBox(height: 4),
-                        Text('Logo URL: ${_savedCompany!.logoUrl}'),
+                        Text('${t.logoUrlPrefix}${_savedCompany!.logoUrl}'),
                       ],
                     ],
                   ),
@@ -242,9 +251,7 @@ class _ConfigPageState extends State<ConfigPage> {
       maxLines: maxLines,
       decoration: InputDecoration(
         labelText: label,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
       ),
     );
   }

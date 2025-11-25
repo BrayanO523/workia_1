@@ -1,3 +1,4 @@
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:anubis_gpt_logo/models/usuario.dart';
 import 'package:provider/provider.dart';
@@ -9,10 +10,7 @@ import 'package:anubis_gpt_logo/widgets/usuario_form.dart';
 /// modifications.  Changing the password is not implemented
 /// here but could be added similarly to other fields.
 class UserEditPage extends StatefulWidget {
-  const UserEditPage({
-    super.key,
-    required this.user,
-  });
+  const UserEditPage({super.key, required this.user});
   final Usuario user;
 
   @override
@@ -43,18 +41,18 @@ class _UserEditPageState extends State<UserEditPage> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
+        final tDialog = AppLocalizations.of(dialogContext)!;
         return AlertDialog(
-          title: const Text('Eliminar usuario'),
-          content: const Text(
-              '¿Está seguro de que desea eliminar este usuario?'),
+          title: Text(tDialog.deleteUserTitle),
+          content: Text(tDialog.deleteUserConfirmation(widget.user.nombre)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Cancelar'),
+              child: Text(tDialog.cancelButton),
             ),
             ElevatedButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Eliminar'),
+              child: Text(tDialog.deleteButton),
             ),
           ],
         );
@@ -70,8 +68,9 @@ class _UserEditPageState extends State<UserEditPage> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     return Scaffold(
-      appBar: AppBar(title: const Text('Editar usuario')),
+      appBar: AppBar(title: Text(t.editUserTitle)),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: SingleChildScrollView(
@@ -91,10 +90,8 @@ class _UserEditPageState extends State<UserEditPage> {
               // Botón para eliminar de forma lógica el usuario
               ElevatedButton(
                 onPressed: _delete,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.red,
-                ),
-                child: const Text('Eliminar'),
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+                child: Text(t.deleteButton),
               ),
             ],
           ),

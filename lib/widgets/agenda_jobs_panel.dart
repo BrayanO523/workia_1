@@ -4,6 +4,7 @@ import '../models/job.dart';
 // Importamos dropdown_search para crear filtros con búsqueda y selección
 // múltiple.  Ver https://pub.dev/packages/dropdown_search para detalles.
 import 'package:dropdown_search/dropdown_search.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 /// Signature for loading a list of jobs for a given day.
 typedef JobsLoader = Future<List<Trabajo>> Function(DateTime date);
@@ -148,16 +149,22 @@ Future<void> showJobsForDatePanel({
     builder: (ctx) {
       return StatefulBuilder(
         builder: (ctx, setState) {
+          // Localizations for dynamic strings
+          final t = AppLocalizations.of(ctx)!;
           // Recalcular las listas de clientes y técnicos cada vez que los trabajos cambian.
           final clientesUnicos = _obtenerClientes(trabajos);
           final tecnicosUnicos = _obtenerTecnicos(trabajos);
+          // Normalize default filter value to current locale's 'all' option
+          if (estadoFilter == 'Todos' || estadoFilter == 'All') {
+            estadoFilter = t.allOption;
+          }
           // Calcular si la fecha seleccionada es hoy para mostrar un título amigable.
           final hoy =
               rangeStart == rangeEnd &&
               DateUtils.isSameDay(rangeStart, DateTime.now());
           final titulo = hoy
-              ? 'Trabajos de Hoy'
-              : 'Trabajos de ${_formatFecha(rangeStart)}${rangeStart == rangeEnd ? '' : ' - ${_formatFecha(rangeEnd)}'}';
+              ? t.todayJobsLabel
+              : '${t.jobsOfPrefix}${_formatFecha(rangeStart)}${rangeStart == rangeEnd ? '' : ' - ${_formatFecha(rangeEnd)}'}';
           final trabajosFiltrados = applyFilters();
           return SafeArea(
             child: SizedBox(
@@ -190,7 +197,7 @@ Future<void> showJobsForDatePanel({
                       onChanged: (_) => setState(() {}),
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.search),
-                        hintText: 'Buscar trabajo o cliente...',
+                        hintText: t.searchJobOrClientPlaceholder,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -215,7 +222,7 @@ Future<void> showJobsForDatePanel({
                           vertical: 8,
                         ),
                         title: Text(
-                          'Filtros',
+                          t.filtersTitle,
                           style: Theme.of(context).textTheme.titleSmall
                               ?.copyWith(fontWeight: FontWeight.w600),
                         ),
@@ -224,21 +231,20 @@ Future<void> showJobsForDatePanel({
                           // dropdown_search 6.x, la lista de ítems debe proporcionarse mediante una
                           // función.  El parámetro decoratorProps se usa para definir la decoración.
                           DropdownSearch<String>(
-                            items: (String filter, LoadProps? loadProps) =>
-                                const [
-                                  'Todos',
-                                  'Pendiente',
-                                  'En Progreso',
-                                  'Completo',
-                                  'Cancelado',
-                                ],
-                            selectedItem: estadoFilter == 'Todos'
+                            items: (String filter, LoadProps? loadProps) => [
+                              t.allOption,
+                              t.jobStatusPending,
+                              t.jobStatusInProgress,
+                              t.jobStatusCompleted,
+                              t.jobStatusCancelled,
+                            ],
+                            selectedItem: estadoFilter == t.allOption
                                 ? null
                                 : estadoFilter,
-                            decoratorProps: const DropDownDecoratorProps(
+                            decoratorProps: DropDownDecoratorProps(
                               decoration: InputDecoration(
-                                labelText: 'Estado',
-                                border: OutlineInputBorder(),
+                                labelText: t.statusLabel,
+                                border: const OutlineInputBorder(),
                                 isDense: true,
                               ),
                             ),
@@ -247,7 +253,7 @@ Future<void> showJobsForDatePanel({
                             ),
                             onChanged: (String? value) {
                               setState(() {
-                                estadoFilter = value ?? 'Todos';
+                                estadoFilter = value ?? t.allOption;
                               });
                             },
                           ),
@@ -259,10 +265,10 @@ Future<void> showJobsForDatePanel({
                             items: (String filter, LoadProps? loadProps) =>
                                 clientesUnicos,
                             selectedItems: clienteFilterList,
-                            decoratorProps: const DropDownDecoratorProps(
+                            decoratorProps: DropDownDecoratorProps(
                               decoration: InputDecoration(
-                                labelText: 'Cliente',
-                                border: OutlineInputBorder(),
+                                labelText: t.clientLabel,
+                                border: const OutlineInputBorder(),
                                 isDense: true,
                               ),
                             ),
@@ -281,10 +287,10 @@ Future<void> showJobsForDatePanel({
                             items: (String filter, LoadProps? loadProps) =>
                                 tecnicosUnicos,
                             selectedItems: tecnicoFilterList,
-                            decoratorProps: const DropDownDecoratorProps(
+                            decoratorProps: DropDownDecoratorProps(
                               decoration: InputDecoration(
-                                labelText: 'Técnico',
-                                border: OutlineInputBorder(),
+                                labelText: t.techniciansLabel,
+                                border: const OutlineInputBorder(),
                                 isDense: true,
                               ),
                             ),
@@ -305,7 +311,7 @@ Future<void> showJobsForDatePanel({
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Fecha de inicio',
+                                t.fromDateLabel,
                                 style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(fontWeight: FontWeight.w500),
                               ),
@@ -336,7 +342,7 @@ Future<void> showJobsForDatePanel({
                               ),
                               const SizedBox(height: 12),
                               Text(
-                                'Fecha de fin',
+                                t.toDateLabel,
                                 style: Theme.of(context).textTheme.bodyMedium
                                     ?.copyWith(fontWeight: FontWeight.w500),
                               ),
@@ -397,7 +403,7 @@ Future<void> showJobsForDatePanel({
                             setState,
                           );
                         },
-                        child: const Text('Limpiar filtros'),
+                        child: Text(t.clearFiltersButton),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -406,9 +412,7 @@ Future<void> showJobsForDatePanel({
                       child: cargando
                           ? const Center(child: CircularProgressIndicator())
                           : trabajosFiltrados.isEmpty
-                          ? const Center(
-                              child: Text('Sin trabajos para este rango'),
-                            )
+                          ? Center(child: Text(t.noJobsForRangeMessage))
                           : ListView.builder(
                               itemCount: trabajosFiltrados.length,
                               itemBuilder: (ctx, i) =>

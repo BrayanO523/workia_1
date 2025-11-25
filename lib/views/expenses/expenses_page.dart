@@ -21,6 +21,7 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart'
 import 'package:anubis_gpt_logo/models/cliente.dart';
 // Importar dropdown_search para búsqueda en los desplegables
 import 'package:dropdown_search/dropdown_search.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 /// Model representing an expense record.  Each expense has a
 /// description [name], a [date] and an [amount].  The
@@ -42,9 +43,17 @@ class Expense {
 /// expenses which are stored in memory for this session.  Each
 /// expense includes a name, date and amount.
 class ExpensesPage extends StatefulWidget {
-  const ExpensesPage({super.key, required this.userName, required this.role});
+  const ExpensesPage({
+    super.key,
+    required this.userName,
+    required this.role,
+    required this.userId,
+    required this.empresaId,
+  });
   final String userName;
   final String role;
+  final String userId;
+  final String empresaId;
 
   @override
   State<ExpensesPage> createState() => _ExpensesPageState();
@@ -82,34 +91,29 @@ class _ExpensesPageState extends State<ExpensesPage> {
       context: context,
       barrierDismissible: false,
       builder: (context) {
+        final t = AppLocalizations.of(context)!;
         return AlertDialog(
-          title: const Text('Asignar monto al gasto'),
+          title: Text(t.assignAmountTitle),
           content: TextField(
             controller: amountController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(
-              labelText: 'Monto',
-              border: OutlineInputBorder(),
+            decoration: InputDecoration(
+              labelText: t.amountLabel,
+              border: const OutlineInputBorder(),
             ),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Cancelar'),
+              child: Text(t.cancelButton),
             ),
             ElevatedButton(
               onPressed: () {
                 final value = double.tryParse(amountController.text.trim());
                 if (value != null) {
-                  // Completar el gasto pendiente en el repositorio
+                  // Complete the pending expense in the repository
                   ExpensesRepository.completeExpense(index, value);
-                  // Registrar el gasto en el view model; se utiliza
-                  // 'TG001' como tipo de Materiales para los gastos de
-                  // materiales pendientes.
-                  // Seleccionar una asignación para el gasto de material.  Para
-                  // simplificar, asignamos la primera asignación disponible si
-                  // existe.  Si no hay asignaciones, el gasto se registrará
-                  // sin vínculo.
+                  // Register the expense in the view model; use 'TG001' as the type for pending material expenses.
                   final trabajosAsignadosVM = context
                       .read<TrabajosAsignadosViewModel>();
                   final List<TrabajoAsignado> asignaciones =
@@ -128,22 +132,19 @@ class _ExpensesPageState extends State<ExpensesPage> {
                       clienteId: asig?.clienteId ?? '',
                       idTipoGasto: 'TG001',
                       urlComprobante: '',
-                      // Establecemos creador y último actualizador
-                      // usando el nombre de usuario.  Esto reemplaza el
-                      // campo obsoleto `responsable`.
                       creadoPor: widget.userName,
                       actualizadoPor: widget.userName,
                     ),
                   );
                   Navigator.pop(context);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Monto asignado correctamente.'),
+                    SnackBar(
+                      content: Text(t.assignExpenseSuccessMessage),
                     ),
                   );
                 }
               },
-              child: const Text('Asignar'),
+              child: Text(t.assignButton),
             ),
           ],
         );
@@ -177,15 +178,16 @@ class _ExpensesPageState extends State<ExpensesPage> {
         context: context,
         barrierDismissible: false,
         builder: (_) {
+          final t = AppLocalizations.of(context)!;
           return StatefulBuilder(
             builder: (context, setStateModal) {
               final problems = problemasVM.problemas;
               return AlertDialog(
-                title: const Text('Problemas Reportados'),
+                title: Text(t.reportedProblemsTitle),
                 content: SizedBox(
                   width: double.maxFinite,
                   child: problems.isEmpty
-                      ? const Text('No hay problemas pendientes.')
+                      ? Text(t.noPendingProblemsMessage)
                       : ListView.builder(
                           shrinkWrap: true,
                           itemCount: problems.length,
@@ -213,13 +215,12 @@ class _ExpensesPageState extends State<ExpensesPage> {
                                   if (p.address != null &&
                                       p.address!.isNotEmpty)
                                     Text(
-                                      'Dirección: ${p.address!}',
+                                      '${t.addressPrefix}${p.address!}',
                                       style: const TextStyle(
                                         color: Colors.black54,
                                       ),
                                     ),
-                                  // Acciones de ignorar y resolver eliminadas para
-                                  // mostrar los problemas únicamente.
+                                  // Ignore and resolve actions removed; we only display problems.
                                 ],
                               ),
                             );
@@ -229,7 +230,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cerrar'),
+                    child: Text(t.closeButton),
                   ),
                 ],
               );
@@ -245,6 +246,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
         context: context,
         barrierDismissible: true,
         builder: (context) {
+          final t = AppLocalizations.of(context)!;
           final titleController = TextEditingController();
           final detailsController = TextEditingController();
           final addressController = TextEditingController();
@@ -252,13 +254,13 @@ class _ExpensesPageState extends State<ExpensesPage> {
           return StatefulBuilder(
             builder: (context, setStateDialog) {
               return AlertDialog(
-                title: const Text('Mis Problemas'),
+                title: Text(t.myProblemsTitle),
                 content: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (myProblems.isEmpty)
-                        const Text('No hay problemas reportados.')
+                        Text(t.noReportedProblemsMessage)
                       else
                         SizedBox(
                           height: 200,
@@ -289,7 +291,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                                     if (p.address != null &&
                                         p.address!.isNotEmpty)
                                       Text(
-                                        'Dirección: ${p.address!}',
+                                        '${t.addressPrefix}${p.address!}',
                                         style: const TextStyle(
                                           color: Colors.black54,
                                         ),
@@ -306,41 +308,41 @@ class _ExpensesPageState extends State<ExpensesPage> {
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'Reportar nuevo problema',
+                          t.reportNewProblemTitle,
                           style: Theme.of(context).textTheme.titleSmall,
                         ),
                       ),
                       const SizedBox(height: 8),
                       TextField(
                         controller: titleController,
-                        decoration: const InputDecoration(
-                          labelText: 'Título',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: t.problemTitleLabel,
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 8),
                       TextField(
                         controller: detailsController,
-                        decoration: const InputDecoration(
-                          labelText: 'Detalles del problema',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: t.problemDetailsLabel,
+                          border: const OutlineInputBorder(),
                         ),
                         maxLines: 2,
                       ),
                       const SizedBox(height: 8),
                       TextField(
                         controller: addressController,
-                        decoration: const InputDecoration(
-                          labelText: 'Dirección (opcional)',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: t.problemAddressLabel,
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 8),
                       TextField(
                         controller: imageController,
-                        decoration: const InputDecoration(
-                          labelText: 'Ruta de imagen (opcional)',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: t.problemImageLabel,
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                     ],
@@ -349,7 +351,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cerrar'),
+                    child: Text(t.closeButton),
                   ),
                   ElevatedButton(
                     onPressed: () {
@@ -368,11 +370,10 @@ class _ExpensesPageState extends State<ExpensesPage> {
                         );
                         problemasVM.agregar(nuevo);
                         Navigator.of(context).pop();
-                        // Se omite mostrar SnackBar.  El usuario puede ver el
-                        // nuevo problema al volver a abrir la lista.
+                        // Do not show a SnackBar.  The user can see the new problem when reopening the list.
                       }
                     },
-                    child: const Text('Enviar'),
+                    child: Text(t.sendButton),
                   ),
                 ],
               );
@@ -419,9 +420,10 @@ class _ExpensesPageState extends State<ExpensesPage> {
     final List<MaterialExpense> pending = ExpensesRepository.pending;
     final bool showPending =
         widget.role == 'PERF_FIN' || widget.role == 'PERF_ADMIN';
+    final t = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Gastos'),
+        title: Text(t.expensesTitle),
         actions: [
           // Icono de notificaciones para ver y reportar problemas.
           IconButton(
@@ -468,7 +470,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
         children: [
           if (showPending && pending.isNotEmpty) ...[
             Text(
-              'Gastos pendientes',
+              t.pendingExpensesTitle,
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -484,7 +486,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
             const SizedBox(height: 16),
           ],
           Text(
-            'Gastos registrados',
+            t.registeredExpensesTitle,
             style: Theme.of(
               context,
             ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
@@ -546,10 +548,11 @@ class _ExpensesPageState extends State<ExpensesPage> {
       context: context,
       barrierDismissible: false,
       builder: (context) {
+        final t = AppLocalizations.of(context)!;
         return StatefulBuilder(
           builder: (context, setStateModal) {
             return AlertDialog(
-              title: const Text('Nuevo Gasto'),
+              title: Text(t.newExpenseTitle),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -577,10 +580,10 @@ class _ExpensesPageState extends State<ExpensesPage> {
                         compareFn: (Cliente? a, Cliente? b) =>
                             (a == null || b == null) ? false : a.id == b.id,
                         popupProps: const PopupProps.menu(showSearchBox: true),
-                        decoratorProps: const DropDownDecoratorProps(
+                        decoratorProps: DropDownDecoratorProps(
                           decoration: InputDecoration(
-                            labelText: 'Cliente',
-                            border: OutlineInputBorder(),
+                            labelText: t.clientLabel,
+                            border: const OutlineInputBorder(),
                           ),
                         ),
                         onChanged: (Cliente? selected) {
@@ -603,8 +606,8 @@ class _ExpensesPageState extends State<ExpensesPage> {
                             asignacionesCliente,
                         itemAsString: (TrabajoAsignado t) =>
                             t.tituloTrabajo.isNotEmpty
-                            ? t.tituloTrabajo
-                            : t.trabajoId,
+                                ? t.tituloTrabajo
+                                : t.trabajoId,
                         selectedItem: asignacionesCliente.firstWhere(
                           (a) => a.id == selectedAsignadoId,
                           orElse: () => asignacionesCliente.first,
@@ -612,10 +615,10 @@ class _ExpensesPageState extends State<ExpensesPage> {
                         compareFn: (TrabajoAsignado? a, TrabajoAsignado? b) =>
                             (a == null || b == null) ? false : a.id == b.id,
                         popupProps: const PopupProps.menu(showSearchBox: true),
-                        decoratorProps: const DropDownDecoratorProps(
+                        decoratorProps: DropDownDecoratorProps(
                           decoration: InputDecoration(
-                            labelText: 'Asignación',
-                            border: OutlineInputBorder(),
+                            labelText: t.assignmentLabel,
+                            border: const OutlineInputBorder(),
                           ),
                         ),
                         onChanged: (TrabajoAsignado? selected) {
@@ -631,15 +634,15 @@ class _ExpensesPageState extends State<ExpensesPage> {
                       initialValue: selectedTypeId.isNotEmpty
                           ? selectedTypeId
                           : null,
-                      decoration: const InputDecoration(
-                        labelText: 'Tipo de gasto',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: t.expenseTypeLabel,
+                        border: const OutlineInputBorder(),
                       ),
                       items: gastosViewModel.tipos
                           .map(
-                            (t) => DropdownMenuItem(
-                              value: t.id,
-                              child: Text(t.nombre),
+                            (gTipo) => DropdownMenuItem(
+                              value: gTipo.id,
+                              child: Text(gTipo.nombre),
                             ),
                           )
                           .toList(),
@@ -652,9 +655,9 @@ class _ExpensesPageState extends State<ExpensesPage> {
                     const SizedBox(height: 12),
                     TextField(
                       controller: descriptionController,
-                      decoration: const InputDecoration(
-                        labelText: 'Descripción (opcional)',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: t.descriptionOptionalLabel,
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -672,10 +675,10 @@ class _ExpensesPageState extends State<ExpensesPage> {
                       },
                       child: AbsorbPointer(
                         child: TextFormField(
-                          decoration: const InputDecoration(
-                            labelText: 'Fecha',
-                            border: OutlineInputBorder(),
-                            suffixIcon: Icon(Icons.calendar_today),
+                          decoration: InputDecoration(
+                            labelText: t.dateLabel,
+                            border: const OutlineInputBorder(),
+                            suffixIcon: const Icon(Icons.calendar_today),
                           ),
                           controller: TextEditingController(
                             text: date == null
@@ -691,9 +694,9 @@ class _ExpensesPageState extends State<ExpensesPage> {
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      decoration: const InputDecoration(
-                        labelText: 'Monto',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: t.amountLabel,
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                   ],
@@ -702,18 +705,15 @@ class _ExpensesPageState extends State<ExpensesPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancelar'),
+                  child: Text(t.cancelButton),
                 ),
                 ElevatedButton(
                   onPressed: () {
                     final amountText = amountController.text.trim();
                     final amount = double.tryParse(amountText);
-                    // Para un gasto válido se requiere una fecha, un monto
-                    // y un tipo seleccionado.
-                    if (date != null &&
-                        amount != null &&
-                        selectedTypeId.isNotEmpty) {
-                      // Determinar la asignación seleccionada, si existe.
+                    // For a valid expense a date, an amount and a type must be selected.
+                    if (date != null && amount != null && selectedTypeId.isNotEmpty) {
+                      // Determine the selected assignment, if any.
                       TrabajoAsignado? asig;
                       if (selectedAsignadoId != null) {
                         try {
@@ -724,8 +724,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                           asig = null;
                         }
                       }
-                      // Determinar el cliente seleccionado, si existe, para
-                      // completar los campos de empresaId y clienteId.
+                      // Determine the selected client, if any, to fill in company and client ids.
                       Cliente? cli;
                       if (selectedClienteId != null) {
                         try {
@@ -745,21 +744,20 @@ class _ExpensesPageState extends State<ExpensesPage> {
                         clienteId: cli?.id ?? '',
                         idTipoGasto: selectedTypeId,
                         urlComprobante: '',
-                        // Establecemos creador y actualizador a partir del nombre de usuario.
                         creadoPor: widget.userName,
                         actualizadoPor: widget.userName,
                       );
-                      // Registrar el gasto a través del view model
+                      // Register the expense through the view model
                       context.read<GastosViewModel>().agregar(nuevoGasto);
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Gasto agregado correctamente.'),
+                        SnackBar(
+                          content: Text(t.expenseAddedSuccessMessage),
                         ),
                       );
                     }
                   },
-                  child: const Text('Agregar'),
+                  child: Text(t.addButton),
                 ),
               ],
             );
@@ -834,7 +832,8 @@ class _PendingExpenseItem extends StatelessWidget {
               backgroundColor: Colors.purple,
               foregroundColor: Colors.white,
             ),
-            child: const Text('Asignar monto'),
+            child: Text(AppLocalizations.of(context)!
+                .assignAmountButtonLabel),
           ),
         ],
       ),

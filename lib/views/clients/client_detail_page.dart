@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 import 'package:anubis_gpt_logo/models/cliente.dart';
 import 'package:provider/provider.dart';
 import 'package:anubis_gpt_logo/views/clients/client_edit_page.dart';
@@ -24,6 +25,7 @@ class ClientDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(title: Text(client.nombre)),
       body: Padding(
@@ -31,18 +33,20 @@ class ClientDetailPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Nombre: ${client.nombre}',
-                style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              '${t.clientNamePrefix}${client.nombre}',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
-            Text('Razón social: ${client.razonSocial}'),
+            Text('${t.legalNamePrefix}${client.razonSocial}'),
             const SizedBox(height: 8),
-            Text('Persona de contacto: ${client.personaContacto}'),
+            Text('${t.contactPersonPrefix}${client.personaContacto}'),
             const SizedBox(height: 8),
-            Text('Correo: ${client.correo}'),
+            Text('${t.emailPrefix}${client.correo}'),
             const SizedBox(height: 8),
-            Text('Teléfono: ${client.telefono}'),
+            Text('${t.phonePrefix}${client.telefono}'),
             const SizedBox(height: 8),
-            Text('Dirección: ${client.direccion}'),
+            Text('${t.addressPrefix}${client.direccion}'),
             const SizedBox(height: 24),
             Row(
               children: [
@@ -63,7 +67,7 @@ class ClientDetailPage extends StatelessWidget {
                     if (!context.mounted) return;
                     Navigator.of(context).pop();
                   },
-                  child: const Text('Editar'),
+                  child: Text(t.editButton),
                 ),
                 const SizedBox(width: 16),
                 ElevatedButton(
@@ -75,17 +79,16 @@ class ClientDetailPage extends StatelessWidget {
                       context: context,
                       builder: (dialogContext) {
                         return AlertDialog(
-                          title: const Text('Eliminar cliente'),
-                          content: const Text(
-                              '¿Está seguro de que desea eliminar este cliente?'),
+                          title: Text(t.deleteClientTitle),
+                          content: Text(t.deleteClientConfirmation),
                           actions: [
                             TextButton(
                               onPressed: () => Navigator.pop(dialogContext, false),
-                              child: const Text('Cancelar'),
+                              child: Text(t.cancelButton),
                             ),
                             ElevatedButton(
                               onPressed: () => Navigator.pop(dialogContext, true),
-                              child: const Text('Eliminar'),
+                              child: Text(t.deleteButton),
                             ),
                           ],
                         );
@@ -100,7 +103,7 @@ class ClientDetailPage extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.red,
                   ),
-                  child: const Text('Eliminar'),
+                  child: Text(t.deleteButton),
                 ),
               ],
             ),
@@ -115,7 +118,7 @@ class ClientDetailPage extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: () => _assignJobsToClient(context),
                 icon: const Icon(Icons.assignment_add),
-                label: const Text('Asignar trabajos'),
+                label: Text(t.assignJobsButton),
               ),
             ),
           ],
@@ -167,7 +170,7 @@ class ClientDetailPage extends StatelessWidget {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cancelar'),
+                  child: Text(AppLocalizations.of(context)!.cancelButton),
                 ),
                 ElevatedButton(
                   onPressed: () async {

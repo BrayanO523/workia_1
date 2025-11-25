@@ -1,0 +1,891 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get loginTitle => 'Login';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get loginButton => 'Enter';
+
+  @override
+  String get registerLink => 'Don\'t have an account? Register';
+
+  @override
+  String get credentialsError => 'Please enter your credentials';
+
+  @override
+  String get authError => 'Incorrect credentials';
+
+  @override
+  String get userSettingsTitle => 'User Settings';
+
+  @override
+  String get nameLabel => 'Name';
+
+  @override
+  String get roleLabel => 'Role';
+
+  @override
+  String get logoutButton => 'Logout';
+
+  @override
+  String get roleAdmin => 'Administrator';
+
+  @override
+  String get roleFinance => 'Finance';
+
+  @override
+  String get roleTech => 'Technician';
+
+  @override
+  String get navAgenda => 'Agenda';
+
+  @override
+  String get navClients => 'Clients';
+
+  @override
+  String get navMyJobs => 'My Jobs';
+
+  @override
+  String get navExpenses => 'Expenses';
+
+  @override
+  String get navBalance => 'Balance';
+
+  @override
+  String get navUsers => 'Users';
+
+  @override
+  String get navCompanyData => 'Company Data';
+
+  @override
+  String get navAIMessages => 'AI Messages';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get languageLabel => 'Language';
+
+  @override
+  String get agendaTitle => 'My Work Agenda';
+
+  @override
+  String get agendaSubtitle =>
+      'Manage your assigned jobs and register daily activities';
+
+  @override
+  String get assignTaskTitle => 'Assign Task';
+
+  @override
+  String get taskNameLabel => 'Task Name';
+
+  @override
+  String get descriptionLabel => 'Description (optional)';
+
+  @override
+  String get assignEmployeeLabel => 'Assign Employee';
+
+  @override
+  String get startTimeLabel => 'Start Time';
+
+  @override
+  String get endTimeLabel => 'End Time';
+
+  @override
+  String get cancelButton => 'Cancel';
+
+  @override
+  String get assignButton => 'Assign';
+
+  @override
+  String get registerMaterialExpenseTitle => 'Register Material Expense';
+
+  @override
+  String get expenseTypeLabel => 'Expense Type';
+
+  @override
+  String get expenseDescriptionLabel => 'Expense Description';
+
+  @override
+  String get registerButton => 'Register';
+
+  @override
+  String get expenseRegisteredMessage =>
+      'Expense registered and pending approval.';
+
+  @override
+  String get viewDetailsButton => 'View Details';
+
+  @override
+  String get startJobButton => 'Start Job';
+
+  @override
+  String get registerActivityButton => 'Register activity';
+
+  @override
+  String jobsForDateTitle(String date) {
+    return 'Jobs for $date';
+  }
+
+  @override
+  String get noJobsFilterMessage => 'No jobs match the filters.';
+
+  @override
+  String get statusLabel => 'Status';
+
+  @override
+  String get clientLabel => 'Client';
+
+  @override
+  String get technicianLabel => 'Technician';
+
+  @override
+  String get allLabel => 'All';
+
+  @override
+  String get filterByTechnician => 'Filter by Technician';
+
+  @override
+  String get noHoursRegistered => 'No hours registered.';
+
+  @override
+  String get technicianPrefix => 'Technician: ';
+
+  @override
+  String get hoursPrefix => 'Hours: ';
+
+  @override
+  String get filtersTitle => 'Filters';
+
+  @override
+  String get withoutClient => '(No Client)';
+
+  @override
+  String get techniciansPrefix => 'Technicians: ';
+
+  @override
+  String get jobsTodayMetric => 'Jobs Today';
+
+  @override
+  String get registeredHoursMetric => 'Registered Hours';
+
+  @override
+  String get completedJobsMetric => 'Completed Jobs';
+
+  @override
+  String get pendingJobsMetric => 'Pending';
+
+  @override
+  String get noJobsTodayMessage => 'No jobs assigned for today.';
+
+  @override
+  String get quickActionsTitle => 'Quick actions';
+
+  @override
+  String get reportProblemAction => 'Report Problem';
+
+  @override
+  String get registerMaterialsAction => 'Register Materials';
+
+  @override
+  String get requestMaterialsAction => 'Request Materials';
+
+  @override
+  String get viewProblemsAction => 'View Problems';
+
+  @override
+  String get clientsTitle => 'Clients';
+
+  @override
+  String get searchClientLabel => 'Search Client';
+
+  @override
+  String get hideFiltersTooltip => 'Hide Filters';
+
+  @override
+  String get showFiltersTooltip => 'Show Filters';
+
+  @override
+  String get activeFilter => 'Active';
+
+  @override
+  String get inactiveFilter => 'Inactive';
+
+  @override
+  String get assignedFilter => 'Assigned';
+
+  @override
+  String get unassignedFilter => 'Unassigned';
+
+  @override
+  String assignJobsTitle(String name) {
+    return 'Assign jobs to $name';
+  }
+
+  @override
+  String get jobsAssignedMessage => 'Jobs assigned successfully.';
+
+  @override
+  String get contactPrefix => 'Contact: ';
+
+  @override
+  String get phonePrefix => 'Phone: ';
+
+  @override
+  String get emailPrefix => 'Email: ';
+
+  @override
+  String get editTooltip => 'Edit';
+
+  @override
+  String get costPrefix => 'Cost: ';
+
+  @override
+  String get editClientTitle => 'Edit Client';
+
+  @override
+  String get newClientTitle => 'New Client';
+
+  @override
+  String get selectLocationTitle => 'Select Location';
+
+  @override
+  String get searchAddressHint => 'Search Address';
+
+  @override
+  String get searchTooltip => 'Search';
+
+  @override
+  String get clearButton => 'Clear';
+
+  @override
+  String get saveButton => 'Save';
+
+  @override
+  String get requiredError => 'Required';
+
+  @override
+  String get socialReasonLabel => 'Social Reason';
+
+  @override
+  String get contactPersonLabel => 'Contact Person';
+
+  @override
+  String get phoneLabel => 'Phone';
+
+  @override
+  String get addressLabel => 'Address';
+
+  @override
+  String get locationPrefix => 'Location: ';
+
+  @override
+  String get jobsTitle => 'Jobs';
+
+  @override
+  String get searchJobLabel => 'Search job';
+
+  @override
+  String get reportedProblemsTitle => 'Reported Problems';
+
+  @override
+  String get noPendingProblemsMessage => 'No pending problems.';
+
+  @override
+  String get typeLabel => 'Type';
+
+  @override
+  String get jobPrefix => 'Job: ';
+
+  @override
+  String get expensePrefix => 'Expense: ';
+
+  @override
+  String get reportedByPrefix => 'Reported by: ';
+
+  @override
+  String get referencePrefix => 'Reference: ';
+
+  @override
+  String get addressPrefix => 'Address: ';
+
+  @override
+  String get closeButton => 'Close';
+
+  @override
+  String get myProblemsTitle => 'My problems';
+
+  @override
+  String get noReportedProblemsMessage => 'No problems reported.';
+
+  @override
+  String get reportNewProblemTitle => 'Report new problem';
+
+  @override
+  String get referenceTypePrefix => 'Reference type: ';
+
+  @override
+  String get selectJobLabel => 'Select job';
+
+  @override
+  String get selectExpenseLabel => 'Select expense';
+
+  @override
+  String get titleLabel => 'Title';
+
+  @override
+  String get problemDetailsLabel => 'Problem details';
+
+  @override
+  String get addressOptionalLabel => 'Address (optional)';
+
+  @override
+  String get imagePathOptionalLabel => 'Image path (optional)';
+
+  @override
+  String get sendButton => 'Send';
+
+  @override
+  String get deleteJobTooltip => 'Delete job';
+
+  @override
+  String get deleteJobTitle => 'Delete job';
+
+  @override
+  String deleteJobConfirmMessage(String title) {
+    return 'Are you sure you want to cancel the job \"$title\"?';
+  }
+
+  @override
+  String get deleteButton => 'Delete';
+
+  @override
+  String get pricePrefix => 'Price: ';
+
+  @override
+  String get otherType => 'Other';
+
+  @override
+  String get editJobFormTitle => 'Edit Job';
+
+  @override
+  String get newJobFormTitle => 'New Job';
+
+  @override
+  String get jobInformationSection => 'Job Information';
+
+  @override
+  String get descriptionFieldLabel => 'Description';
+
+  @override
+  String get costFieldLabel => 'Cost (income) of the job';
+
+  @override
+  String get registerTitle => 'Register';
+
+  @override
+  String get createAccountTitle => 'Create account';
+
+  @override
+  String get emailFieldLabel => 'Email';
+
+  @override
+  String get confirmPasswordLabel => 'Confirm Password';
+
+  @override
+  String get userProfileLabel => 'User profile';
+
+  @override
+  String get administratorRole => 'Administrator';
+
+  @override
+  String get financeRole => 'Finance';
+
+  @override
+  String get technicianRole => 'Technician';
+
+  @override
+  String get registerButtonLabel => 'Register';
+
+  @override
+  String get emailAlreadyRegisteredError => 'The email is already registered';
+
+  @override
+  String get passwordsDoNotMatchError => 'Passwords do not match';
+
+  @override
+  String get emailVerificationError => 'Error verifying email';
+
+  @override
+  String get unexpectedEmailVerificationError =>
+      'Unexpected error verifying email';
+
+  @override
+  String get accountCreatedSuccessMessage => 'Account created successfully';
+
+  @override
+  String get userRegistrationError => 'Error registering user';
+
+  @override
+  String unexpectedError(String error) {
+    return 'Unexpected error: $error';
+  }
+
+  @override
+  String get invalidEmailError => 'Invalid email';
+
+  @override
+  String get minimumCharactersError => 'Minimum 3 characters';
+
+  @override
+  String get morePageTitle => 'More';
+
+  @override
+  String get expensesMenuOption => 'Expenses';
+
+  @override
+  String get balanceMenuOption => 'Balance';
+
+  @override
+  String get companyDataMenuOption => 'Company Data';
+
+  @override
+  String get usersMenuOption => 'Users';
+
+  @override
+  String get aiMessagesMenuOption => 'AI Messages';
+
+  @override
+  String get companyDataTitle => 'Company Data';
+
+  @override
+  String get commercialNameLabel => 'Commercial Name';
+
+  @override
+  String get legalNameLabel => 'Legal Name';
+
+  @override
+  String get logoUrlLabel => 'Logo URL';
+
+  @override
+  String get saveChangesButton => 'Save Changes';
+
+  @override
+  String get dataSavedMessage => 'Data saved';
+
+  @override
+  String get savedDataTitle => 'Saved Data';
+
+  @override
+  String get usersTitle => 'Users';
+
+  @override
+  String get searchUserPlaceholder => 'Search user';
+
+  @override
+  String get statusFilterLabel => 'Status';
+
+  @override
+  String get allOption => 'All';
+
+  @override
+  String get activeOption => 'Active';
+
+  @override
+  String get inactiveOption => 'Inactive';
+
+  @override
+  String get roleFilterLabel => 'Role';
+
+  @override
+  String get editUserTooltip => 'Edit user';
+
+  @override
+  String get deleteUserTooltip => 'Delete user';
+
+  @override
+  String get deleteUserTitle => 'Delete user';
+
+  @override
+  String deleteUserConfirmation(String userName) {
+    return 'Do you want to deactivate user \"$userName\"?';
+  }
+
+  @override
+  String get problemsReportedTitle => 'Reported problems';
+
+  @override
+  String get noProblemsMessage => 'There are no pending problems.';
+
+  @override
+  String get addressFieldLabel => 'Address';
+
+  @override
+  String get noMyProblemsMessage => 'No problems reported.';
+
+  @override
+  String get optionalAddressLabel => 'Address (optional)';
+
+  @override
+  String get optionalImageLabel => 'Image path (optional)';
+
+  @override
+  String get problemsPageTitle => 'Problems';
+
+  @override
+  String get searchProblemPlaceholder => 'Search problem';
+
+  @override
+  String get reporterRoleLabel => 'Reporter role';
+
+  @override
+  String get allStatusOption => 'All';
+
+  @override
+  String get pendingStatus => 'Pending';
+
+  @override
+  String get resolvedStatus => 'Resolved';
+
+  @override
+  String get ignoredStatus => 'Ignored';
+
+  @override
+  String get noProblemsFilterMessage =>
+      'No problems match the selected filters.';
+
+  @override
+  String get referenceLabel => 'Reference';
+
+  @override
+  String get assignedJobLabel => 'Assigned job';
+
+  @override
+  String get jobLabel => 'Job';
+
+  @override
+  String get jobIdLabel => 'Job id';
+
+  @override
+  String get expenseLabel => 'Expense';
+
+  @override
+  String get expenseIdLabel => 'Expense id';
+
+  @override
+  String get addressLabelShort => 'Address';
+
+  @override
+  String get imageLabel => 'Image';
+
+  @override
+  String get reportedByLabel => 'Reported by';
+
+  @override
+  String get clientsTab => 'Clients';
+
+  @override
+  String get activitiesTab => 'Activities';
+
+  @override
+  String get activitiesSectionTitle => 'Activities';
+
+  @override
+  String get cyclicalJobLabel => 'Cyclical job';
+
+  @override
+  String get confirmDeleteTitle => 'Confirm deletion';
+
+  @override
+  String get confirmDeleteMessage =>
+      'Are you sure you want to cancel this job?';
+
+  @override
+  String get yesButton => 'Yes';
+
+  @override
+  String get noButton => 'No';
+
+  @override
+  String get profileLabel => 'Profile';
+
+  @override
+  String get clientNamePrefix => 'Name: ';
+
+  @override
+  String get legalNamePrefix => 'Legal name: ';
+
+  @override
+  String get contactPersonPrefix => 'Contact person: ';
+
+  @override
+  String get deleteClientTitle => 'Delete client';
+
+  @override
+  String get deleteClientConfirmation =>
+      'Are you sure you want to delete this client?';
+
+  @override
+  String get assignJobsButton => 'Assign jobs';
+
+  @override
+  String get newAssignedJobButton => 'New assigned job';
+
+  @override
+  String get noAssignedJobsMessage =>
+      'There are no assigned jobs for this client.';
+
+  @override
+  String get viewActivitiesTooltip => 'View activities';
+
+  @override
+  String get unassignTooltip => 'Unassign';
+
+  @override
+  String get assignNewJobTitle => 'Assign new job';
+
+  @override
+  String get finalPriceLabel => 'Final price';
+
+  @override
+  String get selectDateRangeButton => 'Select date range';
+
+  @override
+  String get rangeLabel => 'Range';
+
+  @override
+  String get frequencyLabel => 'Frequency';
+
+  @override
+  String get monthlyOption => 'Monthly';
+
+  @override
+  String get quarterlyOption => 'Quarterly';
+
+  @override
+  String get semiannualOption => 'Semiannual';
+
+  @override
+  String get annualOption => 'Annual';
+
+  @override
+  String get techniciansLabel => 'Technicians';
+
+  @override
+  String get selectJobAndDateRangeMessage => 'Select a job and a date range';
+
+  @override
+  String get problemTitleLabel => 'Title';
+
+  @override
+  String get problemAddressLabel => 'Address (optional)';
+
+  @override
+  String get problemImageLabel => 'Image path (optional)';
+
+  @override
+  String get registerJobActivityTitle => 'Register job activity';
+
+  @override
+  String get registerJobActivityDescription =>
+      'Document the hours worked, materials used, and observations';
+
+  @override
+  String get jobStatusComplete => 'Complete';
+
+  @override
+  String get jobStatusInProgress => 'In progress';
+
+  @override
+  String get jobStatusPending => 'Pending';
+
+  @override
+  String get saveDraftButton => 'Save draft';
+
+  @override
+  String get tapCalendarPrompt =>
+      'Tap a day on the calendar to open the panel.';
+
+  @override
+  String get commercialNamePrefix => 'Commercial name: ';
+
+  @override
+  String get logoUrlPrefix => 'Logo URL: ';
+
+  @override
+  String get jobUnassignedSuccessfullyMessage => 'Job unassigned successfully.';
+
+  @override
+  String get editUserTitle => 'Edit user';
+
+  @override
+  String get jobsOfPrefix => 'Jobs of ';
+
+  @override
+  String get searchJobOrClientPlaceholder => 'Search job or client...';
+
+  @override
+  String get noJobsForRangeMessage => 'No jobs for this range';
+
+  @override
+  String get fromDateLabel => 'From date';
+
+  @override
+  String get toDateLabel => 'To date';
+
+  @override
+  String get todayJobsLabel => 'Today\'s Jobs';
+
+  @override
+  String get jobStatusCompleted => 'Completed';
+
+  @override
+  String get jobStatusCancelled => 'Cancelled';
+
+  @override
+  String get editButton => 'Edit';
+
+  @override
+  String get clearFiltersButton => 'Clear Filters';
+
+  @override
+  String get expensesTitle => 'Expenses';
+
+  @override
+  String get pendingExpensesTitle => 'Pending Expenses';
+
+  @override
+  String get registeredExpensesTitle => 'Registered Expenses';
+
+  @override
+  String get newExpenseTitle => 'New Expense';
+
+  @override
+  String get assignAmountTitle => 'Assign amount to expense';
+
+  @override
+  String get amountLabel => 'Amount';
+
+  @override
+  String get dateLabel => 'Date';
+
+  @override
+  String get balanceTitle => 'Balance';
+
+  @override
+  String get incomesLabel => 'Incomes';
+
+  @override
+  String get expensesLabel => 'Expenses';
+
+  @override
+  String get netBalanceLabel => 'Net Balance';
+
+  @override
+  String get noDataMessage =>
+      'No income or expense data for the selected period.';
+
+  @override
+  String get thisMonthOption => 'This Month';
+
+  @override
+  String get lastMonthOption => 'Last Month';
+
+  @override
+  String get lastYearOption => 'Last Year';
+
+  @override
+  String get searchJobPlaceholder => 'Search job';
+
+  @override
+  String get assignmentLabel => 'Assignment';
+
+  @override
+  String get materialsLabel => 'Materials';
+
+  @override
+  String get descriptionOptionalLabel => 'Description (optional)';
+
+  @override
+  String get addButton => 'Add';
+
+  @override
+  String get selectFormatTitle => 'Select Format';
+
+  @override
+  String get selectFormatMessage => 'Choose the format to export the report';
+
+  @override
+  String get csvFormatLabel => 'CSV';
+
+  @override
+  String get csvDescription => 'Simple, opens in Excel';
+
+  @override
+  String get pdfFormatLabel => 'PDF';
+
+  @override
+  String get pdfDescription => 'Professional with formatted tables';
+
+  @override
+  String get excelFormatLabel => 'Excel (.xlsx)';
+
+  @override
+  String get excelDescription => 'Complete and editable';
+
+  @override
+  String get technicianFilterLabel => 'Technician';
+
+  @override
+  String get clientFilterLabel => 'Client';
+
+  @override
+  String get expenseTypeFilterLabel => 'Expense type';
+
+  @override
+  String get assignExpenseSuccessMessage => 'Amount assigned successfully.';
+
+  @override
+  String get expenseAddedSuccessMessage => 'Expense added successfully.';
+
+  @override
+  String get openInGoogleMapsButton => 'Open in Google Maps';
+
+  @override
+  String get infoTab => 'Info';
+
+  @override
+  String get jobsTab => 'Jobs';
+
+  @override
+  String get editAssignmentTitle => 'Edit job assignment';
+
+  @override
+  String get assignmentUpdatedMessage => 'Assignment updated successfully.';
+
+  @override
+  String get jobAssignedSuccessfullyMessage => 'Job assigned successfully.';
+
+  @override
+  String get assignAmountButtonLabel => 'Assign amount';
+
+  @override
+  String get englishLanguage => 'English';
+
+  @override
+  String get spanishLanguage => 'Spanish';
+}

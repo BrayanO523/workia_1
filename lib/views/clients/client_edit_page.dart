@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:anubis_gpt_logo/models/cliente.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
 import 'package:anubis_gpt_logo/widgets/cliente_form.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 /// Form page for creating a new client or editing an existing one.
 /// If [client] is null a new client will be created; otherwise
@@ -52,7 +53,13 @@ class _ClientEditPageState extends State<ClientEditPage> {
   Widget build(BuildContext context) {
     final isEditing = widget.client != null;
     return Scaffold(
-      appBar: AppBar(title: Text(isEditing ? 'Editar cliente' : 'Nuevo cliente')),
+      appBar: AppBar(
+        title: Text(
+          isEditing
+              ? AppLocalizations.of(context)!.editClientTitle
+              : AppLocalizations.of(context)!.newClientTitle,
+        ),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: SingleChildScrollView(

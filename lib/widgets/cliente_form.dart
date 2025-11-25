@@ -3,6 +3,7 @@ import '../models/cliente.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart' as geocoding;
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 /// Formulario reutilizable para crear o editar clientes.
 ///
@@ -157,10 +158,10 @@ class _ClienteFormState extends State<ClienteForm> {
                       ),
                       child: Row(
                         children: [
-                          const Expanded(
+                          Expanded(
                             child: Text(
-                              'Seleccionar ubicación',
-                              style: TextStyle(
+                              AppLocalizations.of(context)!.selectLocationTitle,
+                              style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -184,17 +185,21 @@ class _ClienteFormState extends State<ClienteForm> {
                           Expanded(
                             child: TextField(
                               controller: _searchController,
-                              decoration: const InputDecoration(
-                                hintText: 'Buscar dirección',
-                                prefixIcon: Icon(Icons.search),
-                                border: OutlineInputBorder(),
+                              decoration: InputDecoration(
+                                hintText: AppLocalizations.of(
+                                  context,
+                                )!.searchAddressHint,
+                                prefixIcon: const Icon(Icons.search),
+                                border: const OutlineInputBorder(),
                               ),
                               onSubmitted: (_) => _searchAddress(),
                             ),
                           ),
                           IconButton(
                             icon: const Icon(Icons.search),
-                            tooltip: 'Buscar',
+                            tooltip: AppLocalizations.of(
+                              context,
+                            )!.searchTooltip,
                             onPressed: _searchAddress,
                           ),
                         ],
@@ -275,7 +280,9 @@ class _ClienteFormState extends State<ClienteForm> {
                                   modalSelected = null;
                                 });
                               },
-                              child: const Text('Limpiar'),
+                              child: Text(
+                                AppLocalizations.of(context)!.clearButton,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -299,7 +306,9 @@ class _ClienteFormState extends State<ClienteForm> {
                                 });
                                 Navigator.of(context).pop();
                               },
-                              child: const Text('Guardar'),
+                              child: Text(
+                                AppLocalizations.of(context)!.saveButton,
+                              ),
                             ),
                           ),
                         ],
@@ -393,53 +402,54 @@ class _ClienteFormState extends State<ClienteForm> {
           children: [
             TextFormField(
               controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Nombre',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context)!.nameLabel,
+                border: const OutlineInputBorder(),
               ),
-              validator: (value) =>
-                  value == null || value.trim().isEmpty ? 'Requerido' : null,
+              validator: (value) => value == null || value.trim().isEmpty
+                  ? AppLocalizations.of(context)!.requiredError
+                  : null,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _razonController,
-              decoration: const InputDecoration(
-                labelText: 'Razón social',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context)!.socialReasonLabel,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _contactController,
-              decoration: const InputDecoration(
-                labelText: 'Persona de contacto',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context)!.contactPersonLabel,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _phoneController,
-              decoration: const InputDecoration(
-                labelText: 'Teléfono',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context)!.phoneLabel,
+                border: const OutlineInputBorder(),
               ),
               keyboardType: TextInputType.phone,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _emailController,
-              decoration: const InputDecoration(
-                labelText: 'Correo',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context)!.emailLabel,
+                border: const OutlineInputBorder(),
               ),
               keyboardType: TextInputType.emailAddress,
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _addressController,
-              decoration: const InputDecoration(
-                labelText: 'Dirección',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context)!.addressLabel,
+                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -451,14 +461,14 @@ class _ClienteFormState extends State<ClienteForm> {
               icon: const Icon(Icons.location_on_outlined),
               label: Text(
                 _selectedLatLng == null
-                    ? 'Seleccionar ubicación'
-                    : 'Ubicación: ${_selectedLatLng!.latitude.toStringAsFixed(5)}, ${_selectedLatLng!.longitude.toStringAsFixed(5)}',
+                    ? AppLocalizations.of(context)!.selectLocationTitle
+                    : '${AppLocalizations.of(context)!.locationPrefix}${_selectedLatLng!.latitude.toStringAsFixed(5)}, ${_selectedLatLng!.longitude.toStringAsFixed(5)}',
               ),
             ),
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: _handleSave,
-              child: const Text('Guardar'),
+              child: Text(AppLocalizations.of(context)!.saveButton),
             ),
           ],
         ),

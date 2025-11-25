@@ -3,6 +3,7 @@ import 'package:anubis_gpt_logo/models/usuario.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/empresa_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -153,7 +154,11 @@ class _JobFormPageState extends State<JobFormPage> {
     final isEditing = widget.job != null;
     return Scaffold(
       appBar: AppBar(
-        title: Text(isEditing ? 'Editar trabajo' : 'Nuevo trabajo'),
+        title: Text(
+          isEditing
+              ? AppLocalizations.of(context)!.editJobFormTitle
+              : AppLocalizations.of(context)!.newJobFormTitle,
+        ),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -170,27 +175,29 @@ class _JobFormPageState extends State<JobFormPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        'Información del trabajo',
+                        AppLocalizations.of(context)!.jobInformationSection,
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                       const SizedBox(height: 8),
                       TextFormField(
                         controller: _titleController,
-                        decoration: const InputDecoration(
-                          labelText: 'Título',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context)!.titleLabel,
+                          border: const OutlineInputBorder(),
                         ),
                         validator: (value) =>
                             value == null || value.trim().isEmpty
-                            ? 'Requerido'
+                            ? AppLocalizations.of(context)!.requiredError
                             : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         initialValue: _description,
-                        decoration: const InputDecoration(
-                          labelText: 'Descripción',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(
+                            context,
+                          )!.descriptionFieldLabel,
+                          border: const OutlineInputBorder(),
                         ),
                         maxLines: 3,
                         onChanged: (val) {
@@ -201,9 +208,11 @@ class _JobFormPageState extends State<JobFormPage> {
                       if (widget.role != 'PERF_TEC') ...[
                         TextFormField(
                           controller: _costController,
-                          decoration: const InputDecoration(
-                            labelText: 'Costo (ingreso) del trabajo',
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(
+                              context,
+                            )!.costFieldLabel,
+                            border: const OutlineInputBorder(),
                           ),
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
@@ -215,7 +224,10 @@ class _JobFormPageState extends State<JobFormPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                ElevatedButton(onPressed: _save, child: const Text('Guardar')),
+                ElevatedButton(
+                  onPressed: _save,
+                  child: Text(AppLocalizations.of(context)!.saveButton),
+                ),
               ],
             ),
           ),

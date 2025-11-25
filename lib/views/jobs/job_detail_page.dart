@@ -18,6 +18,7 @@ import 'package:anubis_gpt_logo/models/cliente.dart';
 import 'package:anubis_gpt_logo/widgets/cliente_mini_map_section.dart';
 import 'package:anubis_gpt_logo/views/jobs/job_form_page.dart';
 import 'package:anubis_gpt_logo/widgets/activity_item.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:flutter/material.dart';
@@ -102,10 +103,10 @@ class _JobDetailPageState extends State<JobDetailPage> {
                     },
                   ),
               ],
-              bottom: const TabBar(
+              bottom: TabBar(
                 tabs: [
-                  Tab(text: 'Clientes'),
-                  Tab(text: 'Actividades'),
+                  Tab(text: AppLocalizations.of(context)!.clientsTab),
+                  Tab(text: AppLocalizations.of(context)!.activitiesTab),
                 ],
               ),
             ),
@@ -286,7 +287,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                       // Opciones Cíclicas
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Trabajo cíclico'),
+                        title: Text(AppLocalizations.of(context)!.cyclicalJobLabel),
                         value: isCyclic,
                         onChanged: (val) {
                           setStateDialog(() {
@@ -334,7 +335,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cancelar'),
+                  child: Text(AppLocalizations.of(context)!.cancelButton),
                 ),
                 ElevatedButton(
                   onPressed: () async {
@@ -428,7 +429,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                       asignadosVM.cargarTrabajosAsignados();
                     }
                   },
-                  child: const Text('Guardar'),
+                  child: Text(AppLocalizations.of(context)!.saveButton),
                 ),
               ],
             );
@@ -666,11 +667,11 @@ class _JobDetailPageState extends State<JobDetailPage> {
           ),
           actions: [
             TextButton(
-              child: const Text('Cancelar'),
+              child: Text(AppLocalizations.of(context)!.cancelButton),
               onPressed: () => Navigator.of(context).pop(),
             ),
             ElevatedButton(
-              child: const Text('Guardar'),
+              child: Text(AppLocalizations.of(context)!.saveButton),
               onPressed: () async {
                 final desc = descripcionCtrl.text.trim();
                 final notas = notasCtrl.text.trim();
@@ -1383,7 +1384,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Actividades',
+          AppLocalizations.of(context)!.activitiesSectionTitle,
           style: Theme.of(
             context,
           ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),

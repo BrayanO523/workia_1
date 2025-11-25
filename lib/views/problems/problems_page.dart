@@ -10,6 +10,7 @@ import '../../models/job.dart';
 import '../../models/gasto.dart';
 import '../../models/trabajo_asignado.dart';
 import '../../presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 /// Página para visualizar y reportar problemas.
 ///
@@ -194,7 +195,7 @@ class _ProblemsPageState extends State<ProblemsPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cerrar'),
+              child: Text(AppLocalizations.of(context)!.closeButton),
             ),
           ],
         );
@@ -221,7 +222,9 @@ class _ProblemsPageState extends State<ProblemsPage> {
     final Set<String> roleSet = baseProblems.map((p) => p.reporterRole).toSet();
     final List<String> roleOptions = ['Todos', ...roleSet];
     return Scaffold(
-      appBar: AppBar(title: const Text('Problemas')),
+      appBar: AppBar(
+        title: Text(AppLocalizations.of(context)!.problemsPageTitle),
+      ),
       body: Column(
         children: [
           // Filtros de búsqueda y selección.
@@ -231,10 +234,12 @@ class _ProblemsPageState extends State<ProblemsPage> {
               children: [
                 TextField(
                   controller: _searchController,
-                  decoration: const InputDecoration(
-                    labelText: 'Buscar problema',
-                    prefixIcon: Icon(Icons.search),
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(
+                      context,
+                    )!.searchProblemPlaceholder,
+                    prefixIcon: const Icon(Icons.search),
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -243,9 +248,11 @@ class _ProblemsPageState extends State<ProblemsPage> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         value: _selectedRole,
-                        decoration: const InputDecoration(
-                          labelText: 'Rol del reportante',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(
+                            context,
+                          )!.reporterRoleLabel,
+                          border: const OutlineInputBorder(),
                         ),
                         items: roleOptions
                             .map(
@@ -266,9 +273,9 @@ class _ProblemsPageState extends State<ProblemsPage> {
                     Expanded(
                       child: DropdownButtonFormField<String>(
                         value: _selectedStatus,
-                        decoration: const InputDecoration(
-                          labelText: 'Estado',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: AppLocalizations.of(context)!.statusLabel,
+                          border: const OutlineInputBorder(),
                         ),
                         items: const [
                           DropdownMenuItem(
@@ -302,9 +309,9 @@ class _ProblemsPageState extends State<ProblemsPage> {
           ),
           Expanded(
             child: filtered.isEmpty
-                ? const Center(
+                ? Center(
                     child: Text(
-                      'No hay problemas que coincidan con los filtros.',
+                      AppLocalizations.of(context)!.noProblemsFilterMessage,
                     ),
                   )
                 : ListView.builder(

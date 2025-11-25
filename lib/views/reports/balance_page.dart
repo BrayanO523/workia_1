@@ -6,6 +6,7 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/reportes_viewmodel.dart'
 import 'package:fl_chart/fl_chart.dart';
 import 'package:anubis_gpt_logo/services/export_service.dart';
 import 'package:anubis_gpt_logo/widgets/export_format_dialog.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 /// Page summarizing financial performance such as income,
 /// expenses and net balance over a selected period.  This simple
@@ -13,9 +14,17 @@ import 'package:anubis_gpt_logo/widgets/export_format_dialog.dart';
 /// time ranges.  A real implementation would include charts and
 /// dynamic data retrieval.
 class BalancePage extends StatefulWidget {
-  const BalancePage({super.key, required this.userName, required this.role});
+  const BalancePage({
+    super.key,
+    required this.userName,
+    required this.role,
+    required this.userId,
+    required this.empresaId,
+  });
   final String userName;
   final String role;
+  final String userId;
+  final String empresaId;
 
   /// Optional report controller.  If not provided a new
   /// controller will be created using default job and expenses
@@ -33,8 +42,8 @@ class BalancePage extends StatefulWidget {
 }
 
 class _BalancePageState extends State<BalancePage> {
-  String _selectedRange = 'Este Mes';
-  final List<String> _ranges = ['Este Mes', 'Último Mes', 'Último Año'];
+  String _selectedRange = '';
+  List<String> _ranges = [];
   final ExportService _exportService = ExportService();
   bool _exportando = false;
 
@@ -44,6 +53,10 @@ class _BalancePageState extends State<BalancePage> {
     // Ejecutar el cálculo inicial después del primer frame para
     // asegurar que el contexto esté disponible.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Inicializar los rangos con las traducciones
+      final t = AppLocalizations.of(context)!;
+      _ranges = [t.thisMonthOption, t.lastMonthOption, t.lastYearOption];
+      _selectedRange = _ranges.first;
       _runCalculo();
     });
   }
@@ -52,13 +65,16 @@ class _BalancePageState extends State<BalancePage> {
   /// el ReportesViewModel.  Determina el rango de fechas según
   /// [_selectedRange] y solicita el cálculo al view model.
   void _runCalculo() {
+    if (_ranges.isEmpty)
+      return; // Esperar a que se inicialicen las traducciones
+    final t = AppLocalizations.of(context)!;
     final now = DateTime.now();
     DateTime inicio;
     DateTime fin;
-    if (_selectedRange == 'Este Mes') {
+    if (_selectedRange == t.thisMonthOption) {
       inicio = DateTime(now.year, now.month, 1);
       fin = DateTime(now.year, now.month + 1, 0);
-    } else if (_selectedRange == 'Último Mes') {
+    } else if (_selectedRange == t.lastMonthOption) {
       final lastMonth = DateTime(now.year, now.month - 1, 1);
       inicio = DateTime(lastMonth.year, lastMonth.month, 1);
       fin = DateTime(lastMonth.year, lastMonth.month + 1, 0);
@@ -156,7 +172,7 @@ class _BalancePageState extends State<BalancePage> {
     final balance = reportes.balance;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Balance'),
+        title: Text(AppLocalizations.of(context)!.balanceTitle),
         actions: [
           // Botón de exportación
           IconButton(
@@ -221,15 +237,19 @@ class _BalancePageState extends State<BalancePage> {
             ),
             const SizedBox(height: 16),
             _SummaryCard(
-              label: 'Ingresos',
+              label: AppLocalizations.of(context)!.incomesLabel,
               amount: incomes,
               color: Colors.green,
             ),
             const SizedBox(height: 12),
-            _SummaryCard(label: 'Gastos', amount: expenses, color: Colors.red),
+            _SummaryCard(
+              label: AppLocalizations.of(context)!.expensesLabel,
+              amount: expenses,
+              color: Colors.red,
+            ),
             const SizedBox(height: 12),
             _SummaryCard(
-              label: 'Balance Neto',
+              label: AppLocalizations.of(context)!.netBalanceLabel,
               amount: balance,
               color: Colors.blue,
             ),
@@ -245,7 +265,8 @@ class _BalancePageState extends State<BalancePage> {
                       PieChartSectionData(
                         color: Colors.green,
                         value: incomes,
-                        title: 'Ingresos\n\$${incomes.toStringAsFixed(2)}',
+                        title:
+                            '${AppLocalizations.of(context)!.incomesLabel}\n\$${incomes.toStringAsFixed(2)}',
                         radius: 60,
                         titleStyle: const TextStyle(
                           fontSize: 12,
@@ -256,7 +277,8 @@ class _BalancePageState extends State<BalancePage> {
                       PieChartSectionData(
                         color: Colors.red,
                         value: expenses,
-                        title: 'Gastos\n\$${expenses.toStringAsFixed(2)}',
+                        title:
+                            '${AppLocalizations.of(context)!.expensesLabel}\n\$${expenses.toStringAsFixed(2)}',
                         radius: 60,
                         titleStyle: const TextStyle(
                           fontSize: 12,
@@ -271,9 +293,9 @@ class _BalancePageState extends State<BalancePage> {
                 ),
               )
             else
-              const Text(
-                'No hay datos de ingresos o gastos para el periodo seleccionado.',
-                style: TextStyle(color: Colors.grey),
+              Text(
+                AppLocalizations.of(context)!.noDataMessage,
+                style: const TextStyle(color: Colors.grey),
               ),
           ],
         ),
