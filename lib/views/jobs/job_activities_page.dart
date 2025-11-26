@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
-import 'package:anubis_gpt_logo/models/actividad.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/actividades_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 import 'package:anubis_gpt_logo/widgets/activity_item.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:anubis_gpt_logo/widgets/activity_dialog.dart';
 
 /// Página que muestra las actividades registradas para una
 /// asignación de trabajo y permite registrar nuevas actividades.
@@ -39,27 +37,6 @@ class JobActivitiesPage extends StatefulWidget {
 }
 
 class _JobActivitiesPageState extends State<JobActivitiesPage> {
-  // Controladores para el formulario de nueva actividad
-  final TextEditingController descController = TextEditingController();
-  final TextEditingController horasController = TextEditingController();
-  final TextEditingController notasController = TextEditingController();
-  final TextEditingController materialNombreController =
-      TextEditingController();
-  final TextEditingController materialCantidadController =
-      TextEditingController();
-  final TextEditingController materialCostoController = TextEditingController();
-
-  @override
-  void dispose() {
-    descController.dispose();
-    horasController.dispose();
-    notasController.dispose();
-    materialNombreController.dispose();
-    materialCantidadController.dispose();
-    materialCostoController.dispose();
-    super.dispose();
-  }
-
   @override
   void initState() {
     super.initState();
@@ -113,152 +90,14 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: const Text('Registrar actividad'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: descController,
-                  decoration: const InputDecoration(
-                    labelText: 'Descripción',
-                    border: OutlineInputBorder(),
-                  ),
-                  maxLines: 2,
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: horasController,
-                  decoration: const InputDecoration(
-                    labelText: 'Horas trabajadas',
-                    border: OutlineInputBorder(),
-                  ),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: notasController,
-                  decoration: const InputDecoration(
-                    labelText: 'Notas (opcional)',
-                    border: OutlineInputBorder(),
-                  ),
-                  maxLines: 2,
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: materialNombreController,
-                  decoration: const InputDecoration(
-                    labelText: 'Nombre del material (opcional)',
-                    border: OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: materialCantidadController,
-                  decoration: const InputDecoration(
-                    labelText: 'Cantidad de material (opcional)',
-                    border: OutlineInputBorder(),
-                  ),
-                  keyboardType: const TextInputType.numberWithOptions(),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: materialCostoController,
-                  decoration: const InputDecoration(
-                    labelText: 'Costo unitario (opcional)',
-                    border: OutlineInputBorder(),
-                  ),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(AppLocalizations.of(context)!.cancelButton),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                final desc = descController.text.trim();
-                final notas = notasController.text.trim();
-                final horasStr = horasController.text.trim();
-                if (desc.isEmpty || horasStr.isEmpty) {
-                  return;
-                }
-                final horas = double.tryParse(horasStr) ?? 0.0;
-                final matNombre = materialNombreController.text.trim();
-                final matCantStr = materialCantidadController.text.trim();
-                final matCostoStr = materialCostoController.text.trim();
-                final int? matCantidad = matCantStr.isNotEmpty
-                    ? int.tryParse(matCantStr)
-                    : null;
-                final double? matCosto = matCostoStr.isNotEmpty
-                    ? double.tryParse(matCostoStr)
-                    : null;
-                // Obtener la asignación asociada y preparar el modelo de actividad.
-                final asig = widget.asignacion;
-                // Obtener el nombre del técnico desde UsuariosViewModel.
-                final usuariosVM = context.read<UsuariosViewModel>();
-                String tecnicoNombre = widget.userId;
-                try {
-                  final usuario = usuariosVM.usuarios.firstWhere(
-                    (u) => u.id == widget.userId,
-                  );
-                  tecnicoNombre = usuario.nombre;
-                } catch (_) {
-                  // Si no se encuentra el usuario, se utiliza el id.
-                  tecnicoNombre = widget.userId;
-                }
-                // Construir el objeto de materiales si se proporcionan todos los datos.
-                MaterialesUsados? materiales;
-                if (matNombre.isNotEmpty &&
-                    matCantidad != null &&
-                    matCosto != null) {
-                  materiales = MaterialesUsados(
-                    nombre: matNombre,
-                    cantidad: matCantidad,
-                    precioUnitario: matCosto,
-                  );
-                }
-                final actividad = Actividad(
-                  id: '',
-                  trabajoId: asig.trabajoId,
-                  trabajoAsignadoId: asig.id,
-                  clienteId: asig.clienteId,
-                  empresaId: asig.empresaId,
-                  tecnicoId: widget.userId,
-                  tecnicoNombre: tecnicoNombre,
-                  fechaActividad: DateTime.now(),
-                  descripcion: desc,
-                  horasTrabajadas: horas,
-                  materialesUsados: materiales,
-                  notas: notas,
-                  activo: true,
-                  creadoPor: widget.userId,
-                  actualizadoPor: widget.userId,
-                  fechaCreacion: DateTime.now(),
-                  fechaActualizacion: DateTime.now(),
-                );
-                // Guardar la actividad mediante el ViewModel.
-                final actividadesVM = context.read<ActividadesViewModel>();
-                await actividadesVM.agregar(actividad);
-                // Actualizar también el mapa de actividades en TrabajosAsignadosViewModel
-                // para que métricas como "Horas Registradas" se actualicen de inmediato.
-                final trabajosAsignadosVM = context
-                    .read<TrabajosAsignadosViewModel>();
-                trabajosAsignadosVM.agregarActividad(asig.id, actividad);
-                if (!mounted) return;
-                Navigator.of(context).pop();
-              },
-              child: Text(AppLocalizations.of(context)!.saveButton),
-            ),
-          ],
+        return ActivityDialog(
+          trabajoId: widget.asignacion.trabajoId,
+          trabajoAsignadoId: widget.asignacion.id,
+          clienteId: widget.asignacion.clienteId,
+          empresaId: widget.asignacion.empresaId,
+          userId: widget.userId,
+          userName: widget
+              .userId, // Usamos userId como nombre si no hay más info disponible aquí
         );
       },
     );

@@ -19,6 +19,7 @@ import 'package:anubis_gpt_logo/widgets/cliente_mini_map_section.dart';
 import 'package:anubis_gpt_logo/views/jobs/job_form_page.dart';
 import 'package:anubis_gpt_logo/widgets/activity_item.dart';
 import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:anubis_gpt_logo/widgets/activity_dialog.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:flutter/material.dart';
@@ -74,7 +75,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
   Widget build(BuildContext context) {
     final job = widget.job;
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Builder(
         builder: (context) {
           // Usar Builder para obtener el TabController del contexto
@@ -107,6 +108,8 @@ class _JobDetailPageState extends State<JobDetailPage> {
                 tabs: [
                   Tab(text: AppLocalizations.of(context)!.clientsTab),
                   Tab(text: AppLocalizations.of(context)!.activitiesTab),
+                  const Tab(text: 'Técnicos'),
+
                 ],
               ),
             ),
@@ -120,6 +123,11 @@ class _JobDetailPageState extends State<JobDetailPage> {
                   padding: const EdgeInsets.all(16),
                   child: _buildActivitiesTab(),
                 ),
+                SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: _buildTechniciansTab(),
+                ),
+
               ],
             ),
           );
@@ -518,6 +526,96 @@ class _JobDetailPageState extends State<JobDetailPage> {
   // LISTA DE ACTIVIDADES
   // ---------------------------------------------------------------------------
 
+  Widget _buildActivitiesTab() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Buscador y Filtros
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                decoration: const InputDecoration(
+                  labelText: 'Buscar',
+                  prefixIcon: Icon(Icons.search),
+                  isDense: true,
+                  border: OutlineInputBorder(),
+                ),
+                onChanged: (val) {
+                  setState(() {
+                    _activitySearch = val.toLowerCase();
+                  });
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            // Filtro de cliente
+            Expanded(
+              child: Consumer<ClientesViewModel>(
+                builder: (context, clientesVM, _) {
+                  final clientes = <Cliente>[];
+                  // Agregar cliente del catálogo
+                  if (widget.job.clienteId.isNotEmpty) {
+                    try {
+                      clientes.add(
+                        clientesVM.clientes.firstWhere(
+                          (c) => c.id == widget.job.clienteId,
+                        ),
+                      );
+                    } catch (_) {}
+                  }
+                  // Agregar clientes asignados
+                  for (final id in widget.job.clientesAsignados) {
+                    try {
+                      final c = clientesVM.clientes.firstWhere(
+                        (cl) => cl.id == id,
+                      );
+                      if (!clientes.contains(c)) clientes.add(c);
+                    } catch (_) {}
+                  }
+
+                  return DropdownButtonFormField<String>(
+                    value: _clientFilter.isEmpty ? null : _clientFilter,
+                    decoration: const InputDecoration(
+                      labelText: 'Cliente',
+                      isDense: true,
+                      border: OutlineInputBorder(),
+                    ),
+                    items: [
+                      const DropdownMenuItem(value: null, child: Text('Todos')),
+                      ...clientes.map(
+                        (c) => DropdownMenuItem(
+                          value: c.id,
+                          child: Text(
+                            c.nombre,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ),
+                    ],
+                    onChanged: (val) {
+                      setState(() {
+                        _clientFilter = val ?? '';
+                      });
+                    },
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        ElevatedButton.icon(
+          onPressed: _openAddActivityDialog,
+          icon: const Icon(Icons.add),
+          label: const Text('Registrar Actividad'),
+        ),
+        const SizedBox(height: 16),
+        _buildActivitiesList(),
+      ],
+    );
+  }
+
   Widget _buildActivitiesList() {
     final jobId = widget.job.id;
     // Accedemos al ViewModel de clientes para resolver nombres a partir de IDs
@@ -684,9 +782,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
   /// campos `empresaId`, `trabajoId` y `clienteId` correctamente.
   void _openAddActivityDialog() {
     // Obtener las asignaciones y clientes del trabajo
-    final descripcionCtrl = TextEditingController();
-    final horasCtrl = TextEditingController();
-    final notasCtrl = TextEditingController();
     final asignadosVM = context.read<TrabajosAsignadosViewModel>();
     final clientesVM = context.read<ClientesViewModel>();
 
@@ -765,118 +860,17 @@ class _JobDetailPageState extends State<JobDetailPage> {
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: const Text('Registrar actividad'),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: descripcionCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Descripción de la actividad',
-                    border: OutlineInputBorder(),
-                  ),
-                  maxLines: 2,
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: horasCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Horas trabajadas',
-                    border: OutlineInputBorder(),
-                  ),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: notasCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Notas (opcional)',
-                    border: OutlineInputBorder(),
-                  ),
-                  maxLines: 2,
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              child: Text(AppLocalizations.of(context)!.cancelButton),
-              onPressed: () => Navigator.of(context).pop(),
-            ),
-            ElevatedButton(
-              child: Text(AppLocalizations.of(context)!.saveButton),
-              onPressed: () async {
-                final desc = descripcionCtrl.text.trim();
-                final notas = notasCtrl.text.trim();
-                final horasText = horasCtrl.text.trim();
-                if (desc.isEmpty || horasText.isEmpty) {
-                  // Requerir al menos descripción y horas.
-                  return;
-                }
-                final horas = double.tryParse(horasText) ?? 0.0;
-                // Obtener información del usuario actual desde el
-                // UsuariosViewModel.  Se intenta buscar por nombre, si
-                // no se encuentra se utiliza el nombre como id y
-                // nombre.
-                final usuariosVM = context.read<UsuariosViewModel>();
-                String tecnicoId = widget.userName;
-                String tecnicoNombre = widget.userName;
-                try {
-                  final usuario = usuariosVM.usuarios.firstWhere(
-                    (u) =>
-                        u.nombre == widget.userName || u.id == widget.userName,
-                  );
-                  tecnicoId = usuario.id;
-                  tecnicoNombre = usuario.nombre;
-                } catch (_) {
-                  // Mantener valores por defecto.
-                }
-                // Construir la actividad.  Como no sabemos la
-                // asignación específica, dejamos trabajoAsignadoId
-                // vacío.  El repositorio generará el id basado en
-                // trabajoAsignadoId; al estar vacío, incluirá solo el
-                // timestamp.  Para mantener consistencia, aquí
-                // generamos nosotros un id basado en trabajoId.
-                final timestamp = DateTime.now().millisecondsSinceEpoch;
-                final actividad = Actividad(
-                  id: 'ACT_${widget.job.id}_$timestamp',
-                  trabajoId: widget.job.id,
-                  trabajoAsignadoId: '',
-                  clienteId: widget.job.clienteId,
-                  empresaId: widget.job.empresaId,
-                  tecnicoId: tecnicoId,
-                  tecnicoNombre: tecnicoNombre,
-                  fechaActividad: DateTime.now(),
-                  descripcion: desc,
-                  horasTrabajadas: horas,
-                  materialesUsados: null,
-                  notas: notas,
-                  activo: true,
-                  creadoPor: tecnicoId,
-                  actualizadoPor: tecnicoId,
-                  fechaCreacion: DateTime.now(),
-                  fechaActualizacion: DateTime.now(),
-                );
-                // Guardar la actividad en la base de datos a través
-                // del view model.  Este método se encarga de
-                // persistirla y recargar la lista de actividades
-                // correspondiente si hubiera una asignación.
-                final actividadesVM = context.read<ActividadesViewModel>();
-                await actividadesVM.agregar(actividad);
-                // No hay id de asignación, así que no actualizamos
-                // TrabajosAsignadosViewModel.  Las métricas de horas
-                // registradas se basarán únicamente en actividades
-                // asociadas a asignaciones.
-                if (mounted) {
-                  Navigator.of(context).pop();
-                }
-              },
-            ),
-          ],
+        return ActivityDialog(
+          trabajoId: widget.job.id,
+          trabajoAsignadoId: '',
+          clienteId: widget.job.clienteId,
+          empresaId: widget.job.empresaId,
+          userId: widget.userName,
+          userName: widget.userName,
+          availableClients: availableClients.isNotEmpty
+              ? availableClients
+              : null,
+          availableAssignments: asignaciones.isNotEmpty ? asignaciones : null,
         );
       },
     );
@@ -1439,27 +1433,54 @@ class _JobDetailPageState extends State<JobDetailPage> {
   // SECCIÓN DE ACTIVIDADES CON FILTROS
   // ---------------------------------------------------------------------------
 
-  /// Construye la sección de actividades del trabajo.  Incluye un
-  /// menú desplegable para filtrar por cliente, un campo de búsqueda
-  /// para filtrar por texto y la lista de actividades filtradas.  Al
-  /// seleccionar un cliente en el menú se actualiza la lista.
-  Widget _buildActivitiesTab() {
+  // Pestaña de técnicos.  Muestra la lista de técnicos asignados al
+  // trabajo.  Si el usuario tiene rol de técnico, sólo se muestra
+  // información del propio técnico.  Para otros roles se enumeran
+  // todos los técnicos asignados en las diferentes asignaciones del
+  // trabajo.
+  Widget _buildTechniciansTab() {
     final asignadosVM = context.watch<TrabajosAsignadosViewModel>();
-    final clientesVM = context.watch<ClientesViewModel>();
     final usuariosVM = context.watch<UsuariosViewModel>();
-    // Obtener asignaciones asociadas al trabajo.  Considerar tanto el id
-    // del catálogo, el id de la asignación como el título.
+    // Obtener asignaciones asociadas al trabajo (por id o título).
     var asignaciones = asignadosVM.trabajos.where((a) {
       final matchesId = a.trabajoId == widget.job.id || a.id == widget.job.id;
       final matchesTitle = a.tituloTrabajo == widget.job.titulo;
       return matchesId || matchesTitle;
     }).toList();
-    // Filtrar por técnico si el usuario es PERF_TEC
+    // Determinar id del usuario actual a partir del nombre.  Si no
+    // se encuentra el usuario, se deja vacío.(
+      (u) => u.nombre == widget.userName,
+      orElse: () => Usuario(
+        id: '',
+        authUid: '',
+        nombre: widget.userName,
+        email: '',
+        idEmpresa: '',
+        perfilId: '',
+      ),
+    );
+    final currentUserId = currentUser.id;
+    // Si el rol es técnico filtrar asignaciones donde participe el usuario
+    if (widget.role == 'PERF_TEC' && currentUserId.isNotEmpty) {
+      asignaciones = asignaciones
+          .where((a) => a.tecnicosAsignados.contains(currentUserId))
+          .toList();
+    }
+    // Construir conjunto de técnicos a partir de las asignaciones
+    final Set<String> techIds = {};
+    for (final a in asignaciones) {
+      for (final tid in a.tecnicosAsignados) {
+        if (tid.isNotEmpty) techIds.add(tid);
+      }
+    }
+    // Si el rol es técnico, sólo se muestra el propio técnico incluso
+    // aunque no haya asignaciones en la lista filtrada (por seguridad).
     if (widget.role == 'PERF_TEC') {
-      final currentUser = usuariosVM.usuarios.firstWhere(
-        (u) => u.nombre == widget.userName,
+      // Buscar información del técnico actual
+      final tech = usuariosVM.usuarios.firstWhere(
+        (u) => u.id == currentUserId,
         orElse: () => Usuario(
-          id: '',
+          id: currentUserId,
           authUid: '',
           nombre: widget.userName,
           email: '',
@@ -1467,102 +1488,108 @@ class _JobDetailPageState extends State<JobDetailPage> {
           perfilId: '',
         ),
       );
-      final currentUserId = currentUser.id;
-      if (currentUserId.isNotEmpty) {
-        asignaciones = asignaciones
-            .where((a) => a.tecnicosAsignados.contains(currentUserId))
-            .toList();
-      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Técnico asignado',
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            margin: const EdgeInsets.symmetric(vertical: 4),
+            child: ListTile(
+              leading: const Icon(Icons.person),
+              title: Text(tech.nombre),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (tech.email.isNotEmpty)
+                    Text(
+                      'Correo: ${tech.email}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  if (tech.telefono.isNotEmpty)
+                    Text(
+                      'Teléfono: ${tech.telefono}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      );
     }
-    // Construir el conjunto de ids de clientes de estas asignaciones
-    final Set<String> clientIds = {};
-    for (final a in asignaciones) {
-      if (a.clienteId.isNotEmpty) clientIds.add(a.clienteId);
-    }
-    // Agregar clientes del catálogo del trabajo
-    if (widget.job.clienteId.isNotEmpty) clientIds.add(widget.job.clienteId);
-    if (widget.job.cliente.isNotEmpty) clientIds.add(widget.job.cliente);
-    for (final c in widget.job.clientesAsignados) {
-      if (c.isNotEmpty) clientIds.add(c);
-    }
-    // Mapeo a instancias de Cliente
-    final List<Cliente> assignedClients = [];
-    for (final id in clientIds) {
-      final match = clientesVM.clientes.firstWhere(
-        (c) => c.id == id || c.nombre == id,
-        orElse: () => Cliente(
+    // Para roles distintos a técnico, mostrar la lista de todos los técnicos
+    final List<Usuario> techList = [];
+    for (final id in techIds) {
+      final user = usuariosVM.usuarios.firstWhere(
+        (u) => u.id == id,
+        orElse: () => Usuario(
           id: id,
+          authUid: '',
           nombre: id,
-          razonSocial: '',
-          personaContacto: '',
-          telefono: '',
-          correo: '',
-          direccion: '',
+          email: '',
+          idEmpresa: '',
+          perfilId: '',
         ),
       );
-      if (assignedClients.every((ac) => ac.id != match.id)) {
-        assignedClients.add(match);
+      // Evitar duplicados
+      if (techList.every((t) => t.id != user.id)) {
+        techList.add(user);
       }
     }
-    assignedClients.sort((a, b) => a.nombre.compareTo(b.nombre));
-    final dropdownItems = <DropdownMenuItem<String>>[
-      DropdownMenuItem(value: '', child: const Text('Todos')),
-    ];
-    for (final client in assignedClients) {
-      dropdownItems.add(
-        DropdownMenuItem(value: client.id, child: Text(client.nombre)),
+    techList.sort((a, b) => a.nombre.compareTo(b.nombre));
+    if (techList.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.grey[200],
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Text('No hay técnicos asignados a este trabajo.'),
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          AppLocalizations.of(context)!.activitiesSectionTitle,
+          'Técnicos asignados',
+
           style: Theme.of(
             context,
           ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
-        if (dropdownItems.length > 1)
-          DropdownButtonFormField<String>(
-            value: _clientFilter,
-            items: dropdownItems,
-            decoration: const InputDecoration(
-              labelText: 'Filtrar por cliente',
-              border: OutlineInputBorder(),
+        ...techList.map((tech) {
+          return Card(
+            margin: const EdgeInsets.symmetric(vertical: 4),
+            child: ListTile(
+              leading: const Icon(Icons.person),
+              title: Text(tech.nombre),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (tech.email.isNotEmpty)
+                    Text(
+                      'Correo: ${tech.email}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                  if (tech.telefono.isNotEmpty)
+                    Text(
+                      'Teléfono: ${tech.telefono}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                ],
+              ),
             ),
-            onChanged: (value) {
-              setState(() {
-                _clientFilter = value ?? '';
-              });
-            },
-          ),
-        if (dropdownItems.length > 1) const SizedBox(height: 8),
-        TextField(
-          decoration: const InputDecoration(
-            labelText: 'Buscar actividad',
-            prefixIcon: Icon(Icons.search),
-            border: OutlineInputBorder(),
-          ),
-          onChanged: (value) {
-            setState(() {
-              _activitySearch = value.toLowerCase().trim();
-            });
-          },
-        ),
-        const SizedBox(height: 8),
-        // Lista de actividades filtrada por cliente, búsqueda y rol
-        _buildActivitiesList(),
-        const SizedBox(height: 12),
-        if (widget.role == 'PERF_TEC' || widget.role == 'PERF_ADMIN')
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
-              onPressed: _openAddActivityDialog,
-              icon: const Icon(Icons.add),
-              label: const Text('Registrar actividad'),
-            ),
-          ),
+          );
+        }).toList(),
+
       ],
     );
   }
