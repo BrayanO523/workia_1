@@ -75,7 +75,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
   Widget build(BuildContext context) {
     final job = widget.job;
     return DefaultTabController(
-      length: 3,
+      length: 2,
       child: Builder(
         builder: (context) {
           // Usar Builder para obtener el TabController del contexto
@@ -108,8 +108,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
                 tabs: [
                   Tab(text: AppLocalizations.of(context)!.clientsTab),
                   Tab(text: AppLocalizations.of(context)!.activitiesTab),
-                  const Tab(text: 'Técnicos'),
-
                 ],
               ),
             ),
@@ -123,11 +121,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
                   padding: const EdgeInsets.all(16),
                   child: _buildActivitiesTab(),
                 ),
-                SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
-                  child: _buildTechniciansTab(),
-                ),
-
               ],
             ),
           );
@@ -531,78 +524,76 @@ class _JobDetailPageState extends State<JobDetailPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Buscador y Filtros
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                decoration: const InputDecoration(
-                  labelText: 'Buscar',
-                  prefixIcon: Icon(Icons.search),
-                  isDense: true,
-                  border: OutlineInputBorder(),
-                ),
-                onChanged: (val) {
-                  setState(() {
-                    _activitySearch = val.toLowerCase();
-                  });
-                },
-              ),
-            ),
-            const SizedBox(width: 8),
-            // Filtro de cliente
-            Expanded(
-              child: Consumer<ClientesViewModel>(
-                builder: (context, clientesVM, _) {
-                  final clientes = <Cliente>[];
-                  // Agregar cliente del catálogo
-                  if (widget.job.clienteId.isNotEmpty) {
-                    try {
-                      clientes.add(
-                        clientesVM.clientes.firstWhere(
-                          (c) => c.id == widget.job.clienteId,
-                        ),
-                      );
-                    } catch (_) {}
-                  }
-                  // Agregar clientes asignados
-                  for (final id in widget.job.clientesAsignados) {
-                    try {
-                      final c = clientesVM.clientes.firstWhere(
-                        (cl) => cl.id == id,
-                      );
-                      if (!clientes.contains(c)) clientes.add(c);
-                    } catch (_) {}
-                  }
+        TextField(
+          decoration: const InputDecoration(
+            labelText: 'Buscar',
+            prefixIcon: Icon(Icons.search),
+            isDense: true,
+            border: OutlineInputBorder(),
+          ),
+          onChanged: (val) {
+            setState(() {
+              _activitySearch = val.toLowerCase();
+            });
+          },
+        ),
+        const SizedBox(height: 8),
+        // Filtro de cliente
+        Consumer<TrabajosAsignadosViewModel>(
+          builder: (context, asignadosVM, _) {
+            final clientesVM = context.read<ClientesViewModel>();
+            final clientes = <Cliente>[];
 
-                  return DropdownButtonFormField<String>(
-                    value: _clientFilter.isEmpty ? null : _clientFilter,
-                    decoration: const InputDecoration(
-                      labelText: 'Cliente',
-                      isDense: true,
-                      border: OutlineInputBorder(),
-                    ),
-                    items: [
-                      const DropdownMenuItem(value: null, child: Text('Todos')),
-                      ...clientes.map(
-                        (c) => DropdownMenuItem(
-                          value: c.id,
-                          child: Text(
-                            c.nombre,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ),
-                    ],
-                    onChanged: (val) {
-                      setState(() {
-                        _clientFilter = val ?? '';
-                      });
-                    },
-                  );
-                },
+            // Obtener asignaciones asociadas al trabajo
+            final asignaciones = asignadosVM.trabajos.where((a) {
+              final matchesId =
+                  a.trabajoId == widget.job.id || a.id == widget.job.id;
+              final matchesTitle = a.tituloTrabajo == widget.job.titulo;
+              return matchesId || matchesTitle;
+            }).toList();
+
+            // Extraer IDs de clientes únicos de las asignaciones
+            final assignedClientIds = asignaciones
+                .map((a) => a.clienteId)
+                .toSet();
+
+            // Agregar clientes asignados a la lista
+            for (final id in assignedClientIds) {
+              try {
+                final c = clientesVM.clientes.firstWhere((cl) => cl.id == id);
+                if (!clientes.contains(c)) clientes.add(c);
+              } catch (_) {
+                // Si no se encuentra en el viewmodel, intentar crear uno básico si es necesario
+                // o simplemente ignorar.
+              }
+            }
+
+            // Ordenar clientes por nombre
+            clientes.sort((a, b) => a.nombre.compareTo(b.nombre));
+
+            return DropdownButtonFormField<String>(
+              value: _clientFilter.isEmpty ? null : _clientFilter,
+              decoration: const InputDecoration(
+                labelText: 'Cliente',
+                isDense: true,
+                border: OutlineInputBorder(),
               ),
-            ),
-          ],
+              items: [
+                const DropdownMenuItem(value: null, child: Text('Todos')),
+                ...clientes.map(
+                  (c) => DropdownMenuItem(
+                    value: c.id,
+                    child: Text(c.nombre, overflow: TextOverflow.ellipsis),
+                  ),
+                ),
+              ],
+              onChanged: (val) {
+                setState(() {
+                  _clientFilter = val ?? '';
+                });
+              },
+            );
+          },
         ),
         const SizedBox(height: 16),
         ElevatedButton.icon(
@@ -1432,165 +1423,4 @@ class _JobDetailPageState extends State<JobDetailPage> {
   // ---------------------------------------------------------------------------
   // SECCIÓN DE ACTIVIDADES CON FILTROS
   // ---------------------------------------------------------------------------
-
-  // Pestaña de técnicos.  Muestra la lista de técnicos asignados al
-  // trabajo.  Si el usuario tiene rol de técnico, sólo se muestra
-  // información del propio técnico.  Para otros roles se enumeran
-  // todos los técnicos asignados en las diferentes asignaciones del
-  // trabajo.
-  Widget _buildTechniciansTab() {
-    final asignadosVM = context.watch<TrabajosAsignadosViewModel>();
-    final usuariosVM = context.watch<UsuariosViewModel>();
-    // Obtener asignaciones asociadas al trabajo (por id o título).
-    var asignaciones = asignadosVM.trabajos.where((a) {
-      final matchesId = a.trabajoId == widget.job.id || a.id == widget.job.id;
-      final matchesTitle = a.tituloTrabajo == widget.job.titulo;
-      return matchesId || matchesTitle;
-    }).toList();
-    // Determinar id del usuario actual a partir del nombre.  Si no
-    // se encuentra el usuario, se deja vacío.(
-      (u) => u.nombre == widget.userName,
-      orElse: () => Usuario(
-        id: '',
-        authUid: '',
-        nombre: widget.userName,
-        email: '',
-        idEmpresa: '',
-        perfilId: '',
-      ),
-    );
-    final currentUserId = currentUser.id;
-    // Si el rol es técnico filtrar asignaciones donde participe el usuario
-    if (widget.role == 'PERF_TEC' && currentUserId.isNotEmpty) {
-      asignaciones = asignaciones
-          .where((a) => a.tecnicosAsignados.contains(currentUserId))
-          .toList();
-    }
-    // Construir conjunto de técnicos a partir de las asignaciones
-    final Set<String> techIds = {};
-    for (final a in asignaciones) {
-      for (final tid in a.tecnicosAsignados) {
-        if (tid.isNotEmpty) techIds.add(tid);
-      }
-    }
-    // Si el rol es técnico, sólo se muestra el propio técnico incluso
-    // aunque no haya asignaciones en la lista filtrada (por seguridad).
-    if (widget.role == 'PERF_TEC') {
-      // Buscar información del técnico actual
-      final tech = usuariosVM.usuarios.firstWhere(
-        (u) => u.id == currentUserId,
-        orElse: () => Usuario(
-          id: currentUserId,
-          authUid: '',
-          nombre: widget.userName,
-          email: '',
-          idEmpresa: '',
-          perfilId: '',
-        ),
-      );
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Técnico asignado',
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          Card(
-            margin: const EdgeInsets.symmetric(vertical: 4),
-            child: ListTile(
-              leading: const Icon(Icons.person),
-              title: Text(tech.nombre),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (tech.email.isNotEmpty)
-                    Text(
-                      'Correo: ${tech.email}',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  if (tech.telefono.isNotEmpty)
-                    Text(
-                      'Teléfono: ${tech.telefono}',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      );
-    }
-    // Para roles distintos a técnico, mostrar la lista de todos los técnicos
-    final List<Usuario> techList = [];
-    for (final id in techIds) {
-      final user = usuariosVM.usuarios.firstWhere(
-        (u) => u.id == id,
-        orElse: () => Usuario(
-          id: id,
-          authUid: '',
-          nombre: id,
-          email: '',
-          idEmpresa: '',
-          perfilId: '',
-        ),
-      );
-      // Evitar duplicados
-      if (techList.every((t) => t.id != user.id)) {
-        techList.add(user);
-      }
-    }
-    techList.sort((a, b) => a.nombre.compareTo(b.nombre));
-    if (techList.isEmpty) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.grey[200],
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: const Text('No hay técnicos asignados a este trabajo.'),
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Técnicos asignados',
-
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 8),
-        ...techList.map((tech) {
-          return Card(
-            margin: const EdgeInsets.symmetric(vertical: 4),
-            child: ListTile(
-              leading: const Icon(Icons.person),
-              title: Text(tech.nombre),
-              subtitle: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (tech.email.isNotEmpty)
-                    Text(
-                      'Correo: ${tech.email}',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                  if (tech.telefono.isNotEmpty)
-                    Text(
-                      'Teléfono: ${tech.telefono}',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                ],
-              ),
-            ),
-          );
-        }).toList(),
-
-      ],
-    );
-  }
 }
