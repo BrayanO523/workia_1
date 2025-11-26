@@ -366,47 +366,48 @@ class _ActivityDialogState extends State<ActivityDialog> {
     // Crear gasto automático si hay materiales
     if (materiales != null) {
       final gastosVM = context.read<GastosViewModel>();
+
+      // Asegurar que los tipos estén cargados antes de buscar
+      if (gastosVM.tipos.isEmpty) {
+        await gastosVM.cargarTipos();
+      }
+
       String tipoGastoId = '';
       try {
+        // Buscar tipo "Material" o "Materiales"
         final tipo = gastosVM.tipos.firstWhere(
           (t) => t.nombre.toLowerCase().contains('material'),
           orElse: () => gastosVM.tipos.isNotEmpty
               ? gastosVM.tipos.first
-              : throw Exception('No types'),
+              : throw Exception('No expense types available'),
         );
         tipoGastoId = tipo.id;
-      } catch (_) {}
-
-      // Asegurar que se carguen los tipos si no están disponibles
-      if (gastosVM.tipos.isEmpty) {
-        await gastosVM.cargarTipos();
-        // Reintentar obtener el tipo después de cargar
-        try {
-          final tipo = gastosVM.tipos.firstWhere(
-            (t) => t.nombre.toLowerCase().contains('material'),
-            orElse: () => gastosVM.tipos.isNotEmpty
-                ? gastosVM.tipos.first
-                : throw Exception('No types'),
-          );
-          tipoGastoId = tipo.id;
-        } catch (_) {}
+      } catch (e) {
+        print('Error finding expense type for materials: $e');
       }
 
-      final totalMaterial = materiales.cantidad * materiales.precioUnitario;
-      final nuevoGasto = Gasto(
-        fechaGasto: DateTime.now(),
-        monto: totalMaterial,
-        empresaId: widget.empresaId,
-        trabajoId: widget.trabajoId,
-        clienteId: finalClienteId,
-        trabajoAsignadoId: finalTrabajoAsignadoId,
-        idTipoGasto: tipoGastoId,
-        descripcion:
-            'Materiales para actividad: $desc - ${materiales.nombre} (x${materiales.cantidad})',
-        creadoPor: tecnicoId,
-        actualizadoPor: tecnicoId,
-      );
-      await gastosVM.agregar(nuevoGasto);
+      if (tipoGastoId.isNotEmpty) {
+        final totalMaterial = materiales.cantidad * materiales.precioUnitario;
+        final nuevoGasto = Gasto(
+          id: '', // ID vacío para creación
+          fechaGasto: DateTime.now(),
+          monto: totalMaterial,
+          empresaId: widget.empresaId,
+          trabajoId: widget.trabajoId,
+          clienteId: finalClienteId,
+          trabajoAsignadoId: finalTrabajoAsignadoId,
+          idTipoGasto: tipoGastoId,
+          descripcion:
+              'Materiales para actividad: $desc - ${materiales.nombre} (x${materiales.cantidad})',
+          creadoPor: tecnicoId,
+          actualizadoPor: tecnicoId,
+          fechaCreacion: DateTime.now(),
+          fechaActualizacion: DateTime.now(),
+          urlComprobante: '', // Campo requerido
+          activo: true,
+        );
+        await gastosVM.agregar(nuevoGasto);
+      }
     }
 
     if (mounted) {
