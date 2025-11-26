@@ -519,249 +519,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
   // LISTA DE ACTIVIDADES
   // ---------------------------------------------------------------------------
 
-  Widget _buildActivitiesTab() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // Buscador y Filtros
-        TextField(
-          decoration: const InputDecoration(
-            labelText: 'Buscar',
-            prefixIcon: Icon(Icons.search),
-            isDense: true,
-            border: OutlineInputBorder(),
-          ),
-          onChanged: (val) {
-            setState(() {
-              _activitySearch = val.toLowerCase();
-            });
-          },
-        ),
-        const SizedBox(height: 8),
-        // Filtro de cliente
-        Consumer<TrabajosAsignadosViewModel>(
-          builder: (context, asignadosVM, _) {
-            final clientesVM = context.read<ClientesViewModel>();
-            final clientes = <Cliente>[];
-
-            // Obtener asignaciones asociadas al trabajo
-            final asignaciones = asignadosVM.trabajos.where((a) {
-              final matchesId =
-                  a.trabajoId == widget.job.id || a.id == widget.job.id;
-              final matchesTitle = a.tituloTrabajo == widget.job.titulo;
-              return matchesId || matchesTitle;
-            }).toList();
-
-            // Extraer IDs de clientes únicos de las asignaciones
-            final assignedClientIds = asignaciones
-                .map((a) => a.clienteId)
-                .toSet();
-
-            // Agregar clientes asignados a la lista
-            for (final id in assignedClientIds) {
-              try {
-                final c = clientesVM.clientes.firstWhere((cl) => cl.id == id);
-                if (!clientes.contains(c)) clientes.add(c);
-              } catch (_) {
-                // Si no se encuentra en el viewmodel, intentar crear uno básico si es necesario
-                // o simplemente ignorar.
-              }
-            }
-
-            // Ordenar clientes por nombre
-            clientes.sort((a, b) => a.nombre.compareTo(b.nombre));
-
-            return DropdownButtonFormField<String>(
-              value: _clientFilter.isEmpty ? null : _clientFilter,
-              decoration: const InputDecoration(
-                labelText: 'Cliente',
-                isDense: true,
-                border: OutlineInputBorder(),
-              ),
-              items: [
-                const DropdownMenuItem(value: null, child: Text('Todos')),
-                ...clientes.map(
-                  (c) => DropdownMenuItem(
-                    value: c.id,
-                    child: Text(c.nombre, overflow: TextOverflow.ellipsis),
-                  ),
-                ),
-              ],
-              onChanged: (val) {
-                setState(() {
-                  _clientFilter = val ?? '';
-                });
-              },
-            );
-          },
-        ),
-        const SizedBox(height: 16),
-        ElevatedButton.icon(
-          onPressed: _openAddActivityDialog,
-          icon: const Icon(Icons.add),
-          label: const Text('Registrar Actividad'),
-        ),
-        const SizedBox(height: 16),
-        _buildActivitiesList(),
-      ],
-    );
-  }
-
-  Widget _buildActivitiesList() {
-    final jobId = widget.job.id;
-    // Accedemos al ViewModel de clientes para resolver nombres a partir de IDs
-    final clientesVM = context.read<ClientesViewModel>();
-
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance
-          .collection('actividades')
-          .where('trabajoId', isEqualTo: jobId)
-          .snapshots(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Padding(
-            padding: EdgeInsets.all(8.0),
-            child: Center(child: CircularProgressIndicator()),
-          );
-        }
-
-        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.all(8.0),
-            child: Text(
-              'Aún no hay actividades registradas para este trabajo.',
-              style: TextStyle(color: Colors.black54),
-            ),
-          );
-        }
-
-        final docs = snapshot.data!.docs;
-        // Determinar el id del usuario actual cuando el rol sea técnico
-        // para filtrar las actividades según quien las registró.  Si
-        // el view model de usuarios no está disponible o no se
-        // encuentra el usuario por nombre, se deja vacío.
-        String currentUserId = '';
-        if (widget.role == 'PERF_TEC') {
-          try {
-            final usuariosVM = context.read<UsuariosViewModel>();
-            final current = usuariosVM.usuarios.firstWhere(
-              (u) => u.nombre == widget.userName,
-            );
-            currentUserId = current.id;
-          } catch (_) {
-            currentUserId = '';
-          }
-        }
-        final filteredDocs = docs.where((doc) {
-          final data = doc.data();
-          final desc = (data['descripcion'] ?? '').toString().toLowerCase();
-          final notes = (data['notas'] ?? '').toString().toLowerCase();
-          final empleado = (data['empleadoId'] ?? data['tecnicoId'] ?? '')
-              .toString()
-              .toLowerCase();
-          final clienteIdDoc = (data['clienteId'] ?? '').toString();
-          // Filtrar por cliente si hay uno seleccionado.  Si
-          // _clientFilter no está vacío y el id del cliente de la
-          // actividad no coincide se descarta.
-          if (_clientFilter.isNotEmpty && clienteIdDoc != _clientFilter) {
-            return false;
-          }
-          // Si el rol es técnico, mostrar solo actividades del
-          // propio técnico.  Compara el campo empleadoId o
-          // tecnicoId con el id del usuario actual.
-          if (widget.role == 'PERF_TEC' && currentUserId.isNotEmpty) {
-            final empleadoIdDoc =
-                (data['empleadoId'] ?? data['tecnicoId'] ?? '').toString();
-            if (empleadoIdDoc != currentUserId) {
-              return false;
-            }
-          }
-          if (_activitySearch.isEmpty) return true;
-          return desc.contains(_activitySearch) ||
-              notes.contains(_activitySearch) ||
-              empleado.contains(_activitySearch);
-        }).toList();
-
-        filteredDocs.sort((a, b) {
-          final tsA = a.data()['fechaActividad'];
-          final tsB = b.data()['fechaActividad'];
-          DateTime? dA;
-          DateTime? dB;
-          if (tsA is Timestamp) dA = tsA.toDate();
-          if (tsB is Timestamp) dB = tsB.toDate();
-          if (dA == null && dB == null) return 0;
-          if (dA == null) return 1;
-          if (dB == null) return -1;
-          return dB.compareTo(dA);
-        });
-
-        return ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: filteredDocs.length,
-          itemBuilder: (context, index) {
-            final doc = filteredDocs[index];
-            final data = doc.data();
-            final descripcion = data['descripcion'] ?? '';
-            final notas = data['notas'] ?? '';
-            final horas = (data['horasTrabajadas'] ?? 0).toDouble();
-            final ts = data['fechaActividad'];
-            DateTime? fecha;
-            if (ts is Timestamp) {
-              fecha = ts.toDate();
-            }
-
-            // Obtener nombre del técnico y cliente
-            final tecnicoNombre =
-                data['tecnicoNombre'] as String? ??
-                data['empleadoNombre'] as String? ??
-                'Técnico desconocido';
-            final clienteIdActividad = data['clienteId'] as String? ?? '';
-
-            // Resolver el nombre del cliente usando el ViewModel
-            String clienteNombre = 'Cliente no especificado';
-            if (clienteIdActividad.isNotEmpty) {
-              try {
-                final clienteEncontrado = clientesVM.clientes.firstWhere(
-                  (c) => c.id == clienteIdActividad,
-                );
-                clienteNombre = clienteEncontrado.nombre;
-              } catch (_) {
-                // Si no se encuentra en la lista cargada
-                clienteNombre = 'Cliente (ID: $clienteIdActividad)';
-              }
-            }
-
-            return ActivityItem(
-              actividad: Actividad(
-                id: doc.id,
-                trabajoId: jobId,
-                trabajoAsignadoId: '', // No relevante aquí
-                clienteId: clienteIdActividad,
-                empresaId: widget.job.empresaId,
-                tecnicoId: '', // No relevante para visualización
-                tecnicoNombre: tecnicoNombre,
-                fechaActividad: fecha ?? DateTime.now(),
-                descripcion: descripcion,
-                horasTrabajadas: horas,
-                materialesUsados:
-                    null, // No se extrae en la consulta original, se asume null o habría que ajustar
-                notas: notas,
-                activo: true,
-                creadoPor: '',
-                actualizadoPor: '',
-                fechaCreacion: fecha ?? DateTime.now(),
-                fechaActualizacion: fecha ?? DateTime.now(),
-              ),
-              showClient: true,
-              clienteNombre: clienteNombre,
-            );
-          },
-        );
-      },
-    );
-  }
-
   // ---------------------------------------------------------------------------
   // FORMULARIO PARA AGREGAR ACTIVIDAD
   // ---------------------------------------------------------------------------
@@ -1102,32 +859,31 @@ class _JobDetailPageState extends State<JobDetailPage> {
                   client.nombre,
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                subtitle: client.telefono.isNotEmpty
+                    ? Text(
+                        client.telefono,
+                        style: TextStyle(
+                          color: isAssigned
+                              ? Colors.indigo.shade700
+                              : Colors.grey[600],
+                        ),
+                      )
+                    : null,
+                // Mover acciones al trailing para un diseño más limpio
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (client.direccion.isNotEmpty == true)
-                      Text(client.direccion),
+                    if (!isAssigned && widget.role != 'PERF_TEC')
+                      IconButton(
+                        icon: const Icon(Icons.add_circle_outline),
+                        color: Colors.indigo,
+                        onPressed: () =>
+                            _showAssignClientDialog(preselectedClient: client),
+                      ),
                     if (isAssigned) ...[
-                      const SizedBox(height: 4),
+                      // Estado (Dropdown para admin, Label para técnico)
                       if (widget.role != 'PERF_TEC')
                         PopupMenuButton<String>(
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                estadoLabel,
-                                style: TextStyle(
-                                  color: _statusColor(assign.estado),
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              Icon(
-                                Icons.arrow_drop_down,
-                                color: _statusColor(assign.estado),
-                                size: 20,
-                              ),
-                            ],
-                          ),
                           tooltip: 'Cambiar estado',
                           onSelected: (String nuevoEstado) async {
                             String estadoFirestore;
@@ -1183,6 +939,23 @@ class _JobDetailPageState extends State<JobDetailPage> {
                               child: Text('Cancelado'),
                             ),
                           ],
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                estadoLabel,
+                                style: TextStyle(
+                                  color: _statusColor(assign.estado),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              Icon(
+                                Icons.arrow_drop_down,
+                                color: _statusColor(assign.estado),
+                                size: 20,
+                              ),
+                            ],
+                          ),
                         )
                       else
                         Container(
@@ -1202,28 +975,19 @@ class _JobDetailPageState extends State<JobDetailPage> {
                             ),
                           ),
                         ),
-                    ],
-                  ],
-                ),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (!isAssigned && widget.role != 'PERF_TEC')
-                      IconButton(
-                        icon: const Icon(Icons.add_circle_outline),
-                        color: Colors.indigo,
-                        onPressed: () =>
-                            _showAssignClientDialog(preselectedClient: client),
-                      ),
-                    if (isAssigned) ...[
-                      IconButton(
-                        icon: const Icon(Icons.edit, color: Colors.grey),
-                        tooltip: 'Editar asignación',
-                        onPressed: () => _showAssignClientDialog(
-                          assignment: assign,
-                          preselectedClient: client,
+
+                      const SizedBox(width: 8),
+
+                      // Botón de editar (solo admin)
+                      if (widget.role != 'PERF_TEC')
+                        IconButton(
+                          icon: const Icon(Icons.edit, color: Colors.grey),
+                          tooltip: 'Editar asignación',
+                          onPressed: () => _showAssignClientDialog(
+                            assignment: assign,
+                            preselectedClient: client,
+                          ),
                         ),
-                      ),
                     ],
                   ],
                 ),
@@ -1235,6 +999,11 @@ class _JobDetailPageState extends State<JobDetailPage> {
     );
   }
 
+  /// Muestra un modal inferior con la información detallada del
+  /// [client], incluyendo un mini mapa si hay coordenadas
+  /// disponibles.  Utiliza el widget [ClienteMiniMapSection] para
+  /// mostrar la ubicación y presenta los datos básicos en un
+  /// formato legible.
   /// Muestra un modal inferior con la información detallada del
   /// [client], incluyendo un mini mapa si hay coordenadas
   /// disponibles.  Utiliza el widget [ClienteMiniMapSection] para
@@ -1423,4 +1192,224 @@ class _JobDetailPageState extends State<JobDetailPage> {
   // ---------------------------------------------------------------------------
   // SECCIÓN DE ACTIVIDADES CON FILTROS
   // ---------------------------------------------------------------------------
+
+  Widget _buildActivitiesTab() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Buscador y Filtros
+        TextField(
+          decoration: const InputDecoration(
+            labelText: 'Buscar',
+            prefixIcon: Icon(Icons.search),
+            isDense: true,
+            border: OutlineInputBorder(),
+          ),
+          onChanged: (val) {
+            setState(() {
+              _activitySearch = val.toLowerCase();
+            });
+          },
+        ),
+        const SizedBox(height: 8),
+        // Filtro de cliente
+        Consumer<TrabajosAsignadosViewModel>(
+          builder: (context, asignadosVM, _) {
+            final clientesVM = context.read<ClientesViewModel>();
+            final clientes = <Cliente>[];
+
+            // Obtener asignaciones asociadas al trabajo
+            final asignaciones = asignadosVM.trabajos.where((a) {
+              final matchesId =
+                  a.trabajoId == widget.job.id || a.id == widget.job.id;
+              final matchesTitle = a.tituloTrabajo == widget.job.titulo;
+              return matchesId || matchesTitle;
+            }).toList();
+
+            // Extraer IDs de clientes únicos de las asignaciones
+            final assignedClientIds = asignaciones
+                .map((a) => a.clienteId)
+                .toSet();
+
+            // Agregar clientes asignados a la lista
+            for (final id in assignedClientIds) {
+              try {
+                final c = clientesVM.clientes.firstWhere((cl) => cl.id == id);
+                if (!clientes.contains(c)) clientes.add(c);
+              } catch (_) {
+                // Si no se encuentra en el viewmodel, intentar crear uno básico si es necesario
+                // o simplemente ignorar.
+              }
+            }
+
+            // Ordenar clientes por nombre
+            clientes.sort((a, b) => a.nombre.compareTo(b.nombre));
+
+            return DropdownButtonFormField<String>(
+              value: _clientFilter.isEmpty ? null : _clientFilter,
+              decoration: const InputDecoration(
+                labelText: 'Cliente',
+                isDense: true,
+                border: OutlineInputBorder(),
+              ),
+              items: [
+                const DropdownMenuItem(value: null, child: Text('Todos')),
+                ...clientes.map(
+                  (c) => DropdownMenuItem(
+                    value: c.id,
+                    child: Text(c.nombre, overflow: TextOverflow.ellipsis),
+                  ),
+                ),
+              ],
+              onChanged: (val) {
+                setState(() {
+                  _clientFilter = val ?? '';
+                });
+              },
+            );
+          },
+        ),
+        const SizedBox(height: 16),
+        ElevatedButton.icon(
+          onPressed: _openAddActivityDialog,
+          icon: const Icon(Icons.add),
+          label: const Text('Registrar Actividad'),
+        ),
+        const SizedBox(height: 16),
+        _buildActivitiesList(),
+      ],
+    );
+  }
+
+  Widget _buildActivitiesList() {
+    final jobId = widget.job.id;
+    // Accedemos al ViewModel de clientes para resolver nombres a partir de IDs
+    final clientesVM = context.read<ClientesViewModel>();
+
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('actividades')
+          .where('trabajoId', isEqualTo: jobId)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Padding(
+            padding: EdgeInsets.all(8.0),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.all(8.0),
+            child: Text(
+              'Aún no hay actividades registradas para este trabajo.',
+              style: TextStyle(color: Colors.black54),
+            ),
+          );
+        }
+
+        final docs = snapshot.data!.docs;
+        final filteredDocs = docs.where((doc) {
+          final data = doc.data();
+          final desc = (data['descripcion'] ?? '').toString().toLowerCase();
+          final notes = (data['notas'] ?? '').toString().toLowerCase();
+          final empleado = (data['empleadoId'] ?? data['tecnicoId'] ?? '')
+              .toString()
+              .toLowerCase();
+          final clienteIdDoc = (data['clienteId'] ?? '').toString();
+          // Filtrar por cliente si hay uno seleccionado.  Si
+          // _clientFilter no está vacío y el id del cliente de la
+          // actividad no coincide se descarta.
+          if (_clientFilter.isNotEmpty && clienteIdDoc != _clientFilter) {
+            return false;
+          }
+          // Se ha eliminado el filtro por rol para que los técnicos puedan ver
+          // todas las actividades del trabajo, igual que los administradores.
+
+          if (_activitySearch.isEmpty) return true;
+          return desc.contains(_activitySearch) ||
+              notes.contains(_activitySearch) ||
+              empleado.contains(_activitySearch);
+        }).toList();
+
+        filteredDocs.sort((a, b) {
+          final tsA = a.data()['fechaActividad'];
+          final tsB = b.data()['fechaActividad'];
+          DateTime? dA;
+          DateTime? dB;
+          if (tsA is Timestamp) dA = tsA.toDate();
+          if (tsB is Timestamp) dB = tsB.toDate();
+          if (dA == null && dB == null) return 0;
+          if (dA == null) return 1;
+          if (dB == null) return -1;
+          return dB.compareTo(dA);
+        });
+
+        return ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: filteredDocs.length,
+          itemBuilder: (context, index) {
+            final doc = filteredDocs[index];
+            final data = doc.data();
+            final descripcion = data['descripcion'] ?? '';
+            final notas = data['notas'] ?? '';
+            final horas = (data['horasTrabajadas'] ?? 0).toDouble();
+            final ts = data['fechaActividad'];
+            DateTime? fecha;
+            if (ts is Timestamp) {
+              fecha = ts.toDate();
+            }
+
+            // Obtener nombre del técnico y cliente
+            final tecnicoNombre =
+                data['tecnicoNombre'] as String? ??
+                data['empleadoNombre'] as String? ??
+                'Técnico desconocido';
+            final clienteIdActividad = data['clienteId'] as String? ?? '';
+
+            // Resolver el nombre del cliente usando el ViewModel
+            String clienteNombre = 'Cliente no especificado';
+            if (clienteIdActividad.isNotEmpty) {
+              try {
+                final clienteEncontrado = clientesVM.clientes.firstWhere(
+                  (c) => c.id == clienteIdActividad,
+                );
+                clienteNombre = clienteEncontrado.nombre;
+              } catch (_) {
+                // Si no se encuentra en la lista cargada
+                clienteNombre = 'Cliente (ID: $clienteIdActividad)';
+              }
+            }
+
+            return ActivityItem(
+              actividad: Actividad(
+                id: doc.id,
+                trabajoId: jobId,
+                trabajoAsignadoId: '', // No relevante aquí
+                clienteId: clienteIdActividad,
+                empresaId: widget.job.empresaId,
+                tecnicoId: '', // No relevante para visualización
+                tecnicoNombre: tecnicoNombre,
+                fechaActividad: fecha ?? DateTime.now(),
+                descripcion: descripcion,
+                horasTrabajadas: horas,
+                materialesUsados:
+                    null, // No se extrae en la consulta original, se asume null o habría que ajustar
+                notas: notas,
+                activo: true,
+                creadoPor: '',
+                actualizadoPor: '',
+                fechaCreacion: fecha ?? DateTime.now(),
+                fechaActualizacion: fecha ?? DateTime.now(),
+              ),
+              showClient: true,
+              clienteNombre: clienteNombre,
+            );
+          },
+        );
+      },
+    );
+  }
 }
