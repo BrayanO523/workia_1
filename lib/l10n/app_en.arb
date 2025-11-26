@@ -224,8 +224,7 @@
   "expenseIdLabel": "Expense id",
   "addressLabelShort": "Address",
   "imageLabel": "Image",
-  "reportedByLabel": "Reported by"
-  ,
+  "reportedByLabel": "Reported by",
   "clientsTab": "Clients",
   "activitiesTab": "Activities",
   "activitiesSectionTitle": "Activities",
@@ -276,8 +275,7 @@
   "registerActivityButton": "Register activity",
   "tapCalendarPrompt": "Tap a day on the calendar to open the panel.",
   "commercialNamePrefix": "Commercial name: ",
-  "logoUrlPrefix": "Logo URL: "
-  ,
+  "logoUrlPrefix": "Logo URL: ",
   "jobUnassignedSuccessfullyMessage": "Job unassigned successfully.",
   "editUserTitle": "Edit user",
   "jobsOfPrefix": "Jobs of ",
@@ -335,8 +333,7 @@
   "clientFilterLabel": "Client",
   "expenseTypeFilterLabel": "Expense type",
   "assignExpenseSuccessMessage": "Amount assigned successfully.",
-  "expenseAddedSuccessMessage": "Expense added successfully."
-  ,
+  "expenseAddedSuccessMessage": "Expense added successfully.",
   "openInGoogleMapsButton": "Open in Google Maps",
   "infoTab": "Info",
   "jobsTab": "Jobs",
@@ -346,5 +343,11 @@
   "assignAmountButtonLabel": "Assign amount",
   "assignButton": "Assign",
   "englishLanguage": "English",
-  "spanishLanguage": "Spanish"
+  "spanishLanguage": "Spanish",
+  "registerCompanyTitle": "Register Company",
+  "companyEmailLabel": "Company Email",
+  "registerAndFinishButton": "Register and Finish",
+  "selectCompanyError": "You must select a company",
+  "companyLabel": "Company",
+  "nextButton": "Next"
 }

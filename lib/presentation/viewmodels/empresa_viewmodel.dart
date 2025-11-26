@@ -1,21 +1,30 @@
-import 'package:flutter/foundation.dart';
-
-import '../../domain/usecases/empresa/obtener_empresa.dart';
-import '../../domain/usecases/empresa/actualizar_empresa.dart';
+import 'package:flutter/material.dart';
 import '../../models/empresa.dart';
+import '../../domain/usecases/empresa/actualizar_empresa.dart';
+import '../../domain/usecases/empresa/agregar_empresa.dart';
+import '../../domain/usecases/empresa/obtener_empresa.dart';
+import '../../domain/usecases/empresa/obtener_empresas.dart';
 
-/// ViewModel para gestionar la configuración de la empresa.
 class EmpresaViewModel extends ChangeNotifier {
-  final ObtenerEmpresa _obtenerEmpresa;
   final ActualizarEmpresa _actualizarEmpresa;
-
-  EmpresaViewModel(this._obtenerEmpresa, this._actualizarEmpresa);
+  final AgregarEmpresa _agregarEmpresa;
+  final ObtenerEmpresa _obtenerEmpresa;
+  final ObtenerEmpresas _obtenerEmpresas;
 
   Empresa? _empresa;
-  bool _cargando = false;
-
   Empresa? get empresa => _empresa;
+  bool _cargando = false;
   bool get cargando => _cargando;
+
+  EmpresaViewModel({
+    required ActualizarEmpresa actualizarEmpresa,
+    required AgregarEmpresa agregarEmpresa,
+    required ObtenerEmpresa obtenerEmpresa,
+    required ObtenerEmpresas obtenerEmpresas,
+  }) : _actualizarEmpresa = actualizarEmpresa,
+       _agregarEmpresa = agregarEmpresa,
+       _obtenerEmpresa = obtenerEmpresa,
+       _obtenerEmpresas = obtenerEmpresas;
 
   Future<void> cargarEmpresa() async {
     _cargando = true;
@@ -29,5 +38,18 @@ class EmpresaViewModel extends ChangeNotifier {
     await _actualizarEmpresa(empresa);
     _empresa = empresa;
     notifyListeners();
+  }
+
+  Future<String> agregar(Empresa empresa) async {
+    _cargando = true;
+    notifyListeners();
+    final id = await _agregarEmpresa(empresa);
+    _cargando = false;
+    notifyListeners();
+    return id;
+  }
+
+  Future<List<Empresa>> obtenerTodas() async {
+    return await _obtenerEmpresas();
   }
 }

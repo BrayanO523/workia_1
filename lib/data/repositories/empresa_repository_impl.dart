@@ -27,4 +27,15 @@ class EmpresaRepositoryImpl implements EmpresaRepository {
   Future<void> actualizarEmpresa(Empresa empresa) async {
     _empresa = empresa;
   }
+
+  @override
+  Future<String> agregarEmpresa(Empresa empresa) async {
+    _empresa = empresa;
+    return empresa.id.isNotEmpty ? empresa.id : 'temp_id';
+  }
+
+  @override
+  Future<List<Empresa>> obtenerEmpresas() async {
+    return _empresa != null ? [_empresa!] : [];
+  }
 }

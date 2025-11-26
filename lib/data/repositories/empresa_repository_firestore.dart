@@ -12,7 +12,9 @@ import '../../models/empresa.dart';
 /// actualizaciones se realizan sobre el documento correspondiente.
 class EmpresaRepositoryFirestore implements EmpresaRepository {
   EmpresaRepositoryFirestore({FirebaseFirestore? firestore})
-      : _coleccion = (firestore ?? FirebaseFirestore.instance).collection('empresa');
+    : _coleccion = (firestore ?? FirebaseFirestore.instance).collection(
+        'empresa',
+      );
 
   final CollectionReference<Map<String, dynamic>> _coleccion;
 
@@ -21,8 +23,7 @@ class EmpresaRepositoryFirestore implements EmpresaRepository {
     final snapshot = await _coleccion.limit(1).get();
     if (snapshot.docs.isEmpty) return null;
     final doc = snapshot.docs.first;
-    final data = doc.data();
-    return Empresa.fromJson({...data, 'id': doc.id});
+    return Empresa.fromJson({...doc.data(), 'id': doc.id});
   }
 
   @override
@@ -41,6 +42,38 @@ class EmpresaRepositoryFirestore implements EmpresaRepository {
     } else {
       // Si no hay id, crea un nuevo documento
       await _coleccion.add(data);
+    }
+  }
+
+  @override
+  Future<List<Empresa>> obtenerEmpresas() async {
+    final snapshot = await _coleccion.where('activo', isEqualTo: true).get();
+    return snapshot.docs
+        .map((doc) => Empresa.fromJson({...doc.data(), 'id': doc.id}))
+        .toList();
+  }
+
+  @override
+  Future<String> agregarEmpresa(Empresa empresa) async {
+    final data = empresa.toJson();
+
+    // Convertir fechas a Timestamp
+    if (empresa.fechaCreacion != null) {
+      data['fechaCreacion'] = Timestamp.fromDate(empresa.fechaCreacion!);
+    }
+    data['fechaActualizacion'] = Timestamp.fromDate(
+      empresa.fechaActualizacion ?? DateTime.now(),
+    );
+
+    // Usar el ID personalizado de la empresa (EMP_NOMBRE formato)
+    // en lugar de generar uno automático
+    if (empresa.id.isNotEmpty) {
+      await _coleccion.doc(empresa.id).set(data);
+      return empresa.id;
+    } else {
+      // Si no hay ID, generar uno automático como fallback
+      final docRef = await _coleccion.add(data);
+      return docRef.id;
     }
   }
 }

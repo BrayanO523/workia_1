@@ -11,6 +11,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 @immutable
 class Empresa {
   final String id;
+  final String nombre;
   final String nombreComercial;
   final String razonSocial;
   final String telefono;
@@ -46,6 +47,7 @@ class Empresa {
 
   const Empresa({
     this.id = '',
+    this.nombre = '',
     this.nombreComercial = '',
     this.razonSocial = '',
     this.telefono = '',
@@ -80,6 +82,7 @@ class Empresa {
 
     return Empresa(
       id: json['id'] as String? ?? '',
+      nombre: json['nombre'] as String? ?? '',
       nombreComercial: json['nombreComercial'] as String? ?? '',
       razonSocial: json['razonSocial'] as String? ?? '',
       telefono: json['telefono'] as String? ?? '',
@@ -105,6 +108,7 @@ class Empresa {
   Map<String, dynamic> toJson() {
     final data = <String, dynamic>{
       'id': id,
+      'nombre': nombre,
       'nombreComercial': nombreComercial,
       'razonSocial': razonSocial,
       'telefono': telefono,
@@ -127,6 +131,7 @@ class Empresa {
   /// Returns a copy of this [Empresa] with some fields replaced.
   Empresa copyWith({
     String? id,
+    String? nombre,
     String? nombreComercial,
     String? razonSocial,
     String? telefono,
@@ -143,6 +148,7 @@ class Empresa {
   }) {
     return Empresa(
       id: id ?? this.id,
+      nombre: nombre ?? this.nombre,
       nombreComercial: nombreComercial ?? this.nombreComercial,
       razonSocial: razonSocial ?? this.razonSocial,
       telefono: telefono ?? this.telefono,

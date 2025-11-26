@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 @immutable
 class Usuario {
   final String id;
+
   /// Identificador único de autenticación de Firebase para este
   /// usuario.  Este valor corresponde al `uid` devuelto por
   /// FirebaseAuth cuando se registra una cuenta nueva.  Se almacena
@@ -20,6 +21,7 @@ class Usuario {
   final String idEmpresa;
   final String telefono;
   final String perfilId;
+  final String idioma;
   final DateTime? fechaCreacion;
   final DateTime? fechaActualizacion;
 
@@ -44,6 +46,7 @@ class Usuario {
     required this.idEmpresa,
     this.telefono = '',
     required this.perfilId,
+    this.idioma = 'es',
     this.fechaCreacion,
     this.fechaActualizacion,
     this.creadoPor = '',
@@ -64,6 +67,7 @@ class Usuario {
     String? idEmpresa,
     String? telefono,
     String? perfilId,
+    String? idioma,
     DateTime? fechaCreacion,
     DateTime? fechaActualizacion,
     String? creadoPor,
@@ -78,6 +82,7 @@ class Usuario {
       idEmpresa: idEmpresa ?? this.idEmpresa,
       telefono: telefono ?? this.telefono,
       perfilId: perfilId ?? this.perfilId,
+      idioma: idioma ?? this.idioma,
       fechaCreacion: fechaCreacion ?? this.fechaCreacion,
       fechaActualizacion: fechaActualizacion ?? this.fechaActualizacion,
       creadoPor: creadoPor ?? this.creadoPor,
@@ -94,9 +99,11 @@ class Usuario {
       activo: json['activo'] as bool? ?? true,
       // Aceptar tanto "idEmpresa" como "empresaId" del backend.  Si
       // ninguno de los dos está presente se usará una cadena vacía.
-      idEmpresa: json['idEmpresa'] as String? ?? json['empresaId'] as String? ?? '',
+      idEmpresa:
+          json['idEmpresa'] as String? ?? json['empresaId'] as String? ?? '',
       telefono: json['telefono'] as String? ?? '',
       perfilId: json['perfilId'] as String? ?? '',
+      idioma: json['idioma'] as String? ?? 'es',
       fechaCreacion: _parseUsuarioFecha(
         json['fechaCreacion'] ?? json['createdAt'],
       ),
@@ -110,7 +117,6 @@ class Usuario {
 
   Map<String, dynamic> toJson() {
     return {
-      'id': id,
       if (authUid.isNotEmpty) 'authUid': authUid,
       'nombre': nombre,
       'email': email,
@@ -121,6 +127,7 @@ class Usuario {
       'empresaId': idEmpresa,
       'telefono': telefono,
       'perfilId': perfilId,
+      'idioma': idioma,
       if (fechaCreacion != null)
         'fechaCreacion': fechaCreacion!.toIso8601String(),
       if (fechaActualizacion != null)

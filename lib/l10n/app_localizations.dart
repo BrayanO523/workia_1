@@ -1819,6 +1819,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Spanish'**
   String get spanishLanguage;
+
+  /// No description provided for @registerCompanyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Register Company'**
+  String get registerCompanyTitle;
+
+  /// No description provided for @companyEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Company Email'**
+  String get companyEmailLabel;
+
+  /// No description provided for @registerAndFinishButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Register and Finish'**
+  String get registerAndFinishButton;
+
+  /// No description provided for @selectCompanyError.
+  ///
+  /// In en, this message translates to:
+  /// **'You must select a company'**
+  String get selectCompanyError;
+
+  /// No description provided for @companyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Company'**
+  String get companyLabel;
+
+  /// No description provided for @nextButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get nextButton;
 }
 
 class _AppLocalizationsDelegate

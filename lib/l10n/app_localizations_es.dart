@@ -12,7 +12,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get loginTitle => 'Iniciar Sesión';
 
   @override
-  String get emailLabel => 'Correo Electrónico';
+  String get emailLabel => 'Correo electrónico';
 
   @override
   String get passwordLabel => 'Contraseña';
@@ -894,4 +894,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get spanishLanguage => 'Español';
+
+  @override
+  String get registerCompanyTitle => 'Registrar Empresa';
+
+  @override
+  String get companyEmailLabel => 'Email de Empresa';
+
+  @override
+  String get registerAndFinishButton => 'Registrar y Finalizar';
+
+  @override
+  String get selectCompanyError => 'Debe seleccionar una empresa';
+
+  @override
+  String get companyLabel => 'Empresa';
+
+  @override
+  String get nextButton => 'Siguiente';
 }

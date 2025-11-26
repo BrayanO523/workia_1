@@ -888,4 +888,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spanishLanguage => 'Spanish';
+
+  @override
+  String get registerCompanyTitle => 'Register Company';
+
+  @override
+  String get companyEmailLabel => 'Company Email';
+
+  @override
+  String get registerAndFinishButton => 'Register and Finish';
+
+  @override
+  String get selectCompanyError => 'You must select a company';
+
+  @override
+  String get companyLabel => 'Company';
+
+  @override
+  String get nextButton => 'Next';
 }
