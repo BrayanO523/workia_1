@@ -66,6 +66,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
     // Asegurarse de que los tipos de gasto estén cargados.  Esto se
     // realiza después del primer frame para acceder al contexto.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<GastosViewModel>().cargarGastos(widget.empresaId);
       context.read<GastosViewModel>().cargarTipos();
       // También cargar las asignaciones de trabajos para poder
       // seleccionar una asignación al agregar un nuevo gasto.  Aunque

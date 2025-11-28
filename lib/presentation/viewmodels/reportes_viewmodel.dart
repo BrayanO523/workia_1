@@ -50,6 +50,7 @@ class ReportesViewModel extends ChangeNotifier {
   double get ingresos => _ingresos;
   double get gastos => _gastos;
   double get balance => _balance;
+  double get margen => _ingresos > 0 ? (_balance / _ingresos) * 100 : 0.0;
   bool get cargando => _cargando;
   List<Trabajo> get trabajosCalculados => _trabajosCalculados;
   List<Gasto> get gastosCalculados => _gastosCalculados;
@@ -62,7 +63,7 @@ class ReportesViewModel extends ChangeNotifier {
   /// estado es 'Completo' y si sus fechas de inicio y fin se solapan
   /// con el rango dado.  Los gastos se suman según su fecha de
   /// registro.  Tras el cálculo se notifican los cambios.
-  Future<void> calcular(DateTime inicio, DateTime fin) async {
+  Future<void> calcular(DateTime inicio, DateTime fin, String empresaId) async {
     _cargando = true;
     _fechaInicio = inicio;
     _fechaFin = fin;
@@ -105,7 +106,7 @@ class ReportesViewModel extends ChangeNotifier {
     } else if (_obtenerTrabajos != null) {
       trabajos = await _obtenerTrabajos();
     }
-    final List<Gasto> gastosList = await _obtenerGastos();
+    final List<Gasto> gastosList = await _obtenerGastos(empresaId);
 
     // Guardar listas completas para exportación
     _trabajosCalculados = trabajos;
@@ -114,14 +115,14 @@ class ReportesViewModel extends ChangeNotifier {
     double totalIngresos = 0.0;
     for (final t in trabajos) {
       final estado = t.estado.toLowerCase();
-      final empiezaAntesDelFin = !t.fechaInicio.isAfter(fin);
-      final terminaDespuesDelInicio = !t.fechaFin.isBefore(inicio);
       // Considerar completo/finalizado como ingreso.  Se suma el costo
-      // (en el caso de asignaciones es el precio final) cuando el
-      // rango de fechas se solapa con el intervalo especificado.
-      if ((estado == 'completo' || estado == 'finalizado') &&
-          empiezaAntesDelFin &&
-          terminaDespuesDelInicio) {
+      // (en el caso de asignaciones es el precio final) cuando la fecha
+      // de finalización cae dentro del rango especificado.
+      if ((estado == 'completo' ||
+              estado == 'finalizado' ||
+              estado == 'completado') &&
+          !t.fechaFin.isBefore(inicio) &&
+          !t.fechaFin.isAfter(fin)) {
         totalIngresos += t.costo;
       }
     }
@@ -136,9 +137,17 @@ class ReportesViewModel extends ChangeNotifier {
     _ingresos = totalIngresos;
     _gastos = totalGastos;
     _balance = totalIngresos - totalGastos;
+    _calcularDatosGraficos(trabajos, gastosList, inicio, fin);
     _cargando = false;
     notifyListeners();
   }
+
+  // Datos para gráficos
+  Map<DateTime, double> _ingresosPorFecha = {};
+  Map<DateTime, double> _gastosPorFecha = {};
+
+  Map<DateTime, double> get ingresosPorFecha => _ingresosPorFecha;
+  Map<DateTime, double> get gastosPorFecha => _gastosPorFecha;
 
   /// Obtiene todos los datos calculados en formato estructurado para exportación.
   ///
@@ -161,5 +170,45 @@ class ReportesViewModel extends ChangeNotifier {
       'gastos': _gastosCalculados,
       'periodo': {'inicio': _fechaInicio, 'fin': _fechaFin},
     };
+  }
+
+  void _calcularDatosGraficos(
+    List<Trabajo> trabajos,
+    List<Gasto> gastos,
+    DateTime inicio,
+    DateTime fin,
+  ) {
+    _ingresosPorFecha = {};
+    _gastosPorFecha = {};
+
+    for (final t in trabajos) {
+      final estado = t.estado.toLowerCase();
+      if (estado == 'completo' ||
+          estado == 'finalizado' ||
+          estado == 'completado') {
+        // Usamos fechaFin como fecha de ingreso
+        final fecha = DateTime(
+          t.fechaFin.year,
+          t.fechaFin.month,
+          t.fechaFin.day,
+        );
+        if (fecha.isAfter(inicio.subtract(const Duration(days: 1))) &&
+            fecha.isBefore(fin.add(const Duration(days: 1)))) {
+          _ingresosPorFecha[fecha] = (_ingresosPorFecha[fecha] ?? 0) + t.costo;
+        }
+      }
+    }
+
+    for (final g in gastos) {
+      final fecha = DateTime(
+        g.fechaGasto.year,
+        g.fechaGasto.month,
+        g.fechaGasto.day,
+      );
+      if (fecha.isAfter(inicio.subtract(const Duration(days: 1))) &&
+          fecha.isBefore(fin.add(const Duration(days: 1)))) {
+        _gastosPorFecha[fecha] = (_gastosPorFecha[fecha] ?? 0) + g.monto;
+      }
+    }
   }
 }

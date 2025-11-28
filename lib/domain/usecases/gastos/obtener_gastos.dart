@@ -6,7 +6,7 @@ class ObtenerGastos {
   final GastoRepository _repository;
   ObtenerGastos(this._repository);
 
-  Future<List<Gasto>> call() {
-    return _repository.obtenerGastos();
+  Future<List<Gasto>> call(String empresaId) {
+    return _repository.obtenerGastos(empresaId);
   }
 }

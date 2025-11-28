@@ -6,7 +6,7 @@ class GastosPorTipo {
   final GastoRepository _repository;
   GastosPorTipo(this._repository);
 
-  Future<List<Gasto>> call(String tipoId) {
-    return _repository.gastosPorTipo(tipoId);
+  Future<List<Gasto>> call(String tipoId, String empresaId) {
+    return _repository.gastosPorTipo(tipoId, empresaId);
   }
 }

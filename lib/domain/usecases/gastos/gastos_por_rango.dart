@@ -7,7 +7,7 @@ class GastosPorRango {
   final GastoRepository _repository;
   GastosPorRango(this._repository);
 
-  Future<List<Gasto>> call(DateTime inicio, DateTime fin) {
-    return _repository.gastosPorRango(inicio, fin);
+  Future<List<Gasto>> call(DateTime inicio, DateTime fin, String empresaId) {
+    return _repository.gastosPorRango(inicio, fin, empresaId);
   }
 }
