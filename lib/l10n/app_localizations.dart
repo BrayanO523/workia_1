@@ -224,12 +224,6 @@ abstract class AppLocalizations {
   /// **'Company Data'**
   String get navCompanyData;
 
-  /// No description provided for @navAIMessages.
-  ///
-  /// In en, this message translates to:
-  /// **'AI Messages'**
-  String get navAIMessages;
-
   /// No description provided for @navMore.
   ///
   /// In en, this message translates to:
@@ -991,12 +985,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Users'**
   String get usersMenuOption;
-
-  /// No description provided for @aiMessagesMenuOption.
-  ///
-  /// In en, this message translates to:
-  /// **'AI Messages'**
-  String get aiMessagesMenuOption;
 
   /// No description provided for @companyDataTitle.
   ///

@@ -13,9 +13,9 @@ export const onUserCreate = onDocumentCreated('usuarios/{userId}', async (event)
     console.log(`[Cloud Function] Nuevo usuario creado: ${userId}`);
 
     try {
-        // Configuración de autenticación básica para n8n
-        const username = 'anubis';  // ⚠️ REEMPLAZA con tu usuario de n8n
-        const password = '123456';  // ⚠️ REEMPLAZA con tu contraseña de n8n
+
+        const username = 'anubis';
+        const password = '123456';
         const credentials = Buffer.from(`${username}:${password}`).toString('base64');
 
         const response = await fetch('https://brayan523.app.n8n.cloud/webhook/nuevo-usuario', {

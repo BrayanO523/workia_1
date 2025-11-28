@@ -16,7 +16,7 @@ import 'package:anubis_gpt_logo/domain/repositories/cliente_repository.dart';
 import 'package:anubis_gpt_logo/domain/repositories/trabajo_repository.dart';
 import 'package:anubis_gpt_logo/domain/repositories/gasto_repository.dart';
 import 'package:anubis_gpt_logo/domain/repositories/empresa_repository.dart';
-import 'package:anubis_gpt_logo/domain/repositories/mensaje_ia_repository.dart';
+
 import 'package:anubis_gpt_logo/domain/repositories/problema_repository.dart';
 import 'package:anubis_gpt_logo/domain/repositories/usuario_repository.dart';
 // Importar repositorio de trabajos asignados
@@ -29,7 +29,7 @@ import 'package:anubis_gpt_logo/data/repositories/cliente_repository_firestore.d
 import 'package:anubis_gpt_logo/data/repositories/trabajo_repository_firestore.dart';
 import 'package:anubis_gpt_logo/data/repositories/gasto_repository_firestore.dart';
 import 'package:anubis_gpt_logo/data/repositories/empresa_repository_firestore.dart';
-import 'package:anubis_gpt_logo/data/repositories/mensaje_ia_repository_impl.dart';
+
 import 'package:anubis_gpt_logo/data/repositories/problema_repository_firestore.dart';
 import 'package:anubis_gpt_logo/data/repositories/usuario_repository_firestore.dart';
 import 'package:anubis_gpt_logo/data/repositories/trabajo_asignado_repository_firestore.dart';
@@ -77,11 +77,6 @@ import 'package:anubis_gpt_logo/domain/usecases/usuarios/obtener_usuarios.dart';
 import 'package:anubis_gpt_logo/domain/usecases/usuarios/login_usuario.dart';
 import 'package:anubis_gpt_logo/domain/usecases/usuarios/email_existente.dart';
 
-import 'package:anubis_gpt_logo/domain/usecases/mensajes/agregar_mensaje.dart';
-import 'package:anubis_gpt_logo/domain/usecases/mensajes/aprobar_mensaje.dart';
-import 'package:anubis_gpt_logo/domain/usecases/mensajes/rechazar_mensaje.dart';
-import 'package:anubis_gpt_logo/domain/usecases/mensajes/obtener_mensajes.dart';
-
 import 'package:anubis_gpt_logo/domain/usecases/problemas/agregar_problema.dart';
 import 'package:anubis_gpt_logo/domain/usecases/problemas/ignorar_problema.dart';
 import 'package:anubis_gpt_logo/domain/usecases/problemas/resolver_problema.dart';
@@ -96,7 +91,7 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/reportes_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/empresa_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/mensajes_ia_viewmodel.dart';
+
 import 'package:anubis_gpt_logo/presentation/viewmodels/problemas_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/providers/user_session_provider.dart';
 
@@ -117,7 +112,7 @@ import 'package:anubis_gpt_logo/views/expenses/expenses_page.dart';
 import 'package:anubis_gpt_logo/views/reports/balance_page.dart';
 import 'package:anubis_gpt_logo/views/settings/config_page.dart';
 import 'package:anubis_gpt_logo/views/employees/users_page.dart';
-import 'package:anubis_gpt_logo/views/ai/messages_page.dart';
+
 import 'package:anubis_gpt_logo/views/jobs/mis_trabajos_page.dart';
 import 'package:anubis_gpt_logo/views/settings/user_settings_page.dart';
 
@@ -260,7 +255,7 @@ class STGFApp extends StatelessWidget {
         Provider<EmpresaRepository>(
           create: (_) => EmpresaRepositoryFirestore(),
         ),
-        Provider<MensajeIARepository>(create: (_) => MensajeIARepositoryImpl()),
+
         Provider<ProblemaRepository>(
           create: (_) => ProblemaRepositoryFirestore(),
         ),
@@ -340,14 +335,7 @@ class STGFApp extends StatelessWidget {
             EmailExistente(context.read<UsuarioRepository>()),
           )..cargarUsuarios(),
         ),
-        ChangeNotifierProvider<MensajesIAViewModel>(
-          create: (context) => MensajesIAViewModel(
-            ObtenerMensajesIA(context.read<MensajeIARepository>()),
-            AgregarMensajeIA(context.read<MensajeIARepository>()),
-            AprobarMensajeIA(context.read<MensajeIARepository>()),
-            RechazarMensajeIA(context.read<MensajeIARepository>()),
-          )..cargarMensajes(),
-        ),
+
         ChangeNotifierProvider<ProblemasViewModel>(
           create: (context) => ProblemasViewModel(
             ObtenerProblemas(context.read<ProblemaRepository>()),
@@ -458,7 +446,6 @@ class _MainAppState extends State<MainApp> {
     'balance': Icons.bar_chart,
     'usuarios': Icons.people,
     'configuracion': Icons.settings,
-    'ia': Icons.message,
   };
 
   @override
@@ -529,12 +516,6 @@ class _MainAppState extends State<MainApp> {
         userId: widget.userId,
         empresaId: widget.empresaId,
       ),
-      'ia': MessagesPage(
-        userName: widget.userName,
-        role: widget.role,
-        userId: widget.userId,
-        empresaId: widget.empresaId,
-      ),
     };
   }
 
@@ -549,7 +530,6 @@ class _MainAppState extends State<MainApp> {
       'balance': AppLocalizations.of(context)!.navBalance,
       'usuarios': AppLocalizations.of(context)!.navUsers,
       'configuracion': AppLocalizations.of(context)!.navCompanyData,
-      'ia': AppLocalizations.of(context)!.navAIMessages,
     };
 
     // Build list of widgets for bottom nav pages.

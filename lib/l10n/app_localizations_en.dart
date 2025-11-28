@@ -72,9 +72,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navCompanyData => 'Company Data';
 
   @override
-  String get navAIMessages => 'AI Messages';
-
-  @override
   String get navMore => 'More';
 
   @override
@@ -465,9 +462,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get usersMenuOption => 'Users';
-
-  @override
-  String get aiMessagesMenuOption => 'AI Messages';
 
   @override
   String get companyDataTitle => 'Company Data';

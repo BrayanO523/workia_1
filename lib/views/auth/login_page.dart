@@ -68,9 +68,8 @@ class _LoginPageState extends State<LoginPage> {
       'balance',
       'usuarios',
       'configuracion',
-      'ia', // permitir acceso a mensajes IA para administradores
     ],
-    'PERF_FIN': ['gastos', 'balance', 'ia'],
+    'PERF_FIN': ['gastos', 'balance'],
     'PERF_TEC': ['agenda', 'mis_trabajos'],
   };
 
