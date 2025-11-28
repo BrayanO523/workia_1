@@ -34,6 +34,7 @@ class _ClienteFormState extends State<ClienteForm> {
   late TextEditingController _addressController;
   late TextEditingController _latController;
   late TextEditingController _lngController;
+  String _selectedLanguage = 'es';
   bool _isActive = true;
   // Coordenada seleccionada para la ubicación del cliente.  Se actualiza
   // cuando el usuario selecciona una ubicación en el mapa modal.
@@ -334,6 +335,7 @@ class _ClienteFormState extends State<ClienteForm> {
     _phoneController = TextEditingController(text: c?.telefono ?? '');
     _emailController = TextEditingController(text: c?.correo ?? '');
     _addressController = TextEditingController(text: c?.direccion ?? '');
+    _selectedLanguage = c?.idioma ?? 'es';
     _isActive = c?.activo ?? true;
     _latController = TextEditingController(
       text: c?.lat != null ? c!.lat.toString() : '',
@@ -374,6 +376,7 @@ class _ClienteFormState extends State<ClienteForm> {
       telefono: _phoneController.text.trim(),
       correo: _emailController.text.trim(),
       direccion: _addressController.text.trim(),
+      idioma: _selectedLanguage,
       activo: _isActive,
       // Tomar la latitud/longitud seleccionada desde el mapa si
       // existe; de lo contrario intentar parsear los valores de los
@@ -451,6 +454,31 @@ class _ClienteFormState extends State<ClienteForm> {
                 labelText: AppLocalizations.of(context)!.addressLabel,
                 border: const OutlineInputBorder(),
               ),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              value: _selectedLanguage,
+              decoration: InputDecoration(
+                labelText: AppLocalizations.of(context)!.languageLabel,
+                border: const OutlineInputBorder(),
+              ),
+              items: [
+                DropdownMenuItem(
+                  value: 'es',
+                  child: Text(AppLocalizations.of(context)!.spanishLanguage),
+                ),
+                DropdownMenuItem(
+                  value: 'en',
+                  child: Text(AppLocalizations.of(context)!.englishLanguage),
+                ),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() {
+                    _selectedLanguage = value;
+                  });
+                }
+              },
             ),
             const SizedBox(height: 12),
             // Botón para abrir el selector de ubicación.  Muestra la

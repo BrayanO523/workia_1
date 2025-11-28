@@ -24,6 +24,7 @@ class _UsuarioFormState extends State<UsuarioForm> {
   late TextEditingController _emailController;
   late TextEditingController _phoneController;
   late String _role;
+  late String _idioma;
 
   @override
   void initState() {
@@ -33,6 +34,7 @@ class _UsuarioFormState extends State<UsuarioForm> {
     _emailController = TextEditingController(text: u.email);
     _phoneController = TextEditingController(text: u.telefono);
     _role = u.perfilId;
+    _idioma = u.idioma;
   }
 
   @override
@@ -53,6 +55,7 @@ class _UsuarioFormState extends State<UsuarioForm> {
       activo: widget.initial.activo,
       idEmpresa: widget.initial.idEmpresa,
       perfilId: _role,
+      idioma: _idioma,
     );
     widget.onSave(updated);
   }
@@ -110,6 +113,23 @@ class _UsuarioFormState extends State<UsuarioForm> {
             onChanged: (val) {
               if (val != null) {
                 setState(() => _role = val);
+              }
+            },
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            value: _idioma,
+            decoration: InputDecoration(
+              labelText: t.languageLabel,
+              border: const OutlineInputBorder(),
+            ),
+            items: [
+              DropdownMenuItem(value: 'es', child: Text(t.spanishLanguage)),
+              DropdownMenuItem(value: 'en', child: Text(t.englishLanguage)),
+            ],
+            onChanged: (val) {
+              if (val != null) {
+                setState(() => _idioma = val);
               }
             },
           ),

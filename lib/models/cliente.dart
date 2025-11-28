@@ -25,6 +25,9 @@ class Cliente {
   /// de datos.  Si no se especifica se asume una cadena vacía.
   final String empresaId;
 
+  /// Idioma preferido del cliente.  Por defecto es 'es'.
+  final String idioma;
+
   /// Fecha de creación del cliente en la base de datos.  Puede ser
   /// nula si el registro aún no ha sido persistido.
   final DateTime? fechaCreacion;
@@ -51,6 +54,7 @@ class Cliente {
     this.lat,
     this.lng,
     this.empresaId = '',
+    this.idioma = 'es',
     this.fechaCreacion,
     this.fechaActualizacion,
     this.creadoPor = '',
@@ -74,6 +78,7 @@ class Cliente {
     double? lat,
     double? lng,
     String? empresaId,
+    String? idioma,
     DateTime? fechaCreacion,
     DateTime? fechaActualizacion,
     String? creadoPor,
@@ -91,6 +96,7 @@ class Cliente {
       lat: lat ?? this.lat,
       lng: lng ?? this.lng,
       empresaId: empresaId ?? this.empresaId,
+      idioma: idioma ?? this.idioma,
       fechaCreacion: fechaCreacion ?? this.fechaCreacion,
       fechaActualizacion: fechaActualizacion ?? this.fechaActualizacion,
       creadoPor: creadoPor ?? this.creadoPor,
@@ -121,6 +127,7 @@ class Cliente {
           ? (json['longitud'] as num).toDouble()
           : (json['lng'] != null ? (json['lng'] as num).toDouble() : null),
       empresaId: json['empresaId'] as String? ?? '',
+      idioma: json['idioma'] as String? ?? 'es',
       fechaCreacion: _parseDate(json['fechaCreacion']),
       fechaActualizacion: _parseDate(json['fechaActualizacion']),
       creadoPor: json['creadoPor'] as String? ?? '',
@@ -139,6 +146,7 @@ class Cliente {
       'email': correo,
       'direccion': direccion,
       'activo': activo,
+      'idioma': idioma,
       if (lat != null) 'latitud': lat,
       if (lng != null) 'longitud': lng,
       if (empresaId.isNotEmpty) 'empresaId': empresaId,

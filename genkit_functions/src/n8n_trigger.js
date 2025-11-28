@@ -27,7 +27,8 @@ export const onUserCreate = onDocumentCreated('usuarios/{userId}', async (event)
             body: JSON.stringify({
                 userId: userId,
                 email: userData.email,
-                nombre: userData.nombre
+                nombre: userData.nombre,
+                idioma: userData.idioma,
             })
         });
 
