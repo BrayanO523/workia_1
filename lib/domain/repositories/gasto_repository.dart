@@ -3,12 +3,16 @@ import '../../models/tipo_gasto.dart';
 
 /// Contrato para gestionar gastos.
 abstract class GastoRepository {
-  Future<List<Gasto>> obtenerGastos();
+  Future<List<Gasto>> obtenerGastos(String empresaId);
   Future<void> agregarGasto(Gasto gasto);
   Future<void> actualizarGasto(Gasto gasto);
   Future<void> eliminarGasto(String id);
-  Future<List<Gasto>> gastosPorTipo(String tipoId);
-  Future<List<Gasto>> gastosPorRango(DateTime inicio, DateTime fin);
+  Future<List<Gasto>> gastosPorTipo(String tipoId, String empresaId);
+  Future<List<Gasto>> gastosPorRango(
+    DateTime inicio,
+    DateTime fin,
+    String empresaId,
+  );
 
   /// Devuelve la lista de tipos de gasto disponibles.  Los tipos
   /// representan categorías como materiales, combustible, salarios,

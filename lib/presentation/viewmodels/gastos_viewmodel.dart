@@ -46,10 +46,10 @@ class GastosViewModel extends ChangeNotifier {
 
   List<TipoGasto> get tipos => _tipos;
 
-  Future<void> cargarGastos() async {
+  Future<void> cargarGastos(String empresaId) async {
     _cargando = true;
     notifyListeners();
-    _gastos = await _obtenerGastos();
+    _gastos = await _obtenerGastos(empresaId);
     _cargando = false;
     notifyListeners();
   }
@@ -69,24 +69,28 @@ class GastosViewModel extends ChangeNotifier {
 
   Future<void> agregar(Gasto gasto) async {
     await _agregarGasto(gasto);
-    await cargarGastos();
+    await cargarGastos(gasto.empresaId);
   }
 
   Future<void> actualizar(Gasto gasto) async {
     await _actualizarGasto(gasto);
-    await cargarGastos();
+    await cargarGastos(gasto.empresaId);
   }
 
-  Future<void> eliminar(String id) async {
+  Future<void> eliminar(String id, String empresaId) async {
     await _eliminarGasto(id);
-    await cargarGastos();
+    await cargarGastos(empresaId);
   }
 
-  Future<List<Gasto>> obtenerPorTipo(String tipoId) {
-    return _gastosPorTipo(tipoId);
+  Future<List<Gasto>> obtenerPorTipo(String tipoId, String empresaId) {
+    return _gastosPorTipo(tipoId, empresaId);
   }
 
-  Future<List<Gasto>> obtenerPorRango(DateTime inicio, DateTime fin) {
-    return _gastosPorRango(inicio, fin);
+  Future<List<Gasto>> obtenerPorRango(
+    DateTime inicio,
+    DateTime fin,
+    String empresaId,
+  ) {
+    return _gastosPorRango(inicio, fin, empresaId);
   }
 }

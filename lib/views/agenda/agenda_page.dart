@@ -1594,8 +1594,9 @@ class _AgendaPageState extends State<AgendaPage> {
               .where((t) => t.empleadosAsignados.contains(widget.userName))
               .toList()
         : converted;
-    final today = DateTime.now();
     final jobsToday = relevantJobs.where((t) {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
       final start = DateTime(
         t.fechaInicio.year,
         t.fechaInicio.month,
@@ -1608,7 +1609,8 @@ class _AgendaPageState extends State<AgendaPage> {
         .where(
           (t) =>
               t.estado.toLowerCase() == 'completo' ||
-              t.estado.toLowerCase() == 'finalizado',
+              t.estado.toLowerCase() == 'finalizado' ||
+              t.estado.toLowerCase() == 'completado',
         )
         .toList();
     final pendingJobs = relevantJobs
@@ -1620,7 +1622,7 @@ class _AgendaPageState extends State<AgendaPage> {
     activitiesMap.forEach((jobId, acts) {
       for (final a in acts) {
         if (widget.role == 'PERF_TEC') {
-          if (a.empleadoId == widget.userName) {
+          if (a.tecnicoId == widget.userId) {
             totalHoras += a.horasTrabajadas;
           }
         } else {
@@ -1652,25 +1654,32 @@ class _AgendaPageState extends State<AgendaPage> {
           // Pasar el texto traducido como identificador de métrica.  Esto permite
           // que el método _showMetricDetails compare contra el valor
           // traducido y funcione independientemente del idioma seleccionado.
-          onTap: () => _showMetricDetails(AppLocalizations.of(context)!.jobsTodayMetric),
+          onTap: () =>
+              _showMetricDetails(AppLocalizations.of(context)!.jobsTodayMetric),
         ),
         _MetricCard(
           title: AppLocalizations.of(context)!.registeredHoursMetric,
           value: horasStr,
           color: Colors.green,
-          onTap: () => _showMetricDetails(AppLocalizations.of(context)!.registeredHoursMetric),
+          onTap: () => _showMetricDetails(
+            AppLocalizations.of(context)!.registeredHoursMetric,
+          ),
         ),
         _MetricCard(
           title: AppLocalizations.of(context)!.completedJobsMetric,
           value: '${completedJobs.length}',
           color: Colors.purple,
-          onTap: () => _showMetricDetails(AppLocalizations.of(context)!.completedJobsMetric),
+          onTap: () => _showMetricDetails(
+            AppLocalizations.of(context)!.completedJobsMetric,
+          ),
         ),
         _MetricCard(
           title: AppLocalizations.of(context)!.pendingJobsMetric,
           value: '${pendingJobs.length}',
           color: Colors.orange,
-          onTap: () => _showMetricDetails(AppLocalizations.of(context)!.pendingJobsMetric),
+          onTap: () => _showMetricDetails(
+            AppLocalizations.of(context)!.pendingJobsMetric,
+          ),
         ),
       ],
     );

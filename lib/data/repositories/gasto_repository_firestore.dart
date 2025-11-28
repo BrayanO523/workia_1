@@ -13,7 +13,7 @@ import '../../models/tipo_gasto.dart';
 /// instancias de [Gasto] y [TipoGasto] y viceversa.
 class GastoRepositoryFirestore implements GastoRepository {
   GastoRepositoryFirestore({FirebaseFirestore? firestore})
-      : _firestore = firestore ?? FirebaseFirestore.instance;
+    : _firestore = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _firestore;
 
@@ -24,8 +24,10 @@ class GastoRepositoryFirestore implements GastoRepository {
       _firestore.collection('tiposGasto');
 
   @override
-  Future<List<Gasto>> obtenerGastos() async {
-    final snapshot = await _gastosRef.get();
+  Future<List<Gasto>> obtenerGastos(String empresaId) async {
+    final snapshot = await _gastosRef
+        .where('empresaId', isEqualTo: empresaId)
+        .get();
     final gastos = snapshot.docs.map((doc) {
       final data = doc.data();
       return Gasto.fromJson({...data, 'id': doc.id});
@@ -42,11 +44,12 @@ class GastoRepositoryFirestore implements GastoRepository {
     // prefijo "GST_", seguido del identificador del tipo de gasto y un
     // timestamp en milisegundos para asegurar unicidad.
     final String id =
-        'GST_' + gasto.idTipoGasto + '_' + DateTime.now().millisecondsSinceEpoch.toString();
+        'GST_' +
+        gasto.idTipoGasto +
+        '_' +
+        DateTime.now().millisecondsSinceEpoch.toString();
     // Convertir DateTime a Timestamp para Firestore
-    if (gasto.fechaGasto != null) {
-      data['fechaGasto'] = Timestamp.fromDate(gasto.fechaGasto);
-    }
+    data['fechaGasto'] = Timestamp.fromDate(gasto.fechaGasto);
     if (gasto.fechaCreacion != null) {
       data['fechaCreacion'] = Timestamp.fromDate(gasto.fechaCreacion!);
     } else {
@@ -64,9 +67,7 @@ class GastoRepositoryFirestore implements GastoRepository {
     final doc = _gastosRef.doc(gasto.id);
     final data = gasto.toJson();
     // Manejar conversiones de fechas
-    if (gasto.fechaGasto != null) {
-      data['fechaGasto'] = Timestamp.fromDate(gasto.fechaGasto);
-    }
+    data['fechaGasto'] = Timestamp.fromDate(gasto.fechaGasto);
     if (gasto.fechaCreacion != null) {
       data['fechaCreacion'] = Timestamp.fromDate(gasto.fechaCreacion!);
     }
@@ -84,8 +85,9 @@ class GastoRepositoryFirestore implements GastoRepository {
   }
 
   @override
-  Future<List<Gasto>> gastosPorTipo(String tipoId) async {
+  Future<List<Gasto>> gastosPorTipo(String tipoId, String empresaId) async {
     final snapshot = await _gastosRef
+        .where('empresaId', isEqualTo: empresaId)
         .where('idTipoGasto', isEqualTo: tipoId)
         .get();
     return snapshot.docs
@@ -94,9 +96,14 @@ class GastoRepositoryFirestore implements GastoRepository {
   }
 
   @override
-  Future<List<Gasto>> gastosPorRango(DateTime inicio, DateTime fin) async {
+  Future<List<Gasto>> gastosPorRango(
+    DateTime inicio,
+    DateTime fin,
+    String empresaId,
+  ) async {
     // Incluir gastos cuyo fechaGasto esté en el rango [inicio, fin].
     final snapshot = await _gastosRef
+        .where('empresaId', isEqualTo: empresaId)
         .where('fechaGasto', isGreaterThanOrEqualTo: Timestamp.fromDate(inicio))
         .where('fechaGasto', isLessThanOrEqualTo: Timestamp.fromDate(fin))
         .get();

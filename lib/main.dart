@@ -304,21 +304,18 @@ class STGFApp extends StatelessWidget {
           )..cargarTrabajosAsignados(),
         ),
         ChangeNotifierProvider<GastosViewModel>(
-          create: (context) =>
-              GastosViewModel(
-                  ObtenerGastos(context.read<GastoRepository>()),
-                  AgregarGasto(context.read<GastoRepository>()),
-                  ActualizarGasto(context.read<GastoRepository>()),
-                  EliminarGasto(context.read<GastoRepository>()),
-                  GastosPorTipo(context.read<GastoRepository>()),
-                  GastosPorRango(context.read<GastoRepository>()),
-                  // El último argumento debe pasarse como parámetro nombrado
-                  obtenerTiposGasto: ObtenerTiposGasto(
-                    context.read<GastoRepository>(),
-                  ),
-                )
-                ..cargarGastos()
-                ..cargarTipos(),
+          create: (context) => GastosViewModel(
+            ObtenerGastos(context.read<GastoRepository>()),
+            AgregarGasto(context.read<GastoRepository>()),
+            ActualizarGasto(context.read<GastoRepository>()),
+            EliminarGasto(context.read<GastoRepository>()),
+            GastosPorTipo(context.read<GastoRepository>()),
+            GastosPorRango(context.read<GastoRepository>()),
+            // El último argumento debe pasarse como parámetro nombrado
+            obtenerTiposGasto: ObtenerTiposGasto(
+              context.read<GastoRepository>(),
+            ),
+          )..cargarTipos(),
         ),
         ChangeNotifierProvider<EmpresaViewModel>(
           create: (context) => EmpresaViewModel(

@@ -35,8 +35,9 @@ class GastoRepositoryImpl implements GastoRepository {
   String _generarId() => DateTime.now().millisecondsSinceEpoch.toString();
 
   @override
-  Future<List<Gasto>> obtenerGastos() async {
-    return List.unmodifiable(_gastos);
+  @override
+  Future<List<Gasto>> obtenerGastos(String empresaId) async {
+    return List.unmodifiable(_gastos.where((g) => g.empresaId == empresaId));
   }
 
   @override
@@ -71,15 +72,24 @@ class GastoRepositoryImpl implements GastoRepository {
   }
 
   @override
-  Future<List<Gasto>> gastosPorTipo(String tipoId) async {
-    return _gastos.where((e) => e.idTipoGasto == tipoId).toList();
+  @override
+  Future<List<Gasto>> gastosPorTipo(String tipoId, String empresaId) async {
+    return _gastos
+        .where((e) => e.idTipoGasto == tipoId && e.empresaId == empresaId)
+        .toList();
   }
 
   @override
-  Future<List<Gasto>> gastosPorRango(DateTime inicio, DateTime fin) async {
+  @override
+  Future<List<Gasto>> gastosPorRango(
+    DateTime inicio,
+    DateTime fin,
+    String empresaId,
+  ) async {
     return _gastos
         .where(
           (e) =>
+              e.empresaId == empresaId &&
               e.fechaGasto.isAfter(
                 inicio.subtract(const Duration(seconds: 1)),
               ) &&
