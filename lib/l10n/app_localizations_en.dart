@@ -900,4 +900,92 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nextButton => 'Next';
+
+  @override
+  String get exportSummarySheet => 'Summary';
+
+  @override
+  String get exportIncomeSheet => 'Income';
+
+  @override
+  String get exportExpensesSheet => 'Expenses';
+
+  @override
+  String get exportBalanceReport => 'Balance Report';
+
+  @override
+  String get exportPeriod => 'Period';
+
+  @override
+  String get exportConcept => 'Concept';
+
+  @override
+  String get exportAmount => 'Amount';
+
+  @override
+  String get exportDate => 'Date';
+
+  @override
+  String get exportDescription => 'Description';
+
+  @override
+  String get exportClient => 'Client';
+
+  @override
+  String get exportJob => 'Job';
+
+  @override
+  String get exportStartDate => 'Start Date';
+
+  @override
+  String get exportEndDate => 'End Date';
+
+  @override
+  String get exportTotalIncome => 'Total Income';
+
+  @override
+  String get exportTotalExpenses => 'Total Expenses';
+
+  @override
+  String get exportNetBalance => 'Net Balance';
+
+  @override
+  String get exportNoIncomeMessage => 'No income in this period';
+
+  @override
+  String get exportNoExpensesMessage => 'No expenses in this period';
+
+  @override
+  String get confirmTitle => 'Confirm';
+
+  @override
+  String get markAsResolvedConfirmation =>
+      'Are you sure you want to mark this problem as resolved?';
+
+  @override
+  String get markAsResolvedButton => 'Mark as Resolved';
+
+  @override
+  String get noHistoryProblemsMessage => 'No resolved problems';
+
+  @override
+  String get roleReportedByLabel => 'Reported by';
+
+  @override
+  String get resolvedByLabel => 'Resolved by';
+
+  @override
+  String get referenceTypeLabel => 'Reference Type';
+
+  @override
+  String get selectAssignmentLabel => 'Select Assignment';
+
+  @override
+  String get responsibleManagementTitle => 'Responsible Management';
+
+  @override
+  String get notResolvedStatus => 'Not Resolved';
+
+  @override
+  String get editProblemTitle => 'Edit Problem';
 }

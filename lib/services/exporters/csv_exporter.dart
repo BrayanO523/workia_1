@@ -1,6 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../models/job.dart';
 import '../../models/gasto.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Genera un archivo CSV con los datos de balance.
 ///
@@ -19,7 +21,13 @@ class CsvExporter {
   /// - periodo: Map con inicio y fin (DateTime)
   ///
   /// [nombreRango] es el nombre del rango seleccionado (ej: "Este Mes")
-  String generar(Map<String, dynamic> datos, String nombreRango) {
+  /// [locale] es el locale actual para localizar el contenido
+  String generar(
+    Map<String, dynamic> datos,
+    String nombreRango,
+    Locale locale,
+  ) {
+    final l10n = lookupAppLocalizations(locale);
     final buffer = StringBuffer();
     final formatoFecha = DateFormat('dd/MM/yyyy');
     final formatoMoneda = NumberFormat.currency(symbol: '\$', decimalDigits: 2);
@@ -33,13 +41,13 @@ class CsvExporter {
     final fechaFin = periodo['fin'] as DateTime?;
 
     // Encabezado
-    buffer.writeln('Reporte de Balance');
+    buffer.writeln(l10n.exportBalanceReport);
     if (fechaInicio != null && fechaFin != null) {
       buffer.writeln(
-        'Período,$nombreRango (${formatoFecha.format(fechaInicio)} - ${formatoFecha.format(fechaFin)})',
+        '${l10n.exportPeriod},$nombreRango (${formatoFecha.format(fechaInicio)} - ${formatoFecha.format(fechaFin)})',
       );
     } else {
-      buffer.writeln('Período,$nombreRango');
+      buffer.writeln('${l10n.exportPeriod},$nombreRango');
     }
     buffer.writeln(
       'Fecha de generación,${formatoFecha.format(DateTime.now())}',
@@ -47,18 +55,24 @@ class CsvExporter {
     buffer.writeln();
 
     // Resumen
-    buffer.writeln('RESUMEN');
-    buffer.writeln('Concepto,Monto');
+    buffer.writeln(l10n.exportSummarySheet.toUpperCase());
+    buffer.writeln('${l10n.exportConcept},${l10n.exportAmount}');
     buffer.writeln(
-      'Ingresos Totales,${formatoMoneda.format(resumen['ingresos'])}',
+      '${l10n.exportTotalIncome},${formatoMoneda.format(resumen['ingresos'])}',
     );
-    buffer.writeln('Gastos Totales,${formatoMoneda.format(resumen['gastos'])}');
-    buffer.writeln('Balance Neto,${formatoMoneda.format(resumen['balance'])}');
+    buffer.writeln(
+      '${l10n.exportTotalExpenses},${formatoMoneda.format(resumen['gastos'])}',
+    );
+    buffer.writeln(
+      '${l10n.exportNetBalance},${formatoMoneda.format(resumen['balance'])}',
+    );
     buffer.writeln();
 
     // Detalle de Ingresos
-    buffer.writeln('DETALLE DE INGRESOS');
-    buffer.writeln('Fecha Inicio,Fecha Fin,Cliente,Trabajo,Monto');
+    buffer.writeln('${l10n.exportIncomeSheet.toUpperCase()}');
+    buffer.writeln(
+      '${l10n.exportStartDate},${l10n.exportEndDate},${l10n.exportClient},${l10n.exportJob},${l10n.exportAmount}',
+    );
     for (final trabajo in trabajos) {
       buffer.writeln(
         '${formatoFecha.format(trabajo.fechaInicio)},'
@@ -69,21 +83,24 @@ class CsvExporter {
       );
     }
     if (trabajos.isEmpty) {
-      buffer.writeln('Sin ingresos en este período');
+      buffer.writeln(l10n.exportNoIncomeMessage);
     }
     buffer.writeln();
 
     // Detalle de Gastos
-    buffer.writeln('DETALLE DE GASTOS');
-    buffer.writeln('Fecha,Monto');
+    buffer.writeln('${l10n.exportExpensesSheet.toUpperCase()}');
+    buffer.writeln(
+      '${l10n.exportDate},${l10n.exportDescription},${l10n.exportAmount}',
+    );
     for (final gasto in gastos) {
       buffer.writeln(
         '${formatoFecha.format(gasto.fechaGasto)},'
+        '"${_escapeCsv(gasto.descripcion.isEmpty ? 'N/A' : gasto.descripcion)}",'
         '${formatoMoneda.format(gasto.monto)}',
       );
     }
     if (gastos.isEmpty) {
-      buffer.writeln('Sin gastos en este período');
+      buffer.writeln(l10n.exportNoExpensesMessage);
     }
 
     return buffer.toString();

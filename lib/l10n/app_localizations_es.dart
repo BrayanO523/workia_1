@@ -906,4 +906,92 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nextButton => 'Siguiente';
+
+  @override
+  String get exportSummarySheet => 'Resumen';
+
+  @override
+  String get exportIncomeSheet => 'Ingresos';
+
+  @override
+  String get exportExpensesSheet => 'Gastos';
+
+  @override
+  String get exportBalanceReport => 'Reporte de Balance';
+
+  @override
+  String get exportPeriod => 'Período';
+
+  @override
+  String get exportConcept => 'Concepto';
+
+  @override
+  String get exportAmount => 'Monto';
+
+  @override
+  String get exportDate => 'Fecha';
+
+  @override
+  String get exportDescription => 'Descripción';
+
+  @override
+  String get exportClient => 'Cliente';
+
+  @override
+  String get exportJob => 'Trabajo';
+
+  @override
+  String get exportStartDate => 'Fecha Inicio';
+
+  @override
+  String get exportEndDate => 'Fecha Fin';
+
+  @override
+  String get exportTotalIncome => 'Ingresos Totales';
+
+  @override
+  String get exportTotalExpenses => 'Gastos Totales';
+
+  @override
+  String get exportNetBalance => 'Balance Neto';
+
+  @override
+  String get exportNoIncomeMessage => 'Sin ingresos en este período';
+
+  @override
+  String get exportNoExpensesMessage => 'Sin gastos en este período';
+
+  @override
+  String get confirmTitle => 'Confirmar';
+
+  @override
+  String get markAsResolvedConfirmation =>
+      '¿Está seguro que desea marcar este problema como resuelto?';
+
+  @override
+  String get markAsResolvedButton => 'Marcar como Resuelto';
+
+  @override
+  String get noHistoryProblemsMessage => 'No hay problemas resueltos';
+
+  @override
+  String get roleReportedByLabel => 'Reportado por';
+
+  @override
+  String get resolvedByLabel => 'Resuelto por';
+
+  @override
+  String get referenceTypeLabel => 'Tipo de Referencia';
+
+  @override
+  String get selectAssignmentLabel => 'Seleccionar Asignación';
+
+  @override
+  String get responsibleManagementTitle => 'Gestión de Responsables';
+
+  @override
+  String get notResolvedStatus => 'No Resuelto';
+
+  @override
+  String get editProblemTitle => 'Editar Problema';
 }

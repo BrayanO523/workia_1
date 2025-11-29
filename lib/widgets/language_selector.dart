@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/locale_provider.dart';
 import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:anubis_gpt_logo/presentation/providers/user_session_provider.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
 
 class LanguageSelector extends StatelessWidget {
   const LanguageSelector({super.key});
@@ -48,6 +50,18 @@ class LanguageSelector extends StatelessWidget {
           onChanged: (String? newValue) {
             if (newValue != null && newValue != provider.locale.languageCode) {
               provider.setLocale(Locale(newValue));
+
+              // Persistir el cambio si hay un usuario autenticado
+              final userSession = Provider.of<UserSessionProvider>(
+                context,
+                listen: false,
+              );
+              if (userSession.userId.isNotEmpty) {
+                Provider.of<UsuariosViewModel>(
+                  context,
+                  listen: false,
+                ).actualizarIdioma(userSession.userId, newValue);
+              }
             }
           },
           items: languages.entries

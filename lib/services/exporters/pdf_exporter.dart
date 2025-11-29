@@ -1,9 +1,11 @@
 import 'dart:typed_data';
+import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:intl/intl.dart';
 import '../../models/job.dart';
 import '../../models/gasto.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Genera un documento PDF profesional con los datos de balance.
 ///
@@ -22,12 +24,15 @@ class PdfExporter {
   /// - periodo: Map con inicio y fin (DateTime)
   ///
   /// [nombreRango] es el nombre del rango seleccionado (ej: "Este Mes")
+  /// [locale] es el locale actual para localizar el contenido
   ///
   /// Retorna el PDF como Uint8List
   Future<Uint8List> generar(
     Map<String, dynamic> datos,
     String nombreRango,
+    Locale locale,
   ) async {
+    final l10n = lookupAppLocalizations(locale);
     final pdf = pw.Document();
     final formatoFecha = DateFormat('dd/MM/yyyy');
     final formatoMoneda = NumberFormat.currency(symbol: '\$', decimalDigits: 2);
@@ -52,7 +57,7 @@ class PdfExporter {
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
                 pw.Text(
-                  'Reporte de Balance',
+                  l10n.exportBalanceReport,
                   style: pw.TextStyle(
                     fontSize: 24,
                     fontWeight: pw.FontWeight.bold,
@@ -60,7 +65,7 @@ class PdfExporter {
                 ),
                 pw.SizedBox(height: 8),
                 pw.Text(
-                  'Período: $nombreRango',
+                  '${l10n.exportPeriod}: $nombreRango',
                   style: const pw.TextStyle(fontSize: 14),
                 ),
                 if (fechaInicio != null && fechaFin != null)
@@ -75,26 +80,30 @@ class PdfExporter {
 
           // Tabla de Resumen
           pw.Text(
-            'Resumen Financiero',
+            l10n.exportSummarySheet,
             style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 10),
           pw.Table(
             border: pw.TableBorder.all(color: PdfColors.grey400),
             children: [
-              _buildTableRow('Concepto', 'Monto', isHeader: true),
               _buildTableRow(
-                'Ingresos Totales',
+                l10n.exportConcept,
+                l10n.exportAmount,
+                isHeader: true,
+              ),
+              _buildTableRow(
+                l10n.exportTotalIncome,
                 formatoMoneda.format(resumen['ingresos']),
                 color: PdfColors.green50,
               ),
               _buildTableRow(
-                'Gastos Totales',
+                l10n.exportTotalExpenses,
                 formatoMoneda.format(resumen['gastos']),
                 color: PdfColors.red50,
               ),
               _buildTableRow(
-                'Balance Neto',
+                l10n.exportNetBalance,
                 formatoMoneda.format(resumen['balance']),
                 color: PdfColors.blue50,
                 isBold: true,
@@ -105,7 +114,7 @@ class PdfExporter {
 
           // Detalle de Ingresos
           pw.Text(
-            'Detalle de Ingresos',
+            l10n.exportIncomeSheet,
             style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 10),
@@ -121,11 +130,11 @@ class PdfExporter {
               },
               children: [
                 _buildTableRow5(
-                  'Fecha Inicio',
-                  'Fecha Fin',
-                  'Cliente',
-                  'Trabajo',
-                  'Monto',
+                  l10n.exportStartDate,
+                  l10n.exportEndDate,
+                  l10n.exportClient,
+                  l10n.exportJob,
+                  l10n.exportAmount,
                   isHeader: true,
                 ),
                 ...trabajos.map(
@@ -141,7 +150,7 @@ class PdfExporter {
             )
           else
             pw.Text(
-              'Sin ingresos en este período',
+              l10n.exportNoIncomeMessage,
               style: pw.TextStyle(
                 fontSize: 12,
                 color: PdfColors.grey600,
@@ -152,18 +161,29 @@ class PdfExporter {
 
           // Detalle de Gastos
           pw.Text(
-            'Detalle de Gastos',
+            l10n.exportExpensesSheet,
             style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 10),
           if (gastos.isNotEmpty)
             pw.Table(
               border: pw.TableBorder.all(color: PdfColors.grey400),
+              columnWidths: {
+                0: const pw.FlexColumnWidth(1.5),
+                1: const pw.FlexColumnWidth(3),
+                2: const pw.FlexColumnWidth(1.5),
+              },
               children: [
-                _buildTableRow('Fecha', 'Monto', isHeader: true),
+                _buildTableRow3(
+                  l10n.exportDate,
+                  l10n.exportDescription,
+                  l10n.exportAmount,
+                  isHeader: true,
+                ),
                 ...gastos.map(
-                  (g) => _buildTableRow(
+                  (g) => _buildTableRow3(
                     formatoFecha.format(g.fechaGasto),
+                    g.descripcion.isEmpty ? 'N/A' : g.descripcion,
                     formatoMoneda.format(g.monto),
                   ),
                 ),
@@ -171,7 +191,7 @@ class PdfExporter {
             )
           else
             pw.Text(
-              'Sin gastos en este período',
+              l10n.exportNoExpensesMessage,
               style: pw.TextStyle(
                 fontSize: 12,
                 color: PdfColors.grey600,
@@ -292,6 +312,52 @@ class PdfExporter {
           padding: const pw.EdgeInsets.all(6),
           child: pw.Text(
             col5,
+            style: pw.TextStyle(
+              fontWeight: isHeader ? pw.FontWeight.bold : pw.FontWeight.normal,
+              fontSize: 10,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  /// Construye una fila de tabla con 3 columnas
+  pw.TableRow _buildTableRow3(
+    String col1,
+    String col2,
+    String col3, {
+    bool isHeader = false,
+  }) {
+    return pw.TableRow(
+      decoration: isHeader
+          ? const pw.BoxDecoration(color: PdfColors.grey300)
+          : null,
+      children: [
+        pw.Padding(
+          padding: const pw.EdgeInsets.all(6),
+          child: pw.Text(
+            col1,
+            style: pw.TextStyle(
+              fontWeight: isHeader ? pw.FontWeight.bold : pw.FontWeight.normal,
+              fontSize: 10,
+            ),
+          ),
+        ),
+        pw.Padding(
+          padding: const pw.EdgeInsets.all(6),
+          child: pw.Text(
+            col2,
+            style: pw.TextStyle(
+              fontWeight: isHeader ? pw.FontWeight.bold : pw.FontWeight.normal,
+              fontSize: 10,
+            ),
+          ),
+        ),
+        pw.Padding(
+          padding: const pw.EdgeInsets.all(6),
+          child: pw.Text(
+            col3,
             style: pw.TextStyle(
               fontWeight: isHeader ? pw.FontWeight.bold : pw.FontWeight.normal,
               fontSize: 10,

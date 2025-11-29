@@ -62,4 +62,21 @@ class UsuariosViewModel extends ChangeNotifier {
   Future<bool> emailExistente(String email) {
     return _emailExistente(email);
   }
+
+  Future<void> actualizarIdioma(String userId, String nuevoIdioma) async {
+    try {
+      // Buscar el usuario en la lista local
+      final index = _usuarios.indexWhere((u) => u.id == userId);
+      if (index != -1) {
+        // Crear copia con el nuevo idioma
+        final usuario = _usuarios[index].copyWith(idioma: nuevoIdioma);
+        // Actualizar en backend
+        await actualizar(usuario);
+      } else {
+        debugPrint('Usuario no encontrado para actualizar idioma: $userId');
+      }
+    } catch (e) {
+      debugPrint('Error al actualizar idioma: $e');
+    }
+  }
 }

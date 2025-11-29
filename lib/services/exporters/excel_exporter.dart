@@ -1,8 +1,10 @@
 import 'dart:typed_data';
 import 'package:excel/excel.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../models/job.dart';
 import '../../models/gasto.dart';
+import '../../l10n/app_localizations.dart';
 
 /// Genera un archivo Excel (.xlsx) con los datos de balance.
 ///
@@ -20,9 +22,17 @@ class ExcelExporter {
   /// - periodo: Map con inicio y fin (DateTime)
   ///
   /// [nombreRango] es el nombre del rango seleccionado (ej: "Este Mes")
+  /// [locale] es el locale actual para localizar el contenido
   ///
   /// Retorna el Excel como Uint8List
-  Uint8List generar(Map<String, dynamic> datos, String nombreRango) {
+  Uint8List generar(
+    Map<String, dynamic> datos,
+    String nombreRango,
+    Locale locale,
+  ) {
+    // Crear un contexto de localización mock para obtener las traducciones
+    // Nota: En un escenario real, pasaríamos AppLocalizations directamente
+    final l10n = lookupAppLocalizations(locale);
     final excel = Excel.createExcel();
     final formatoFecha = DateFormat('dd/MM/yyyy');
     final formatoMoneda = NumberFormat.currency(symbol: '\$', decimalDigits: 2);
@@ -39,11 +49,11 @@ class ExcelExporter {
     excel.delete('Sheet1');
 
     // === HOJA DE RESUMEN ===
-    final sheetResumen = excel['Resumen'];
+    final sheetResumen = excel[l10n.exportSummarySheet];
 
     // Título
     sheetResumen.cell(CellIndex.indexByString('A1')).value = TextCellValue(
-      'Reporte de Balance',
+      l10n.exportBalanceReport,
     );
     sheetResumen.cell(CellIndex.indexByString('A1')).cellStyle = CellStyle(
       bold: true,
@@ -52,7 +62,7 @@ class ExcelExporter {
 
     // Período
     sheetResumen.cell(CellIndex.indexByString('A2')).value = TextCellValue(
-      'Período: $nombreRango',
+      '${l10n.exportPeriod}: $nombreRango',
     );
     if (fechaInicio != null && fechaFin != null) {
       sheetResumen.cell(CellIndex.indexByString('A3')).value = TextCellValue(
@@ -62,10 +72,10 @@ class ExcelExporter {
 
     // Encabezados de tabla
     sheetResumen.cell(CellIndex.indexByString('A5')).value = TextCellValue(
-      'Concepto',
+      l10n.exportConcept,
     );
     sheetResumen.cell(CellIndex.indexByString('B5')).value = TextCellValue(
-      'Monto',
+      l10n.exportAmount,
     );
     sheetResumen.cell(CellIndex.indexByString('A5')).cellStyle = CellStyle(
       bold: true,
@@ -78,7 +88,7 @@ class ExcelExporter {
 
     // Datos de resumen
     sheetResumen.cell(CellIndex.indexByString('A6')).value = TextCellValue(
-      'Ingresos Totales',
+      l10n.exportTotalIncome,
     );
     sheetResumen.cell(CellIndex.indexByString('B6')).value = TextCellValue(
       formatoMoneda.format(resumen['ingresos']),
@@ -88,7 +98,7 @@ class ExcelExporter {
     );
 
     sheetResumen.cell(CellIndex.indexByString('A7')).value = TextCellValue(
-      'Gastos Totales',
+      l10n.exportTotalExpenses,
     );
     sheetResumen.cell(CellIndex.indexByString('B7')).value = TextCellValue(
       formatoMoneda.format(resumen['gastos']),
@@ -98,7 +108,7 @@ class ExcelExporter {
     );
 
     sheetResumen.cell(CellIndex.indexByString('A8')).value = TextCellValue(
-      'Balance Neto',
+      l10n.exportNetBalance,
     );
     sheetResumen.cell(CellIndex.indexByString('B8')).value = TextCellValue(
       formatoMoneda.format(resumen['balance']),
@@ -112,23 +122,23 @@ class ExcelExporter {
     );
 
     // === HOJA DE INGRESOS ===
-    final sheetIngresos = excel['Ingresos'];
+    final sheetIngresos = excel[l10n.exportIncomeSheet];
 
     // Encabezados
     sheetIngresos.cell(CellIndex.indexByString('A1')).value = TextCellValue(
-      'Fecha Inicio',
+      l10n.exportStartDate,
     );
     sheetIngresos.cell(CellIndex.indexByString('B1')).value = TextCellValue(
-      'Fecha Fin',
+      l10n.exportEndDate,
     );
     sheetIngresos.cell(CellIndex.indexByString('C1')).value = TextCellValue(
-      'Cliente',
+      l10n.exportClient,
     );
     sheetIngresos.cell(CellIndex.indexByString('D1')).value = TextCellValue(
-      'Trabajo',
+      l10n.exportJob,
     );
     sheetIngresos.cell(CellIndex.indexByString('E1')).value = TextCellValue(
-      'Monto',
+      l10n.exportAmount,
     );
 
     for (var col in ['A1', 'B1', 'C1', 'D1', 'E1']) {
@@ -156,22 +166,25 @@ class ExcelExporter {
 
     if (trabajos.isEmpty) {
       sheetIngresos.cell(CellIndex.indexByString('A2')).value = TextCellValue(
-        'Sin ingresos en este período',
+        l10n.exportNoIncomeMessage,
       );
     }
 
     // === HOJA DE GASTOS ===
-    final sheetGastos = excel['Gastos'];
+    final sheetGastos = excel[l10n.exportExpensesSheet];
 
     // Encabezados
     sheetGastos.cell(CellIndex.indexByString('A1')).value = TextCellValue(
-      'Fecha',
+      l10n.exportDate,
     );
     sheetGastos.cell(CellIndex.indexByString('B1')).value = TextCellValue(
-      'Monto',
+      l10n.exportDescription,
+    );
+    sheetGastos.cell(CellIndex.indexByString('C1')).value = TextCellValue(
+      l10n.exportAmount,
     );
 
-    for (var col in ['A1', 'B1']) {
+    for (var col in ['A1', 'B1', 'C1']) {
       sheetGastos.cell(CellIndex.indexByString(col)).cellStyle = CellStyle(
         bold: true,
         backgroundColorHex: ExcelColor.fromHexString('#E0E0E0'),
@@ -184,13 +197,15 @@ class ExcelExporter {
       sheetGastos.cell(CellIndex.indexByString('A$rowGastos')).value =
           TextCellValue(formatoFecha.format(gasto.fechaGasto));
       sheetGastos.cell(CellIndex.indexByString('B$rowGastos')).value =
+          TextCellValue(gasto.descripcion.isEmpty ? 'N/A' : gasto.descripcion);
+      sheetGastos.cell(CellIndex.indexByString('C$rowGastos')).value =
           TextCellValue(formatoMoneda.format(gasto.monto));
       rowGastos++;
     }
 
     if (gastos.isEmpty) {
       sheetGastos.cell(CellIndex.indexByString('A2')).value = TextCellValue(
-        'Sin gastos en este período',
+        l10n.exportNoExpensesMessage,
       );
     }
 

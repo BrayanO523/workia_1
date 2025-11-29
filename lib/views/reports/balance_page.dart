@@ -117,11 +117,15 @@ class _BalancePageState extends State<BalancePage> {
       final reportes = context.read<ReportesViewModel>();
       final datos = reportes.obtenerDatosParaExportar();
 
+      // Obtener el locale actual
+      final locale = Localizations.localeOf(context);
+
       // Exportar
       final rutaArchivo = await _exportService.exportar(
         formato,
         datos,
         _selectedRange,
+        locale, // Pasar el locale
       );
 
       if (!mounted) return;

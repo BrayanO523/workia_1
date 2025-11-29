@@ -41,6 +41,7 @@ class DialogoReporteProblema extends StatefulWidget {
     this.allowedTipos,
     this.trabajosAsignados = const [],
     this.problema,
+    this.onResolver,
   });
 
   /// Nombre del usuario que reporta el problema.
@@ -61,16 +62,17 @@ class DialogoReporteProblema extends StatefulWidget {
   /// prioridad sobre [jobs] al seleccionar un trabajo para el problema.
   final List<TrabajoAsignado> trabajosAsignados;
 
-  /// Tipos de referencia permitidos.  Si se omite se
-  /// determinará a partir del rol del usuario.
+  /// Tipos de referencia permitidos.
   final List<String>? allowedTipos;
 
   /// Problema existente para editar (opcional).
   final Problema? problema;
 
-  /// Callback que se ejecuta cuando el usuario confirma.  Se
-  /// proporciona la nueva instancia de [Problema].
+  /// Callback que se ejecuta cuando el usuario confirma.
   final void Function(Problema) onSave;
+
+  /// Callback para resolver el problema.
+  final VoidCallback? onResolver;
 
   /// Callback opcional para cuando el usuario cancela.
   final VoidCallback? onCancel;
@@ -331,16 +333,16 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
             children: [
               TextField(
                 controller: _titleController,
-                decoration: const InputDecoration(
-                  labelText: 'Título',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context)!.titleLabel,
                   border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: _detailsController,
-                decoration: const InputDecoration(
-                  labelText: 'Detalles',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context)!.problemDetailsLabel,
                   border: OutlineInputBorder(),
                 ),
                 maxLines: 3,
@@ -349,8 +351,8 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
               if ((widget.allowedTipos ?? [_selectedTipo]).length > 1)
                 DropdownButtonFormField<String>(
                   value: _selectedTipo,
-                  decoration: const InputDecoration(
-                    labelText: 'Tipo de referencia',
+                  decoration: InputDecoration(
+                    labelText: AppLocalizations.of(context)!.referenceTypeLabel,
                     border: OutlineInputBorder(),
                   ),
                   items: (widget.allowedTipos ?? ['Trabajo', 'Gasto', 'Otro'])
@@ -365,7 +367,9 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                   },
                 )
               else
-                Text('Tipo de referencia: $_selectedTipo'),
+                Text(
+                  '${AppLocalizations.of(context)!.referenceTypePrefix}$_selectedTipo',
+                ),
               const SizedBox(height: 8),
               if (_selectedTipo != 'Otro')
                 DropdownButtonFormField<String>(
@@ -373,9 +377,11 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                   decoration: InputDecoration(
                     labelText: _selectedTipo == 'Trabajo'
                         ? (widget.trabajosAsignados.isNotEmpty
-                              ? 'Seleccionar asignación'
-                              : 'Seleccionar trabajo')
-                        : 'Seleccionar gasto',
+                              ? AppLocalizations.of(
+                                  context,
+                                )!.selectAssignmentLabel
+                              : AppLocalizations.of(context)!.selectJobLabel)
+                        : AppLocalizations.of(context)!.selectExpenseLabel,
                     border: const OutlineInputBorder(),
                   ),
                   items: _buildRefItems(context),
@@ -388,25 +394,28 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
               const SizedBox(height: 8),
               TextField(
                 controller: _addressController,
-                decoration: const InputDecoration(
-                  labelText: 'Dirección (opcional)',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context)!.problemAddressLabel,
                   border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: _imageController,
-                decoration: const InputDecoration(
-                  labelText: 'Ruta de imagen (opcional)',
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context)!.problemImageLabel,
                   border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 12),
               if (widget.role == 'PERF_ADMIN') ...[
                 ExpansionTile(
-                  title: const Text(
-                    'Gestión de Responsables',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  title: Text(
+                    AppLocalizations.of(context)!.responsibleManagementTitle,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   children: [
                     Padding(
@@ -417,8 +426,10 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                             builder: (context, usuariosVM, child) {
                               return DropdownButtonFormField<String>(
                                 value: _selectedReporterId,
-                                decoration: const InputDecoration(
-                                  labelText: 'Reportado por',
+                                decoration: InputDecoration(
+                                  labelText: AppLocalizations.of(
+                                    context,
+                                  )!.reportedByLabel,
                                   border: OutlineInputBorder(),
                                 ),
                                 items: usuariosVM.usuarios.map((u) {
@@ -446,14 +457,20 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                                         _selectedResolverId!.isNotEmpty
                                     ? _selectedResolverId
                                     : null,
-                                decoration: const InputDecoration(
-                                  labelText: 'Resuelto por',
+                                decoration: InputDecoration(
+                                  labelText: AppLocalizations.of(
+                                    context,
+                                  )!.resolvedByLabel,
                                   border: OutlineInputBorder(),
                                 ),
                                 items: [
-                                  const DropdownMenuItem(
+                                  DropdownMenuItem(
                                     value: null,
-                                    child: Text('No resuelto'),
+                                    child: Text(
+                                      AppLocalizations.of(
+                                        context,
+                                      )!.notResolvedStatus,
+                                    ),
                                   ),
                                   ...usuariosVM.usuarios.map((u) {
                                     return DropdownMenuItem(
@@ -482,6 +499,23 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
+                  if (widget.onResolver != null &&
+                      widget.problema != null &&
+                      !widget.problema!.resuelto) ...[
+                    TextButton(
+                      onPressed: () {
+                        widget.onResolver?.call();
+                        Navigator.of(context).maybePop();
+                      },
+                      style: TextButton.styleFrom(
+                        foregroundColor: Colors.green,
+                      ),
+                      child: Text(
+                        AppLocalizations.of(context)!.markAsResolvedButton,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                   TextButton(
                     onPressed: () {
                       widget.onCancel?.call();
@@ -514,8 +548,8 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                   Expanded(
                     child: Text(
                       widget.problema != null
-                          ? 'Editar problema'
-                          : 'Nuevo problema',
+                          ? AppLocalizations.of(context)!.editProblemTitle
+                          : AppLocalizations.of(context)!.reportNewProblemTitle,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w600,

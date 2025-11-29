@@ -1843,6 +1843,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next'**
   String get nextButton;
+
+  /// No description provided for @exportSummarySheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get exportSummarySheet;
+
+  /// No description provided for @exportIncomeSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get exportIncomeSheet;
+
+  /// No description provided for @exportExpensesSheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get exportExpensesSheet;
+
+  /// No description provided for @exportBalanceReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance Report'**
+  String get exportBalanceReport;
+
+  /// No description provided for @exportPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get exportPeriod;
+
+  /// No description provided for @exportConcept.
+  ///
+  /// In en, this message translates to:
+  /// **'Concept'**
+  String get exportConcept;
+
+  /// No description provided for @exportAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get exportAmount;
+
+  /// No description provided for @exportDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get exportDate;
+
+  /// No description provided for @exportDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get exportDescription;
+
+  /// No description provided for @exportClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get exportClient;
+
+  /// No description provided for @exportJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Job'**
+  String get exportJob;
+
+  /// No description provided for @exportStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Date'**
+  String get exportStartDate;
+
+  /// No description provided for @exportEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End Date'**
+  String get exportEndDate;
+
+  /// No description provided for @exportTotalIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Income'**
+  String get exportTotalIncome;
+
+  /// No description provided for @exportTotalExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Expenses'**
+  String get exportTotalExpenses;
+
+  /// No description provided for @exportNetBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Net Balance'**
+  String get exportNetBalance;
+
+  /// No description provided for @exportNoIncomeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No income in this period'**
+  String get exportNoIncomeMessage;
+
+  /// No description provided for @exportNoExpensesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses in this period'**
+  String get exportNoExpensesMessage;
+
+  /// No description provided for @confirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirmTitle;
+
+  /// No description provided for @markAsResolvedConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to mark this problem as resolved?'**
+  String get markAsResolvedConfirmation;
+
+  /// No description provided for @markAsResolvedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as Resolved'**
+  String get markAsResolvedButton;
+
+  /// No description provided for @noHistoryProblemsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No resolved problems'**
+  String get noHistoryProblemsMessage;
+
+  /// No description provided for @roleReportedByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported by'**
+  String get roleReportedByLabel;
+
+  /// No description provided for @resolvedByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved by'**
+  String get resolvedByLabel;
+
+  /// No description provided for @referenceTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference Type'**
+  String get referenceTypeLabel;
+
+  /// No description provided for @selectAssignmentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Assignment'**
+  String get selectAssignmentLabel;
+
+  /// No description provided for @responsibleManagementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Responsible Management'**
+  String get responsibleManagementTitle;
+
+  /// No description provided for @notResolvedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Resolved'**
+  String get notResolvedStatus;
+
+  /// No description provided for @editProblemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Problem'**
+  String get editProblemTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -24,12 +25,14 @@ class ExportService {
   /// [formato] es el formato de exportación deseado
   /// [datos] son los datos a exportar (del ReportesViewModel)
   /// [nombreRango] es el nombre del rango seleccionado (ej: "Este Mes")
+  /// [locale] es el locale actual para localizar el contenido exportado
   ///
   /// Retorna la ruta del archivo guardado
   Future<String> exportar(
     FormatoExportacion formato,
     Map<String, dynamic> datos,
     String nombreRango,
+    Locale locale,
   ) async {
     // Verificar y solicitar permisos si es necesario
     await _verificarPermisos();
@@ -44,17 +47,21 @@ class ExportService {
     // Generar contenido según formato
     switch (formato) {
       case FormatoExportacion.csv:
-        final contenido = _csvExporter.generar(datos, nombreRango);
+        final contenido = _csvExporter.generar(datos, nombreRango, locale);
         await File(rutaArchivo).writeAsString(contenido);
         break;
 
       case FormatoExportacion.pdf:
-        final contenido = await _pdfExporter.generar(datos, nombreRango);
+        final contenido = await _pdfExporter.generar(
+          datos,
+          nombreRango,
+          locale,
+        );
         await File(rutaArchivo).writeAsBytes(contenido);
         break;
 
       case FormatoExportacion.excel:
-        final contenido = _excelExporter.generar(datos, nombreRango);
+        final contenido = _excelExporter.generar(datos, nombreRango, locale);
         await File(rutaArchivo).writeAsBytes(contenido);
         break;
     }
