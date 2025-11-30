@@ -43,12 +43,15 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
     // Cargar actividades para la asignación actual cuando se crea la página.
     final actividadesVM = context.read<ActividadesViewModel>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      actividadesVM.cargarActividades(widget.asignacion.id);
+      actividadesVM.cargarActividades(
+        widget.asignacion.id,
+        widget.asignacion.empresaId,
+      );
       // Asegurar que la lista de usuarios esté cargada para mostrar
       // el nombre del técnico.
       final usuariosVM = context.read<UsuariosViewModel>();
       if (usuariosVM.usuarios.isEmpty) {
-        usuariosVM.cargarUsuarios();
+        usuariosVM.cargarUsuarios(widget.asignacion.empresaId);
       }
     });
   }

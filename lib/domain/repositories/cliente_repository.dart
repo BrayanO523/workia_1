@@ -6,8 +6,8 @@ import '../../models/cliente.dart';
 /// interfaz de usuario.  Las implementaciones pueden usar Firestore,
 /// SQLite o listas en memoria sin afectar al resto de la aplicación.
 abstract class ClienteRepository {
-  /// Obtiene la lista de clientes.
-  Future<List<Cliente>> obtenerClientes();
+  /// Obtiene la lista de clientes de una empresa específica.
+  Future<List<Cliente>> obtenerClientes(String empresaId);
 
   /// Agrega un nuevo cliente.
   Future<void> agregarCliente(Cliente cliente);
@@ -18,7 +18,7 @@ abstract class ClienteRepository {
   /// Inactiva (elimina lógicamente) un cliente por su ID.
   Future<void> inactivarCliente(String id);
 
-  /// Busca clientes cuyo nombre, razón social o persona de contacto
+  /// Busca clientes de una empresa cuyo nombre, razón social o persona de contacto
   /// coincida con la consulta.
-  Future<List<Cliente>> buscarClientes(String consulta);
+  Future<List<Cliente>> buscarClientes(String consulta, String empresaId);
 }

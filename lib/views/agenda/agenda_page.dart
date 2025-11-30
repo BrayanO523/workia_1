@@ -231,13 +231,15 @@ class _AgendaPageState extends State<AgendaPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<ProblemasViewModel>().cargarProblemas(widget.empresaId);
       // Cargar trabajos asignados para mostrar el estado correcto en la agenda.
-      context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados();
+      context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados(
+        widget.empresaId,
+      );
       // Cargar catálogo de trabajos para obtener información de título, cliente y costos.
-      context.read<TrabajosViewModel>().cargarTrabajos();
+      context.read<TrabajosViewModel>().cargarTrabajos(widget.empresaId);
       // Cargar clientes para disponer de nombres en filtros y tarjetas.
-      context.read<ClientesViewModel>().cargarClientes();
+      context.read<ClientesViewModel>().cargarClientes(widget.empresaId);
       // Cargar usuarios para disponer de nombres de técnicos en filtros.
-      context.read<UsuariosViewModel>().cargarUsuarios();
+      context.read<UsuariosViewModel>().cargarUsuarios(widget.empresaId);
     });
   }
 

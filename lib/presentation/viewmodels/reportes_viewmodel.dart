@@ -77,7 +77,7 @@ class ReportesViewModel extends ChangeNotifier {
       // Convertir asignaciones a trabajos para reutilizar la lógica de
       // solapamiento de fechas.  El estado y el precio se toman de
       // las asignaciones; el costo de catálogo se ignora.
-      final asignados = await _obtenerTrabajosAsignados();
+      final asignados = await _obtenerTrabajosAsignados!(empresaId);
       // Para convertir las asignaciones necesitamos acceso al
       // catálogo; en este ViewModel no se dispone del catálogo, por
       // lo que sólo rellenamos los campos esenciales para el cálculo.
@@ -104,7 +104,7 @@ class ReportesViewModel extends ChangeNotifier {
           )
           .toList();
     } else if (_obtenerTrabajos != null) {
-      trabajos = await _obtenerTrabajos();
+      trabajos = await _obtenerTrabajos!(empresaId);
     }
     final List<Gasto> gastosList = await _obtenerGastos(empresaId);
 

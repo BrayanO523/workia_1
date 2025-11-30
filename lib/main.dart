@@ -238,7 +238,7 @@ class STGFApp extends StatelessWidget {
     // Proveedores de dependencias.  Se inyectan repositorios,
     // casos de uso y viewmodels de forma jerárquica.  Cada
     // viewmodel se inicializa con sus casos de uso y carga los
-    // datos iniciales inmediatamente.
+    // Repositorios y viewmodels; las vistas cargan datos segǺn la empresa activa.
     return MultiProvider(
       providers: [
         Provider<ClienteRepository>(
@@ -274,7 +274,7 @@ class STGFApp extends StatelessWidget {
             ActualizarCliente(context.read<ClienteRepository>()),
             InactivarCliente(context.read<ClienteRepository>()),
             BuscarClientes(context.read<ClienteRepository>()),
-          )..cargarClientes(),
+          ),
         ),
         ChangeNotifierProvider<TrabajosViewModel>(
           create: (context) => TrabajosViewModel(
@@ -283,7 +283,7 @@ class STGFApp extends StatelessWidget {
             ActualizarTrabajo(context.read<TrabajoRepository>()),
             CancelarTrabajo(context.read<TrabajoRepository>()),
             BuscarTrabajos(context.read<TrabajoRepository>()),
-          )..cargarTrabajos(),
+          ),
         ),
         // ViewModel para trabajos asignados.  Se carga la lista de
         // órdenes de trabajo inmediatamente al iniciar la aplicación.
@@ -296,7 +296,7 @@ class STGFApp extends StatelessWidget {
             ),
             CancelarTrabajoAsignado(context.read<TrabajoAsignadoRepository>()),
             BuscarTrabajosAsignados(context.read<TrabajoAsignadoRepository>()),
-          )..cargarTrabajosAsignados(),
+          ),
         ),
         ChangeNotifierProvider<GastosViewModel>(
           create: (context) => GastosViewModel(
@@ -330,7 +330,7 @@ class STGFApp extends StatelessWidget {
             InactivarUsuario(context.read<UsuarioRepository>()),
             LoginUsuario(context.read<UsuarioRepository>()),
             EmailExistente(context.read<UsuarioRepository>()),
-          )..cargarUsuarios(),
+          ),
         ),
 
         ChangeNotifierProvider<ProblemasViewModel>(

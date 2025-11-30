@@ -73,12 +73,14 @@ class _ExpensesPageState extends State<ExpensesPage> {
       // estas asignaciones se cargan en el provider al inicio de la
       // aplicación, forzamos una recarga aquí por si el usuario
       // accede a la pantalla antes de que finalice esa carga.
-      context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados();
+      context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados(
+        widget.empresaId,
+      );
       // Cargar la lista de clientes para poder seleccionar un cliente
       // al registrar un gasto.  Al llamar a cargarClientes después del
       // primer frame nos aseguramos de que el contexto está disponible
       // y que cualquier provider ya se ha inicializado.
-      context.read<ClientesViewModel>().cargarClientes();
+      context.read<ClientesViewModel>().cargarClientes(widget.empresaId);
     });
   }
 

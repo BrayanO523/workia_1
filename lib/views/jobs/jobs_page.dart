@@ -18,7 +18,12 @@ import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 /// [JobsController]; when connected to a backend, this controller
 /// should be replaced with one that persists data to Firestore.
 class JobsPage extends StatefulWidget {
-  const JobsPage({super.key, required this.role, required this.userName});
+  const JobsPage({
+    super.key,
+    required this.role,
+    required this.userName,
+    required this.empresaId,
+  });
 
   /// Rol del usuario actual.  Se utiliza para determinar si
   /// puede crear nuevos trabajos y ver información sensible como
@@ -28,6 +33,9 @@ class JobsPage extends StatefulWidget {
   /// Nombre de usuario actual.  Se utiliza para asociar actividades
   /// registradas y para pasar a la página de detalle del trabajo.
   final String userName;
+
+  /// Identificador de la empresa actual.
+  final String empresaId;
 
   @override
   State<JobsPage> createState() => _JobsPageState();
@@ -48,7 +56,7 @@ class _JobsPageState extends State<JobsPage> {
     _searchController.addListener(_onSearchChanged);
     // Cargar trabajos después del primer frame para inicializar la lista
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<TrabajosViewModel>().cargarTrabajos();
+      context.read<TrabajosViewModel>().cargarTrabajos(widget.empresaId);
     });
   }
 
@@ -62,7 +70,7 @@ class _JobsPageState extends State<JobsPage> {
     final query = _searchController.text.trim();
     // Delegar la búsqueda al ViewModel.  Si la consulta está vacía
     // se restablece la lista completa.
-    context.read<TrabajosViewModel>().buscar(query);
+    context.read<TrabajosViewModel>().buscar(query, widget.empresaId);
   }
 
   @override
@@ -141,7 +149,7 @@ class _JobsPageState extends State<JobsPage> {
                               ),
                             );
                             // Recargar trabajos después de volver usando el ViewModel capturado
-                            await trabajosVM.cargarTrabajos();
+                            await trabajosVM.cargarTrabajos(widget.empresaId);
                           },
                         );
                       },
@@ -165,7 +173,7 @@ class _JobsPageState extends State<JobsPage> {
                     ),
                   );
                   // Recargar trabajos después de agregar usando el ViewModel capturado
-                  await trabajosVM.cargarTrabajos();
+                  await trabajosVM.cargarTrabajos(widget.empresaId);
                 },
                 child: const Icon(Icons.add),
               ),
@@ -658,7 +666,7 @@ class _JobListItem extends StatelessWidget {
                   );
                   if (confirm == true) {
                     final trabajosVM = context.read<TrabajosViewModel>();
-                    await trabajosVM.cancelar(job.id);
+                    await trabajosVM.cancelar(job.id, job.empresaId);
                   }
                 },
               ),

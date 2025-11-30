@@ -19,7 +19,6 @@ import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 // Importar calendario compacto con rango de fechas.  Se utiliza en los
 // diálogos de asignación y edición para permitir seleccionar un rango
 // de fechas en un cuadro de diálogo pequeño.
-import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 
 // Mini mapa
 import 'package:anubis_gpt_logo/widgets/mini_map.dart';
@@ -59,9 +58,11 @@ class _ClientTabsPageState extends State<ClientTabsPage>
     _currentClient = widget.client;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados();
-      context.read<TrabajosViewModel>().cargarTrabajos();
-      context.read<UsuariosViewModel>().cargarUsuarios();
+      context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados(
+        widget.empresaId,
+      );
+      context.read<TrabajosViewModel>().cargarTrabajos(widget.empresaId);
+      context.read<UsuariosViewModel>().cargarUsuarios(widget.empresaId);
     });
   }
 
@@ -225,7 +226,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
         ),
       ),
     );
-    await clientesVM.cargarClientes();
+    await clientesVM.cargarClientes(widget.empresaId);
     final updated = clientesVM.clientes.firstWhere(
       (c) => c.id == _currentClient.id,
       orElse: () => _currentClient,
@@ -258,7 +259,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
       },
     );
     if (confirm ?? false) {
-      await clientesVM.eliminar(_currentClient.id);
+      await clientesVM.eliminar(_currentClient.id, widget.empresaId);
       if (!context.mounted) return;
       Navigator.of(context).pop();
     }
@@ -443,9 +444,14 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                       if (confirm == true) {
                                         final asignadosVM = context
                                             .read<TrabajosAsignadosViewModel>();
-                                        await asignadosVM.cancelar(a.id);
+                                        await asignadosVM.cancelar(
+                                          a.id,
+                                          widget.empresaId,
+                                        );
                                         await asignadosVM
-                                            .cargarTrabajosAsignados();
+                                            .cargarTrabajosAsignados(
+                                              widget.empresaId,
+                                            );
                                         ScaffoldMessenger.of(
                                           context,
                                         ).showSnackBar(
@@ -487,8 +493,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
 
     // Asegurarse de que la lista de trabajos esté cargada antes de mostrar
     // el diálogo.
-    await trabajosVM.cargarTrabajos();
-    await usuariosVM.cargarUsuarios();
+    await trabajosVM.cargarTrabajos(widget.empresaId);
+    await usuariosVM.cargarUsuarios(widget.empresaId);
 
     List<Trabajo> trabajos = List<Trabajo>.from(trabajosVM.trabajos);
     trabajos = trabajos
@@ -682,8 +688,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                         );
                         if (results != null && results.length >= 2) {
                           setStateDialog(() {
-                            startDate = results[0] as DateTime?;
-                            endDate = results[1] as DateTime?;
+                            startDate = results[0];
+                            endDate = results[1];
                           });
                         }
                       },
@@ -822,7 +828,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       addedCount++;
                     }
 
-                    await asignadosVM.cargarTrabajosAsignados();
+                    await asignadosVM.cargarTrabajosAsignados(widget.empresaId);
                     if (!context.mounted) return;
                     Navigator.of(context).pop();
                     // Show success message using localized text.
@@ -855,9 +861,9 @@ class _ClientTabsPageState extends State<ClientTabsPage>
     // Cargar trabajos antes de mostrar el diálogo para disponer de
     // todas las opciones del catálogo.  Se carga siempre para
     // obtener la información más reciente.
-    await trabajosVM.cargarTrabajos();
+    await trabajosVM.cargarTrabajos(widget.empresaId);
     // Asegurar que los nombres de técnicos estén disponibles.
-    await usuariosVM.cargarUsuarios();
+    await usuariosVM.cargarUsuarios(widget.empresaId);
     List<Trabajo> trabajos = List<Trabajo>.from(trabajosVM.trabajos);
     trabajos = trabajos
         .where((t) => t.empresaId.isEmpty || t.empresaId == widget.empresaId)
@@ -953,8 +959,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                         );
                         if (results != null && results.length >= 2) {
                           setStateDialog(() {
-                            startDate = results[0] as DateTime?;
-                            endDate = results[1] as DateTime?;
+                            startDate = results[0];
+                            endDate = results[1];
                           });
                         }
                       },
@@ -1146,7 +1152,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                     );
 
                     await asignadosVM.actualizar(actualizado);
-                    await asignadosVM.cargarTrabajosAsignados();
+                    await asignadosVM.cargarTrabajosAsignados(widget.empresaId);
                     if (!context.mounted) return;
                     Navigator.of(context).pop();
                     ScaffoldMessenger.of(context).showSnackBar(

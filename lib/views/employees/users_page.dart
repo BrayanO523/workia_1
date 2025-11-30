@@ -122,6 +122,9 @@ class _UsersPageState extends State<UsersPage> {
   void initState() {
     super.initState();
     _searchController.addListener(_onSearchChanged);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<UsuariosViewModel>().cargarUsuarios(widget.empresaId);
+    });
   }
 
   @override
@@ -542,7 +545,9 @@ class _UsersPageState extends State<UsersPage> {
                                             UserEditPage(user: user),
                                       ),
                                     );
-                                    await usuariosVM.cargarUsuarios();
+                                    await usuariosVM.cargarUsuarios(
+                                      widget.empresaId,
+                                    );
                                     if (!mounted) return;
                                     // Actualizar lista al volver
                                     final query = _searchController.text.trim();
@@ -617,9 +622,14 @@ class _UsersPageState extends State<UsersPage> {
                                     if (confirm == true) {
                                       final usuariosVM = context
                                           .read<UsuariosViewModel>();
-                                      await usuariosVM.inactivar(user.id);
+                                      await usuariosVM.inactivar(
+                                        user.id,
+                                        widget.empresaId,
+                                      );
                                       // Recargar usuarios después de eliminar
-                                      await usuariosVM.cargarUsuarios();
+                                      await usuariosVM.cargarUsuarios(
+                                        widget.empresaId,
+                                      );
                                       if (!mounted) return;
                                       final query = _searchController.text
                                           .trim();
@@ -661,7 +671,9 @@ class _UsersPageState extends State<UsersPage> {
                                       builder: (_) => UserEditPage(user: user),
                                     ),
                                   );
-                                  await usuariosVM.cargarUsuarios();
+                                  await usuariosVM.cargarUsuarios(
+                                    widget.empresaId,
+                                  );
                                   if (!mounted) return;
                                   // Actualizar lista al volver
                                   final query = _searchController.text.trim();
@@ -707,7 +719,7 @@ class _UsersPageState extends State<UsersPage> {
             context,
           ).push(MaterialPageRoute(builder: (_) => const RegisterPage()));
           // Recargar la lista de usuarios al volver
-          await usuariosVM.cargarUsuarios();
+          await usuariosVM.cargarUsuarios(widget.empresaId);
           if (!mounted) return;
           setState(() {
             _filteredUsers = usuariosVM.usuarios;

@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function to validate that data includes empresaId
+    function hasEmpresaId() {
+      return request.resource.data.empresaId is string && request.resource.data.empresaId.size() > 0;
+    }
+
+    // Reglas para la colección de usuarios
+    match /usuarios/{userId} {
+      // Permite leer si el usuario está autenticado.
+      // Idealmente, un usuario solo debería poder leer su propio perfil o perfiles de su empresa.
+      // Sin Custom Claims o un ID de documento == auth.uid, es difícil restringir esto estrictamente en reglas
+      // sin lecturas adicionales.
+      allow read: if isAuthenticated();
+      
+      // Permite crear/actualizar si está autenticado.
+      allow write: if isAuthenticated();
+    }
+
+    // Reglas para Clientes
+    match /clientes/{clienteId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && hasEmpresaId();
+      allow update: if isAuthenticated() && hasEmpresaId();
+      allow delete: if isAuthenticated();
+    }
+
+    // Reglas para Trabajos
+    match /trabajos/{trabajoId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && hasEmpresaId();
+      allow update: if isAuthenticated() && hasEmpresaId();
+      allow delete: if isAuthenticated();
+    }
+
+    // Reglas para Trabajos Asignados
+    match /trabajos_asignados/{asignacionId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && hasEmpresaId();
+      allow update: if isAuthenticated() && hasEmpresaId();
+      allow delete: if isAuthenticated();
+    }
+
+    // Reglas para Actividades
+    match /actividades/{actividadId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && hasEmpresaId();
+      allow update: if isAuthenticated() && hasEmpresaId();
+      allow delete: if isAuthenticated();
+    }
+
+    // Reglas para Gastos
+    match /gastos/{gastoId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && hasEmpresaId();
+      allow update: if isAuthenticated() && hasEmpresaId();
+      allow delete: if isAuthenticated();
+    }
+    
+    // Reglas para Problemas
+    match /problemas/{problemaId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && hasEmpresaId();
+      allow update: if isAuthenticated() && hasEmpresaId();
+      allow delete: if isAuthenticated();
+    }
+  }
+}

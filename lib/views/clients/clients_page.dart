@@ -200,7 +200,7 @@ class _ClientsPageState extends State<ClientsPage> {
                       );
                       await asignadosVM.agregar(nuevoAsignado);
                     }
-                    await asignadosVM.cargarTrabajosAsignados();
+                    await asignadosVM.cargarTrabajosAsignados(widget.empresaId);
                     navigator.pop();
                     scaffoldMessenger.showSnackBar(
                       SnackBar(
@@ -231,8 +231,10 @@ class _ClientsPageState extends State<ClientsPage> {
     // afecta.  Se utiliza una postFrameCallback para evitar leer el
     // viewModel en initState directamente.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ClientesViewModel>().cargarClientes(widget.empresaId);
+      context.read<TrabajosViewModel>().cargarTrabajos(widget.empresaId);
       final asignadosVM = context.read<TrabajosAsignadosViewModel>();
-      asignadosVM.cargarTrabajosAsignados();
+      asignadosVM.cargarTrabajosAsignados(widget.empresaId);
     });
   }
 
@@ -245,7 +247,7 @@ class _ClientsPageState extends State<ClientsPage> {
   void _onSearchChanged() {
     final query = _searchController.text.trim();
     final viewModel = context.read<ClientesViewModel>();
-    viewModel.buscar(query);
+    viewModel.buscar(query, widget.empresaId);
   }
 
   // (El _openProblemsDialog lo dejo igual, lo omito aquí por espacio
@@ -479,7 +481,7 @@ class _ClientsPageState extends State<ClientsPage> {
                               ),
                             ),
                           );
-                          await clientesVM.cargarClientes();
+                          await clientesVM.cargarClientes(widget.empresaId);
                         },
                       ),
                       onTap: () {
@@ -514,7 +516,7 @@ class _ClientsPageState extends State<ClientsPage> {
               ),
             ),
           );
-          await clientesVM.cargarClientes();
+          await clientesVM.cargarClientes(widget.empresaId);
         },
         child: const Icon(Icons.add),
       ),

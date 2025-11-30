@@ -62,9 +62,13 @@ class _ProblemsPageState extends State<ProblemsPage> {
     // Cargar datos necesarios para los filtros
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final empresaId = context.read<UserSessionProvider>().empresaId;
-      context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados();
+      context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados(
+        empresaId,
+      );
       context.read<ProblemasViewModel>().cargarProblemas(empresaId);
-      context.read<UsuariosViewModel>().cargarUsuarios();
+      context.read<UsuariosViewModel>().cargarUsuarios(empresaId);
+      context.read<TrabajosViewModel>().cargarTrabajos(empresaId);
+      context.read<GastosViewModel>().cargarGastos(empresaId);
     });
   }
 

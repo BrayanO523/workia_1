@@ -59,14 +59,14 @@ class _JobDetailPageState extends State<JobDetailPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final clientesVM = context.read<ClientesViewModel>();
       final asignadosVM = context.read<TrabajosAsignadosViewModel>();
-      clientesVM.cargarClientes();
-      asignadosVM.cargarTrabajosAsignados();
+      clientesVM.cargarClientes(widget.job.empresaId);
+      asignadosVM.cargarTrabajosAsignados(widget.job.empresaId);
       // Cargar usuarios (técnicos) para poder mostrar los nombres en la
       // pestaña de técnicos.  Esto se hace sólo una vez al mostrar
       // el detalle para no recargar datos innecesarios en cada rebuild.
       final usuariosVM = context.read<UsuariosViewModel>();
       if (usuariosVM.usuarios.isEmpty) {
-        usuariosVM.cargarUsuarios();
+        usuariosVM.cargarUsuarios(widget.job.empresaId);
       }
     });
   }
@@ -91,7 +91,9 @@ class _JobDetailPageState extends State<JobDetailPage> {
                     onPressed: () async {
                       final asignadosVM = context
                           .read<TrabajosAsignadosViewModel>();
-                      await asignadosVM.cargarTrabajosAsignados();
+                      await asignadosVM.cargarTrabajosAsignados(
+                        widget.job.empresaId,
+                      );
                       final trabajosVM = context.read<TrabajosViewModel>();
                       await Navigator.of(context).push(
                         MaterialPageRoute(
@@ -99,7 +101,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                               JobFormPage(job: job, role: widget.role),
                         ),
                       );
-                      await trabajosVM.cargarTrabajos();
+                      await trabajosVM.cargarTrabajos(widget.job.empresaId);
                       setState(() {});
                     },
                   ),
@@ -496,7 +498,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                     if (mounted) {
                       Navigator.of(context).pop();
                       // Recargar datos
-                      asignadosVM.cargarTrabajosAsignados();
+                      asignadosVM.cargarTrabajosAsignados(widget.job.empresaId);
                     }
                   },
                   child: Text(AppLocalizations.of(context)!.saveButton),
@@ -904,7 +906,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                                 .read<TrabajosAsignadosViewModel>();
 
                             if (nuevoEstado.toLowerCase() == 'cancelado') {
-                              await asignadosVM.cancelar(assign.id);
+                              await asignadosVM.cancelar(assign.id, widget.job.empresaId);
                             } else {
                               final updated = assign.copyWith(
                                 estado: estadoFirestore,
@@ -913,10 +915,10 @@ class _JobDetailPageState extends State<JobDetailPage> {
                               );
                               await asignadosVM.actualizar(updated);
                             }
-                            await asignadosVM.cargarTrabajosAsignados();
+                            await asignadosVM.cargarTrabajosAsignados(widget.job.empresaId);
                             await context
                                 .read<TrabajosViewModel>()
-                                .cargarTrabajos();
+                                .cargarTrabajos(widget.job.empresaId);
                             if (mounted) {
                               setState(() {});
                             }

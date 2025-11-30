@@ -61,7 +61,10 @@ class _UserEditPageState extends State<UserEditPage> {
     // Verificar que el estado sigue montado antes de continuar
     if (!mounted) return;
     if (confirm ?? false) {
-      await usuariosVM.inactivar(widget.user.id);
+      await usuariosVM.inactivar(
+        widget.user.id,
+        widget.user.idEmpresa,
+      );
       navigator.pop();
     }
   }

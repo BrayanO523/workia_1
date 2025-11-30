@@ -32,7 +32,8 @@ class TrabajosViewModel extends ChangeNotifier {
   /// directamente al mapa no se realizan copias; sin embargo, es sólo
   /// lectura por conveniencia.  Para modificar la lista de actividades
   /// utilice [agregarActividad].
-  Map<String, List<Actividad>> get actividadesPorTrabajo => _actividadesPorTrabajo;
+  Map<String, List<Actividad>> get actividadesPorTrabajo =>
+      _actividadesPorTrabajo;
 
   TrabajosViewModel(
     this._obtenerTrabajos,
@@ -49,10 +50,10 @@ class TrabajosViewModel extends ChangeNotifier {
   List<Trabajo> get trabajos => _filtrados.isEmpty ? _trabajos : _filtrados;
   bool get cargando => _cargando;
 
-  Future<void> cargarTrabajos() async {
+  Future<void> cargarTrabajos(String empresaId) async {
     _cargando = true;
     notifyListeners();
-    _trabajos = await _obtenerTrabajos();
+    _trabajos = await _obtenerTrabajos(empresaId);
     _filtrados = [];
     _cargando = false;
     notifyListeners();
@@ -60,32 +61,26 @@ class TrabajosViewModel extends ChangeNotifier {
 
   Future<void> agregar(Trabajo trabajo) async {
     await _agregarTrabajo(trabajo);
-    await cargarTrabajos();
+    await cargarTrabajos(trabajo.empresaId);
   }
 
   Future<void> actualizar(Trabajo trabajo) async {
     await _actualizarTrabajo(trabajo);
-    await cargarTrabajos();
+    await cargarTrabajos(trabajo.empresaId);
   }
 
-  Future<void> cancelar(String id) async {
+  Future<void> cancelar(String id, String empresaId) async {
     await _cancelarTrabajo(id);
-    await cargarTrabajos();
+    await cargarTrabajos(empresaId);
   }
 
-  Future<void> buscar(String consulta) async {
-    if (consulta.trim().isEmpty) {
+  Future<void> buscar(String query, String empresaId) async {
+    if (query.trim().isEmpty) {
       _filtrados = [];
     } else {
-      _filtrados = await _buscarTrabajos(consulta);
+      _filtrados = await _buscarTrabajos(query, empresaId);
     }
     notifyListeners();
-  }
-
-  /// Obtiene la lista de actividades registradas para un trabajo.  Si
-  /// no existen actividades para el trabajo devuelve una lista vacía.
-  List<Actividad> obtenerActividades(String trabajoId) {
-    return _actividadesPorTrabajo[trabajoId] ?? [];
   }
 
   /// Agrega una actividad a la lista de un trabajo y notifica a los

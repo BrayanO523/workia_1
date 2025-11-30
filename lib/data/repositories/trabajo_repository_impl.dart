@@ -41,8 +41,12 @@ class TrabajoRepositoryImpl implements TrabajoRepository {
   String _generarId() => DateTime.now().millisecondsSinceEpoch.toString();
 
   @override
-  Future<List<Trabajo>> obtenerTrabajos() async {
-    return List.unmodifiable(_trabajos.where((t) => t.activo));
+  Future<List<Trabajo>> obtenerTrabajos(String empresaId) async {
+    return List.unmodifiable(
+      _trabajos.where(
+        (t) => t.activo && (t.empresaId == empresaId || t.empresaId.isEmpty),
+      ),
+    );
   }
 
   @override
@@ -63,6 +67,7 @@ class TrabajoRepositoryImpl implements TrabajoRepository {
             empleadosAsignados: trabajo.empleadosAsignados,
             clientesAsignados: trabajo.clientesAsignados,
             activo: true,
+            empresaId: trabajo.empresaId,
           )
         : trabajo;
     _trabajos.add(nuevo);
@@ -86,12 +91,16 @@ class TrabajoRepositoryImpl implements TrabajoRepository {
   }
 
   @override
-  Future<List<Trabajo>> buscarTrabajos(String consulta) async {
+  Future<List<Trabajo>> buscarTrabajos(
+    String consulta,
+    String empresaId,
+  ) async {
     final lower = consulta.toLowerCase();
     return _trabajos
         .where(
           (j) =>
               j.activo &&
+              (j.empresaId == empresaId || j.empresaId.isEmpty) &&
               (j.titulo.toLowerCase().contains(lower) ||
                   j.cliente.toLowerCase().contains(lower) ||
                   j.estado.toLowerCase().contains(lower)),

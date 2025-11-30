@@ -12,8 +12,10 @@ class ClienteRepositoryImpl implements ClienteRepository {
   String _generarId() => DateTime.now().millisecondsSinceEpoch.toString();
 
   @override
-  Future<List<Cliente>> obtenerClientes() async {
-    return List.unmodifiable(_clientes);
+  Future<List<Cliente>> obtenerClientes(String empresaId) async {
+    return List.unmodifiable(
+      _clientes.where((c) => c.empresaId == empresaId || c.empresaId.isEmpty),
+    );
   }
 
   @override
@@ -30,6 +32,7 @@ class ClienteRepositoryImpl implements ClienteRepository {
             activo: cliente.activo,
             lat: cliente.lat,
             lng: cliente.lng,
+            empresaId: cliente.empresaId,
           )
         : cliente;
     _clientes.add(nuevo);
@@ -59,18 +62,26 @@ class ClienteRepositoryImpl implements ClienteRepository {
         activo: false,
         lat: c.lat,
         lng: c.lng,
+        empresaId: c.empresaId,
       );
       _clientes[index] = actualizado;
     }
   }
 
   @override
-  Future<List<Cliente>> buscarClientes(String consulta) async {
+  Future<List<Cliente>> buscarClientes(
+    String consulta,
+    String empresaId,
+  ) async {
     final lower = consulta.toLowerCase();
     return _clientes
-        .where((c) => c.nombre.toLowerCase().contains(lower) ||
-            c.razonSocial.toLowerCase().contains(lower) ||
-            c.personaContacto.toLowerCase().contains(lower))
+        .where(
+          (c) =>
+              (c.empresaId == empresaId || c.empresaId.isEmpty) &&
+              (c.nombre.toLowerCase().contains(lower) ||
+                  c.razonSocial.toLowerCase().contains(lower) ||
+                  c.personaContacto.toLowerCase().contains(lower)),
+        )
         .toList();
   }
 }

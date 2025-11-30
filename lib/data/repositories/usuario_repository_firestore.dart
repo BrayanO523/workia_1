@@ -11,15 +11,19 @@ import '../../models/usuario.dart';
 /// entorno de producción se debería usar un algoritmo de hashing.
 class UsuarioRepositoryFirestore implements UsuarioRepository {
   UsuarioRepositoryFirestore({FirebaseFirestore? firestore, FirebaseAuth? auth})
-      : _coleccion = (firestore ?? FirebaseFirestore.instance).collection('usuarios'),
-        _auth = auth ?? FirebaseAuth.instance;
+    : _coleccion = (firestore ?? FirebaseFirestore.instance).collection(
+        'usuarios',
+      ),
+      _auth = auth ?? FirebaseAuth.instance;
 
   final CollectionReference<Map<String, dynamic>> _coleccion;
   final FirebaseAuth _auth;
 
   @override
-  Future<List<Usuario>> obtenerUsuarios() async {
-    final snapshot = await _coleccion.get();
+  Future<List<Usuario>> obtenerUsuarios(String empresaId) async {
+    final snapshot = await _coleccion
+        .where('empresaId', isEqualTo: empresaId)
+        .get();
     return snapshot.docs
         .map((doc) => Usuario.fromJson({...doc.data(), 'id': doc.id}))
         .toList();
@@ -103,13 +107,19 @@ class UsuarioRepositoryFirestore implements UsuarioRepository {
       // electrónico (campo "email").  Este fallback mantiene
       // compatibilidad con documentos anteriores que no tenían el campo
       // authUid y que se identifican únicamente por el correo.
-      final snapshot = await _coleccion.where('authUid', isEqualTo: uid).limit(1).get();
+      final snapshot = await _coleccion
+          .where('authUid', isEqualTo: uid)
+          .limit(1)
+          .get();
       DocumentSnapshot<Map<String, dynamic>>? doc;
       if (snapshot.docs.isNotEmpty) {
         doc = snapshot.docs.first;
       } else {
         // Intentar buscar por email en caso de que authUid no exista
-        final snapshotEmail = await _coleccion.where('email', isEqualTo: email.trim()).limit(1).get();
+        final snapshotEmail = await _coleccion
+            .where('email', isEqualTo: email.trim())
+            .limit(1)
+            .get();
         if (snapshotEmail.docs.isNotEmpty) {
           doc = snapshotEmail.docs.first;
         }

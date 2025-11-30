@@ -8,12 +8,6 @@ import '../../domain/usecases/clientes/buscar_clientes.dart';
 import '../../models/cliente.dart';
 
 /// ViewModel para gestionar el listado y operaciones sobre clientes.
-///
-/// Esta clase utiliza casos de uso de la capa de dominio para
-/// recuperar y modificar clientes.  Expone el estado a la
-/// interfaz de usuario a través de propiedades observables y
-/// notifica a los escuchadores mediante [notifyListeners] cuando
-/// se producen cambios.
 class ClientesViewModel extends ChangeNotifier {
   final ObtenerClientes _obtenerClientes;
   final AgregarCliente _agregarCliente;
@@ -41,13 +35,11 @@ class ClientesViewModel extends ChangeNotifier {
   List<Cliente> get clientes => _filtrados.isEmpty ? _clientes : _filtrados;
   bool get cargando => _cargando;
 
-  /// Carga la lista de clientes invocando el caso de uso
-  /// correspondiente.  Establece [_cargando] para notificar a la
-  /// vista cuando se inicia y finaliza la carga.
-  Future<void> cargarClientes() async {
+  /// Carga la lista de clientes invocando el caso de uso correspondiente.
+  Future<void> cargarClientes(String empresaId) async {
     _cargando = true;
     notifyListeners();
-    _clientes = await _obtenerClientes();
+    _clientes = await _obtenerClientes(empresaId);
     _filtrados = [];
     _cargando = false;
     notifyListeners();
@@ -56,29 +48,29 @@ class ClientesViewModel extends ChangeNotifier {
   /// Agrega un nuevo cliente y recarga la lista principal.
   Future<void> agregar(Cliente cliente) async {
     await _agregarCliente(cliente);
-    await cargarClientes();
+    await cargarClientes(cliente.empresaId);
   }
 
   /// Actualiza un cliente existente y recarga la lista principal.
   Future<void> actualizar(Cliente cliente) async {
     await _actualizarCliente(cliente);
-    await cargarClientes();
+    await cargarClientes(cliente.empresaId);
   }
 
   /// Inactiva lógicamente un cliente por id y recarga la lista.
-  Future<void> eliminar(String id) async {
+  Future<void> eliminar(String id, String empresaId) async {
     await _inactivarCliente(id);
-    await cargarClientes();
+    await cargarClientes(empresaId);
   }
 
   /// Filtra la lista de clientes en función de la [consulta].
-  /// Si la consulta está vacía, se muestra la lista completa.
-  Future<void> buscar(String consulta) async {
+  Future<void> buscar(String consulta, String empresaId) async {
     if (consulta.trim().isEmpty) {
       _filtrados = [];
     } else {
-      _filtrados = await _buscarClientes(consulta);
+      _filtrados = await _buscarClientes(consulta, empresaId);
     }
     notifyListeners();
   }
 }
+

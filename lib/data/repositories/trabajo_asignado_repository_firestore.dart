@@ -9,17 +9,21 @@ import '../../models/trabajo_asignado.dart';
 /// `trabajosAsignados`.  Este repositorio mapea documentos a
 /// instancias de [TrabajoAsignado] y realiza la operación inversa
 /// al crear o actualizar registros.
-class TrabajoAsignadoRepositoryFirestore
-    implements TrabajoAsignadoRepository {
+class TrabajoAsignadoRepositoryFirestore implements TrabajoAsignadoRepository {
   TrabajoAsignadoRepositoryFirestore({FirebaseFirestore? firestore})
-      : _coleccion = (firestore ?? FirebaseFirestore.instance)
-            .collection('trabajosAsignados');
+    : _coleccion = (firestore ?? FirebaseFirestore.instance).collection(
+        'trabajosAsignados',
+      );
 
   final CollectionReference<Map<String, dynamic>> _coleccion;
 
   @override
-  Future<List<TrabajoAsignado>> obtenerTrabajosAsignados() async {
-    final snapshot = await _coleccion.get();
+  Future<List<TrabajoAsignado>> obtenerTrabajosAsignados(
+    String empresaId,
+  ) async {
+    final snapshot = await _coleccion
+        .where('empresaId', isEqualTo: empresaId)
+        .get();
     final asignados = snapshot.docs.map(_desdeDocumento).toList();
     // Ordenar por fechaInicio para mostrar en orden cronológico
     asignados.sort((a, b) => a.fechaInicio.compareTo(b.fechaInicio));
@@ -36,7 +40,8 @@ class TrabajoAsignadoRepositoryFirestore
     String id = trabajoAsignado.id;
     if (id.isEmpty) {
       final timestamp = DateTime.now().millisecondsSinceEpoch;
-      id = 'ASIG_${trabajoAsignado.trabajoId}__'
+      id =
+          'ASIG_${trabajoAsignado.trabajoId}__'
           '${trabajoAsignado.clienteId}_$timestamp';
     }
     await _coleccion.doc(id).set(_aMapaFirestore(trabajoAsignado));
@@ -44,7 +49,8 @@ class TrabajoAsignadoRepositoryFirestore
 
   @override
   Future<void> actualizarTrabajoAsignado(
-      TrabajoAsignado trabajoAsignado) async {
+    TrabajoAsignado trabajoAsignado,
+  ) async {
     if (trabajoAsignado.id.isEmpty) return;
     await _coleccion
         .doc(trabajoAsignado.id)
@@ -63,22 +69,25 @@ class TrabajoAsignadoRepositoryFirestore
 
   @override
   Future<List<TrabajoAsignado>> buscarTrabajosAsignados(
-      String consulta) async {
+    String consulta,
+    String empresaId,
+  ) async {
     final lower = consulta.trim().toLowerCase();
     if (lower.isEmpty) {
-      return obtenerTrabajosAsignados();
+      return obtenerTrabajosAsignados(empresaId);
     }
-    final asignados = await obtenerTrabajosAsignados();
+    final asignados = await obtenerTrabajosAsignados(empresaId);
     return asignados
-        .where((a) =>
-            a.trabajoId.toLowerCase().contains(lower) ||
-            a.clienteId.toLowerCase().contains(lower) ||
-            a.estado.toLowerCase().contains(lower))
+        .where(
+          (a) =>
+              a.trabajoId.toLowerCase().contains(lower) ||
+              a.clienteId.toLowerCase().contains(lower) ||
+              a.estado.toLowerCase().contains(lower),
+        )
         .toList();
   }
 
-  TrabajoAsignado _desdeDocumento(
-      DocumentSnapshot<Map<String, dynamic>> doc) {
+  TrabajoAsignado _desdeDocumento(DocumentSnapshot<Map<String, dynamic>> doc) {
     final rawData = doc.data() ?? {};
     final data = <String, dynamic>{};
     rawData.forEach((key, value) {

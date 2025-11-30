@@ -76,7 +76,8 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
               child: DropdownSearch<String>(
                 items: (String filter, LoadProps? loadProps) => clientesOpc,
                 // When the filter is the "all" option we show the hint rather than a selected value.
-                selectedItem: (_filtroCliente == 'Todos' || _filtroCliente == allOption)
+                selectedItem:
+                    (_filtroCliente == 'Todos' || _filtroCliente == allOption)
                     ? null
                     : _filtroCliente,
                 decoratorProps: DropDownDecoratorProps(
@@ -99,7 +100,8 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
             Expanded(
               child: DropdownSearch<String>(
                 items: (String filter, LoadProps? loadProps) => tecnicosOpc,
-                selectedItem: (_filtroTecnico == 'Todos' || _filtroTecnico == allOption)
+                selectedItem:
+                    (_filtroTecnico == 'Todos' || _filtroTecnico == allOption)
                     ? null
                     : _filtroTecnico,
                 decoratorProps: DropDownDecoratorProps(
@@ -364,13 +366,15 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Cargar trabajos asignados para obtener el estado actual de cada trabajo
-      context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados();
+      context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados(
+        widget.empresaId,
+      );
       // Cargar el catálogo de trabajos para disponer de títulos y costos
-      context.read<TrabajosViewModel>().cargarTrabajos();
+      context.read<TrabajosViewModel>().cargarTrabajos(widget.empresaId);
       // Cargar clientes para poder mostrar los nombres en filtros y tarjetas
-      context.read<ClientesViewModel>().cargarClientes();
+      context.read<ClientesViewModel>().cargarClientes(widget.empresaId);
       // Cargar usuarios para disponer de los nombres de técnicos
-      context.read<UsuariosViewModel>().cargarUsuarios();
+      context.read<UsuariosViewModel>().cargarUsuarios(widget.empresaId);
     });
   }
 
@@ -387,8 +391,8 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
     // buscar() del view model de trabajos actualiza la lista
     // filtrada del catálogo; el de asignaciones filtra las
     // asignaciones.  Se utilizan ambos resultados al combinar.
-    context.read<TrabajosAsignadosViewModel>().buscar(query);
-    context.read<TrabajosViewModel>().buscar(query);
+    context.read<TrabajosAsignadosViewModel>().buscar(query, widget.empresaId);
+    context.read<TrabajosViewModel>().buscar(query, widget.empresaId);
   }
 
   String _initials() {
@@ -593,13 +597,15 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                       // technician.  Otherwise include all.
                       final localAll = AppLocalizations.of(context)!.allOption;
                       // Client filter
-                      if (_filtroCliente != 'Todos' && _filtroCliente != localAll) {
+                      if (_filtroCliente != 'Todos' &&
+                          _filtroCliente != localAll) {
                         if (!tJob.clientesAsignados.contains(_filtroCliente)) {
                           return false;
                         }
                       }
                       // Technician filter
-                      if (_filtroTecnico != 'Todos' && _filtroTecnico != localAll) {
+                      if (_filtroTecnico != 'Todos' &&
+                          _filtroTecnico != localAll) {
                         if (!tJob.empleadosAsignados.contains(_filtroTecnico)) {
                           return false;
                         }
@@ -625,10 +631,12 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                                 ),
                               ),
                             );
-                            await asignadosVM2.cargarTrabajosAsignados();
+                            await asignadosVM2.cargarTrabajosAsignados(
+                              widget.empresaId,
+                            );
                             await context
                                 .read<TrabajosViewModel>()
-                                .cargarTrabajos();
+                                .cargarTrabajos(widget.empresaId);
                           },
                         );
                       },
@@ -651,7 +659,7 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                     ),
                   );
 
-                  await trabajosVM.cargarTrabajos();
+                  await trabajosVM.cargarTrabajos(widget.empresaId);
                 },
                 child: const Icon(Icons.add),
               ),
@@ -736,7 +744,9 @@ class _JobCardOrAccordion extends StatelessWidget {
                       onPressed: () async {
                         final asignadosVM = context
                             .read<TrabajosAsignadosViewModel>();
-                        await asignadosVM.cargarTrabajosAsignados();
+                        await asignadosVM.cargarTrabajosAsignados(
+                          trabajo.empresaId,
+                        );
                         final trabajosVM = context.read<TrabajosViewModel>();
                         await Navigator.of(context).push(
                           MaterialPageRoute(
@@ -744,7 +754,7 @@ class _JobCardOrAccordion extends StatelessWidget {
                                 JobFormPage(job: trabajo, role: role),
                           ),
                         );
-                        await trabajosVM.cargarTrabajos();
+                        await trabajosVM.cargarTrabajos(trabajo.empresaId);
                       },
                     ),
                     IconButton(
@@ -781,9 +791,12 @@ class _JobCardOrAccordion extends StatelessWidget {
 
                         if (confirm == true) {
                           final trabajosVM = context.read<TrabajosViewModel>();
-                          await trabajosVM.cancelar(trabajo.id);
+                          await trabajosVM.cancelar(
+                            trabajo.id,
+                            trabajo.empresaId,
+                          );
                           // Recargar la lista
-                          await trabajosVM.cargarTrabajos();
+                          await trabajosVM.cargarTrabajos(trabajo.empresaId);
                         }
                       },
                     ),

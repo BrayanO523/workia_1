@@ -32,27 +32,27 @@ class UsuariosViewModel extends ChangeNotifier {
   List<Usuario> get usuarios => _usuarios;
   bool get cargando => _cargando;
 
-  Future<void> cargarUsuarios() async {
+  Future<void> cargarUsuarios(String empresaId) async {
     _cargando = true;
     notifyListeners();
-    _usuarios = await _obtenerUsuarios();
+    _usuarios = await _obtenerUsuarios(empresaId);
     _cargando = false;
     notifyListeners();
   }
 
   Future<void> agregar(Usuario usuario, String password) async {
     await _agregarUsuario(usuario, password);
-    await cargarUsuarios();
+    await cargarUsuarios(usuario.idEmpresa);
   }
 
   Future<void> actualizar(Usuario usuario) async {
     await _actualizarUsuario(usuario);
-    await cargarUsuarios();
+    await cargarUsuarios(usuario.idEmpresa);
   }
 
-  Future<void> inactivar(String id) async {
+  Future<void> inactivar(String id, String empresaId) async {
     await _inactivarUsuario(id);
-    await cargarUsuarios();
+    await cargarUsuarios(empresaId);
   }
 
   Future<Usuario?> login(String email, String password) {

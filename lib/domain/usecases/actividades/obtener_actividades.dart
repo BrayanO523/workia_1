@@ -12,7 +12,10 @@ class ObtenerActividades {
   /// Recupera todas las actividades para el identificador
   /// proporcionado.  Devuelve una lista ordenada de más reciente a
   /// más antigua.
-  Future<List<Actividad>> call(String trabajoAsignadoId) {
-    return _repo.obtenerActividades(trabajoAsignadoId);
+  Future<List<Actividad>> call(
+    String trabajoAsignadoId,
+    String empresaId,
+  ) {
+    return _repo.obtenerActividades(trabajoAsignadoId, empresaId);
   }
 }

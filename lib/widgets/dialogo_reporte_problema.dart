@@ -119,8 +119,11 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
     // Si es Admin, asegurar que las asignaciones estén cargadas
     if (widget.role == 'PERF_ADMIN') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados();
-        context.read<UsuariosViewModel>().cargarUsuarios();
+        final empresaId = context.read<UserSessionProvider>().empresaId;
+        context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados(
+          empresaId,
+        );
+        context.read<UsuariosViewModel>().cargarUsuarios(empresaId);
       });
     }
   }

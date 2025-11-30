@@ -7,7 +7,7 @@ class BuscarClientes {
   final ClienteRepository _repository;
   BuscarClientes(this._repository);
 
-  Future<List<Cliente>> call(String consulta) {
-    return _repository.buscarClientes(consulta);
+  Future<List<Cliente>> call(String consulta, String empresaId) {
+    return _repository.buscarClientes(consulta, empresaId);
   }
 }

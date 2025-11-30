@@ -7,7 +7,7 @@ class BuscarTrabajosAsignados {
   final TrabajoAsignadoRepository _repo;
   BuscarTrabajosAsignados(this._repo);
 
-  Future<List<TrabajoAsignado>> call(String consulta) async {
-    return _repo.buscarTrabajosAsignados(consulta);
+  Future<List<TrabajoAsignado>> call(String consulta, String empresaId) async {
+    return _repo.buscarTrabajosAsignados(consulta, empresaId);
   }
 }

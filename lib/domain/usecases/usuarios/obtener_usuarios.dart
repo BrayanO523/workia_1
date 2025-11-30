@@ -6,7 +6,7 @@ class ObtenerUsuarios {
   final UsuarioRepository _repository;
   ObtenerUsuarios(this._repository);
 
-  Future<List<Usuario>> call() {
-    return _repository.obtenerUsuarios();
+  Future<List<Usuario>> call(String empresaId) {
+    return _repository.obtenerUsuarios(empresaId);
   }
 }

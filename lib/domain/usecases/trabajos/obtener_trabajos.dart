@@ -6,7 +6,7 @@ class ObtenerTrabajos {
   final TrabajoRepository _repository;
   ObtenerTrabajos(this._repository);
 
-  Future<List<Trabajo>> call() {
-    return _repository.obtenerTrabajos();
+  Future<List<Trabajo>> call(String empresaId) {
+    return _repository.obtenerTrabajos(empresaId);
   }
 }

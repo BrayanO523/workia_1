@@ -17,9 +17,12 @@ class TrabajoRepositoryFirestore implements TrabajoRepository {
   final CollectionReference<Map<String, dynamic>> _coleccion;
 
   @override
-  Future<List<Trabajo>> obtenerTrabajos() async {
-    // Filtrar solo los trabajos activos
-    final snapshot = await _coleccion.where('activo', isEqualTo: true).get();
+  Future<List<Trabajo>> obtenerTrabajos(String empresaId) async {
+    // Filtrar solo los trabajos activos y de la empresa actual
+    final snapshot = await _coleccion
+        .where('activo', isEqualTo: true)
+        .where('empresaId', isEqualTo: empresaId)
+        .get();
     final trabajos = snapshot.docs.map(_desdeDocumento).toList();
     // Ordenar por título para una visualización coherente.  Ya no se
     // ordena por fecha de inicio porque ese campo ha dejado de ser
@@ -55,12 +58,15 @@ class TrabajoRepositoryFirestore implements TrabajoRepository {
   }
 
   @override
-  Future<List<Trabajo>> buscarTrabajos(String consulta) async {
+  Future<List<Trabajo>> buscarTrabajos(
+    String consulta,
+    String empresaId,
+  ) async {
     final lower = consulta.trim().toLowerCase();
     if (lower.isEmpty) {
-      return obtenerTrabajos();
+      return obtenerTrabajos(empresaId);
     }
-    final trabajos = await obtenerTrabajos();
+    final trabajos = await obtenerTrabajos(empresaId);
     return trabajos
         .where(
           (t) =>

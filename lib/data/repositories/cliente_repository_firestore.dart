@@ -15,9 +15,11 @@ class ClienteRepositoryFirestore implements ClienteRepository {
       .collection('clientes');
 
   @override
-  Future<List<Cliente>> obtenerClientes() async {
+  Future<List<Cliente>> obtenerClientes(String empresaId) async {
     try {
-      final snapshot = await _coleccion.get();
+      final snapshot = await _coleccion
+          .where('empresaId', isEqualTo: empresaId)
+          .get();
       return snapshot.docs
           .map((doc) => Cliente.fromJson(doc.data()..['id'] = doc.id))
           .toList();
@@ -83,10 +85,15 @@ class ClienteRepositoryFirestore implements ClienteRepository {
   }
 
   @override
-  Future<List<Cliente>> buscarClientes(String consulta) async {
+  Future<List<Cliente>> buscarClientes(
+    String consulta,
+    String empresaId,
+  ) async {
     try {
       // Búsqueda simple por nombre que filtra el rango de texto.
+      // Nota: Esto requiere un índice compuesto en Firestore (empresaId + nombre).
       final snapshot = await _coleccion
+          .where('empresaId', isEqualTo: empresaId)
           .where('nombre', isGreaterThanOrEqualTo: consulta)
           .where('nombre', isLessThanOrEqualTo: '$consulta\uf8ff')
           .get();

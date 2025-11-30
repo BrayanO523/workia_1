@@ -15,10 +15,7 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart'
 /// prevent accidental removals.  Any modifications are
 /// propagated through the provided [controller].
 class ClientDetailPage extends StatelessWidget {
-  const ClientDetailPage({
-    super.key,
-    required this.client,
-  });
+  const ClientDetailPage({super.key, required this.client});
   final Cliente client;
   // Ya no se recibe el controlador; se utilizará Provider para
   // acceder al ViewModel
@@ -57,12 +54,10 @@ class ClientDetailPage extends StatelessWidget {
                     // Navegar a la página de edición.  Al regresar recargar los datos del cliente.
                     await Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => ClientEditPage(
-                          client: client,
-                        ),
+                        builder: (_) => ClientEditPage(client: client),
                       ),
                     );
-                    await clientesVM.cargarClientes();
+                    await clientesVM.cargarClientes(client.empresaId);
                     // Cerrar la vista solo si el context sigue montado
                     if (!context.mounted) return;
                     Navigator.of(context).pop();
@@ -83,11 +78,13 @@ class ClientDetailPage extends StatelessWidget {
                           content: Text(t.deleteClientConfirmation),
                           actions: [
                             TextButton(
-                              onPressed: () => Navigator.pop(dialogContext, false),
+                              onPressed: () =>
+                                  Navigator.pop(dialogContext, false),
                               child: Text(t.cancelButton),
                             ),
                             ElevatedButton(
-                              onPressed: () => Navigator.pop(dialogContext, true),
+                              onPressed: () =>
+                                  Navigator.pop(dialogContext, true),
                               child: Text(t.deleteButton),
                             ),
                           ],
@@ -96,13 +93,11 @@ class ClientDetailPage extends StatelessWidget {
                     );
                     if (!context.mounted) return;
                     if (confirm ?? false) {
-                      await clientesVM.eliminar(client.id);
+                      await clientesVM.eliminar(client.id, client.empresaId);
                       navigator.pop();
                     }
                   },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.red,
-                  ),
+                  style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
                   child: Text(t.deleteButton),
                 ),
               ],
@@ -152,7 +147,9 @@ class ClientDetailPage extends StatelessWidget {
                     for (final t in trabajos)
                       CheckboxListTile(
                         title: Text(t.titulo),
-                        subtitle: Text('Costo: \$${t.costo.toStringAsFixed(2)}'),
+                        subtitle: Text(
+                          'Costo: \$${t.costo.toStringAsFixed(2)}',
+                        ),
                         value: tempSelected.contains(t.id),
                         onChanged: (checked) {
                           setStateDialog(() {
@@ -208,7 +205,7 @@ class ClientDetailPage extends StatelessWidget {
                       await asignadosVM.agregar(nuevoAsignado);
                     }
                     // Recargar trabajos asignados y cerrar diálogo
-                    await asignadosVM.cargarTrabajosAsignados();
+                    await asignadosVM.cargarTrabajosAsignados(client.empresaId);
                     navigator.pop();
                     scaffoldMessenger.showSnackBar(
                       const SnackBar(

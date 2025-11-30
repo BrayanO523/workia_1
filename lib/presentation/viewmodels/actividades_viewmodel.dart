@@ -37,11 +37,16 @@ class ActividadesViewModel extends ChangeNotifier {
   /// asignado especificado.  Actualiza el mapa local y notifica a
   /// los escuchas.  Mientras se cargan los datos se establece
   /// [_cargando] a true.
-  Future<void> cargarActividades(String trabajoAsignadoId) async {
+  Future<void> cargarActividades(
+    String trabajoAsignadoId,
+    String empresaId,
+  ) async {
     _cargando = true;
     notifyListeners();
-    final actividades =
-        await _obtener.call(trabajoAsignadoId);
+    final actividades = await _obtener.call(
+      trabajoAsignadoId,
+      empresaId,
+    );
     _actividadesPorAsignacion[trabajoAsignadoId] = actividades;
     _cargando = false;
     notifyListeners();
@@ -54,6 +59,9 @@ class ActividadesViewModel extends ChangeNotifier {
   Future<void> agregar(Actividad actividad) async {
     await _agregar.call(actividad);
     // Recargar actividades para el trabajo asignado
-    await cargarActividades(actividad.trabajoAsignadoId);
+    await cargarActividades(
+      actividad.trabajoAsignadoId,
+      actividad.empresaId,
+    );
   }
 }

@@ -29,8 +29,7 @@ class TrabajosAsignadosViewModel extends ChangeNotifier {
   bool _cargando = false;
 
   /// Mapa de actividades por trabajo asignado, utilizado para
-  /// calcular métricas locales y mostrar actividades recientes sin
-  /// requerir llamadas adicionales a la base de datos.
+  /// cálculos locales (agenda) sin reconsultar el backend.
   final Map<String, List<Actividad>> _actividadesPorTrabajoAsignado = {};
 
   List<TrabajoAsignado> get trabajos =>
@@ -39,57 +38,43 @@ class TrabajosAsignadosViewModel extends ChangeNotifier {
   Map<String, List<Actividad>> get actividadesPorTrabajoAsignado =>
       _actividadesPorTrabajoAsignado;
 
-  /// Carga todos los trabajos asignados desde el repositorio y
-  /// notifica a los listeners al finalizar.
-  Future<void> cargarTrabajosAsignados() async {
+  Future<void> cargarTrabajosAsignados(String empresaId) async {
     _cargando = true;
     notifyListeners();
-    _trabajos = await _obtener();
+    _trabajos = await _obtener(empresaId);
     _filtrados = [];
     _cargando = false;
     notifyListeners();
   }
 
-  /// Agrega un nuevo trabajo asignado y recarga la lista.
-  Future<void> agregar(TrabajoAsignado trabajo) async {
-    await _agregar(trabajo);
-    await cargarTrabajosAsignados();
+  Future<void> agregar(TrabajoAsignado trabajoAsignado) async {
+    await _agregar(trabajoAsignado);
+    await cargarTrabajosAsignados(trabajoAsignado.empresaId);
   }
 
-  /// Actualiza un trabajo asignado existente y recarga la lista.
-  Future<void> actualizar(TrabajoAsignado trabajo) async {
-    await _actualizar(trabajo);
-    await cargarTrabajosAsignados();
+  Future<void> actualizar(TrabajoAsignado trabajoAsignado) async {
+    await _actualizar(trabajoAsignado);
+    await cargarTrabajosAsignados(trabajoAsignado.empresaId);
   }
 
-  /// Cancela un trabajo asignado marcándolo como inactivo.
-  Future<void> cancelar(String id) async {
+  Future<void> cancelar(String id, String empresaId) async {
     await _cancelar(id);
-    await cargarTrabajosAsignados();
+    await cargarTrabajosAsignados(empresaId);
   }
 
-  /// Filtra los trabajos asignados por la consulta proporcionada.
-  Future<void> buscar(String consulta) async {
+  Future<void> buscar(String consulta, String empresaId) async {
     if (consulta.trim().isEmpty) {
       _filtrados = [];
     } else {
-      _filtrados = await _buscar(consulta);
+      _filtrados = await _buscar(consulta, empresaId);
     }
     notifyListeners();
   }
 
-  /// Obtiene la lista de actividades registradas localmente para
-  /// un trabajo asignado.  Devuelve una lista vacía si no existen.
-  List<Actividad> obtenerActividades(String trabajoAsignadoId) {
-    return _actividadesPorTrabajoAsignado[trabajoAsignadoId] ?? [];
-  }
-
-  /// Agrega una actividad a la lista local del trabajo asignado y
-  /// notifica a los listeners.  Este almacenamiento es local y no
-  /// persiste en la base de datos.
+  /// Almacena una actividad asociada a un trabajo asignado en el mapa local.
   void agregarActividad(String trabajoAsignadoId, Actividad actividad) {
-    final lista = _actividadesPorTrabajoAsignado.putIfAbsent(
-        trabajoAsignadoId, () => []);
+    final lista =
+        _actividadesPorTrabajoAsignado.putIfAbsent(trabajoAsignadoId, () => []);
     lista.add(actividad);
     notifyListeners();
   }
