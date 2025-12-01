@@ -662,6 +662,10 @@ class _AgendaPageState extends State<AgendaPage> {
           if (widget.role == 'PERF_TEC' && a.empleadoId != widget.userName) {
             continue;
           }
+          // Filtrar actividades que no pertenecen a la empresa actual
+          if (a.empresaId != widget.empresaId) {
+            continue;
+          }
           horasPorTecnico.update(
             a.empleadoId,
             (value) => value + a.horasTrabajadas,
