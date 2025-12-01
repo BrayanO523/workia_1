@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../domain/usecases/actividades/obtener_actividades.dart';
+import '../../domain/usecases/actividades/obtener_todas_actividades.dart';
 import '../../domain/usecases/actividades/agregar_actividad.dart';
 import '../../models/actividad.dart';
 
@@ -11,15 +12,19 @@ import '../../models/actividad.dart';
 /// identificador del trabajo asignado.
 class ActividadesViewModel extends ChangeNotifier {
   final ObtenerActividades _obtener;
+  final ObtenerTodasActividades _obtenerTodas;
   final AgregarActividad _agregar;
 
-  ActividadesViewModel(this._obtener, this._agregar);
+  ActividadesViewModel(this._obtener, this._obtenerTodas, this._agregar);
 
   /// Mapa de actividades por trabajo asignado.  La clave es el ID
   /// del trabajo asignado y el valor es la lista de actividades
   /// correspondientes.  Este mapa se actualiza cuando se
   /// invoca [cargarActividades] o [agregar].
   final Map<String, List<Actividad>> _actividadesPorAsignacion = {};
+
+  Map<String, List<Actividad>> get actividadesPorAsignacion =>
+      _actividadesPorAsignacion;
 
   /// Indica si se está cargando información desde la base de datos.
   bool _cargando = false;
@@ -43,10 +48,7 @@ class ActividadesViewModel extends ChangeNotifier {
   ) async {
     _cargando = true;
     notifyListeners();
-    final actividades = await _obtener.call(
-      trabajoAsignadoId,
-      empresaId,
-    );
+    final actividades = await _obtener.call(trabajoAsignadoId, empresaId);
     _actividadesPorAsignacion[trabajoAsignadoId] = actividades;
     _cargando = false;
     notifyListeners();
@@ -59,9 +61,29 @@ class ActividadesViewModel extends ChangeNotifier {
   Future<void> agregar(Actividad actividad) async {
     await _agregar.call(actividad);
     // Recargar actividades para el trabajo asignado
-    await cargarActividades(
-      actividad.trabajoAsignadoId,
-      actividad.empresaId,
-    );
+    await cargarActividades(actividad.trabajoAsignadoId, actividad.empresaId);
+  }
+
+  /// Carga todas las actividades de la empresa y actualiza el mapa local.
+  /// Esto es útil para calcular métricas globales.
+  Future<void> cargarTodasActividades(String empresaId) async {
+    _cargando = true;
+    notifyListeners();
+    final actividades = await _obtenerTodas.call(empresaId);
+
+    // Organizar las actividades en el mapa por trabajoAsignadoId
+    for (final actividad in actividades) {
+      if (_actividadesPorAsignacion.containsKey(actividad.trabajoAsignadoId)) {
+        final lista = _actividadesPorAsignacion[actividad.trabajoAsignadoId]!;
+        if (!lista.any((a) => a.id == actividad.id)) {
+          lista.add(actividad);
+        }
+      } else {
+        _actividadesPorAsignacion[actividad.trabajoAsignadoId] = [actividad];
+      }
+    }
+
+    _cargando = false;
+    notifyListeners();
   }
 }

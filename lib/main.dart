@@ -55,6 +55,7 @@ import 'package:anubis_gpt_logo/domain/usecases/trabajos_asignados/cancelar_trab
 import 'package:anubis_gpt_logo/domain/usecases/trabajos_asignados/buscar_trabajos_asignados.dart';
 // Casos de uso para actividades
 import 'package:anubis_gpt_logo/domain/usecases/actividades/obtener_actividades.dart';
+import 'package:anubis_gpt_logo/domain/usecases/actividades/obtener_todas_actividades.dart';
 import 'package:anubis_gpt_logo/domain/usecases/actividades/agregar_actividad.dart';
 
 import 'package:anubis_gpt_logo/domain/usecases/gastos/agregar_gasto.dart';
@@ -348,6 +349,7 @@ class STGFApp extends StatelessWidget {
         ChangeNotifierProvider<ActividadesViewModel>(
           create: (context) => ActividadesViewModel(
             ObtenerActividades(context.read<ActividadRepository>()),
+            ObtenerTodasActividades(context.read<ActividadRepository>()),
             AgregarActividad(context.read<ActividadRepository>()),
           ),
         ),

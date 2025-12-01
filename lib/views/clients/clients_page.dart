@@ -40,7 +40,6 @@ class _ClientsPageState extends State<ClientsPage> {
   // y asignaciones (clientes con o sin trabajos asignados).
   // Por defecto sólo se muestran los clientes activos.
   bool _filtrosVisibles = false;
-  String _estadoFiltro = 'Activos';
   String _asignadoFiltro = 'Todos';
 
   /// Construye el panel de filtros.  Se coloca en un método separado
@@ -48,76 +47,38 @@ class _ClientsPageState extends State<ClientsPage> {
   /// contiene dos desplegables para filtrar por estado (Activo/Inactivo)
   /// y por asignación (Asignados/No asignados).
   Widget _buildFilterPanel() {
-    return Row(
+    return Column(
       children: [
-        Expanded(
-          child: DropdownSearch<String>(
-            items: (String filter, LoadProps? loadProps) => const [
-              'Todos',
-              'Activos',
-              'Inactivos',
-            ],
-            itemAsString: (item) {
-              if (item == 'Todos')
-                return AppLocalizations.of(context)!.allLabel;
-              if (item == 'Activos') {
-                return AppLocalizations.of(context)!.activeFilter;
-              }
-              if (item == 'Inactivos') {
-                return AppLocalizations.of(context)!.inactiveFilter;
-              }
-              return item;
-            },
-            selectedItem: _estadoFiltro == 'Todos' ? null : _estadoFiltro,
-            decoratorProps: DropDownDecoratorProps(
-              decoration: InputDecoration(
-                labelText: AppLocalizations.of(context)!.statusLabel,
-                border: const OutlineInputBorder(),
-                isDense: true,
-              ),
+        DropdownSearch<String>(
+          items: (String filter, LoadProps? loadProps) => const [
+            'Todos',
+            'Asignados',
+            'No asignados',
+          ],
+          itemAsString: (item) {
+            if (item == 'Todos') return AppLocalizations.of(context)!.allLabel;
+            if (item == 'Asignados') {
+              return AppLocalizations.of(context)!.assignedFilter;
+            }
+            if (item == 'No asignados') {
+              return AppLocalizations.of(context)!.unassignedFilter;
+            }
+            return item;
+          },
+          selectedItem: _asignadoFiltro == 'Todos' ? null : _asignadoFiltro,
+          decoratorProps: DropDownDecoratorProps(
+            decoration: InputDecoration(
+              labelText: 'Filtrar por trabajo asignado',
+              border: const OutlineInputBorder(),
+              isDense: true,
             ),
-            popupProps: const PopupProps.menu(showSearchBox: true),
-            onChanged: (String? value) {
-              setState(() {
-                _estadoFiltro = value ?? 'Todos';
-              });
-            },
           ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: DropdownSearch<String>(
-            items: (String filter, LoadProps? loadProps) => const [
-              'Todos',
-              'Asignados',
-              'No asignados',
-            ],
-            itemAsString: (item) {
-              if (item == 'Todos')
-                return AppLocalizations.of(context)!.allLabel;
-              if (item == 'Asignados') {
-                return AppLocalizations.of(context)!.assignedFilter;
-              }
-              if (item == 'No asignados') {
-                return AppLocalizations.of(context)!.unassignedFilter;
-              }
-              return item;
-            },
-            selectedItem: _asignadoFiltro == 'Todos' ? null : _asignadoFiltro,
-            decoratorProps: DropDownDecoratorProps(
-              decoration: InputDecoration(
-                labelText: AppLocalizations.of(context)!.assignedFilter,
-                border: const OutlineInputBorder(),
-                isDense: true,
-              ),
-            ),
-            popupProps: const PopupProps.menu(showSearchBox: true),
-            onChanged: (String? value) {
-              setState(() {
-                _asignadoFiltro = value ?? 'Todos';
-              });
-            },
-          ),
+          popupProps: const PopupProps.menu(showSearchBox: true),
+          onChanged: (String? value) {
+            setState(() {
+              _asignadoFiltro = value ?? 'Todos';
+            });
+          },
         ),
       ],
     );
@@ -286,8 +247,6 @@ class _ClientsPageState extends State<ClientsPage> {
     // Filtrar por estado y asignaciones
     final filteredClients = clients.where((c) {
       bool ok = true;
-      if (_estadoFiltro == 'Activos' && !c.activo) ok = false;
-      if (_estadoFiltro == 'Inactivos' && c.activo) ok = false;
       if (_asignadoFiltro == 'Asignados' && !assignedClientIds.contains(c.id))
         ok = false;
       if (_asignadoFiltro == 'No asignados' && assignedClientIds.contains(c.id))
@@ -373,11 +332,7 @@ class _ClientsPageState extends State<ClientsPage> {
                 ),
               ],
             ),
-            // Panel de filtros con animación.  Cuando los filtros están
-            // visibles se muestra el panel; de lo contrario se usa un
-            // contenedor vacío.  El AnimatedSwitcher junto con
-            // SizeTransition anima el cambio de tamaño de forma
-            // vertical.
+            // Panel de filtros con animación.
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 300),
               transitionBuilder: (child, animation) {
@@ -385,6 +340,15 @@ class _ClientsPageState extends State<ClientsPage> {
                   sizeFactor: animation,
                   axisAlignment: -1.0,
                   child: child,
+                );
+              },
+              layoutBuilder: (currentChild, previousChildren) {
+                return Stack(
+                  alignment: Alignment.topCenter,
+                  children: <Widget>[
+                    ...previousChildren,
+                    if (currentChild != null) currentChild,
+                  ],
                 );
               },
               child: _filtrosVisibles

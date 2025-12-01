@@ -13,6 +13,7 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/problemas_viewmodel.dart
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
 // Importar ViewModel de trabajos asignados para obtener el estado desde la colección
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/actividades_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
 import 'package:anubis_gpt_logo/views/jobs/job_detail_page.dart';
 // Importar modelo de trabajo para usar su tipo en el calendario
@@ -103,18 +104,12 @@ class _AgendaPageState extends State<AgendaPage> {
   // _startTime, _endTime, _breakController, _notesController y
   // _activities) porque este formulario ya no se utiliza.  Esto
   // simplifica el estado de la agenda.
-  final List<String> _employeeNames = [
-    'Empleado 1',
-    'Empleado 2',
-    'Empleado 3',
-  ];
 
   /// Lista de trabajos correspondientes a la fecha actualmente
   /// Lista de trabajos para la fecha seleccionada.  Aunque se mantiene
   /// aquí para fines internos (por ejemplo, métricas), ya no se muestra
   /// debajo del calendario.  Al seleccionar una fecha se muestra un
   /// modal con los trabajos correspondientes.
-  List<Trabajo> _selectedDateJobs = [];
 
   /// Convierte una lista de [TrabajoAsignado] en una lista de [Trabajo]
   /// utilizando la información del catálogo de trabajos para completar
@@ -234,6 +229,10 @@ class _AgendaPageState extends State<AgendaPage> {
       context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados(
         widget.empresaId,
       );
+      // Cargar todas las actividades para calcular métricas
+      context.read<ActividadesViewModel>().cargarTodasActividades(
+        widget.empresaId,
+      );
       // Cargar catálogo de trabajos para obtener información de título, cliente y costos.
       context.read<TrabajosViewModel>().cargarTrabajos(widget.empresaId);
       // Cargar clientes para disponer de nombres en filtros y tarjetas.
@@ -270,154 +269,6 @@ class _AgendaPageState extends State<AgendaPage> {
   //    métrica de horas registradas).  Los filtros se presentan como
   //    ExpansionTile (acordeones) para ahorrar espacio y ordenar la
   //    interfaz.
-
-  /// Displays a dialog to assign a new task on a selected date.  Admins can
-  /// define the task name, description, assigned employee and time range.
-  void _showAssignTaskDialog(DateTime date) {
-    final taskNameController = TextEditingController();
-    final descriptionController = TextEditingController();
-    String? selectedEmployee;
-    TimeOfDay? startTime;
-    TimeOfDay? endTime;
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setStateModal) {
-            return AlertDialog(
-              title: Text(
-                '${AppLocalizations.of(context)!.assignTaskTitle} - ${date.day}/${date.month}/${date.year}',
-              ),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextField(
-                      controller: taskNameController,
-                      decoration: InputDecoration(
-                        labelText: AppLocalizations.of(context)!.taskNameLabel,
-                        border: const OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: descriptionController,
-                      maxLines: 2,
-                      decoration: InputDecoration(
-                        labelText: AppLocalizations.of(
-                          context,
-                        )!.descriptionLabel,
-                        border: const OutlineInputBorder(),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      decoration: InputDecoration(
-                        labelText: AppLocalizations.of(
-                          context,
-                        )!.assignEmployeeLabel,
-                        border: const OutlineInputBorder(),
-                      ),
-                      initialValue: selectedEmployee,
-                      items: _employeeNames
-                          .map(
-                            (e) => DropdownMenuItem(value: e, child: Text(e)),
-                          )
-                          .toList(),
-                      onChanged: (value) {
-                        setStateModal(() => selectedEmployee = value);
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    GestureDetector(
-                      onTap: () async {
-                        final picked = await showTimePicker(
-                          context: context,
-                          initialTime: startTime ?? TimeOfDay.now(),
-                        );
-                        if (picked != null) {
-                          setStateModal(() => startTime = picked);
-                        }
-                      },
-                      child: AbsorbPointer(
-                        child: TextFormField(
-                          decoration: InputDecoration(
-                            labelText: AppLocalizations.of(
-                              context,
-                            )!.startTimeLabel,
-                            border: const OutlineInputBorder(),
-                            suffixIcon: const Icon(Icons.access_time),
-                          ),
-                          controller: TextEditingController(
-                            text: startTime == null
-                                ? ''
-                                : "${startTime!.hour.toString().padLeft(2, '0')}:${startTime!.minute.toString().padLeft(2, '0')}",
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    GestureDetector(
-                      onTap: () async {
-                        final picked = await showTimePicker(
-                          context: context,
-                          initialTime:
-                              endTime ?? (startTime ?? TimeOfDay.now()),
-                        );
-                        if (picked != null) {
-                          setStateModal(() => endTime = picked);
-                        }
-                      },
-                      child: AbsorbPointer(
-                        child: TextFormField(
-                          decoration: InputDecoration(
-                            labelText: AppLocalizations.of(
-                              context,
-                            )!.endTimeLabel,
-                            border: const OutlineInputBorder(),
-                            suffixIcon: const Icon(Icons.access_time),
-                          ),
-                          controller: TextEditingController(
-                            text: endTime == null
-                                ? ''
-                                : "${endTime!.hour.toString().padLeft(2, '0')}:${endTime!.minute.toString().padLeft(2, '0')}",
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(AppLocalizations.of(context)!.cancelButton),
-                ),
-                ElevatedButton(
-                  onPressed: () {
-                    final taskName = taskNameController.text.trim();
-                    // description is optional; selectedEmployee, startTime and endTime are required
-                    if (taskName.isNotEmpty &&
-                        selectedEmployee != null &&
-                        startTime != null &&
-                        endTime != null) {
-                      // In a real app you would persist the task data.
-                      Navigator.of(context).pop();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Tarea asignada: $taskName')),
-                      );
-                    }
-                  },
-                  child: Text(AppLocalizations.of(context)!.assignButton),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-  }
 
   /// Shows a dialog allowing a technician to register a material expense.
   /// The user can select a type of expense and enter a description.
@@ -697,186 +548,6 @@ class _AgendaPageState extends State<AgendaPage> {
     );
   }
 
-  /// Muestra una lista de trabajos para la fecha seleccionada.  Si no
-  /// se ha seleccionado ninguna fecha, devuelve un contenedor vacío.
-  Widget _buildTasksForSelectedDate(BuildContext context) {
-    // Si no se ha seleccionado una fecha o no hay trabajos para ella,
-    // no mostramos nada.
-    if (_selectedDate == null || _selectedDateJobs.isEmpty) {
-      return const SizedBox.shrink();
-    }
-    // Copiamos la lista para poder filtrar localmente.
-    final jobs = List<Trabajo>.from(_selectedDateJobs);
-    // Conjuntos para filtros: clientes, técnicos y estados.
-    final clients = <String>{};
-    final technicians = <String>{};
-    final statuses = <String>{};
-    for (final job in jobs) {
-      clients.add(job.cliente);
-      clients.addAll(job.clientesAsignados);
-      technicians.addAll(job.empleadosAsignados);
-      statuses.add(job.estado);
-    }
-    // Selecciones de filtros.
-    final Set<String> selectedClients = {};
-    final Set<String> selectedTechnicians = {};
-    final Set<String> selectedStatuses = {};
-    return StatefulBuilder(
-      builder: (context, setStateFilters) {
-        // Aplicar filtros.
-        final filtered = jobs.where((job) {
-          final clientOk =
-              selectedClients.isEmpty ||
-              selectedClients.contains(job.cliente) ||
-              job.clientesAsignados.any((c) => selectedClients.contains(c));
-          final techOk =
-              selectedTechnicians.isEmpty ||
-              job.empleadosAsignados.any(
-                (e) => selectedTechnicians.contains(e),
-              );
-          final statusOk =
-              selectedStatuses.isEmpty || selectedStatuses.contains(job.estado);
-          return clientOk && techOk && statusOk;
-        }).toList();
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              AppLocalizations.of(context)!.jobsForDateTitle(
-                '${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}',
-              ),
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            // Filtros: usamos envoltorios condicionales para mostrar
-            // sólo cuando hay opciones distintas de "vacio".
-            if (statuses.isNotEmpty)
-              DropdownSearch<String>(
-                items: (filter, _) {
-                  final all = ['Todos', ...statuses.toList()];
-                  if (filter == null || filter.isEmpty) return all;
-                  final f = filter.toLowerCase();
-                  return all.where((e) => e.toLowerCase().contains(f)).toList();
-                },
-                selectedItem: selectedStatuses.isEmpty
-                    ? AppLocalizations.of(context)!.allLabel
-                    : selectedStatuses.first,
-                decoratorProps: DropDownDecoratorProps(
-                  decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context)!.statusLabel,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                popupProps: const PopupProps.menu(showSearchBox: true),
-                onChanged: (value) {
-                  setStateFilters(() {
-                    selectedStatuses.clear();
-                    if (value != null && value != 'Todos') {
-                      selectedStatuses.add(value);
-                    }
-                  });
-                },
-              ),
-            if (statuses.isNotEmpty) const SizedBox(height: 8),
-            if (clients.isNotEmpty)
-              DropdownSearch<String>(
-                items: (filter, _) {
-                  final all = ['Todos', ...clients.toList()];
-                  if (filter == null || filter.isEmpty) return all;
-                  final f = filter.toLowerCase();
-                  return all.where((e) => e.toLowerCase().contains(f)).toList();
-                },
-                selectedItem: selectedClients.isEmpty
-                    ? AppLocalizations.of(context)!.allLabel
-                    : selectedClients.first,
-                decoratorProps: DropDownDecoratorProps(
-                  decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context)!.clientLabel,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                popupProps: const PopupProps.menu(showSearchBox: true),
-                onChanged: (value) {
-                  setStateFilters(() {
-                    selectedClients.clear();
-                    if (value != null && value != 'Todos') {
-                      selectedClients.add(value);
-                    }
-                  });
-                },
-              ),
-            if (clients.isNotEmpty) const SizedBox(height: 8),
-            if (technicians.isNotEmpty)
-              DropdownSearch<String>(
-                items: (filter, _) {
-                  final all = ['Todos', ...technicians.toList()];
-                  if (filter == null || filter.isEmpty) return all;
-                  final f = filter.toLowerCase();
-                  return all.where((e) => e.toLowerCase().contains(f)).toList();
-                },
-                selectedItem: selectedTechnicians.isEmpty
-                    ? AppLocalizations.of(context)!.allLabel
-                    : selectedTechnicians.first,
-                decoratorProps: DropDownDecoratorProps(
-                  decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context)!.technicianLabel,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                popupProps: const PopupProps.menu(showSearchBox: true),
-                onChanged: (value) {
-                  setStateFilters(() {
-                    selectedTechnicians.clear();
-                    if (value != null && value != 'Todos') {
-                      selectedTechnicians.add(value);
-                    }
-                  });
-                },
-              ),
-            if (technicians.isNotEmpty) const SizedBox(height: 8),
-            if (filtered.isEmpty)
-              Text(AppLocalizations.of(context)!.noJobsFilterMessage)
-            else
-              ListView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: filtered.length,
-                itemBuilder: (context, index) {
-                  final job = filtered[index];
-                  return ListTile(
-                    leading: const Icon(Icons.work_outline),
-                    title: Text(job.titulo),
-                    subtitle: Text(
-                      "${job.clientesAsignados.isNotEmpty ? job.clientesAsignados.join(', ') : job.cliente} • "
-                      "${job.fechaInicio.hour.toString().padLeft(2, '0')}:${job.fechaInicio.minute.toString().padLeft(2, '0')} - "
-                      "${job.fechaFin.hour.toString().padLeft(2, '0')}:${job.fechaFin.minute.toString().padLeft(2, '0')}",
-                    ),
-                    trailing: Chip(
-                      label: Text(job.estado),
-                      backgroundColor: _statusColor(job.estado),
-                    ),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => JobDetailPage(
-                            job: job,
-                            role: widget.role,
-                            userName: widget.userName,
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                },
-              ),
-          ],
-        );
-      },
-    );
-  }
-
   // Nota: En esta versión el historial y el reporte de problemas están
   // disponibles desde el icono de notificaciones en la barra superior.
   // Se ha eliminado el botón y el método específicos que estaban aquí
@@ -984,7 +655,8 @@ class _AgendaPageState extends State<AgendaPage> {
     }
     if (metric == AppLocalizations.of(context)!.registeredHoursMetric) {
       final Map<String, double> horasPorTecnico = {};
-      final actividadesMap = asignadosVM.actividadesPorTrabajoAsignado;
+      final actividadesVM = context.read<ActividadesViewModel>();
+      final actividadesMap = actividadesVM.actividadesPorAsignacion;
       actividadesMap.forEach((id, acts) {
         for (final a in acts) {
           if (widget.role == 'PERF_TEC' && a.empleadoId != widget.userName) {
@@ -997,7 +669,21 @@ class _AgendaPageState extends State<AgendaPage> {
           );
         }
       });
-      final technicians = horasPorTecnico.keys.toSet();
+      final usuariosVM = context.read<UsuariosViewModel>();
+      final technicians = horasPorTecnico.keys.map((id) {
+        final user = usuariosVM.usuarios.firstWhere(
+          (u) => u.id == id,
+          orElse: () => Usuario(
+            id: '',
+            authUid: '',
+            nombre: id,
+            email: '',
+            idEmpresa: '',
+            perfilId: '',
+          ),
+        );
+        return user.nombre;
+      }).toSet();
       final Set<String> selectedTechnicians = {};
       showModalBottomSheet(
         context: context,
@@ -1011,48 +697,61 @@ class _AgendaPageState extends State<AgendaPage> {
           return StatefulBuilder(
             builder: (context, setStateModal) {
               Map<String, double> getFilteredHours() {
-                return selectedTechnicians.isEmpty
-                    ? horasPorTecnico
-                    : Map<String, double>.fromEntries(
-                        horasPorTecnico.entries.where(
-                          (e) => selectedTechnicians.contains(e.key),
-                        ),
-                      );
+                if (selectedTechnicians.isEmpty) {
+                  return horasPorTecnico;
+                }
+                return Map<String, double>.fromEntries(
+                  horasPorTecnico.entries.where((e) {
+                    final user = usuariosVM.usuarios.firstWhere(
+                      (u) => u.id == e.key,
+                      orElse: () => Usuario(
+                        id: '',
+                        authUid: '',
+                        nombre: e.key,
+                        email: '',
+                        idEmpresa: '',
+                        perfilId: '',
+                      ),
+                    );
+                    return selectedTechnicians.contains(user.nombre);
+                  }),
+                );
               }
 
               final filteredHours = getFilteredHours();
               return SafeArea(
                 child: SizedBox(
                   height: MediaQuery.of(context).size.height * 0.85,
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 12,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                AppLocalizations.of(
-                                  context,
-                                )!.registeredHoursMetric,
-                                style: Theme.of(context).textTheme.titleLarge
-                                    ?.copyWith(fontWeight: FontWeight.bold),
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      left: 16,
+                      right: 16,
+                      bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+                    ),
+                    child: Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.registeredHoursMetric,
+                                  style: Theme.of(context).textTheme.titleLarge
+                                      ?.copyWith(fontWeight: FontWeight.bold),
+                                ),
                               ),
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.close),
-                              onPressed: () => Navigator.of(context).pop(),
-                            ),
-                          ],
+                              IconButton(
+                                icon: const Icon(Icons.close),
+                                onPressed: () => Navigator.of(context).pop(),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                        Expanded(
+                          child: SingleChildScrollView(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -1063,27 +762,51 @@ class _AgendaPageState extends State<AgendaPage> {
                                     )!.filterByTechnician,
                                   ),
                                   children: [
-                                    Wrap(
-                                      spacing: 4,
-                                      children: technicians.map((tech) {
-                                        return FilterChip(
-                                          label: Text(tech),
-                                          selected: selectedTechnicians
-                                              .contains(tech),
-                                          onSelected: (selected) {
-                                            setStateModal(() {
-                                              if (selected) {
-                                                selectedTechnicians.add(tech);
-                                              } else {
-                                                selectedTechnicians.remove(
-                                                  tech,
-                                                );
-                                              }
-                                            });
-                                          },
-                                        );
-                                      }).toList(),
-                                    ),
+                                    const SizedBox(height: 8),
+                                    if (technicians.isNotEmpty)
+                                      DropdownSearch<String>(
+                                        items: (filter, _) {
+                                          final all = [
+                                            'Todos',
+                                            ...technicians.toList(),
+                                          ];
+                                          if (filter.isEmpty) return all;
+                                          final f = filter.toLowerCase();
+                                          return all
+                                              .where(
+                                                (e) =>
+                                                    e.toLowerCase().contains(f),
+                                              )
+                                              .toList();
+                                        },
+                                        selectedItem:
+                                            selectedTechnicians.isEmpty
+                                            ? AppLocalizations.of(
+                                                context,
+                                              )!.allLabel
+                                            : selectedTechnicians.first,
+                                        decoratorProps: DropDownDecoratorProps(
+                                          decoration: InputDecoration(
+                                            labelText: AppLocalizations.of(
+                                              context,
+                                            )!.technicianLabel,
+                                            border: const OutlineInputBorder(),
+                                          ),
+                                        ),
+                                        popupProps: const PopupProps.menu(
+                                          showSearchBox: true,
+                                        ),
+                                        onChanged: (value) {
+                                          setStateModal(() {
+                                            selectedTechnicians.clear();
+                                            if (value != null &&
+                                                value != 'Todos') {
+                                              selectedTechnicians.add(value);
+                                            }
+                                          });
+                                        },
+                                      ),
+                                    const SizedBox(height: 16),
                                   ],
                                 ),
                                 const SizedBox(height: 8),
@@ -1109,10 +832,23 @@ class _AgendaPageState extends State<AgendaPage> {
                                           hours == hours.roundToDouble()
                                           ? hours.toStringAsFixed(0)
                                           : hours.toStringAsFixed(1);
+                                      // Resolver nombre para mostrar en la lista
+                                      final user = usuariosVM.usuarios
+                                          .firstWhere(
+                                            (u) => u.id == entry.key,
+                                            orElse: () => Usuario(
+                                              id: '',
+                                              authUid: '',
+                                              nombre: entry.key,
+                                              email: '',
+                                              idEmpresa: '',
+                                              perfilId: '',
+                                            ),
+                                          );
                                       return ListTile(
                                         leading: const Icon(Icons.access_time),
                                         title: Text(
-                                          '${AppLocalizations.of(context)!.technicianPrefix}${entry.key}',
+                                          '${AppLocalizations.of(context)!.technicianPrefix}${user.nombre}',
                                         ),
                                         subtitle: Text(
                                           '${AppLocalizations.of(context)!.hoursPrefix}$hoursStr',
@@ -1125,8 +861,8 @@ class _AgendaPageState extends State<AgendaPage> {
                             ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -1169,9 +905,6 @@ class _AgendaPageState extends State<AgendaPage> {
     // Ya no se muestra una lista debajo del calendario; se utiliza
     // internamente (p. ej., para métricas o posibles futuras
     // funcionalidades).
-    setState(() {
-      _selectedDateJobs = jobsForDate;
-    });
     final formattedDate =
         '${selectedDay.day}/${selectedDay.month}/${selectedDay.year}';
     // Mostrar el modal y, al cerrarse, limpiar la selección y la lista de trabajos.
@@ -1185,7 +918,6 @@ class _AgendaPageState extends State<AgendaPage> {
       if (mounted) {
         setState(() {
           _selectedDate = null;
-          _selectedDateJobs = [];
         });
       }
     });
@@ -1607,20 +1339,19 @@ class _AgendaPageState extends State<AgendaPage> {
       final end = DateTime(t.fechaFin.year, t.fechaFin.month, t.fechaFin.day);
       return today.compareTo(start) >= 0 && today.compareTo(end) <= 0;
     }).toList();
-    final completedJobs = relevantJobs
-        .where(
-          (t) =>
-              t.estado.toLowerCase() == 'completo' ||
-              t.estado.toLowerCase() == 'finalizado' ||
-              t.estado.toLowerCase() == 'completado',
-        )
-        .toList();
+    final completedJobs = relevantJobs.where((t) {
+      final status = t.estado.replaceAll('_', ' ').toLowerCase().trim();
+      return status == 'completo' ||
+          status == 'finalizado' ||
+          status == 'completado';
+    }).toList();
     final pendingJobs = relevantJobs
         .where((t) => t.estado.toLowerCase() == 'pendiente')
         .toList();
     // Calcular horas registradas a partir de actividades asignadas.
     double totalHoras = 0.0;
-    final activitiesMap = asignadosVM.actividadesPorTrabajoAsignado;
+    final actividadesVM = context.watch<ActividadesViewModel>();
+    final activitiesMap = actividadesVM.actividadesPorAsignacion;
     activitiesMap.forEach((jobId, acts) {
       for (final a in acts) {
         if (widget.role == 'PERF_TEC') {
@@ -1783,10 +1514,6 @@ class _AgendaPageState extends State<AgendaPage> {
                 // en `_showJobsForDate`.
                 setState(() {
                   _selectedDate = date;
-                  // Si no hay trabajos para esta fecha, limpiar la lista
-                  if (jobsOnDate.isEmpty) {
-                    _selectedDateJobs = [];
-                  }
                 });
                 // Si hay trabajos en la fecha, mostrar el modal de trabajos;
                 // dentro de este método se asignan `_selectedDateJobs` y se
@@ -1901,7 +1628,6 @@ class _AgendaPageState extends State<AgendaPage> {
                       // Al cambiar de mes se elimina la selección de fecha
                       // y se limpia la lista de trabajos asociados.
                       _selectedDate = null;
-                      _selectedDateJobs = [];
                     });
                   },
                 ),
@@ -1916,7 +1642,6 @@ class _AgendaPageState extends State<AgendaPage> {
                       );
                       // Limpiar la fecha seleccionada y la lista de trabajos
                       _selectedDate = null;
-                      _selectedDateJobs = [];
                     });
                   },
                 ),

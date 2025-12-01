@@ -30,6 +30,17 @@ class ActividadRepositoryFirestore implements ActividadRepository {
   }
 
   @override
+  Future<List<Actividad>> obtenerTodasActividades(String empresaId) async {
+    final snapshot = await _coleccion
+        .where('empresaId', isEqualTo: empresaId)
+        .get();
+
+    final actividades = snapshot.docs.map(_desdeDocumento).toList();
+    actividades.sort((a, b) => b.fechaActividad.compareTo(a.fechaActividad));
+    return actividades;
+  }
+
+  @override
   Future<void> agregarActividad(Actividad actividad) async {
     final String id;
     if (actividad.id.isNotEmpty) {
@@ -49,9 +60,7 @@ class ActividadRepositoryFirestore implements ActividadRepository {
     await _coleccion.doc(actividad.id).update(data);
   }
 
-  Actividad _desdeDocumento(
-    QueryDocumentSnapshot<Map<String, dynamic>> doc,
-  ) {
+  Actividad _desdeDocumento(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
     final rawData = doc.data();
     final Map<String, dynamic> data = {'id': doc.id};
 
@@ -116,4 +125,3 @@ class ActividadRepositoryFirestore implements ActividadRepository {
     return data;
   }
 }
-

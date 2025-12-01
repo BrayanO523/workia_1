@@ -46,8 +46,10 @@ class TrabajosViewModel extends ChangeNotifier {
   List<Trabajo> _trabajos = [];
   List<Trabajo> _filtrados = [];
   bool _cargando = false;
+  bool _buscando = false;
+  String _lastQuery = '';
 
-  List<Trabajo> get trabajos => _filtrados.isEmpty ? _trabajos : _filtrados;
+  List<Trabajo> get trabajos => _buscando ? _filtrados : _trabajos;
   bool get cargando => _cargando;
 
   Future<void> cargarTrabajos(String empresaId) async {
@@ -55,6 +57,7 @@ class TrabajosViewModel extends ChangeNotifier {
     notifyListeners();
     _trabajos = await _obtenerTrabajos(empresaId);
     _filtrados = [];
+    _buscando = false;
     _cargando = false;
     notifyListeners();
   }
@@ -75,12 +78,21 @@ class TrabajosViewModel extends ChangeNotifier {
   }
 
   Future<void> buscar(String query, String empresaId) async {
+    _lastQuery = query;
     if (query.trim().isEmpty) {
       _filtrados = [];
+      _buscando = false;
+      notifyListeners();
     } else {
-      _filtrados = await _buscarTrabajos(query, empresaId);
+      _buscando = true;
+      // No notificamos aquí para evitar parpadeos, esperamos al resultado
+      final resultados = await _buscarTrabajos(query, empresaId);
+      // Solo actualizamos si la consulta sigue siendo la última realizada
+      if (_lastQuery == query) {
+        _filtrados = resultados;
+        notifyListeners();
+      }
     }
-    notifyListeners();
   }
 
   /// Agrega una actividad a la lista de un trabajo y notifica a los

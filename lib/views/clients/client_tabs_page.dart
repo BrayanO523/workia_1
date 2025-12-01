@@ -66,9 +66,17 @@ class _ClientTabsPageState extends State<ClientTabsPage>
     });
   }
 
+  // Variables para búsqueda y filtro en la pestaña de trabajos
+  final TextEditingController _jobSearchController = TextEditingController();
+  String _jobStatusFilter = 'Todos';
+  bool _showFilters = false;
+  DateTime? _filterStartDate;
+  DateTime? _filterEndDate;
+
   @override
   void dispose() {
     _tabController.dispose();
+    _jobSearchController.dispose();
     super.dispose();
   }
 
@@ -274,9 +282,60 @@ class _ClientTabsPageState extends State<ClientTabsPage>
       builder: (context, asignadosVM, _) {
         final trabajosVM = context.read<TrabajosViewModel>();
         // Filtrar únicamente las asignaciones activas del cliente.
-        final lista = asignadosVM.trabajos
+        var lista = asignadosVM.trabajos
             .where((a) => a.clienteId == _currentClient.id && a.activo)
             .toList();
+
+        // Aplicar filtros de búsqueda y estado
+        final query = _jobSearchController.text.trim().toLowerCase();
+        if (query.isNotEmpty) {
+          lista = lista.where((a) {
+            final trabajo = trabajosVM.trabajos.firstWhere(
+              (t) => t.id == a.trabajoId,
+              orElse: () => Trabajo(
+                id: '',
+                titulo: '',
+                cliente: '',
+                clienteId: '',
+                fechaInicio: DateTime.now(),
+                fechaFin: DateTime.now(),
+                estado: '',
+                descripcion: '',
+                costo: 0,
+                empleadosAsignados: const [],
+                clientesAsignados: const [],
+                esCiclico: false,
+                empresaId: '',
+              ),
+            );
+            return trabajo.titulo.toLowerCase().contains(query) ||
+                a.tituloTrabajo.toLowerCase().contains(query);
+          }).toList();
+        }
+
+        if (_jobStatusFilter != 'Todos') {
+          lista = lista.where((a) => a.estado == _jobStatusFilter).toList();
+        }
+
+        if (_filterStartDate != null && _filterEndDate != null) {
+          lista = lista.where((a) {
+            // Normalizar fechas para comparar solo día/mes/año
+            final start = DateTime(
+              _filterStartDate!.year,
+              _filterStartDate!.month,
+              _filterStartDate!.day,
+            );
+            final end = DateTime(
+              _filterEndDate!.year,
+              _filterEndDate!.month,
+              _filterEndDate!.day,
+              23,
+              59,
+              59,
+            );
+            return a.fechaInicio.isAfter(start) && a.fechaInicio.isBefore(end);
+          }).toList();
+        }
 
         // Localization helper
         final t = AppLocalizations.of(context)!;
@@ -285,6 +344,140 @@ class _ClientTabsPageState extends State<ClientTabsPage>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              // Fila de búsqueda y botón de filtro
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _jobSearchController,
+                      decoration: InputDecoration(
+                        labelText: 'Buscar trabajo',
+                        prefixIcon: const Icon(Icons.search),
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    icon: Icon(
+                      _showFilters ? Icons.filter_alt_off : Icons.filter_alt,
+                    ),
+                    tooltip: _showFilters
+                        ? 'Ocultar filtros'
+                        : 'Mostrar filtros',
+                    onPressed: () {
+                      setState(() {
+                        _showFilters = !_showFilters;
+                      });
+                    },
+                  ),
+                ],
+              ),
+
+              // Panel de filtros (Acordeón)
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                transitionBuilder: (child, animation) {
+                  return SizeTransition(
+                    sizeFactor: animation,
+                    axisAlignment: -1.0,
+                    child: child,
+                  );
+                },
+                child: _showFilters
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 12.0),
+                        child: Column(
+                          children: [
+                            DropdownButtonFormField<String>(
+                              value: _jobStatusFilter,
+                              decoration: const InputDecoration(
+                                labelText: 'Estado',
+                                border: OutlineInputBorder(),
+                                isDense: true,
+                              ),
+                              items: const [
+                                DropdownMenuItem(
+                                  value: 'Todos',
+                                  child: Text('Todos'),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'Pendiente',
+                                  child: Text('Pendiente'),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'En_progreso',
+                                  child: Text('En Progreso'),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'Finalizado',
+                                  child: Text('Finalizado'),
+                                ),
+                                DropdownMenuItem(
+                                  value: 'Cancelado',
+                                  child: Text('Cancelado'),
+                                ),
+                              ],
+                              onChanged: (val) {
+                                if (val != null) {
+                                  setState(() {
+                                    _jobStatusFilter = val;
+                                  });
+                                }
+                              },
+                            ),
+                            const SizedBox(height: 12),
+                            ElevatedButton(
+                              onPressed: () async {
+                                final results = await showCalendarDatePicker2Dialog(
+                                  context: context,
+                                  config:
+                                      CalendarDatePicker2WithActionButtonsConfig(
+                                        calendarType:
+                                            CalendarDatePicker2Type.range,
+                                      ),
+                                  dialogSize: const Size(325, 400),
+                                  value: [_filterStartDate, _filterEndDate],
+                                );
+                                if (results != null && results.length >= 2) {
+                                  setState(() {
+                                    _filterStartDate = results[0];
+                                    _filterEndDate = results[1];
+                                  });
+                                } else if (results != null && results.isEmpty) {
+                                  // Limpiar filtro si se selecciona nada (cancelar o limpiar)
+                                  // Depende de la implementación de calendar2, pero asumimos
+                                  // que si devuelve lista vacía es limpiar.
+                                  // Si el usuario cancela devuelve null.
+                                  // Para limpiar explícitamente podríamos agregar un botón de limpiar.
+                                }
+                              },
+                              child: Text(
+                                (_filterStartDate != null &&
+                                        _filterEndDate != null)
+                                    ? 'Rango: ${_formatDate(_filterStartDate!)} - ${_formatDate(_filterEndDate!)}'
+                                    : 'Seleccionar rango de fechas',
+                              ),
+                            ),
+                            if (_filterStartDate != null)
+                              TextButton(
+                                onPressed: () {
+                                  setState(() {
+                                    _filterStartDate = null;
+                                    _filterEndDate = null;
+                                  });
+                                },
+                                child: const Text('Limpiar fechas'),
+                              ),
+                          ],
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+
+              const SizedBox(height: 16),
               ElevatedButton.icon(
                 onPressed: _showAssignJobDialog,
                 icon: const Icon(Icons.add),
@@ -858,30 +1051,30 @@ class _ClientTabsPageState extends State<ClientTabsPage>
   void _showEditAssignmentDialog(TrabajoAsignado asignacion) async {
     final trabajosVM = context.read<TrabajosViewModel>();
     final usuariosVM = context.read<UsuariosViewModel>();
-    // Cargar trabajos antes de mostrar el diálogo para disponer de
-    // todas las opciones del catálogo.  Se carga siempre para
-    // obtener la información más reciente.
+    final asignadosVM = context.read<TrabajosAsignadosViewModel>();
+
+    // Cargar trabajos antes de mostrar el diálogo
     await trabajosVM.cargarTrabajos(widget.empresaId);
-    // Asegurar que los nombres de técnicos estén disponibles.
     await usuariosVM.cargarUsuarios(widget.empresaId);
+
     List<Trabajo> trabajos = List<Trabajo>.from(trabajosVM.trabajos);
     trabajos = trabajos
         .where((t) => t.empresaId.isEmpty || t.empresaId == widget.empresaId)
         .toList();
+
     final tecnicos = usuariosVM.usuarios
         .where(
           (u) => u.perfilId == 'PERF_TEC' && (u.idEmpresa == widget.empresaId),
         )
         .toList();
 
+    // Preseleccionar el trabajo actual (Single Selection)
     Trabajo? selectedTrabajo;
     try {
       selectedTrabajo = trabajos.firstWhere(
         (t) => t.id == asignacion.trabajoId,
       );
-    } catch (_) {
-      selectedTrabajo = null;
-    }
+    } catch (_) {}
 
     DateTime? startDate = asignacion.fechaInicio;
     DateTime? endDate = asignacion.fechaFin;
@@ -907,28 +1100,69 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    DropdownButtonFormField<Trabajo>(
-                      decoration: InputDecoration(
-                        labelText: t.jobLabel,
-                        border: const OutlineInputBorder(),
+                    // Selección de trabajo (Single Selection)
+                    DropdownSearch<Trabajo>(
+                      items: (String? filter, LoadProps? props) => trabajos,
+                      itemAsString: (Trabajo t) => t.titulo,
+                      selectedItem: selectedTrabajo,
+                      popupProps: const PopupProps.menu(
+                        showSearchBox: true,
+                        searchFieldProps: TextFieldProps(
+                          decoration: InputDecoration(
+                            labelText: 'Buscar trabajo',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
                       ),
-                      value: selectedTrabajo,
-                      items: trabajos
-                          .map(
-                            (trab) => DropdownMenuItem(
-                              value: trab,
-                              child: Text(trab.titulo),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (value) {
-                        setStateDialog(() => selectedTrabajo = value);
-                        if (value != null) {
-                          priceController.text = value.costo.toString();
-                        }
+                      decoratorProps: const DropDownDecoratorProps(
+                        decoration: InputDecoration(
+                          labelText: 'Trabajo',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                      compareFn: (item, selectedItem) =>
+                          item.id == selectedItem.id,
+                      onChanged: (Trabajo? data) {
+                        setStateDialog(() {
+                          selectedTrabajo = data;
+                          // Si se selecciona un trabajo y el precio está vacío,
+                          // sugerir el precio de ese trabajo.
+                          if (data != null && priceController.text.isEmpty) {
+                            priceController.text = data.costo.toString();
+                          }
+                        });
                       },
                     ),
                     const SizedBox(height: 12),
+
+                    // Selección de técnicos (Mantiene Multi Selection)
+                    DropdownSearch<Usuario>.multiSelection(
+                      items: (String? filter, LoadProps? props) => tecnicos,
+                      itemAsString: (Usuario u) => u.nombre,
+                      selectedItems: tecnicos
+                          .where((u) => selectedTechnicians.contains(u.id))
+                          .toList(),
+                      popupProps: const PopupPropsMultiSelection.menu(
+                        showSearchBox: true,
+                      ),
+                      onChanged: (List<Usuario> selected) {
+                        setStateDialog(() {
+                          selectedTechnicians
+                            ..clear()
+                            ..addAll(selected.map((u) => u.id));
+                        });
+                      },
+                      compareFn: (Usuario? a, Usuario? b) =>
+                          (a == null || b == null) ? false : a.id == b.id,
+                      decoratorProps: const DropDownDecoratorProps(
+                        decoration: InputDecoration(
+                          labelText: 'Técnicos',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+
                     // Campo de precio final
                     TextField(
                       controller: priceController,
@@ -937,13 +1171,60 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       ),
                       decoration: InputDecoration(
                         labelText: t.finalPriceLabel,
+                        hintText:
+                            'Dejar vacío para usar precio base del trabajo',
                         border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
-                    // Selección de rango de fechas después del precio.  Se
-                    // utiliza un diálogo compacto basado en
-                    // `calendar_date_picker2` para una mejor experiencia.
+
+                    // Opciones Cíclicas
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Trabajo cíclico'),
+                      value: isCyclic,
+                      onChanged: (val) {
+                        setStateDialog(() {
+                          isCyclic = val;
+                        });
+                      },
+                    ),
+                    if (isCyclic)
+                      DropdownButtonFormField<String>(
+                        value: frequency,
+                        decoration: const InputDecoration(
+                          labelText: 'Frecuencia',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'mensual',
+                            child: Text('Mensual'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'trimestral',
+                            child: Text('Trimestral'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'semestral',
+                            child: Text('Semestral'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'anual',
+                            child: Text('Anual'),
+                          ),
+                        ],
+                        onChanged: (val) {
+                          if (val != null) {
+                            setStateDialog(() {
+                              frequency = val;
+                            });
+                          }
+                        },
+                      ),
+                    const SizedBox(height: 12),
+
+                    // Selección de rango de fechas
                     ElevatedButton(
                       onPressed: () async {
                         final List<DateTime?> initialValues = [];
@@ -970,108 +1251,39 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                             : t.selectDateRangeButton,
                       ),
                     ),
-                    const SizedBox(height: 12),
-
-                    // Opciones Cíclicas
-                    SwitchListTile(
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(t.cyclicalJobLabel),
-                      value: isCyclic,
-                      onChanged: (val) {
-                        setStateDialog(() {
-                          isCyclic = val;
-                        });
-                      },
-                    ),
-                    if (isCyclic)
-                      DropdownButtonFormField<String>(
-                        value: frequency,
-                        decoration: InputDecoration(
-                          labelText: t.frequencyLabel,
-                          border: const OutlineInputBorder(),
-                        ),
-                        items: [
-                          DropdownMenuItem(
-                            value: 'mensual',
-                            child: Text(t.monthlyOption),
-                          ),
-                          DropdownMenuItem(
-                            value: 'trimestral',
-                            child: Text(t.quarterlyOption),
-                          ),
-                          DropdownMenuItem(
-                            value: 'semestral',
-                            child: Text(t.semiannualOption),
-                          ),
-                          DropdownMenuItem(
-                            value: 'anual',
-                            child: Text(t.annualOption),
-                          ),
-                        ],
-                        onChanged: (val) {
-                          if (val != null) {
-                            setStateDialog(() {
-                              frequency = val;
-                            });
-                          }
-                        },
-                      ),
-                    const SizedBox(height: 12),
-
-                    // Selección de técnicos usando DropdownSearch con multiselección
-                    DropdownSearch<Usuario>.multiSelection(
-                      items: (String? filter, LoadProps? props) => tecnicos,
-                      itemAsString: (Usuario u) => u.nombre,
-                      selectedItems: tecnicos
-                          .where((u) => selectedTechnicians.contains(u.id))
-                          .toList(),
-                      popupProps: const PopupPropsMultiSelection.menu(
-                        showSearchBox: true,
-                      ),
-                      onChanged: (List<Usuario> selected) {
-                        setStateDialog(() {
-                          selectedTechnicians
-                            ..clear()
-                            ..addAll(selected.map((u) => u.id));
-                        });
-                      },
-                      // Especificar función de comparación para tipos personalizados
-                      // para evitar aserciones de DropdownSearch cuando T no es
-                      // String/int/double.  Compara por id del usuario.
-                      compareFn: (Usuario? a, Usuario? b) =>
-                          (a == null || b == null) ? false : a.id == b.id,
-                      decoratorProps: DropDownDecoratorProps(
-                        decoration: InputDecoration(
-                          labelText: t.techniciansLabel,
-                          border: const OutlineInputBorder(),
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  // Use localized cancel button label
                   child: Text(t.cancelButton),
                 ),
                 ElevatedButton(
                   onPressed: () async {
-                    if (selectedTrabajo == null ||
-                        startDate == null ||
-                        endDate == null) {
+                    if (selectedTrabajo == null) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(t.selectJobAndDateRangeMessage)),
+                        const SnackBar(
+                          content: Text('Debe seleccionar un trabajo'),
+                        ),
                       );
                       return;
                     }
 
-                    double precio = selectedTrabajo!.costo;
+                    if (startDate == null || endDate == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Seleccione un rango de fechas'),
+                        ),
+                      );
+                      return;
+                    }
+
+                    // Determinar precio manual si existe
+                    double? manualPrice;
                     final txt = priceController.text.trim();
                     if (txt.isNotEmpty) {
-                      final parsed = double.tryParse(txt);
-                      if (parsed != null) precio = parsed;
+                      manualPrice = double.tryParse(txt);
                     }
 
                     final inicio = DateTime(
@@ -1122,24 +1334,15 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                             12,
                           );
                           break;
-                        default:
-                          proxima = DateTime(
-                            fin.year,
-                            fin.month + 1,
-                            fin.day,
-                            12,
-                          );
                       }
                     }
 
-                    final asignadosVM = context
-                        .read<TrabajosAsignadosViewModel>();
-
+                    // ACTUALIZAR ASIGNACIÓN EXISTENTE
                     final actualizado = asignacion.copyWith(
                       trabajoId: selectedTrabajo!.id,
                       tituloTrabajo: selectedTrabajo!.titulo,
                       precioBase: selectedTrabajo!.costo,
-                      precioFinal: precio,
+                      precioFinal: manualPrice ?? selectedTrabajo!.costo,
                       fechaInicio: inicio,
                       fechaFin: fin,
                       proximaFecha: proxima,
@@ -1153,11 +1356,13 @@ class _ClientTabsPageState extends State<ClientTabsPage>
 
                     await asignadosVM.actualizar(actualizado);
                     await asignadosVM.cargarTrabajosAsignados(widget.empresaId);
-                    if (!context.mounted) return;
-                    Navigator.of(context).pop();
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(t.assignmentUpdatedMessage)),
-                    );
+
+                    if (context.mounted) {
+                      Navigator.of(context).pop();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(t.assignmentUpdatedMessage)),
+                      );
+                    }
                   },
                   child: Text(t.saveButton),
                 ),

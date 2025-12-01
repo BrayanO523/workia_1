@@ -31,8 +31,9 @@ class ClientesViewModel extends ChangeNotifier {
 
   /// Indica si el modelo se encuentra cargando datos.
   bool _cargando = false;
+  bool _buscando = false;
 
-  List<Cliente> get clientes => _filtrados.isEmpty ? _clientes : _filtrados;
+  List<Cliente> get clientes => _buscando ? _filtrados : _clientes;
   bool get cargando => _cargando;
 
   /// Carga la lista de clientes invocando el caso de uso correspondiente.
@@ -41,6 +42,7 @@ class ClientesViewModel extends ChangeNotifier {
     notifyListeners();
     _clientes = await _obtenerClientes(empresaId);
     _filtrados = [];
+    _buscando = false;
     _cargando = false;
     notifyListeners();
   }
@@ -67,10 +69,11 @@ class ClientesViewModel extends ChangeNotifier {
   Future<void> buscar(String consulta, String empresaId) async {
     if (consulta.trim().isEmpty) {
       _filtrados = [];
+      _buscando = false;
     } else {
+      _buscando = true;
       _filtrados = await _buscarClientes(consulta, empresaId);
     }
     notifyListeners();
   }
 }
-

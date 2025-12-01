@@ -9,10 +9,12 @@ class ClienteMiniMapSection extends StatelessWidget {
     super.key,
     required this.clienteId,
     this.title = 'Ubicación del cliente',
+    this.useCard = true,
   });
 
   final String clienteId;
   final String title;
+  final bool useCard;
 
   @override
   Widget build(BuildContext context) {
@@ -24,26 +26,38 @@ class ClienteMiniMapSection extends StatelessWidget {
       stream: docRef.snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Card(
-            margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Padding(
-              padding: EdgeInsets.all(16.0),
-              child: Center(child: CircularProgressIndicator()),
-            ),
+          final content = const Padding(
+            padding: EdgeInsets.all(16.0),
+            child: Center(child: CircularProgressIndicator()),
           );
+          return useCard
+              ? Card(
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: content,
+                )
+              : content;
         }
 
         if (!snapshot.hasData || !snapshot.data!.exists) {
-          return const Card(
-            margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Padding(
-              padding: EdgeInsets.all(16.0),
-              child: Text(
-                'No se encontró el cliente.',
-                style: TextStyle(color: Colors.red),
-              ),
+          final content = const Padding(
+            padding: EdgeInsets.all(16.0),
+            child: Text(
+              'No se encontró el cliente.',
+              style: TextStyle(color: Colors.red),
             ),
           );
+          return useCard
+              ? Card(
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: content,
+                )
+              : content;
         }
 
         final data = snapshot.data!.data() ?? {};
@@ -53,49 +67,61 @@ class ClienteMiniMapSection extends StatelessWidget {
         final lngRaw = data['longitud'];
 
         if (latRaw == null || lngRaw == null) {
-          return Card(
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Row(
-                children: const [
-                  Icon(Icons.location_off, color: Colors.grey),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Este cliente no tiene latitud / longitud configuradas.',
-                      style: TextStyle(color: Colors.grey),
-                    ),
+          final content = Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Row(
+              children: const [
+                Icon(Icons.location_off, color: Colors.grey),
+                SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Este cliente no tiene latitud / longitud configuradas.',
+                    style: TextStyle(color: Colors.grey),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           );
+          return useCard
+              ? Card(
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  child: content,
+                )
+              : content;
         }
 
         final lat = (latRaw as num).toDouble();
         final lng = (lngRaw as num).toDouble();
 
+        final content = Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              MiniMap(lat: lat, lng: lng, height: 200),
+            ],
+          ),
+        );
+
+        if (!useCard) {
+          return content;
+        }
+
         return Card(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           clipBehavior: Clip.antiAlias,
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                MiniMap(lat: lat, lng: lng, height: 200),
-              ],
-            ),
-          ),
+          child: content,
         );
       },
     );

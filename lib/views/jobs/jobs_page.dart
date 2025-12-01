@@ -10,7 +10,10 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
 import 'package:anubis_gpt_logo/views/problems/problems_page.dart';
 import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
-// Importar dropdown_search para filtros con búsqueda.
+import 'package:dropdown_search/dropdown_search.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:anubis_gpt_logo/models/usuario.dart';
 
 /// Page that displays and manages a list of jobs.  Users can
 /// search through existing jobs, view details, edit or delete
@@ -45,10 +48,11 @@ class _JobsPageState extends State<JobsPage> {
   // Controlador de búsqueda para filtrar trabajos.
   final TextEditingController _searchController = TextEditingController();
 
-  // Esta página ya no implementa filtros de estado.  Se conserva
-  // únicamente el campo de búsqueda para permitir localizar un
-  // trabajo por título.  Las variables y métodos relacionados con
-  // filtros de estado han sido eliminados.
+  // Filtros
+  bool _filtrosVisibles = false;
+  String _statusFilter = 'Todos';
+  String _clientFilter = 'Todos';
+  String _techFilter = 'Todos';
 
   @override
   void initState() {
@@ -57,6 +61,8 @@ class _JobsPageState extends State<JobsPage> {
     // Cargar trabajos después del primer frame para inicializar la lista
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<TrabajosViewModel>().cargarTrabajos(widget.empresaId);
+      context.read<ClientesViewModel>().cargarClientes(widget.empresaId);
+      context.read<UsuariosViewModel>().cargarUsuarios(widget.empresaId);
     });
   }
 
@@ -119,18 +125,213 @@ class _JobsPageState extends State<JobsPage> {
                       ),
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  IconButton(
+                    icon: Icon(
+                      _filtrosVisibles
+                          ? Icons.filter_alt_off
+                          : Icons.filter_alt,
+                    ),
+                    tooltip: _filtrosVisibles
+                        ? t.hideFiltersTooltip
+                        : t.showFiltersTooltip,
+                    onPressed: () {
+                      setState(() {
+                        _filtrosVisibles = !_filtrosVisibles;
+                      });
+                    },
+                  ),
                 ],
               ),
-              const SizedBox(height: 12),
+              // Panel de filtros con animación
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                transitionBuilder: (child, animation) {
+                  return SizeTransition(
+                    sizeFactor: animation,
+                    axisAlignment: -1.0,
+                    child: child,
+                  );
+                },
+                layoutBuilder: (currentChild, previousChildren) {
+                  return Stack(
+                    alignment: Alignment.topCenter,
+                    children: <Widget>[
+                      ...previousChildren,
+                      if (currentChild != null) currentChild,
+                    ],
+                  );
+                },
+                child: _filtrosVisibles
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 8.0, bottom: 12.0),
+                        child: Column(
+                          children: [
+                            // Filtro de Estado
+                            DropdownSearch<String>(
+                              items: (filter, _) => [
+                                'Todos',
+                                'Pendiente',
+                                'En proceso',
+                                'Terminado',
+                                'Cancelado',
+                              ],
+                              selectedItem: _statusFilter == 'Todos'
+                                  ? null
+                                  : _statusFilter,
+                              decoratorProps: DropDownDecoratorProps(
+                                decoration: InputDecoration(
+                                  labelText: t.statusLabel,
+                                  border: const OutlineInputBorder(),
+                                  isDense: true,
+                                ),
+                              ),
+                              popupProps: const PopupProps.menu(
+                                fit: FlexFit.loose,
+                              ),
+                              onChanged: (value) {
+                                setState(() {
+                                  _statusFilter = value ?? 'Todos';
+                                });
+                              },
+                            ),
+                            const SizedBox(height: 12),
+                            // Filtro de Cliente
+                            Consumer<ClientesViewModel>(
+                              builder: (context, clientesVM, child) {
+                                return DropdownSearch<String>(
+                                  items: (filter, _) {
+                                    final all = [
+                                      'Todos',
+                                      ...clientesVM.clientes.map(
+                                        (c) => c.nombre,
+                                      ),
+                                    ];
+                                    if (filter.isEmpty) return all;
+                                    return all
+                                        .where(
+                                          (e) => e.toLowerCase().contains(
+                                            filter.toLowerCase(),
+                                          ),
+                                        )
+                                        .toList();
+                                  },
+                                  selectedItem: _clientFilter == 'Todos'
+                                      ? null
+                                      : _clientFilter,
+                                  decoratorProps: DropDownDecoratorProps(
+                                    decoration: InputDecoration(
+                                      labelText: t.clientLabel,
+                                      border: const OutlineInputBorder(),
+                                      isDense: true,
+                                    ),
+                                  ),
+                                  popupProps: const PopupProps.menu(
+                                    showSearchBox: true,
+                                    fit: FlexFit.loose,
+                                  ),
+                                  onChanged: (value) {
+                                    setState(() {
+                                      _clientFilter = value ?? 'Todos';
+                                    });
+                                  },
+                                );
+                              },
+                            ),
+                            const SizedBox(height: 12),
+                            // Filtro de Técnico
+                            Consumer<UsuariosViewModel>(
+                              builder: (context, usuariosVM, child) {
+                                return DropdownSearch<String>(
+                                  items: (filter, _) {
+                                    final all = [
+                                      'Todos',
+                                      ...usuariosVM.usuarios.map(
+                                        (u) => u.nombre,
+                                      ),
+                                    ];
+                                    if (filter.isEmpty) return all;
+                                    return all
+                                        .where(
+                                          (e) => e.toLowerCase().contains(
+                                            filter.toLowerCase(),
+                                          ),
+                                        )
+                                        .toList();
+                                  },
+                                  selectedItem: _techFilter == 'Todos'
+                                      ? null
+                                      : _techFilter,
+                                  decoratorProps: DropDownDecoratorProps(
+                                    decoration: InputDecoration(
+                                      labelText: t.technicianLabel,
+                                      border: const OutlineInputBorder(),
+                                      isDense: true,
+                                    ),
+                                  ),
+                                  popupProps: const PopupProps.menu(
+                                    showSearchBox: true,
+                                    fit: FlexFit.loose,
+                                  ),
+                                  onChanged: (value) {
+                                    setState(() {
+                                      _techFilter = value ?? 'Todos';
+                                    });
+                                  },
+                                );
+                              },
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+              // Agregar un espacio vertical constante cuando los filtros están ocultos
+              if (!_filtrosVisibles) const SizedBox(height: 12),
               Expanded(
                 child: Consumer<TrabajosViewModel>(
                   builder: (context, viewModel, child) {
-                    // Filtrar la lista de trabajos únicamente por texto en el campo de búsqueda.
-                    final listaBase = viewModel.trabajos;
+                    // Filtrar la lista de trabajos
+                    final usuariosVM = context.read<UsuariosViewModel>();
+                    final listaFiltrada = viewModel.trabajos.where((job) {
+                      // Filtro de estado
+                      if (_statusFilter != 'Todos' &&
+                          job.estado != _statusFilter) {
+                        return false;
+                      }
+                      // Filtro de cliente
+                      if (_clientFilter != 'Todos') {
+                        final clientMatch =
+                            job.cliente == _clientFilter ||
+                            job.clientesAsignados.contains(_clientFilter);
+                        if (!clientMatch) return false;
+                      }
+                      // Filtro de técnico
+                      if (_techFilter != 'Todos') {
+                        final techMatch = job.empleadosAsignados.any((id) {
+                          final user = usuariosVM.usuarios.firstWhere(
+                            (u) => u.id == id,
+                            orElse: () => Usuario(
+                              id: '',
+                              authUid: '',
+                              nombre: '',
+                              email: '',
+                              idEmpresa: '',
+                              perfilId: '',
+                            ),
+                          );
+                          return user.nombre == _techFilter;
+                        });
+                        if (!techMatch) return false;
+                      }
+                      return true;
+                    }).toList();
+
                     return ListView.builder(
-                      itemCount: listaBase.length,
+                      itemCount: listaFiltrada.length,
                       itemBuilder: (context, index) {
-                        final job = listaBase[index];
+                        final job = listaFiltrada[index];
                         return _JobListItem(
                           job: job,
                           role: widget.role,
@@ -332,202 +533,56 @@ class _JobsPageState extends State<JobsPage> {
       } else {
         defaultTipo = 'Otro';
       }
-      String selectedTipo = defaultTipo;
-      String? selectedRefId;
-      // Conservar el contexto raíz para mostrar mensajes fuera del diálogo
-      final rootContext = context; // ignore: unused_local_variable
+
       showDialog(
         context: context,
-        barrierDismissible: true,
-        builder: (context) {
-          final titleController = TextEditingController();
-          final detailsController = TextEditingController();
-          final addressController = TextEditingController();
-          final imageController = TextEditingController();
+        barrierDismissible: false,
+        builder: (_) {
           return StatefulBuilder(
-            builder: (context, setStateDialog) {
-              // Genera la lista de elementos para el segundo desplegable según el tipo seleccionado.
-              List<DropdownMenuItem<String>> buildRefItems() {
-                if (selectedTipo == 'Trabajo') {
-                  return trabajos
-                      .map(
-                        (t) => DropdownMenuItem(
-                          value: t.id,
-                          child: Text(t.titulo),
-                        ),
-                      )
-                      .toList();
-                } else if (selectedTipo == 'Gasto') {
-                  return gastos
-                      .map(
-                        (g) => DropdownMenuItem(
-                          value: g.id,
-                          child: Text('Gasto ${g.monto.toStringAsFixed(2)}'),
-                        ),
-                      )
-                      .toList();
-                } else {
-                  return [];
-                }
-              }
-
+            builder: (context, setStateModal) {
               return AlertDialog(
-                title: const Text('Mis Problemas'),
-                content: SingleChildScrollView(
+                title: const Text('Mis Problemas Reportados'),
+                content: SizedBox(
+                  width: double.maxFinite,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (myProblems.isEmpty)
-                        const Text('No hay problemas reportados.')
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: 16.0),
+                          child: Text('No has reportado problemas.'),
+                        )
                       else
-                        SizedBox(
-                          height: 200,
+                        Flexible(
                           child: ListView.builder(
                             shrinkWrap: true,
                             itemCount: myProblems.length,
                             itemBuilder: (context, index) {
                               final p = myProblems[index];
-                              // Construir texto de referencia para mostrar al usuario
-                              String refText = 'Tipo: ${p.referenciaTipo}';
-                              if (p.referenciaTipo == 'Trabajo' &&
-                                  p.referenciaId != null) {
-                                // Buscar el trabajo en la lista de trabajos usando where
-                                final matchingJobs = trabajos
-                                    .where((j) => j.id == p.referenciaId)
-                                    .toList();
-                                final job = matchingJobs.isNotEmpty
-                                    ? matchingJobs.first
-                                    : null;
-                                if (job != null) {
-                                  refText = 'Trabajo: ${job.titulo}';
-                                } else {
-                                  refText = 'Trabajo id ${p.referenciaId}';
-                                }
-                              } else if (p.referenciaTipo == 'Gasto' &&
-                                  p.referenciaId != null) {
-                                // Buscar el gasto en la lista de gastos
-                                final matchingGastos = gastos
-                                    .where((g) => g.id == p.referenciaId)
-                                    .toList();
-                                final gasto = matchingGastos.isNotEmpty
-                                    ? matchingGastos.first
-                                    : null;
-                                if (gasto != null) {
-                                  refText =
-                                      'Gasto: \$${gasto.monto.toStringAsFixed(2)}';
-                                } else {
-                                  refText = 'Gasto id ${p.referenciaId}';
-                                }
-                              }
-                              return Container(
-                                margin: const EdgeInsets.only(bottom: 12),
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                  color: Colors.grey[100],
-                                  borderRadius: BorderRadius.circular(8),
+                              return ListTile(
+                                title: Text(p.title),
+                                subtitle: Text(
+                                  '${p.details}\nEstado: ${p.isResolved ? "Resuelto" : "Pendiente"}',
                                 ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      p.title,
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(p.details),
-                                    const SizedBox(height: 4),
-                                    if (p.referenciaTipo != 'Otro')
-                                      Text(
-                                        'Referencia: $refText',
-                                        style: const TextStyle(fontSize: 12),
-                                      ),
-                                    if (p.address != null &&
-                                        p.address!.isNotEmpty)
-                                      Text(
-                                        'Dirección: ${p.address!}',
-                                        style: const TextStyle(
-                                          color: Colors.black54,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                  ],
-                                ),
+                                isThreeLine: true,
                               );
                             },
                           ),
                         ),
-                      const SizedBox(height: 12),
                       const Divider(),
-                      const SizedBox(height: 8),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          'Reportar nuevo problema',
-                          style: Theme.of(context).textTheme.titleSmall,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      // Mostrar el tipo de referencia predeterminado según el rol
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        // Mostrar el tipo de referencia seleccionado (fijo según el rol).
-                        child: Text(
-                          'Tipo de referencia: $selectedTipo',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      if (selectedTipo != 'Otro')
-                        DropdownButtonFormField<String>(
-                          decoration: InputDecoration(
-                            labelText: selectedTipo == 'Trabajo'
-                                ? 'Seleccionar trabajo'
-                                : 'Seleccionar gasto',
-                            border: const OutlineInputBorder(),
-                          ),
-                          initialValue: selectedRefId,
-                          items: buildRefItems(),
-                          onChanged: (val) {
-                            setStateDialog(() {
-                              selectedRefId = val;
-                            });
-                          },
-                        ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: titleController,
-                        decoration: const InputDecoration(
-                          labelText: 'Título',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: detailsController,
-                        decoration: const InputDecoration(
-                          labelText: 'Detalles del problema',
-                          border: OutlineInputBorder(),
-                        ),
-                        maxLines: 2,
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: addressController,
-                        decoration: const InputDecoration(
-                          labelText: 'Dirección (opcional)',
-                          border: OutlineInputBorder(),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: imageController,
-                        decoration: const InputDecoration(
-                          labelText: 'Ruta de imagen (opcional)',
-                          border: OutlineInputBorder(),
-                        ),
+                      ElevatedButton.icon(
+                        icon: const Icon(Icons.add_alert),
+                        label: const Text('Reportar Nuevo Problema'),
+                        onPressed: () {
+                          // Cerrar el diálogo actual y abrir el formulario de reporte
+                          Navigator.of(context).pop();
+                          _showReportProblemDialog(
+                            context,
+                            trabajos,
+                            gastos,
+                            defaultTipo,
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -537,43 +592,6 @@ class _JobsPageState extends State<JobsPage> {
                     onPressed: () => Navigator.of(context).pop(),
                     child: const Text('Cerrar'),
                   ),
-                  ElevatedButton(
-                    onPressed: () {
-                      final title = titleController.text.trim();
-                      final details = detailsController.text.trim();
-                      final addr = addressController.text.trim();
-                      final img = imageController.text.trim();
-                      if (title.isNotEmpty && details.isNotEmpty) {
-                        final nuevo = Problema(
-                          titulo: title,
-                          detalles: details,
-                          nombreReportante: widget.userName,
-                          rolReportante: widget.role,
-                          direccion: addr.isEmpty ? null : addr,
-                          rutaImagen: img.isEmpty ? null : img,
-                          referenciaTipo: selectedTipo,
-                          referenciaId: selectedTipo == 'Otro'
-                              ? null
-                              : selectedRefId,
-                        );
-                        problemasVM.agregar(nuevo);
-                        // Actualizar la lista local y limpiar campos para permitir
-                        // reportar más problemas sin cerrar el diálogo.
-                        setStateDialog(() {
-                          myProblems.add(nuevo);
-                          titleController.clear();
-                          detailsController.clear();
-                          addressController.clear();
-                          imageController.clear();
-                          selectedTipo = defaultTipo;
-                          selectedRefId = null;
-                        });
-                        // No mostramos SnackBar dentro del diálogo.
-                        // El nuevo problema aparecerá en la lista inmediatamente.
-                      }
-                    },
-                    child: const Text('Enviar'),
-                  ),
                 ],
               );
             },
@@ -582,37 +600,224 @@ class _JobsPageState extends State<JobsPage> {
       );
     }
   }
+
+  /// Muestra el diálogo para reportar un nuevo problema.  Este método
+  /// también es redundante tras la refactorización pero se mantiene
+  /// para evitar errores de compilación si existen referencias
+  /// residuales.
+  void _showReportProblemDialog(
+    BuildContext context,
+    List<Trabajo> trabajos,
+    List<Gasto> gastos,
+    String defaultTipo,
+  ) {
+    final titleController = TextEditingController();
+    final detailsController = TextEditingController();
+    final addressController = TextEditingController();
+    String selectedTipo = defaultTipo;
+    String? selectedRefId;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (context, setStateDialog) {
+            return AlertDialog(
+              title: const Text('Reportar Problema'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: titleController,
+                      decoration: const InputDecoration(
+                        labelText: 'Título',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: detailsController,
+                      decoration: const InputDecoration(
+                        labelText: 'Detalles',
+                        border: OutlineInputBorder(),
+                      ),
+                      maxLines: 3,
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: addressController,
+                      decoration: const InputDecoration(
+                        labelText: 'Dirección (opcional)',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    DropdownButtonFormField<String>(
+                      value: selectedTipo,
+                      decoration: const InputDecoration(
+                        labelText: 'Tipo de Referencia',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: ['Trabajo', 'Gasto', 'Otro']
+                          .map(
+                            (t) => DropdownMenuItem(value: t, child: Text(t)),
+                          )
+                          .toList(),
+                      onChanged: (val) {
+                        if (val != null) {
+                          setStateDialog(() {
+                            selectedTipo = val;
+                            selectedRefId = null;
+                          });
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    if (selectedTipo == 'Trabajo')
+                      DropdownButtonFormField<String>(
+                        value: selectedRefId,
+                        decoration: const InputDecoration(
+                          labelText: 'Seleccionar Trabajo',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: trabajos.map((job) {
+                          return DropdownMenuItem(
+                            value: job.id,
+                            child: Text(
+                              job.titulo.length > 30
+                                  ? '${job.titulo.substring(0, 30)}...'
+                                  : job.titulo,
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (val) {
+                          setStateDialog(() {
+                            selectedRefId = val;
+                          });
+                        },
+                      ),
+                    if (selectedTipo == 'Gasto')
+                      DropdownButtonFormField<String>(
+                        value: selectedRefId,
+                        decoration: const InputDecoration(
+                          labelText: 'Seleccionar Gasto',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: gastos.map((g) {
+                          return DropdownMenuItem(
+                            value: g.id,
+                            child: Text(
+                              '${g.descripcion} (\$${g.monto.toStringAsFixed(2)})',
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (val) {
+                          setStateDialog(() {
+                            selectedRefId = val;
+                          });
+                        },
+                      ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(ctx).pop(),
+                  child: const Text('Cancelar'),
+                ),
+                ElevatedButton(
+                  onPressed: () async {
+                    if (titleController.text.isEmpty ||
+                        detailsController.text.isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Por favor completa título y detalles'),
+                        ),
+                      );
+                      return;
+                    }
+                    if ((selectedTipo == 'Trabajo' ||
+                            selectedTipo == 'Gasto') &&
+                        selectedRefId == null) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Por favor selecciona un $selectedTipo',
+                          ),
+                        ),
+                      );
+                      return;
+                    }
+
+                    final nuevoProblema = Problema(
+                      id: '', // Se genera en repositorio
+                      title: titleController.text.trim(),
+                      details: detailsController.text.trim(),
+                      isResolved: false,
+                      isIgnored: false,
+                      createdAt: DateTime.now(),
+                      reporterName: widget.userName,
+                      reporterRole: widget.role,
+                      referenciaTipo: selectedTipo,
+                      referenciaId: selectedRefId,
+                      address: addressController.text.trim(),
+                      empresaId: widget.empresaId,
+                    );
+
+                    final problemasVM = context.read<ProblemasViewModel>();
+                    await problemasVM.agregar(nuevoProblema);
+
+                    if (context.mounted) {
+                      Navigator.of(ctx).pop();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Problema reportado exitosamente'),
+                        ),
+                      );
+                    }
+                  },
+                  child: const Text('Enviar'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
 }
 
-/// List tile representing a single job.  Displays the job title,
-/// client, date range and status.  A color-coded chip indicates
-/// the status.  Tapping the tile triggers the provided [onTap]
-/// callback.
 class _JobListItem extends StatelessWidget {
   const _JobListItem({
     required this.job,
-    required this.onTap,
     required this.role,
+    required this.onTap,
   });
-  final Job job;
-  final VoidCallback onTap;
+
+  final Trabajo job;
   final String role;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    // El color del estado ya no se utiliza, ya que el chip con el
-    // estado se eliminó de la lista de trabajos.  Se deja esta
-    // función comentada para referencia futura.
-
-    final bool canEdit = role != 'PERF_TEC';
+    // Determine if the user can see the cost (Admins and Finance)
     final bool showCost = role != 'PERF_TEC' && job.costo > 0;
 
     return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.work)),
-        title: Text(job.titulo),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        leading: CircleAvatar(
+          backgroundColor: Colors.blue.shade100,
+          child: const Icon(Icons.work, color: Colors.blue),
+        ),
+        title: Text(
+          job.titulo,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -622,57 +827,25 @@ class _JobListItem extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-            if (showCost) ...[
-              const SizedBox(height: 4),
+            if (job.cliente.isNotEmpty)
+              Text(
+                'Cliente: ${job.cliente}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w500,
+                  color: Colors.black87,
+                ),
+              ),
+            if (showCost)
               Text(
                 'Precio: \$${job.costo.toStringAsFixed(2)}',
                 style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.bold,
                   color: Colors.green,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-            ],
           ],
         ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (canEdit) ...[
-              IconButton(
-                icon: const Icon(Icons.delete, color: Colors.grey),
-                tooltip: 'Eliminar trabajo',
-                onPressed: () async {
-                  final confirm = await showDialog<bool>(
-                    context: context,
-                    builder: (ctx) {
-                      return AlertDialog(
-                        title: const Text('Eliminar trabajo'),
-                        content: Text(
-                          '¿Está seguro de que desea cancelar el trabajo "${job.titulo}"?',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(ctx, false),
-                            child: Text(AppLocalizations.of(context)!.cancelButton),
-                          ),
-                          ElevatedButton(
-                            onPressed: () => Navigator.pop(ctx, true),
-                            child: Text(AppLocalizations.of(context)!.deleteButton),
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                  if (confirm == true) {
-                    final trabajosVM = context.read<TrabajosViewModel>();
-                    await trabajosVM.cancelar(job.id, job.empresaId);
-                  }
-                },
-              ),
-            ],
-          ],
-        ),
+        trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
       ),
     );

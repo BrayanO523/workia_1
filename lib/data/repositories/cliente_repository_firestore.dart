@@ -90,16 +90,19 @@ class ClienteRepositoryFirestore implements ClienteRepository {
     String empresaId,
   ) async {
     try {
-      // Búsqueda simple por nombre que filtra el rango de texto.
-      // Nota: Esto requiere un índice compuesto en Firestore (empresaId + nombre).
-      final snapshot = await _coleccion
-          .where('empresaId', isEqualTo: empresaId)
-          .where('nombre', isGreaterThanOrEqualTo: consulta)
-          .where('nombre', isLessThanOrEqualTo: '$consulta\uf8ff')
-          .get();
-      return snapshot.docs
-          .map((doc) => Cliente.fromJson(doc.data()..['id'] = doc.id))
-          .toList();
+      final lower = consulta.trim().toLowerCase();
+      if (lower.isEmpty) {
+        return obtenerClientes(empresaId);
+      }
+      final clientes = await obtenerClientes(empresaId);
+      return clientes.where((c) {
+        return c.nombre.toLowerCase().contains(lower) ||
+            c.razonSocial.toLowerCase().contains(lower) ||
+            c.personaContacto.toLowerCase().contains(lower) ||
+            c.telefono.toLowerCase().contains(lower) ||
+            c.correo.toLowerCase().contains(lower) ||
+            c.direccion.toLowerCase().contains(lower);
+      }).toList();
     } catch (e) {
       rethrow;
     }

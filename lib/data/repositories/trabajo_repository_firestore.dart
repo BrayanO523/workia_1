@@ -71,8 +71,8 @@ class TrabajoRepositoryFirestore implements TrabajoRepository {
         .where(
           (t) =>
               t.titulo.toLowerCase().contains(lower) ||
-              t.cliente.toLowerCase().contains(lower) ||
-              t.estado.toLowerCase().contains(lower),
+              t.descripcion.toLowerCase().contains(lower) ||
+              t.costo.toString().contains(lower),
         )
         .toList();
   }

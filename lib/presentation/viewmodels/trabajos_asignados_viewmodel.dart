@@ -27,13 +27,14 @@ class TrabajosAsignadosViewModel extends ChangeNotifier {
   List<TrabajoAsignado> _trabajos = [];
   List<TrabajoAsignado> _filtrados = [];
   bool _cargando = false;
+  bool _buscando = false;
+  String _lastQuery = '';
 
   /// Mapa de actividades por trabajo asignado, utilizado para
   /// cálculos locales (agenda) sin reconsultar el backend.
   final Map<String, List<Actividad>> _actividadesPorTrabajoAsignado = {};
 
-  List<TrabajoAsignado> get trabajos =>
-      _filtrados.isEmpty ? _trabajos : _filtrados;
+  List<TrabajoAsignado> get trabajos => _buscando ? _filtrados : _trabajos;
   bool get cargando => _cargando;
   Map<String, List<Actividad>> get actividadesPorTrabajoAsignado =>
       _actividadesPorTrabajoAsignado;
@@ -43,6 +44,7 @@ class TrabajosAsignadosViewModel extends ChangeNotifier {
     notifyListeners();
     _trabajos = await _obtener(empresaId);
     _filtrados = [];
+    _buscando = false;
     _cargando = false;
     notifyListeners();
   }
@@ -63,18 +65,28 @@ class TrabajosAsignadosViewModel extends ChangeNotifier {
   }
 
   Future<void> buscar(String consulta, String empresaId) async {
+    _lastQuery = consulta;
     if (consulta.trim().isEmpty) {
       _filtrados = [];
+      _buscando = false;
+      notifyListeners();
     } else {
-      _filtrados = await _buscar(consulta, empresaId);
+      _buscando = true;
+      // No notificamos aquí para evitar parpadeos
+      final resultados = await _buscar(consulta, empresaId);
+      if (_lastQuery == consulta) {
+        _filtrados = resultados;
+        notifyListeners();
+      }
     }
-    notifyListeners();
   }
 
   /// Almacena una actividad asociada a un trabajo asignado en el mapa local.
   void agregarActividad(String trabajoAsignadoId, Actividad actividad) {
-    final lista =
-        _actividadesPorTrabajoAsignado.putIfAbsent(trabajoAsignadoId, () => []);
+    final lista = _actividadesPorTrabajoAsignado.putIfAbsent(
+      trabajoAsignadoId,
+      () => [],
+    );
     lista.add(actividad);
     notifyListeners();
   }
