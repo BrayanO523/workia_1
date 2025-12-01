@@ -7,6 +7,7 @@ import 'package:anubis_gpt_logo/views/jobs/job_detail_page.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/problemas_viewmodel.dart';
 import 'package:anubis_gpt_logo/models/problem.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
+import 'package:anubis_gpt_logo/models/gasto.dart';
 import 'package:anubis_gpt_logo/views/problems/problems_page.dart';
 import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
@@ -562,7 +563,7 @@ class _JobsPageState extends State<JobsPage> {
                               return ListTile(
                                 title: Text(p.title),
                                 subtitle: Text(
-                                  '${p.details}\nEstado: ${p.isResolved ? "Resuelto" : "Pendiente"}',
+                                  '${p.details}\nEstado: ${p.resuelto ? "Resuelto" : "Pendiente"}',
                                 ),
                                 isThreeLine: true,
                               );
@@ -755,9 +756,9 @@ class _JobsPageState extends State<JobsPage> {
                       id: '', // Se genera en repositorio
                       title: titleController.text.trim(),
                       details: detailsController.text.trim(),
-                      isResolved: false,
-                      isIgnored: false,
-                      createdAt: DateTime.now(),
+                      resuelto: false,
+                      ignorado: false,
+                      fechaCreacion: DateTime.now(),
                       reporterName: widget.userName,
                       reporterRole: widget.role,
                       referenciaTipo: selectedTipo,
