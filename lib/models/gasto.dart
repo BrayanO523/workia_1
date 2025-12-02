@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 /// Model representing an expense entry.
@@ -130,6 +131,7 @@ class Gasto {
     DateTime? _parseFecha(dynamic valor) {
       if (valor is DateTime) return valor;
       if (valor is String) return DateTime.tryParse(valor);
+      if (valor is Timestamp) return valor.toDate();
       if (valor is Map && valor['__type__'] == 'timestamp') {
         final seconds = valor['_seconds'] as int?;
         final nanos = valor['_nanoseconds'] as int?;

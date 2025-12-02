@@ -22,6 +22,7 @@ import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 // Mini mapa
 import 'package:anubis_gpt_logo/widgets/mini_map.dart';
+import 'package:anubis_gpt_logo/widgets/status_badge.dart';
 
 // DropdownSearch para selección con búsqueda en el diálogo de asignación
 import 'package:dropdown_search/dropdown_search.dart';
@@ -528,7 +529,17 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                 style: Theme.of(context).textTheme.titleMedium,
                               ),
                               const SizedBox(height: 4),
-                              Text('Estado: ${a.estado}'),
+                              Row(
+                                children: [
+                                  Text(
+                                    'Estado: ',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium,
+                                  ),
+                                  StatusBadge(status: a.estado),
+                                ],
+                              ),
                               Text('Inicio: ${_formatDate(a.fechaInicio)}'),
                               Text('Fin: ${_formatDate(a.fechaFin)}'),
                               if (a.proximaFecha != null)

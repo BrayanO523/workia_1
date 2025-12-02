@@ -1,4 +1,6 @@
 // lib/widgets/mini_map.dart
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
@@ -33,6 +35,11 @@ class MiniMap extends StatelessWidget {
         borderRadius: BorderRadius.circular(borderRadius),
         child: GoogleMap(
           initialCameraPosition: CameraPosition(target: position, zoom: zoom),
+          gestureRecognizers: {
+            Factory<OneSequenceGestureRecognizer>(
+              () => EagerGestureRecognizer(),
+            ),
+          },
           markers: showMarker
               ? {
                   Marker(
@@ -45,8 +52,8 @@ class MiniMap extends StatelessWidget {
           myLocationButtonEnabled: false,
           myLocationEnabled: false,
           compassEnabled: false,
-          tiltGesturesEnabled: false,
-          rotateGesturesEnabled: false,
+          tiltGesturesEnabled: true,
+          rotateGesturesEnabled: true,
           mapToolbarEnabled: false,
           scrollGesturesEnabled: true,
           zoomGesturesEnabled: true,

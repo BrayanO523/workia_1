@@ -715,9 +715,14 @@ class _UsersPageState extends State<UsersPage> {
           // Capturar el ViewModel antes de navegar
           final usuariosVM = context.read<UsuariosViewModel>();
           // Navega a la página de registro para agregar un nuevo usuario.
-          await Navigator.of(
-            context,
-          ).push(MaterialPageRoute(builder: (_) => const RegisterPage()));
+          await Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => RegisterPage(
+                isAdminCreation: true,
+                empresaId: widget.empresaId,
+              ),
+            ),
+          );
           // Recargar la lista de usuarios al volver
           await usuariosVM.cargarUsuarios(widget.empresaId);
           if (!mounted) return;
