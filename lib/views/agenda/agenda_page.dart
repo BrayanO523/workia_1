@@ -201,7 +201,7 @@ class _AgendaPageState extends State<AgendaPage> {
         fechaFin: a.fechaFin,
         estado: a.estado.replaceAll('_', ' '),
         descripcion: base.descripcion,
-        costo: base.costo,
+        costo: a.precioFinal,
         esCiclico: a.esCiclico,
         frecuenciaCiclico: a.frecuenciaCiclico,
         proximaFecha: a.proximaFecha,
@@ -1259,7 +1259,20 @@ class _AgendaPageState extends State<AgendaPage> {
                                                     context,
                                                   )!.withoutClient,
                                           ),
-                                          Text(timeRange),
+                                          Text(
+                                            widget.role == 'PERF_ADMIN'
+                                                ? '\$${job.costo.toStringAsFixed(2)}'
+                                                : timeRange,
+                                            style: TextStyle(
+                                              color: widget.role == 'PERF_ADMIN'
+                                                  ? Colors.green
+                                                  : null,
+                                              fontWeight:
+                                                  widget.role == 'PERF_ADMIN'
+                                                  ? FontWeight.bold
+                                                  : null,
+                                            ),
+                                          ),
                                           if (techNames.isNotEmpty)
                                             Text(
                                               '${AppLocalizations.of(context)!.techniciansPrefix}$techNames',
