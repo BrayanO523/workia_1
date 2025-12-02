@@ -354,5 +354,80 @@
   "selectAssignmentLabel": "Seleccionar Asignación",
   "responsibleManagementTitle": "Gestión de Responsables",
   "notResolvedStatus": "No Resuelto",
-  "editProblemTitle": "Editar Problema"
+  "editProblemTitle": "Editar Problema",
+  "clientPrefix": "Cliente: ",
+  "datePrefix": "Fecha: ",
+  "hoursWorkedPrefix": "Horas trabajadas: ",
+  "notesPrefix": "Notas: ",
+  "materialPrefix": "Material: ",
+  "noDescriptionLabel": "(Sin descripción)",
+  "activityDescriptionLabel": "Descripción de la actividad *",
+  "hoursWorkedLabel": "Horas trabajadas *",
+  "notesLabel": "Notas (opcional)",
+  "materialsOptionalLabel": "Materiales (Opcional)",
+  "materialNameLabel": "Nombre del material",
+  "quantityLabel": "Cantidad",
+  "unitCostLabel": "Costo unitario",
+  "activityRegisteredSuccess": "Actividad registrada exitosamente.",
+  "materialsRegisteredSuccess": "Actividad y gasto de material registrados.",
+  "descriptionAndHoursRequired": "La descripción y las horas son requeridas.",
+  "mustSelectClient": "Debe seleccionar un cliente.",
+  "cleanDatesButton": "Limpiar fechas",
+  "filterByStatusLabel": "Estado",
+  "inProgressStatus": "En Progreso",
+  "completedStatus": "Finalizado",
+  "cancelledStatus": "Cancelado",
+  "searchClientsLabel": "Buscar clientes",
+  "selectTechniciansLabel": "Seleccionar técnicos",
+  "dateRangeLabel": "Rango de fechas",
+  "monthlyFrequency": "Mensual",
+  "quarterlyFrequency": "Trimestral",
+  "semiannualFrequency": "Semestral",
+  "annualFrequency": "Anual",
+  "manageAssignmentsTitle": "Administrar Asignaciones",
+  "assignmentUpdateNote": "Nota: Se actualizarán las asignaciones de todos los clientes seleccionados. Deseleccionar no elimina la asignación existente (debe hacerlo desde el estado).",
+  "techniciansSectionTitle": "Técnicos",
+  "selectAtLeastOneClientError": "Debe seleccionar al menos un cliente",
+  "assignmentsProcessedMessage": "Se procesaron {count} asignaciones correctamente",
+  "@assignmentsProcessedMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reportProblemTitle": "Reportar Problema",
+  "myReportedProblemsTitle": "Mis Problemas Reportados",
+  "fillTitleAndDetailsError": "Por favor complete el título y los detalles",
+  "selectReferenceError": "Por favor seleccione un {type}",
+  "@selectReferenceError": {
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "problemReportedSuccess": "Problema reportado exitosamente",
+  "selectDateRangeLabel": "Seleccionar rango de fechas",
+  "assignClientLabel": "Asignar Cliente",
+  "noClientsAssignedMessage": "No hay clientes asignados a este trabajo.",
+  "noClientsFoundMessage": "No se encontraron clientes con los filtros seleccionados.",
+  "changeStatusTooltip": "Cambiar estado",
+  "editAssignmentTooltip": "Editar asignación",
+  "registerActivityLabel": "Registrar Actividad",
+  "noActivitiesMessage": "Aún no hay actividades registradas para este trabajo.",
+  "unknownTechnicianLabel": "Técnico desconocido",
+  "unspecifiedClientLabel": "Cliente no especificado",
+  "clientWithIdLabel": "Cliente (ID: {id})",
+  "@clientWithIdLabel": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "businessNamePrefix": "Razón social: ",
+  "periodPrefix": "Período: ",
+  "nextDatePrefix": "Próxima fecha: ",
+  "dateRangePrefix": "Rango: "
 }

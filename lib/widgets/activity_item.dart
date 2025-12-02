@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:anubis_gpt_logo/models/actividad.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 class ActivityItem extends StatelessWidget {
   const ActivityItem({
@@ -17,13 +18,14 @@ class ActivityItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     final fecha = actividad.fechaActividad;
     final material = actividad.materialesUsados;
     final notas = actividad.notas;
     final horas = actividad.horasTrabajadas;
     final tecnicoNombre = actividad.tecnicoNombre.isNotEmpty
         ? actividad.tecnicoNombre
-        : 'Técnico desconocido';
+        : t.unknownTechnicianLabel;
 
     return Card(
       margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 0),
@@ -33,7 +35,7 @@ class ActivityItem extends StatelessWidget {
         onTap: onTap,
         title: Text(
           actividad.descripcion.trim().isEmpty
-              ? '(Sin descripción)'
+              ? t.noDescriptionLabel
               : actividad.descripcion,
         ),
         subtitle: Column(
@@ -47,7 +49,7 @@ class ActivityItem extends StatelessWidget {
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
-                      'Cliente: $clienteNombre',
+                      '${t.clientPrefix}$clienteNombre',
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -63,7 +65,7 @@ class ActivityItem extends StatelessWidget {
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
-                    'Técnico: $tecnicoNombre',
+                    '${t.technicianPrefix}$tecnicoNombre',
                     style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
@@ -75,18 +77,18 @@ class ActivityItem extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Fecha: ${fecha.day}/${fecha.month}/${fecha.year}',
+              '${t.datePrefix}${fecha.day}/${fecha.month}/${fecha.year}',
               style: const TextStyle(fontSize: 12),
             ),
             Text(
-              'Horas trabajadas: ${horas.toStringAsFixed(1)}',
+              '${t.hoursWorkedPrefix}${horas.toStringAsFixed(1)}',
               style: const TextStyle(fontSize: 12),
             ),
             if (notas.trim().isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
-                  'Notas: $notas',
+                  '${t.notesPrefix}$notas',
                   style: const TextStyle(
                     fontSize: 12,
                     fontStyle: FontStyle.italic,
@@ -97,7 +99,7 @@ class ActivityItem extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
-                  'Material: ${material.nombre} (${material.cantidad} x ${material.precioUnitario})',
+                  '${t.materialPrefix}${material.nombre} (${material.cantidad} x ${material.precioUnitario})',
                   style: const TextStyle(fontSize: 12),
                 ),
               ),
