@@ -177,12 +177,23 @@ class _JobsPageState extends State<JobsPage> {
                                 'Terminado',
                                 'Cancelado',
                               ],
+                              itemAsString: (item) {
+                                if (item == 'Todos') return t.allOption;
+                                if (item == 'Pendiente') return t.pendingStatus;
+                                if (item == 'En proceso')
+                                  return t.inProgressStatus;
+                                if (item == 'Terminado')
+                                  return t.completedStatus;
+                                if (item == 'Cancelado')
+                                  return t.cancelledStatus;
+                                return item;
+                              },
                               selectedItem: _statusFilter == 'Todos'
                                   ? null
                                   : _statusFilter,
                               decoratorProps: DropDownDecoratorProps(
                                 decoration: InputDecoration(
-                                  labelText: t.statusLabel,
+                                  labelText: t.filterByStatusLabel,
                                   border: const OutlineInputBorder(),
                                   isDense: true,
                                 ),
@@ -217,6 +228,8 @@ class _JobsPageState extends State<JobsPage> {
                                         )
                                         .toList();
                                   },
+                                  itemAsString: (item) =>
+                                      item == 'Todos' ? t.allOption : item,
                                   selectedItem: _clientFilter == 'Todos'
                                       ? null
                                       : _clientFilter,
@@ -260,6 +273,8 @@ class _JobsPageState extends State<JobsPage> {
                                         )
                                         .toList();
                                   },
+                                  itemAsString: (item) =>
+                                      item == 'Todos' ? t.allOption : item,
                                   selectedItem: _techFilter == 'Todos'
                                       ? null
                                       : _techFilter,
@@ -390,6 +405,7 @@ class _JobsPageState extends State<JobsPage> {
   /// del analizador.
   // ignore: unused_element
   void _openProblemsDialog(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     final problemasVM = context.read<ProblemasViewModel>();
     // Para obtener detalles de trabajos y gastos en el listado y en el
     // formulario de referencia, obtenemos los view models aquí.  Estos
@@ -409,18 +425,19 @@ class _JobsPageState extends State<JobsPage> {
             builder: (context, setStateModal) {
               final problems = problemasVM.problemas;
               return AlertDialog(
-                title: const Text('Problemas Reportados'),
+                title: Text(t.reportProblemTitle),
                 content: SizedBox(
                   width: double.maxFinite,
                   child: problems.isEmpty
-                      ? const Text('No hay problemas pendientes.')
+                      ? Text(t.noReportedProblemsMessage)
                       : ListView.builder(
                           shrinkWrap: true,
                           itemCount: problems.length,
                           itemBuilder: (context, index) {
                             final p = problems[index];
                             // Construir texto de referencia para mostrar
-                            String refText = 'Tipo: ${p.referenciaTipo}';
+                            String refText =
+                                '${t.typeLabel}: ${p.referenciaTipo}';
                             if (p.referenciaTipo == 'Trabajo' &&
                                 p.referenciaId != null) {
                               // Buscar el trabajo por ID usando where para obtener el primero
@@ -431,9 +448,9 @@ class _JobsPageState extends State<JobsPage> {
                                   ? matchingJobs.first
                                   : null;
                               if (job != null) {
-                                refText = 'Trabajo: ${job.titulo}';
+                                refText = '${t.jobPrefix}${job.titulo}';
                               } else {
-                                refText = 'Trabajo id ${p.referenciaId}';
+                                refText = '${t.jobIdLabel} ${p.referenciaId}';
                               }
                             } else if (p.referenciaTipo == 'Gasto' &&
                                 p.referenciaId != null) {
@@ -446,9 +463,10 @@ class _JobsPageState extends State<JobsPage> {
                                   : null;
                               if (gasto != null) {
                                 refText =
-                                    'Gasto: \$${gasto.monto.toStringAsFixed(2)}';
+                                    '${t.expensePrefix}\$${gasto.monto.toStringAsFixed(2)}';
                               } else {
-                                refText = 'Gasto id ${p.referenciaId}';
+                                refText =
+                                    '${t.expenseIdLabel} ${p.referenciaId}';
                               }
                             }
                             return Container(
@@ -473,7 +491,7 @@ class _JobsPageState extends State<JobsPage> {
                                   const SizedBox(height: 4),
                                   // Mostrar el reportero y su rol
                                   Text(
-                                    'Reportado por: ${p.reporterName} (${p.reporterRole})',
+                                    '${t.reportedByPrefix}${p.reporterName} (${p.reporterRole})',
                                     style: const TextStyle(
                                       fontStyle: FontStyle.italic,
                                       fontSize: 12,
@@ -482,7 +500,7 @@ class _JobsPageState extends State<JobsPage> {
                                   // Mostrar la referencia asociada, si existe
                                   if (p.referenciaTipo != 'Otro')
                                     Text(
-                                      'Referencia: $refText',
+                                      '${t.referencePrefix}$refText',
                                       style: const TextStyle(
                                         color: Colors.black87,
                                         fontSize: 12,
@@ -491,7 +509,7 @@ class _JobsPageState extends State<JobsPage> {
                                   if (p.address != null &&
                                       p.address!.isNotEmpty)
                                     Text(
-                                      'Dirección: ${p.address!}',
+                                      '${t.addressPrefix}${p.address!}',
                                       style: const TextStyle(
                                         color: Colors.black54,
                                       ),
@@ -506,7 +524,7 @@ class _JobsPageState extends State<JobsPage> {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cerrar'),
+                    child: Text(t.closeButton),
                   ),
                 ],
               );
@@ -542,16 +560,16 @@ class _JobsPageState extends State<JobsPage> {
           return StatefulBuilder(
             builder: (context, setStateModal) {
               return AlertDialog(
-                title: const Text('Mis Problemas Reportados'),
+                title: Text(t.myReportedProblemsTitle),
                 content: SizedBox(
                   width: double.maxFinite,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (myProblems.isEmpty)
-                        const Padding(
+                        Padding(
                           padding: EdgeInsets.only(bottom: 16.0),
-                          child: Text('No has reportado problemas.'),
+                          child: Text(t.noReportedProblemsMessage),
                         )
                       else
                         Flexible(
@@ -563,7 +581,7 @@ class _JobsPageState extends State<JobsPage> {
                               return ListTile(
                                 title: Text(p.title),
                                 subtitle: Text(
-                                  '${p.details}\nEstado: ${p.resuelto ? "Resuelto" : "Pendiente"}',
+                                  '${p.details}\n${t.filterByStatusLabel}: ${p.resuelto ? "Resuelto" : t.pendingStatus}',
                                 ),
                                 isThreeLine: true,
                               );
@@ -573,7 +591,7 @@ class _JobsPageState extends State<JobsPage> {
                       const Divider(),
                       ElevatedButton.icon(
                         icon: const Icon(Icons.add_alert),
-                        label: const Text('Reportar Nuevo Problema'),
+                        label: Text(t.reportNewProblemTitle),
                         onPressed: () {
                           // Cerrar el diálogo actual y abrir el formulario de reporte
                           Navigator.of(context).pop();
@@ -591,7 +609,7 @@ class _JobsPageState extends State<JobsPage> {
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cerrar'),
+                    child: Text(t.closeButton),
                   ),
                 ],
               );
@@ -612,6 +630,7 @@ class _JobsPageState extends State<JobsPage> {
     List<Gasto> gastos,
     String defaultTipo,
   ) {
+    final t = AppLocalizations.of(context)!;
     final titleController = TextEditingController();
     final detailsController = TextEditingController();
     final addressController = TextEditingController();
@@ -625,23 +644,23 @@ class _JobsPageState extends State<JobsPage> {
         return StatefulBuilder(
           builder: (context, setStateDialog) {
             return AlertDialog(
-              title: const Text('Reportar Problema'),
+              title: Text(t.reportProblemTitle),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     TextField(
                       controller: titleController,
-                      decoration: const InputDecoration(
-                        labelText: 'Título',
+                      decoration: InputDecoration(
+                        labelText: t.problemTitleLabel,
                         border: OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       controller: detailsController,
-                      decoration: const InputDecoration(
-                        labelText: 'Detalles',
+                      decoration: InputDecoration(
+                        labelText: t.problemDetailsLabel,
                         border: OutlineInputBorder(),
                       ),
                       maxLines: 3,
@@ -649,21 +668,30 @@ class _JobsPageState extends State<JobsPage> {
                     const SizedBox(height: 12),
                     TextField(
                       controller: addressController,
-                      decoration: const InputDecoration(
-                        labelText: 'Dirección (opcional)',
+                      decoration: InputDecoration(
+                        labelText: t.problemAddressLabel,
                         border: OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       value: selectedTipo,
-                      decoration: const InputDecoration(
-                        labelText: 'Tipo de Referencia',
+                      decoration: InputDecoration(
+                        labelText: t.referenceTypeLabel,
                         border: OutlineInputBorder(),
                       ),
                       items: ['Trabajo', 'Gasto', 'Otro']
                           .map(
-                            (t) => DropdownMenuItem(value: t, child: Text(t)),
+                            (type) => DropdownMenuItem(
+                              value: type,
+                              child: Text(
+                                type == 'Trabajo'
+                                    ? t.jobLabel
+                                    : type == 'Gasto'
+                                    ? t.expenseLabel
+                                    : t.otherType,
+                              ),
+                            ),
                           )
                           .toList(),
                       onChanged: (val) {
@@ -679,8 +707,8 @@ class _JobsPageState extends State<JobsPage> {
                     if (selectedTipo == 'Trabajo')
                       DropdownButtonFormField<String>(
                         value: selectedRefId,
-                        decoration: const InputDecoration(
-                          labelText: 'Seleccionar Trabajo',
+                        decoration: InputDecoration(
+                          labelText: t.selectJobLabel,
                           border: OutlineInputBorder(),
                         ),
                         items: trabajos.map((job) {
@@ -702,8 +730,8 @@ class _JobsPageState extends State<JobsPage> {
                     if (selectedTipo == 'Gasto')
                       DropdownButtonFormField<String>(
                         value: selectedRefId,
-                        decoration: const InputDecoration(
-                          labelText: 'Seleccionar Gasto',
+                        decoration: InputDecoration(
+                          labelText: t.selectExpenseLabel,
                           border: OutlineInputBorder(),
                         ),
                         items: gastos.map((g) {
@@ -726,16 +754,14 @@ class _JobsPageState extends State<JobsPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(ctx).pop(),
-                  child: const Text('Cancelar'),
+                  child: Text(t.cancelButton),
                 ),
                 ElevatedButton(
                   onPressed: () async {
                     if (titleController.text.isEmpty ||
                         detailsController.text.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Por favor completa título y detalles'),
-                        ),
+                        SnackBar(content: Text(t.fillTitleAndDetailsError)),
                       );
                       return;
                     }
@@ -744,9 +770,7 @@ class _JobsPageState extends State<JobsPage> {
                         selectedRefId == null) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(
-                            'Por favor selecciona un $selectedTipo',
-                          ),
+                          content: Text(t.selectReferenceError(selectedTipo)),
                         ),
                       );
                       return;
@@ -773,13 +797,11 @@ class _JobsPageState extends State<JobsPage> {
                     if (context.mounted) {
                       Navigator.of(ctx).pop();
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Problema reportado exitosamente'),
-                        ),
+                        SnackBar(content: Text(t.problemReportedSuccess)),
                       );
                     }
                   },
-                  child: const Text('Enviar'),
+                  child: Text(t.saveButton),
                 ),
               ],
             );
@@ -803,6 +825,7 @@ class _JobListItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     // Determine if the user can see the cost (Admins and Finance)
     final bool showCost = role != 'PERF_TEC' && job.costo > 0;
 
@@ -830,7 +853,7 @@ class _JobListItem extends StatelessWidget {
               ),
             if (job.cliente.isNotEmpty)
               Text(
-                'Cliente: ${job.cliente}',
+                '${t.clientLabel}: ${job.cliente}',
                 style: const TextStyle(
                   fontWeight: FontWeight.w500,
                   color: Colors.black87,
@@ -838,7 +861,7 @@ class _JobListItem extends StatelessWidget {
               ),
             if (showCost)
               Text(
-                'Precio: \$${job.costo.toStringAsFixed(2)}',
+                '${t.pricePrefix}\$${job.costo.toStringAsFixed(2)}',
                 style: const TextStyle(
                   color: Colors.green,
                   fontWeight: FontWeight.bold,
