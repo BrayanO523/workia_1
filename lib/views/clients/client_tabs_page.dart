@@ -352,7 +352,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                     child: TextField(
                       controller: _jobSearchController,
                       decoration: InputDecoration(
-                        labelText: 'Buscar trabajo',
+                        labelText: t.searchJobPlaceholder,
                         prefixIcon: const Icon(Icons.search),
                         border: const OutlineInputBorder(),
                         isDense: true,
@@ -394,31 +394,31 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                           children: [
                             DropdownButtonFormField<String>(
                               value: _jobStatusFilter,
-                              decoration: const InputDecoration(
-                                labelText: 'Estado',
-                                border: OutlineInputBorder(),
+                              decoration: InputDecoration(
+                                labelText: t.filterByStatusLabel,
+                                border: const OutlineInputBorder(),
                                 isDense: true,
                               ),
-                              items: const [
+                              items: [
                                 DropdownMenuItem(
                                   value: 'Todos',
-                                  child: Text('Todos'),
+                                  child: Text(t.allOption),
                                 ),
                                 DropdownMenuItem(
                                   value: 'Pendiente',
-                                  child: Text('Pendiente'),
+                                  child: Text(t.pendingStatus),
                                 ),
                                 DropdownMenuItem(
                                   value: 'En_progreso',
-                                  child: Text('En Progreso'),
+                                  child: Text(t.jobStatusInProgress),
                                 ),
                                 DropdownMenuItem(
                                   value: 'Finalizado',
-                                  child: Text('Finalizado'),
+                                  child: Text(t.jobStatusCompleted),
                                 ),
                                 DropdownMenuItem(
                                   value: 'Cancelado',
-                                  child: Text('Cancelado'),
+                                  child: Text(t.jobStatusCancelled),
                                 ),
                               ],
                               onChanged: (val) {
@@ -458,8 +458,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                               child: Text(
                                 (_filterStartDate != null &&
                                         _filterEndDate != null)
-                                    ? 'Rango: ${_formatDate(_filterStartDate!)} - ${_formatDate(_filterEndDate!)}'
-                                    : 'Seleccionar rango de fechas',
+                                    ? '${t.rangeLabel}: ${_formatDate(_filterStartDate!)} - ${_formatDate(_filterEndDate!)}'
+                                    : t.selectDateRangeButton,
                               ),
                             ),
                             if (_filterStartDate != null)
@@ -470,7 +470,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                     _filterEndDate = null;
                                   });
                                 },
-                                child: const Text('Limpiar fechas'),
+                                child: Text(t.cleanDatesButton),
                               ),
                           ],
                         ),

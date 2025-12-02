@@ -9,6 +9,7 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 import 'package:dropdown_search/dropdown_search.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 /// Diálogo reutilizable para registrar una actividad.
 ///
@@ -90,8 +91,10 @@ class _ActivityDialogState extends State<ActivityDialog> {
     final showClientSelector =
         widget.availableClients != null && widget.availableClients!.isNotEmpty;
 
+    final t = AppLocalizations.of(context)!;
+
     return AlertDialog(
-      title: const Text('Registrar actividad'),
+      title: Text(t.registerJobActivityTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -112,19 +115,19 @@ class _ActivityDialogState extends State<ActivityDialog> {
                 },
                 itemAsString: (Cliente c) => c.nombre,
                 selectedItem: _selectedCliente,
-                popupProps: const PopupProps.menu(
+                popupProps: PopupProps.menu(
                   showSearchBox: true,
                   searchFieldProps: TextFieldProps(
                     decoration: InputDecoration(
-                      labelText: 'Buscar cliente',
-                      border: OutlineInputBorder(),
+                      labelText: t.searchClientLabel,
+                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ),
-                decoratorProps: const DropDownDecoratorProps(
+                decoratorProps: DropDownDecoratorProps(
                   decoration: InputDecoration(
-                    labelText: 'Cliente *',
-                    border: OutlineInputBorder(),
+                    labelText: '${t.clientLabel} *',
+                    border: const OutlineInputBorder(),
                   ),
                 ),
                 compareFn: (item, selectedItem) => item.id == selectedItem.id,
@@ -138,18 +141,18 @@ class _ActivityDialogState extends State<ActivityDialog> {
             ],
             TextField(
               controller: _descripcionCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Descripción de la actividad *',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: t.activityDescriptionLabel,
+                border: const OutlineInputBorder(),
               ),
               maxLines: 2,
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _horasCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Horas trabajadas *',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: t.hoursWorkedLabel,
+                border: const OutlineInputBorder(),
               ),
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
@@ -158,9 +161,9 @@ class _ActivityDialogState extends State<ActivityDialog> {
             const SizedBox(height: 8),
             TextField(
               controller: _notasCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Notas (opcional)',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: t.notesLabel,
+                border: const OutlineInputBorder(),
               ),
               maxLines: 2,
             ),
@@ -177,9 +180,9 @@ class _ActivityDialogState extends State<ActivityDialog> {
                   Icons.construction,
                   color: Theme.of(context).primaryColor,
                 ),
-                title: const Text(
-                  'Materiales (Opcional)',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                title: Text(
+                  t.materialsOptionalLabel,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 initiallyExpanded: _materialsExpanded,
                 onExpansionChanged: (bool expanded) {
@@ -194,9 +197,9 @@ class _ActivityDialogState extends State<ActivityDialog> {
                       children: [
                         TextField(
                           controller: _materialNombreCtrl,
-                          decoration: const InputDecoration(
-                            labelText: 'Nombre del material',
-                            border: OutlineInputBorder(),
+                          decoration: InputDecoration(
+                            labelText: t.materialNameLabel,
+                            border: const OutlineInputBorder(),
                             isDense: true,
                           ),
                         ),
@@ -206,9 +209,9 @@ class _ActivityDialogState extends State<ActivityDialog> {
                             Expanded(
                               child: TextField(
                                 controller: _materialCantidadCtrl,
-                                decoration: const InputDecoration(
-                                  labelText: 'Cantidad',
-                                  border: OutlineInputBorder(),
+                                decoration: InputDecoration(
+                                  labelText: t.quantityLabel,
+                                  border: const OutlineInputBorder(),
                                   isDense: true,
                                 ),
                                 keyboardType: TextInputType.number,
@@ -218,9 +221,9 @@ class _ActivityDialogState extends State<ActivityDialog> {
                             Expanded(
                               child: TextField(
                                 controller: _materialCostoCtrl,
-                                decoration: const InputDecoration(
-                                  labelText: 'Costo Unitario',
-                                  border: OutlineInputBorder(),
+                                decoration: InputDecoration(
+                                  labelText: t.unitCostLabel,
+                                  border: const OutlineInputBorder(),
                                   isDense: true,
                                 ),
                                 keyboardType:
@@ -242,24 +245,25 @@ class _ActivityDialogState extends State<ActivityDialog> {
       ),
       actions: [
         TextButton(
-          child: const Text('Cancelar'),
+          child: Text(t.cancelButton),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        ElevatedButton(child: const Text('Guardar'), onPressed: _saveActivity),
+        ElevatedButton(child: Text(t.saveButton), onPressed: _saveActivity),
       ],
     );
   }
 
   Future<void> _saveActivity() async {
+    final t = AppLocalizations.of(context)!;
     final desc = _descripcionCtrl.text.trim();
     final notas = _notasCtrl.text.trim();
     final horasText = _horasCtrl.text.trim();
 
     if (desc.isEmpty || horasText.isEmpty) {
       // Validar campos requeridos
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Descripción y horas son obligatorios.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(t.descriptionAndHoursRequired)));
       return;
     }
 
@@ -267,9 +271,9 @@ class _ActivityDialogState extends State<ActivityDialog> {
     final showClientSelector =
         widget.availableClients != null && widget.availableClients!.isNotEmpty;
     if (showClientSelector && _selectedCliente == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Debe seleccionar un cliente.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(t.mustSelectClient)));
       return;
     }
 
@@ -413,15 +417,13 @@ class _ActivityDialogState extends State<ActivityDialog> {
     if (mounted) {
       Navigator.of(context).pop();
       if (materiales != null) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Actividad y gasto de materiales registrados.'),
-          ),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(t.materialsRegisteredSuccess)));
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Actividad registrada correctamente.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(t.activityRegisteredSuccess)));
       }
     }
   }

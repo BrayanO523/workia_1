@@ -2017,6 +2017,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit Problem'**
   String get editProblemTitle;
+
+  /// No description provided for @clientPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Client: '**
+  String get clientPrefix;
+
+  /// No description provided for @datePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Date: '**
+  String get datePrefix;
+
+  /// No description provided for @hoursWorkedPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours worked: '**
+  String get hoursWorkedPrefix;
+
+  /// No description provided for @notesPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes: '**
+  String get notesPrefix;
+
+  /// No description provided for @materialPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Material: '**
+  String get materialPrefix;
+
+  /// No description provided for @noDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'(No description)'**
+  String get noDescriptionLabel;
+
+  /// No description provided for @activityDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity Description *'**
+  String get activityDescriptionLabel;
+
+  /// No description provided for @hoursWorkedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours Worked *'**
+  String get hoursWorkedLabel;
+
+  /// No description provided for @notesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get notesLabel;
+
+  /// No description provided for @materialsOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Materials (Optional)'**
+  String get materialsOptionalLabel;
+
+  /// No description provided for @materialNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Material Name'**
+  String get materialNameLabel;
+
+  /// No description provided for @quantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantityLabel;
+
+  /// No description provided for @unitCostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit Cost'**
+  String get unitCostLabel;
+
+  /// No description provided for @activityRegisteredSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity registered successfully.'**
+  String get activityRegisteredSuccess;
+
+  /// No description provided for @materialsRegisteredSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Activity and material expense registered.'**
+  String get materialsRegisteredSuccess;
+
+  /// No description provided for @descriptionAndHoursRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Description and hours are required.'**
+  String get descriptionAndHoursRequired;
+
+  /// No description provided for @mustSelectClient.
+  ///
+  /// In en, this message translates to:
+  /// **'You must select a client.'**
+  String get mustSelectClient;
+
+  /// No description provided for @cleanDatesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Dates'**
+  String get cleanDatesButton;
+
+  /// No description provided for @filterByStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get filterByStatusLabel;
+
+  /// No description provided for @inProgressStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'In Progress'**
+  String get inProgressStatus;
+
+  /// No description provided for @completedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completedStatus;
+
+  /// No description provided for @cancelledStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get cancelledStatus;
+
+  /// No description provided for @searchClientsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Clients'**
+  String get searchClientsLabel;
+
+  /// No description provided for @selectTechniciansLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Technicians'**
+  String get selectTechniciansLabel;
+
+  /// No description provided for @dateRangeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date Range'**
+  String get dateRangeLabel;
+
+  /// No description provided for @monthlyFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get monthlyFrequency;
+
+  /// No description provided for @quarterlyFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Quarterly'**
+  String get quarterlyFrequency;
+
+  /// No description provided for @semiannualFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Semiannual'**
+  String get semiannualFrequency;
+
+  /// No description provided for @annualFrequency.
+  ///
+  /// In en, this message translates to:
+  /// **'Annual'**
+  String get annualFrequency;
+
+  /// No description provided for @manageAssignmentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Assignments'**
+  String get manageAssignmentsTitle;
+
+  /// No description provided for @assignmentUpdateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note: Assignments for all selected clients will be updated. Deselecting does not remove existing assignment (must be done from status).'**
+  String get assignmentUpdateNote;
+
+  /// No description provided for @techniciansSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Technicians'**
+  String get techniciansSectionTitle;
+
+  /// No description provided for @selectAtLeastOneClientError.
+  ///
+  /// In en, this message translates to:
+  /// **'You must select at least one client'**
+  String get selectAtLeastOneClientError;
+
+  /// No description provided for @assignmentsProcessedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} assignments processed successfully'**
+  String assignmentsProcessedMessage(int count);
+
+  /// No description provided for @reportProblemTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report Problem'**
+  String get reportProblemTitle;
+
+  /// No description provided for @myReportedProblemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Reported Problems'**
+  String get myReportedProblemsTitle;
+
+  /// No description provided for @fillTitleAndDetailsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill in title and details'**
+  String get fillTitleAndDetailsError;
+
+  /// No description provided for @selectReferenceError.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a {type}'**
+  String selectReferenceError(String type);
+
+  /// No description provided for @problemReportedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem reported successfully'**
+  String get problemReportedSuccess;
+
+  /// No description provided for @selectDateRangeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date range'**
+  String get selectDateRangeLabel;
+
+  /// No description provided for @assignClientLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign Client'**
+  String get assignClientLabel;
+
+  /// No description provided for @noClientsAssignedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No clients assigned to this job.'**
+  String get noClientsAssignedMessage;
+
+  /// No description provided for @noClientsFoundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No clients found with the selected filters.'**
+  String get noClientsFoundMessage;
+
+  /// No description provided for @changeStatusTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Change status'**
+  String get changeStatusTooltip;
+
+  /// No description provided for @editAssignmentTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit assignment'**
+  String get editAssignmentTooltip;
+
+  /// No description provided for @registerActivityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Register Activity'**
+  String get registerActivityLabel;
+
+  /// No description provided for @noActivitiesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No activities registered for this job yet.'**
+  String get noActivitiesMessage;
+
+  /// No description provided for @unknownTechnicianLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown technician'**
+  String get unknownTechnicianLabel;
+
+  /// No description provided for @unspecifiedClientLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unspecified client'**
+  String get unspecifiedClientLabel;
+
+  /// No description provided for @clientWithIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Client (ID: {id})'**
+  String clientWithIdLabel(String id);
+
+  /// No description provided for @businessNamePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name: '**
+  String get businessNamePrefix;
+
+  /// No description provided for @periodPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Period: '**
+  String get periodPrefix;
+
+  /// No description provided for @nextDatePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Next date: '**
+  String get nextDatePrefix;
+
+  /// No description provided for @dateRangePrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Range: '**
+  String get dateRangePrefix;
 }
 
 class _AppLocalizationsDelegate

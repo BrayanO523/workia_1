@@ -994,4 +994,180 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get editProblemTitle => 'Editar Problema';
+
+  @override
+  String get clientPrefix => 'Cliente: ';
+
+  @override
+  String get datePrefix => 'Fecha: ';
+
+  @override
+  String get hoursWorkedPrefix => 'Horas trabajadas: ';
+
+  @override
+  String get notesPrefix => 'Notas: ';
+
+  @override
+  String get materialPrefix => 'Material: ';
+
+  @override
+  String get noDescriptionLabel => '(Sin descripción)';
+
+  @override
+  String get activityDescriptionLabel => 'Descripción de la actividad *';
+
+  @override
+  String get hoursWorkedLabel => 'Horas trabajadas *';
+
+  @override
+  String get notesLabel => 'Notas (opcional)';
+
+  @override
+  String get materialsOptionalLabel => 'Materiales (Opcional)';
+
+  @override
+  String get materialNameLabel => 'Nombre del material';
+
+  @override
+  String get quantityLabel => 'Cantidad';
+
+  @override
+  String get unitCostLabel => 'Costo unitario';
+
+  @override
+  String get activityRegisteredSuccess => 'Actividad registrada exitosamente.';
+
+  @override
+  String get materialsRegisteredSuccess =>
+      'Actividad y gasto de material registrados.';
+
+  @override
+  String get descriptionAndHoursRequired =>
+      'La descripción y las horas son requeridas.';
+
+  @override
+  String get mustSelectClient => 'Debe seleccionar un cliente.';
+
+  @override
+  String get cleanDatesButton => 'Limpiar fechas';
+
+  @override
+  String get filterByStatusLabel => 'Estado';
+
+  @override
+  String get inProgressStatus => 'En Progreso';
+
+  @override
+  String get completedStatus => 'Finalizado';
+
+  @override
+  String get cancelledStatus => 'Cancelado';
+
+  @override
+  String get searchClientsLabel => 'Buscar clientes';
+
+  @override
+  String get selectTechniciansLabel => 'Seleccionar técnicos';
+
+  @override
+  String get dateRangeLabel => 'Rango de fechas';
+
+  @override
+  String get monthlyFrequency => 'Mensual';
+
+  @override
+  String get quarterlyFrequency => 'Trimestral';
+
+  @override
+  String get semiannualFrequency => 'Semestral';
+
+  @override
+  String get annualFrequency => 'Anual';
+
+  @override
+  String get manageAssignmentsTitle => 'Administrar Asignaciones';
+
+  @override
+  String get assignmentUpdateNote =>
+      'Nota: Se actualizarán las asignaciones de todos los clientes seleccionados. Deseleccionar no elimina la asignación existente (debe hacerlo desde el estado).';
+
+  @override
+  String get techniciansSectionTitle => 'Técnicos';
+
+  @override
+  String get selectAtLeastOneClientError =>
+      'Debe seleccionar al menos un cliente';
+
+  @override
+  String assignmentsProcessedMessage(int count) {
+    return 'Se procesaron $count asignaciones correctamente';
+  }
+
+  @override
+  String get reportProblemTitle => 'Reportar Problema';
+
+  @override
+  String get myReportedProblemsTitle => 'Mis Problemas Reportados';
+
+  @override
+  String get fillTitleAndDetailsError =>
+      'Por favor complete el título y los detalles';
+
+  @override
+  String selectReferenceError(String type) {
+    return 'Por favor seleccione un $type';
+  }
+
+  @override
+  String get problemReportedSuccess => 'Problema reportado exitosamente';
+
+  @override
+  String get selectDateRangeLabel => 'Seleccionar rango de fechas';
+
+  @override
+  String get assignClientLabel => 'Asignar Cliente';
+
+  @override
+  String get noClientsAssignedMessage =>
+      'No hay clientes asignados a este trabajo.';
+
+  @override
+  String get noClientsFoundMessage =>
+      'No se encontraron clientes con los filtros seleccionados.';
+
+  @override
+  String get changeStatusTooltip => 'Cambiar estado';
+
+  @override
+  String get editAssignmentTooltip => 'Editar asignación';
+
+  @override
+  String get registerActivityLabel => 'Registrar Actividad';
+
+  @override
+  String get noActivitiesMessage =>
+      'Aún no hay actividades registradas para este trabajo.';
+
+  @override
+  String get unknownTechnicianLabel => 'Técnico desconocido';
+
+  @override
+  String get unspecifiedClientLabel => 'Cliente no especificado';
+
+  @override
+  String clientWithIdLabel(String id) {
+    return 'Cliente (ID: $id)';
+  }
+
+  @override
+  String get businessNamePrefix => 'Razón social: ';
+
+  @override
+  String get periodPrefix => 'Período: ';
+
+  @override
+  String get nextDatePrefix => 'Próxima fecha: ';
+
+  @override
+  String get dateRangePrefix => 'Rango: ';
 }

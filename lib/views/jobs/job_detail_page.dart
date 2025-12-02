@@ -87,6 +87,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     final job = widget.job;
     return DefaultTabController(
       length: 2,
@@ -122,8 +123,8 @@ class _JobDetailPageState extends State<JobDetailPage> {
               ],
               bottom: TabBar(
                 tabs: [
-                  Tab(text: AppLocalizations.of(context)!.clientsTab),
-                  Tab(text: AppLocalizations.of(context)!.activitiesTab),
+                  Tab(text: t.clientsTab),
+                  Tab(text: t.activitiesTab),
                 ],
               ),
             ),
@@ -152,6 +153,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
     TrabajoAsignado? assignment,
     Cliente? preselectedClient,
   }) async {
+    final t = AppLocalizations.of(context)!;
     final clientesVM = context.read<ClientesViewModel>();
     final asignadosVM = context.read<TrabajosAsignadosViewModel>();
 
@@ -215,7 +217,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
         return StatefulBuilder(
           builder: (context, setStateDialog) {
             return AlertDialog(
-              title: const Text('Administrar Asignaciones'),
+              title: Text(t.manageAssignmentsTitle),
               content: SizedBox(
                 width: double.maxFinite,
                 child: SingleChildScrollView(
@@ -229,18 +231,18 @@ class _JobDetailPageState extends State<JobDetailPage> {
                             clientesVM.clientes,
                         itemAsString: (Cliente c) => c.nombre,
                         selectedItems: selectedClients,
-                        popupProps: const PopupPropsMultiSelection.menu(
+                        popupProps: PopupPropsMultiSelection.menu(
                           showSearchBox: true,
                           searchFieldProps: TextFieldProps(
                             decoration: InputDecoration(
-                              labelText: 'Buscar clientes',
+                              labelText: t.searchClientsLabel,
                               border: OutlineInputBorder(),
                             ),
                           ),
                         ),
-                        decoratorProps: const DropDownDecoratorProps(
+                        decoratorProps: DropDownDecoratorProps(
                           decoration: InputDecoration(
-                            labelText: 'Clientes',
+                            labelText: t.clientsTab,
                             border: OutlineInputBorder(),
                           ),
                         ),
@@ -253,15 +255,15 @@ class _JobDetailPageState extends State<JobDetailPage> {
                         },
                       ),
                       const SizedBox(height: 8),
-                      const Text(
-                        'Nota: Se actualizarán las asignaciones de todos los clientes seleccionados. Deseleccionar no elimina la asignación existente (debe hacerlo desde el estado).',
+                      Text(
+                        t.assignmentUpdateNote,
                         style: TextStyle(fontSize: 12, color: Colors.grey),
                       ),
                       const SizedBox(height: 16),
 
                       // Selección de Técnicos
                       Text(
-                        'Técnicos',
+                        t.techniciansSectionTitle,
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                       const SizedBox(height: 8),
@@ -282,9 +284,9 @@ class _JobDetailPageState extends State<JobDetailPage> {
                             popupProps: const PopupPropsMultiSelection.menu(
                               showSearchBox: true,
                             ),
-                            decoratorProps: const DropDownDecoratorProps(
+                            decoratorProps: DropDownDecoratorProps(
                               decoration: InputDecoration(
-                                labelText: 'Seleccionar técnicos',
+                                labelText: t.selectTechniciansLabel,
                                 border: OutlineInputBorder(),
                               ),
                             ),
@@ -305,7 +307,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                       // Rango de Fechas
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Rango de fechas'),
+                        title: Text(t.dateRangeLabel),
                         subtitle: Text(
                           '${startDate?.day}/${startDate?.month}/${startDate?.year} - ${endDate?.day}/${endDate?.month}/${endDate?.year}',
                         ),
@@ -332,9 +334,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                       // Opciones Cíclicas
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          AppLocalizations.of(context)!.cyclicalJobLabel,
-                        ),
+                        title: Text(t.cyclicalJobLabel),
                         value: isCyclic,
                         onChanged: (val) {
                           setStateDialog(() {
@@ -345,26 +345,26 @@ class _JobDetailPageState extends State<JobDetailPage> {
                       if (isCyclic)
                         DropdownButtonFormField<String>(
                           value: frequency,
-                          decoration: const InputDecoration(
-                            labelText: 'Frecuencia',
+                          decoration: InputDecoration(
+                            labelText: t.frequencyLabel,
                             border: OutlineInputBorder(),
                           ),
-                          items: const [
+                          items: [
                             DropdownMenuItem(
                               value: 'mensual',
-                              child: Text('Mensual'),
+                              child: Text(t.monthlyFrequency),
                             ),
                             DropdownMenuItem(
                               value: 'trimestral',
-                              child: Text('Trimestral'),
+                              child: Text(t.quarterlyFrequency),
                             ),
                             DropdownMenuItem(
                               value: 'semestral',
-                              child: Text('Semestral'),
+                              child: Text(t.semiannualFrequency),
                             ),
                             DropdownMenuItem(
                               value: 'anual',
-                              child: Text('Anual'),
+                              child: Text(t.annualFrequency),
                             ),
                           ],
                           onChanged: (val) {
@@ -382,15 +382,13 @@ class _JobDetailPageState extends State<JobDetailPage> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text(AppLocalizations.of(context)!.cancelButton),
+                  child: Text(t.cancelButton),
                 ),
                 ElevatedButton(
                   onPressed: () async {
                     if (selectedClients.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Debe seleccionar al menos un cliente'),
-                        ),
+                        SnackBar(content: Text(t.selectAtLeastOneClientError)),
                       );
                       return;
                     }
@@ -492,13 +490,13 @@ class _JobDetailPageState extends State<JobDetailPage> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
-                            'Se procesaron $processedCount asignaciones correctamente',
+                            t.assignmentsProcessedMessage(processedCount),
                           ),
                         ),
                       );
                     }
                   },
-                  child: Text(AppLocalizations.of(context)!.saveButton),
+                  child: Text(t.saveButton),
                 ),
               ],
             );
@@ -637,6 +635,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
   // trabajo.  Si el usuario tiene rol de técnico sólo se muestran
   // los clientes de las asignaciones en las que participa ese técnico.
   Widget _buildClientsTab() {
+    final t = AppLocalizations.of(context)!;
     final asignadosVM = context.watch<TrabajosAsignadosViewModel>();
     final clientesVM = context.watch<ClientesViewModel>();
     final usuariosVM = context.watch<UsuariosViewModel>();
@@ -859,8 +858,8 @@ class _JobDetailPageState extends State<JobDetailPage> {
             Expanded(
               child: TextField(
                 controller: _clientSearchController,
-                decoration: const InputDecoration(
-                  labelText: 'Buscar cliente',
+                decoration: InputDecoration(
+                  labelText: t.searchClientLabel,
                   prefixIcon: Icon(Icons.search),
                   border: OutlineInputBorder(),
                   isDense: true,
@@ -902,31 +901,31 @@ class _JobDetailPageState extends State<JobDetailPage> {
                     children: [
                       DropdownButtonFormField<String>(
                         value: _clientStatusFilter,
-                        decoration: const InputDecoration(
-                          labelText: 'Estado',
+                        decoration: InputDecoration(
+                          labelText: t.statusLabel,
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
-                        items: const [
+                        items: [
                           DropdownMenuItem(
                             value: 'Todos',
-                            child: Text('Todos'),
+                            child: Text(t.allOption),
                           ),
                           DropdownMenuItem(
                             value: 'Pendiente',
-                            child: Text('Pendiente'),
+                            child: Text(t.pendingStatus),
                           ),
                           DropdownMenuItem(
                             value: 'En_progreso',
-                            child: Text('En Progreso'),
+                            child: Text(t.inProgressStatus),
                           ),
                           DropdownMenuItem(
                             value: 'Finalizado',
-                            child: Text('Finalizado'),
+                            child: Text(t.completedStatus),
                           ),
                           DropdownMenuItem(
                             value: 'Cancelado',
-                            child: Text('Cancelado'),
+                            child: Text(t.cancelledStatus),
                           ),
                         ],
                         onChanged: (val) {
@@ -973,7 +972,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                               _clientFilterEndDate = null;
                             });
                           },
-                          child: const Text('Limpiar fechas'),
+                          child: Text(t.cleanDatesButton),
                         ),
                     ],
                   ),
@@ -986,7 +985,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
           ElevatedButton.icon(
             onPressed: () => _showAssignClientDialog(),
             icon: const Icon(Icons.person_add),
-            label: const Text('Asignar Cliente'),
+            label: Text(t.assignClientLabel),
           ),
           const SizedBox(height: 16),
         ],
@@ -1000,8 +999,8 @@ class _JobDetailPageState extends State<JobDetailPage> {
             ),
             child: Text(
               items.isEmpty
-                  ? 'No hay clientes asignados a este trabajo.'
-                  : 'No se encontraron clientes con los filtros seleccionados.',
+                  ? t.noClientsAssignedMessage
+                  : t.noClientsFoundMessage,
             ),
           )
         else
@@ -1085,7 +1084,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                       // Estado (Dropdown para admin, Label para técnico)
                       if (widget.role != 'PERF_TEC')
                         PopupMenuButton<String>(
-                          tooltip: 'Cambiar estado',
+                          tooltip: t.changeStatusTooltip,
                           onSelected: (String nuevoEstado) async {
                             String estadoFirestore;
                             switch (nuevoEstado.toLowerCase()) {
@@ -1127,22 +1126,22 @@ class _JobDetailPageState extends State<JobDetailPage> {
                               setState(() {});
                             }
                           },
-                          itemBuilder: (context) => const [
+                          itemBuilder: (context) => [
                             PopupMenuItem(
                               value: 'Pendiente',
-                              child: Text('Pendiente'),
+                              child: Text(t.pendingStatus),
                             ),
                             PopupMenuItem(
                               value: 'En progreso',
-                              child: Text('En progreso'),
+                              child: Text(t.inProgressStatus),
                             ),
                             PopupMenuItem(
                               value: 'Completo',
-                              child: Text('Completo'),
+                              child: Text(t.completedStatus),
                             ),
                             PopupMenuItem(
                               value: 'Cancelado',
-                              child: Text('Cancelado'),
+                              child: Text(t.cancelledStatus),
                             ),
                           ],
                           child: Row(
@@ -1188,7 +1187,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                       if (widget.role != 'PERF_TEC')
                         IconButton(
                           icon: const Icon(Icons.edit, color: Colors.grey),
-                          tooltip: 'Editar asignación',
+                          tooltip: t.editAssignmentTooltip,
                           onPressed: () => _showAssignClientDialog(
                             assignment: assign,
                             preselectedClient: client,
@@ -1272,13 +1271,14 @@ class _JobDetailPageState extends State<JobDetailPage> {
   }
 
   Widget _buildActivitiesTab() {
+    final t = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Buscador y Filtros
         TextField(
-          decoration: const InputDecoration(
-            labelText: 'Buscar',
+          decoration: InputDecoration(
+            labelText: t.searchTooltip,
             prefixIcon: Icon(Icons.search),
             isDense: true,
             border: OutlineInputBorder(),
@@ -1325,13 +1325,13 @@ class _JobDetailPageState extends State<JobDetailPage> {
 
             return DropdownButtonFormField<String>(
               value: _clientFilter.isEmpty ? null : _clientFilter,
-              decoration: const InputDecoration(
-                labelText: 'Cliente',
+              decoration: InputDecoration(
+                labelText: t.clientLabel,
                 isDense: true,
                 border: OutlineInputBorder(),
               ),
               items: [
-                const DropdownMenuItem(value: null, child: Text('Todos')),
+                DropdownMenuItem(value: null, child: Text(t.allOption)),
                 ...clientes.map(
                   (c) => DropdownMenuItem(
                     value: c.id,
@@ -1351,7 +1351,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
         ElevatedButton.icon(
           onPressed: _openAddActivityDialog,
           icon: const Icon(Icons.add),
-          label: const Text('Registrar Actividad'),
+          label: Text(t.registerActivityLabel),
         ),
         const SizedBox(height: 16),
         _buildActivitiesList(),
@@ -1360,6 +1360,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
   }
 
   Widget _buildActivitiesList() {
+    final t = AppLocalizations.of(context)!;
     final jobId = widget.job.id;
     // Accedemos al ViewModel de clientes para resolver nombres a partir de IDs
     final clientesVM = context.read<ClientesViewModel>();
@@ -1378,11 +1379,11 @@ class _JobDetailPageState extends State<JobDetailPage> {
         }
 
         if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
-          return const Padding(
-            padding: EdgeInsets.all(8.0),
+          return Padding(
+            padding: const EdgeInsets.all(8.0),
             child: Text(
-              'Aún no hay actividades registradas para este trabajo.',
-              style: TextStyle(color: Colors.black54),
+              t.noActivitiesMessage,
+              style: const TextStyle(color: Colors.black54),
             ),
           );
         }
@@ -1444,11 +1445,11 @@ class _JobDetailPageState extends State<JobDetailPage> {
             final tecnicoNombre =
                 data['tecnicoNombre'] as String? ??
                 data['empleadoNombre'] as String? ??
-                'Técnico desconocido';
+                t.unknownTechnicianLabel;
             final clienteIdActividad = data['clienteId'] as String? ?? '';
 
             // Resolver el nombre del cliente usando el ViewModel
-            String clienteNombre = 'Cliente no especificado';
+            String clienteNombre = t.unspecifiedClientLabel;
             if (clienteIdActividad.isNotEmpty) {
               try {
                 final clienteEncontrado = clientesVM.clientes.firstWhere(
@@ -1457,7 +1458,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                 clienteNombre = clienteEncontrado.nombre;
               } catch (_) {
                 // Si no se encuentra en la lista cargada
-                clienteNombre = 'Cliente (ID: $clienteIdActividad)';
+                clienteNombre = t.clientWithIdLabel(clienteIdActividad);
               }
             }
 
@@ -1513,6 +1514,7 @@ class _ClientInfoModalContentState extends State<_ClientInfoModalContent> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     return SafeArea(
       child: SizedBox(
         height: MediaQuery.of(context).size.height * 0.85,
@@ -1550,17 +1552,19 @@ class _ClientInfoModalContentState extends State<_ClientInfoModalContent> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Razón social: ${widget.client.razonSocial}'),
-                      const SizedBox(height: 4),
                       Text(
-                        'Persona de contacto: ${widget.client.personaContacto}',
+                        '${t.businessNamePrefix}${widget.client.razonSocial}',
                       ),
                       const SizedBox(height: 4),
-                      Text('Correo: ${widget.client.correo}'),
+                      Text(
+                        '${t.contactPersonPrefix}${widget.client.personaContacto}',
+                      ),
                       const SizedBox(height: 4),
-                      Text('Teléfono: ${widget.client.telefono}'),
+                      Text('${t.emailPrefix}${widget.client.correo}'),
                       const SizedBox(height: 4),
-                      Text('Dirección: ${widget.client.direccion}'),
+                      Text('${t.phonePrefix}${widget.client.telefono}'),
+                      const SizedBox(height: 4),
+                      Text('${t.addressPrefix}${widget.client.direccion}'),
                       const SizedBox(height: 16),
 
                       // Mostrar fechas de la asignación si existen
@@ -1576,14 +1580,14 @@ class _ClientInfoModalContentState extends State<_ClientInfoModalContent> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Período: ${start.day}/${start.month}/${start.year} - ${end.day}/${end.month}/${end.year}',
+                                  '${t.periodPrefix}${start.day}/${start.month}/${start.year} - ${end.day}/${end.month}/${end.year}',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
                                 if (next != null)
                                   Text(
-                                    'Próxima fecha: ${next.day}/${next.month}/${next.year}',
+                                    '${t.nextDatePrefix}${next.day}/${next.month}/${next.year}',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                     ),
