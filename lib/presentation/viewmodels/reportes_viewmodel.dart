@@ -112,28 +112,41 @@ class ReportesViewModel extends ChangeNotifier {
     _trabajosCalculados = trabajos;
     _gastosCalculados = gastosList;
 
+    // --- CÁLCULO DE INGRESOS ---
     double totalIngresos = 0.0;
+
     for (final t in trabajos) {
-      final estado = t.estado.toLowerCase();
-      // Considerar completo/finalizado como ingreso.  Se suma el costo
-      // (en el caso de asignaciones es el precio final) cuando la fecha
-      // de finalización cae dentro del rango especificado.
-      if ((estado == 'completo' ||
-              estado == 'finalizado' ||
-              estado == 'completado') &&
-          !t.fechaFin.isBefore(inicio) &&
-          !t.fechaFin.isAfter(fin)) {
-        totalIngresos += t.costo;
+      // Normalización para comparación
+      final estadoNormalizado = t.estado.trim().toLowerCase();
+      final esCompletado = [
+        'completo',
+        'finalizado',
+        'completado',
+      ].contains(estadoNormalizado);
+
+      // Verificación de fecha (solapamiento)
+      final solapa = !t.fechaFin.isBefore(inicio) && !t.fechaFin.isAfter(fin);
+
+      if (esCompletado && solapa) {
+        // Usar precioFinal si está disponible en el objeto original (aquí 'costo' ya viene mapeado)
+        // Asegurar que sea positivo
+        final monto = t.costo > 0 ? t.costo : 0.0;
+        totalIngresos += monto;
       }
     }
+
+    // --- CÁLCULO DE GASTOS ---
     double totalGastos = 0.0;
+
     for (final g in gastosList) {
       final dentro =
           !g.fechaGasto.isBefore(inicio) && !g.fechaGasto.isAfter(fin);
+
       if (dentro) {
         totalGastos += g.monto;
       }
     }
+
     _ingresos = totalIngresos;
     _gastos = totalGastos;
     _balance = totalIngresos - totalGastos;
@@ -182,7 +195,7 @@ class ReportesViewModel extends ChangeNotifier {
     _gastosPorFecha = {};
 
     for (final t in trabajos) {
-      final estado = t.estado.toLowerCase();
+      final estado = t.estado.trim().toLowerCase();
       if (estado == 'completo' ||
           estado == 'finalizado' ||
           estado == 'completado') {
@@ -194,7 +207,8 @@ class ReportesViewModel extends ChangeNotifier {
         );
         if (fecha.isAfter(inicio.subtract(const Duration(days: 1))) &&
             fecha.isBefore(fin.add(const Duration(days: 1)))) {
-          _ingresosPorFecha[fecha] = (_ingresosPorFecha[fecha] ?? 0) + t.costo;
+          final monto = t.costo > 0 ? t.costo : 0.0;
+          _ingresosPorFecha[fecha] = (_ingresosPorFecha[fecha] ?? 0) + monto;
         }
       }
     }

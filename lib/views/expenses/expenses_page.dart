@@ -21,27 +21,32 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart'
 import 'package:anubis_gpt_logo/models/cliente.dart';
 // Importar dropdown_search para búsqueda en los desplegables
 import 'package:dropdown_search/dropdown_search.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
-/// Model representing an expense record.  Each expense has a
-/// description [name], a [date] and an [amount].  The
-/// [dateFormatted] getter returns a human‑readable string.
+/// Model representing an expense record for display.
 class Expense {
+  final String id;
   final String name;
   final DateTime date;
   final double amount;
-  Expense({required this.name, required this.date, required this.amount});
+  final String description;
+  final String createdBy;
+  final String type;
+
+  Expense({
+    required this.id,
+    required this.name,
+    required this.date,
+    required this.amount,
+    this.description = '',
+    this.createdBy = '',
+    this.type = '',
+  });
+
   String get dateFormatted => '${date.day}/${date.month}/${date.year}';
 }
 
-/// Page for viewing and recording expenses.  This simple
-/// implementation uses a list of static expenses and provides a
-/// floating action button to illustrate how a new expense might be
-/// added.  In a full application this data would come from a
-/// persistent source and adding an expense would open a form.
-/// Page for viewing and recording expenses.  Users can add
-/// expenses which are stored in memory for this session.  Each
-/// expense includes a name, date and amount.
 class ExpensesPage extends StatefulWidget {
   const ExpensesPage({
     super.key,
@@ -63,31 +68,90 @@ class _ExpensesPageState extends State<ExpensesPage> {
   @override
   void initState() {
     super.initState();
-    // Asegurarse de que los tipos de gasto estén cargados.  Esto se
-    // realiza después del primer frame para acceder al contexto.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<GastosViewModel>().cargarGastos(widget.empresaId);
       context.read<GastosViewModel>().cargarTipos();
-      // También cargar las asignaciones de trabajos para poder
-      // seleccionar una asignación al agregar un nuevo gasto.  Aunque
-      // estas asignaciones se cargan en el provider al inicio de la
-      // aplicación, forzamos una recarga aquí por si el usuario
-      // accede a la pantalla antes de que finalice esa carga.
       context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados(
         widget.empresaId,
       );
-      // Cargar la lista de clientes para poder seleccionar un cliente
-      // al registrar un gasto.  Al llamar a cargarClientes después del
-      // primer frame nos aseguramos de que el contexto está disponible
-      // y que cualquier provider ya se ha inicializado.
       context.read<ClientesViewModel>().cargarClientes(widget.empresaId);
+      context.read<UsuariosViewModel>().cargarUsuarios(widget.empresaId);
     });
   }
 
-  /// Shows a dialog to assign an amount to a pending material expense.
-  /// Once confirmed, the expense is marked complete in the
-  /// repository and added to the expenses controller as a recorded
-  /// expense.
+  void _showExpenseDetails(Expense expense) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        final t = AppLocalizations.of(context)!;
+        return AlertDialog(
+          title: Text('Detalles del Gasto'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _detailRow(
+                'Monto:',
+                '\$${expense.amount.toStringAsFixed(2)}',
+                isBold: true,
+                color: Colors.red,
+              ),
+              const SizedBox(height: 8),
+              _detailRow('Fecha:', expense.dateFormatted),
+              const SizedBox(height: 8),
+              _detailRow('Tipo:', expense.name),
+              const SizedBox(height: 8),
+              if (expense.description.isNotEmpty) ...[
+                _detailRow('Descripción:', expense.description),
+                const SizedBox(height: 8),
+              ],
+              _detailRow('Registrado por:', expense.createdBy),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(t.closeButton),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _detailRow(
+    String label,
+    String value, {
+    bool isBold = false,
+    Color? color,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 100,
+          child: Text(
+            label,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Colors.grey,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            value,
+            style: TextStyle(
+              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+              color: color,
+              fontSize: isBold ? 18 : 14,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   void _showAssignAmountDialog(int index) {
     final amountController = TextEditingController();
     showDialog(
@@ -114,9 +178,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
               onPressed: () {
                 final value = double.tryParse(amountController.text.trim());
                 if (value != null) {
-                  // Complete the pending expense in the repository
                   ExpensesRepository.completeExpense(index, value);
-                  // Register the expense in the view model; use 'TG001' as the type for pending material expenses.
                   final trabajosAsignadosVM = context
                       .read<TrabajosAsignadosViewModel>();
                   final List<TrabajoAsignado> asignaciones =
@@ -153,7 +215,6 @@ class _ExpensesPageState extends State<ExpensesPage> {
     );
   }
 
-  /// Computes the initials of the logged in user.
   String _initials() {
     final parts = widget.userName.trim().split(RegExp(r'\s+'));
     if (parts.isEmpty) return '';
@@ -163,14 +224,6 @@ class _ExpensesPageState extends State<ExpensesPage> {
     return (parts.first[0] + parts.last[0]).toUpperCase();
   }
 
-  /// Abre un diálogo de problemas desde el icono de notificaciones.
-  /// Administradores ven todos los problemas pendientes con
-  /// opciones de resolución; otros roles ven sólo sus problemas y
-  /// pueden reportar nuevos.  Utiliza [ProblemasViewModel] para
-  /// obtener y actualizar la lista.
-  // Este método quedó sin uso después de centralizar la navegación a la
-  // página de problemas. Se conserva para referencia pero se ignora la
-  // advertencia de elemento no utilizado.
   // ignore: unused_element
   void _openProblemsDialog() {
     final problemasVM = context.read<ProblemasViewModel>();
@@ -221,7 +274,6 @@ class _ExpensesPageState extends State<ExpensesPage> {
                                         color: Colors.black54,
                                       ),
                                     ),
-                                  // Ignore and resolve actions removed; we only display problems.
                                 ],
                               ),
                             );
@@ -371,7 +423,6 @@ class _ExpensesPageState extends State<ExpensesPage> {
                         );
                         problemasVM.agregar(nuevo);
                         Navigator.of(context).pop();
-                        // Do not show a SnackBar.  The user can see the new problem when reopening the list.
                       }
                     },
                     child: Text(t.sendButton),
@@ -387,14 +438,10 @@ class _ExpensesPageState extends State<ExpensesPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Construir listas: los gastos registrados provienen del view model
-    // junto con los completados en el repositorio.  Los pendientes se
-    // extraen directamente del repositorio de materiales.  Usuarios
-    // con rol de finanzas o administrador pueden asignar montos.
     final gastosViewModel = context.watch<GastosViewModel>();
+    final usuariosViewModel = context.watch<UsuariosViewModel>();
     final List<Expense> completed = [
       ...gastosViewModel.gastos.map((g) {
-        // Buscar el nombre del tipo; si no existe usar el id
         final tipo = gastosViewModel.tipos.firstWhere(
           (t) => t.id == g.idTipoGasto,
           orElse: () => gastosViewModel.tipos.isNotEmpty
@@ -406,15 +453,34 @@ class _ExpensesPageState extends State<ExpensesPage> {
                   descripcion: '',
                 ),
         );
-        return Expense(name: tipo.nombre, date: g.fechaGasto, amount: g.monto);
+        String createdByName = g.creadoPor;
+        try {
+          final user = usuariosViewModel.usuarios.firstWhere(
+            (u) => u.id == g.creadoPor,
+          );
+          createdByName = user.nombre;
+        } catch (_) {}
+        return Expense(
+          id: g.id,
+          name: tipo.nombre,
+          date: g.fechaGasto,
+          amount: g.monto,
+          description: g.descripcion,
+          createdBy: createdByName,
+          type: tipo.nombre,
+        );
       }),
       ...ExpensesRepository.completed
           .where((m) => m.amount != null)
           .map(
             (m) => Expense(
+              id: '',
               name: '${m.type}: ${m.description}',
               date: DateTime.now(),
               amount: m.amount!,
+              description: m.description,
+              createdBy: 'Sistema',
+              type: m.type,
             ),
           ),
     ];
@@ -426,11 +492,9 @@ class _ExpensesPageState extends State<ExpensesPage> {
       appBar: AppBar(
         title: Text(t.expensesTitle),
         actions: [
-          // Icono de notificaciones para ver y reportar problemas.
           IconButton(
             icon: const Icon(Icons.notifications),
             onPressed: () {
-              // Navegar a la página de problemas.
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => ProblemsPage(
@@ -494,11 +558,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
           ),
           const SizedBox(height: 8),
           for (final exp in completed) ...[
-            _ExpenseItem(
-              name: exp.name,
-              date: exp.dateFormatted,
-              amount: exp.amount,
-            ),
+            _ExpenseItem(expense: exp, onTap: () => _showExpenseDetails(exp)),
             const SizedBox(height: 6),
           ],
         ],
@@ -514,26 +574,19 @@ class _ExpensesPageState extends State<ExpensesPage> {
     final descriptionController = TextEditingController();
     final amountController = TextEditingController();
     DateTime? date;
-    // Default to the first available type when the dialog opens.
     final gastosViewModel = context.read<GastosViewModel>();
     String selectedTypeId = gastosViewModel.tipos.isNotEmpty
         ? gastosViewModel.tipos.first.id
         : '';
 
-    // Obtener las asignaciones activas de trabajos mediante el
-    // viewmodel.  Estas asignaciones corresponden a trabajos
-    // específicos para clientes y técnicos.  Se utilizarán para
-    // vincular el gasto a una ejecución concreta del servicio.
     final trabajosAsignadosVM = context.read<TrabajosAsignadosViewModel>();
     final List<TrabajoAsignado> asignaciones = trabajosAsignadosVM.trabajos
         .where((a) => a.activo)
         .toList();
-    // Obtener los clientes activos para poder filtrar las asignaciones por cliente.
     final clientesVM = context.read<ClientesViewModel>();
     final List<Cliente> clientes = clientesVM.clientes
         .where((c) => c.activo)
         .toList();
-    // Inicializar el cliente seleccionado y la lista de asignaciones por cliente.
     String? selectedClienteId = clientes.isNotEmpty ? clientes.first.id : null;
     List<TrabajoAsignado> asignacionesCliente = [];
     String? selectedAsignadoId;
@@ -558,9 +611,6 @@ class _ExpensesPageState extends State<ExpensesPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Selección de cliente y asignación dependiente.
-                    // Primero se selecciona el cliente y, si hay asignaciones
-                    // para ese cliente, se muestra el selector de asignaciones.
                     if (clientes.isNotEmpty)
                       DropdownSearch<Cliente>(
                         items: (String? filter, LoadProps? props) => clientes,
@@ -630,7 +680,6 @@ class _ExpensesPageState extends State<ExpensesPage> {
                       ),
                     if (asignacionesCliente.isNotEmpty)
                       const SizedBox(height: 12),
-                    // Selector del tipo de gasto.  La lista proviene del view model.
                     DropdownButtonFormField<String>(
                       initialValue: selectedTypeId.isNotEmpty
                           ? selectedTypeId
@@ -712,11 +761,9 @@ class _ExpensesPageState extends State<ExpensesPage> {
                   onPressed: () {
                     final amountText = amountController.text.trim();
                     final amount = double.tryParse(amountText);
-                    // For a valid expense a date, an amount and a type must be selected.
                     if (date != null &&
                         amount != null &&
                         selectedTypeId.isNotEmpty) {
-                      // Determine the selected assignment, if any.
                       TrabajoAsignado? asig;
                       if (selectedAsignadoId != null) {
                         try {
@@ -727,7 +774,6 @@ class _ExpensesPageState extends State<ExpensesPage> {
                           asig = null;
                         }
                       }
-                      // Determine the selected client, if any, to fill in company and client ids.
                       Cliente? cli;
                       if (selectedClienteId != null) {
                         try {
@@ -751,7 +797,6 @@ class _ExpensesPageState extends State<ExpensesPage> {
                         creadoPor: widget.userName,
                         actualizadoPor: widget.userName,
                       );
-                      // Register the expense through the view model
                       context.read<GastosViewModel>().agregar(nuevoGasto);
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
@@ -771,25 +816,30 @@ class _ExpensesPageState extends State<ExpensesPage> {
 }
 
 class _ExpenseItem extends StatelessWidget {
-  const _ExpenseItem({
-    required this.name,
-    required this.date,
-    required this.amount,
-  });
-  final String name;
-  final String date;
-  final double amount;
+  const _ExpenseItem({required this.expense, required this.onTap});
+
+  final Expense expense;
+  final VoidCallback onTap;
+
   @override
   Widget build(BuildContext context) {
     return Card(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
-        title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text(date),
+        onTap: onTap,
+        title: Text(
+          expense.name,
+          style: const TextStyle(fontWeight: FontWeight.bold),
+        ),
+        subtitle: Text(expense.dateFormatted),
         trailing: Text(
-          '\$${amount.toStringAsFixed(2)}',
-          style: const TextStyle(color: Colors.green),
+          '- \$${expense.amount.toStringAsFixed(2)}',
+          style: const TextStyle(
+            color: Colors.red,
+            fontWeight: FontWeight.bold,
+            fontSize: 16,
+          ),
         ),
       ),
     );

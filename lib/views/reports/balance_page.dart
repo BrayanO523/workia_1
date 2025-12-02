@@ -57,8 +57,23 @@ class _BalancePageState extends State<BalancePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Inicializar los rangos con las traducciones
       final t = AppLocalizations.of(context)!;
-      _ranges = [t.thisMonthOption, t.lastMonthOption, t.lastYearOption];
-      _selectedRange = _ranges.first;
+      // Inicializar los rangos con las traducciones
+      // TODO: Agregar traducción para 'Todos' en AppLocalizations
+      _ranges = [
+        t.thisMonthOption,
+        t.lastMonthOption,
+        t.lastYearOption,
+        'Todos',
+      ];
+
+      // Si estamos en los primeros 7 días del mes, mostrar por defecto el mes pasado
+      // para asegurar que el usuario vea datos relevantes.
+      if (DateTime.now().day <= 7) {
+        _selectedRange = t.lastMonthOption;
+      } else {
+        _selectedRange = t.thisMonthOption;
+      }
+
       _runCalculo();
     });
   }
@@ -75,15 +90,20 @@ class _BalancePageState extends State<BalancePage> {
     DateTime fin;
     if (_selectedRange == t.thisMonthOption) {
       inicio = DateTime(now.year, now.month, 1);
-      fin = DateTime(now.year, now.month + 1, 0);
+      fin = DateTime(now.year, now.month + 1, 0, 23, 59, 59, 999);
     } else if (_selectedRange == t.lastMonthOption) {
       final lastMonth = DateTime(now.year, now.month - 1, 1);
       inicio = DateTime(lastMonth.year, lastMonth.month, 1);
-      fin = DateTime(lastMonth.year, lastMonth.month + 1, 0);
+      fin = DateTime(lastMonth.year, lastMonth.month + 1, 0, 23, 59, 59, 999);
+    } else if (_selectedRange == t.lastYearOption) {
+      // Este Año (YTD) - Aunque la etiqueta diga "Last Year" (según traducción),
+      // la lógica actual es YTD.
+      inicio = DateTime(now.year, 1, 1);
+      fin = DateTime(now.year, now.month, now.day, 23, 59, 59, 999);
     } else {
-      // Último Año
-      inicio = DateTime(now.year - 1, now.month, now.day);
-      fin = now;
+      // Opción 'Todos': Rango amplio para cubrir todo el historial
+      inicio = DateTime(2000, 1, 1);
+      fin = DateTime(2100, 12, 31, 23, 59, 59, 999);
     }
     // Solicitar el cálculo al view model
     final vm = context.read<ReportesViewModel>();

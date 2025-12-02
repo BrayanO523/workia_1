@@ -15,7 +15,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 /// contraseña y rol.  Los datos se almacenan en el
 /// controlador global de usuarios para persistirlos durante la sesión.
 class RegisterPage extends StatefulWidget {
-  const RegisterPage({super.key});
+  const RegisterPage({super.key, this.isAdminCreation = false, this.empresaId});
+
+  final bool isAdminCreation;
+  final String? empresaId;
 
   @override
   State<RegisterPage> createState() => _RegisterPageState();
@@ -40,6 +43,10 @@ class _RegisterPageState extends State<RegisterPage> {
   @override
   void initState() {
     super.initState();
+    // Si ya viene una empresa predefinida (creación interna), la seleccionamos
+    if (widget.empresaId != null) {
+      _selectedCompanyId = widget.empresaId;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadCompanies();
     });
@@ -118,16 +125,24 @@ class _RegisterPageState extends State<RegisterPage> {
       });
       return;
     }
+
+    // Determinar el ID de empresa:
+    // 1. Si viene por parámetro (creación interna), usar ese.
+    // 2. Si se seleccionó en el dropdown, usar ese.
+    // 3. Si es admin público, se asignará al crear la empresa.
+    final targetEmpresaId = widget.empresaId ?? _selectedCompanyId ?? '';
+
     final newUser = Usuario(
       nombre: name,
       email: email,
-      idEmpresa: _selectedCompanyId ?? '',
+      idEmpresa: targetEmpresaId,
       perfilId: _role,
       idioma: _idioma,
     );
 
-    // Si es administrador, navegar a la pantalla de registro de empresa
-    if (_role == 'PERF_ADMIN') {
+    // Si es administrador Y NO es una creación interna (es registro público),
+    // navegar a la pantalla de registro de empresa.
+    if (_role == 'PERF_ADMIN' && !widget.isAdminCreation) {
       setState(() => _isLoading = false);
       if (!mounted) return;
       Navigator.of(context).push(
@@ -153,12 +168,7 @@ class _RegisterPageState extends State<RegisterPage> {
       await _usuariosVM.agregar(newUser, password);
       if (!mounted) return;
       setState(() => _isLoading = false);
-      // Regresamos a la pantalla de login y mostramos un mensaje de éxito.
-      // Al utilizar GoRouter es preferible usar context.go() en lugar de
-      // Navigator.pop() para evitar aserciones relacionadas con el
-      // estado bloqueado del Navigator【reply_user_followup】.  Esto garantiza una navegación
-      // correcta dentro del sistema de rutas.
-      context.go('/login');
+
       scaffoldMessenger.showSnackBar(
         SnackBar(
           content: Text(
@@ -166,6 +176,13 @@ class _RegisterPageState extends State<RegisterPage> {
           ),
         ),
       );
+
+      // Navegación condicional basada en isAdminCreation
+      if (widget.isAdminCreation) {
+        Navigator.of(context).pop(); // Volver a la lista de usuarios
+      } else {
+        context.go('/login'); // Volver al login
+      }
     } on FirebaseAuthException catch (e) {
       // Si hay un error con Firebase (p.ej. contraseña débil, correo inválido)
       if (!mounted) return;
@@ -196,7 +213,11 @@ class _RegisterPageState extends State<RegisterPage> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
-            context.go('/login');
+            if (widget.isAdminCreation) {
+              Navigator.of(context).pop();
+            } else {
+              context.go('/login');
+            }
           },
         ),
       ),
@@ -310,8 +331,10 @@ class _RegisterPageState extends State<RegisterPage> {
                         if (val != null) {
                           setState(() {
                             _role = val;
-                            // Resetear selección de empresa si cambia a admin
-                            if (_role == 'PERF_ADMIN') {
+                            // Resetear selección de empresa si cambia a admin,
+                            // PERO solo si no es una creación interna (donde la empresa es fija).
+                            if (_role == 'PERF_ADMIN' &&
+                                !widget.isAdminCreation) {
                               _selectedCompanyId = null;
                             }
                           });
@@ -319,8 +342,8 @@ class _RegisterPageState extends State<RegisterPage> {
                       },
                     ),
                     const SizedBox(height: 12),
-                    // Mostrar selector de empresa solo si NO es administrador
-                    if (_role != 'PERF_ADMIN')
+                    // Mostrar selector de empresa solo si NO es administrador Y NO es creación interna
+                    if (_role != 'PERF_ADMIN' && widget.empresaId == null)
                       DropdownSearch<Empresa>(
                         items: (filter, infiniteScrollProps) => _companies,
                         compareFn: (item1, item2) => item1.id == item2.id,
@@ -371,7 +394,8 @@ class _RegisterPageState extends State<RegisterPage> {
                             ? AppLocalizations.of(context)!.requiredError
                             : null,
                       ),
-                    if (_role != 'PERF_ADMIN') const SizedBox(height: 12),
+                    if (_role != 'PERF_ADMIN' && widget.empresaId == null)
+                      const SizedBox(height: 12),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       value: _idioma,
