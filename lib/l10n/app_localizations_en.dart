@@ -1008,10 +1008,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noDescriptionLabel => '(No description)';
 
   @override
-  String get activityDescriptionLabel => 'Activity Description *';
+  String get activityDescriptionLabel => 'Activity description *';
 
   @override
-  String get hoursWorkedLabel => 'Hours Worked *';
+  String get hoursWorkedLabel => 'Hours worked *';
 
   @override
   String get notesLabel => 'Notes (optional)';
@@ -1020,13 +1020,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get materialsOptionalLabel => 'Materials (Optional)';
 
   @override
-  String get materialNameLabel => 'Material Name';
+  String get materialNameLabel => 'Material name';
 
   @override
   String get quantityLabel => 'Quantity';
 
   @override
-  String get unitCostLabel => 'Unit Cost';
+  String get unitCostLabel => 'Unit cost';
 
   @override
   String get activityRegisteredSuccess => 'Activity registered successfully.';
@@ -1040,13 +1040,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Description and hours are required.';
 
   @override
-  String get mustSelectClient => 'You must select a client.';
+  String get mustSelectClient => 'Must select a client.';
 
   @override
   String get cleanDatesButton => 'Clear Dates';
 
   @override
-  String get filterByStatusLabel => 'Status';
+  String get filterByStatusLabel => 'Filter by Status';
 
   @override
   String get inProgressStatus => 'In Progress';
@@ -1058,10 +1058,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelledStatus => 'Cancelled';
 
   @override
-  String get searchClientsLabel => 'Search Clients';
+  String get searchClientsLabel => 'Search clients';
 
   @override
-  String get selectTechniciansLabel => 'Select Technicians';
+  String get selectTechniciansLabel => 'Select technicians';
 
   @override
   String get dateRangeLabel => 'Date Range';
@@ -1124,8 +1124,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noClientsAssignedMessage => 'No clients assigned to this job.';
 
   @override
-  String get noClientsFoundMessage =>
-      'No clients found with the selected filters.';
+  String get noClientsFoundMessage => 'No clients found with selected filters.';
 
   @override
   String get changeStatusTooltip => 'Change status';
@@ -1144,7 +1143,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unknownTechnicianLabel => 'Unknown technician';
 
   @override
-  String get unspecifiedClientLabel => 'Unspecified client';
+  String get unspecifiedClientLabel => 'Client not specified';
 
   @override
   String clientWithIdLabel(String id) {

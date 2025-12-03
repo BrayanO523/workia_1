@@ -2057,13 +2057,13 @@ abstract class AppLocalizations {
   /// No description provided for @activityDescriptionLabel.
   ///
   /// In en, this message translates to:
-  /// **'Activity Description *'**
+  /// **'Activity description *'**
   String get activityDescriptionLabel;
 
   /// No description provided for @hoursWorkedLabel.
   ///
   /// In en, this message translates to:
-  /// **'Hours Worked *'**
+  /// **'Hours worked *'**
   String get hoursWorkedLabel;
 
   /// No description provided for @notesLabel.
@@ -2081,7 +2081,7 @@ abstract class AppLocalizations {
   /// No description provided for @materialNameLabel.
   ///
   /// In en, this message translates to:
-  /// **'Material Name'**
+  /// **'Material name'**
   String get materialNameLabel;
 
   /// No description provided for @quantityLabel.
@@ -2093,7 +2093,7 @@ abstract class AppLocalizations {
   /// No description provided for @unitCostLabel.
   ///
   /// In en, this message translates to:
-  /// **'Unit Cost'**
+  /// **'Unit cost'**
   String get unitCostLabel;
 
   /// No description provided for @activityRegisteredSuccess.
@@ -2117,7 +2117,7 @@ abstract class AppLocalizations {
   /// No description provided for @mustSelectClient.
   ///
   /// In en, this message translates to:
-  /// **'You must select a client.'**
+  /// **'Must select a client.'**
   String get mustSelectClient;
 
   /// No description provided for @cleanDatesButton.
@@ -2129,7 +2129,7 @@ abstract class AppLocalizations {
   /// No description provided for @filterByStatusLabel.
   ///
   /// In en, this message translates to:
-  /// **'Status'**
+  /// **'Filter by Status'**
   String get filterByStatusLabel;
 
   /// No description provided for @inProgressStatus.
@@ -2153,13 +2153,13 @@ abstract class AppLocalizations {
   /// No description provided for @searchClientsLabel.
   ///
   /// In en, this message translates to:
-  /// **'Search Clients'**
+  /// **'Search clients'**
   String get searchClientsLabel;
 
   /// No description provided for @selectTechniciansLabel.
   ///
   /// In en, this message translates to:
-  /// **'Select Technicians'**
+  /// **'Select technicians'**
   String get selectTechniciansLabel;
 
   /// No description provided for @dateRangeLabel.
@@ -2273,7 +2273,7 @@ abstract class AppLocalizations {
   /// No description provided for @noClientsFoundMessage.
   ///
   /// In en, this message translates to:
-  /// **'No clients found with the selected filters.'**
+  /// **'No clients found with selected filters.'**
   String get noClientsFoundMessage;
 
   /// No description provided for @changeStatusTooltip.
@@ -2309,7 +2309,7 @@ abstract class AppLocalizations {
   /// No description provided for @unspecifiedClientLabel.
   ///
   /// In en, this message translates to:
-  /// **'Unspecified client'**
+  /// **'Client not specified'**
   String get unspecifiedClientLabel;
 
   /// No description provided for @clientWithIdLabel.
