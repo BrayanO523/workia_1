@@ -354,5 +354,80 @@
     "selectAssignmentLabel": "Select Assignment",
     "responsibleManagementTitle": "Responsible Management",
     "notResolvedStatus": "Not Resolved",
-    "editProblemTitle": "Edit Problem"
+    "editProblemTitle": "Edit Problem",
+    "clientPrefix": "Client: ",
+    "datePrefix": "Date: ",
+    "hoursWorkedPrefix": "Hours worked: ",
+    "notesPrefix": "Notes: ",
+    "materialPrefix": "Material: ",
+    "noDescriptionLabel": "(No description)",
+    "activityDescriptionLabel": "Activity description *",
+    "hoursWorkedLabel": "Hours worked *",
+    "notesLabel": "Notes (optional)",
+    "materialsOptionalLabel": "Materials (Optional)",
+    "materialNameLabel": "Material name",
+    "quantityLabel": "Quantity",
+    "unitCostLabel": "Unit cost",
+    "activityRegisteredSuccess": "Activity registered successfully.",
+    "materialsRegisteredSuccess": "Activity and material expense registered.",
+    "descriptionAndHoursRequired": "Description and hours are required.",
+    "mustSelectClient": "Must select a client.",
+    "cleanDatesButton": "Clear Dates",
+    "filterByStatusLabel": "Filter by Status",
+    "inProgressStatus": "In Progress",
+    "completedStatus": "Completed",
+    "cancelledStatus": "Cancelled",
+    "searchClientsLabel": "Search clients",
+    "selectTechniciansLabel": "Select technicians",
+    "dateRangeLabel": "Date Range",
+    "monthlyFrequency": "Monthly",
+    "quarterlyFrequency": "Quarterly",
+    "semiannualFrequency": "Semiannual",
+    "annualFrequency": "Annual",
+    "manageAssignmentsTitle": "Manage Assignments",
+    "assignmentUpdateNote": "Note: Assignments for all selected clients will be updated. Deselecting does not remove existing assignment (must be done from status).",
+    "techniciansSectionTitle": "Technicians",
+    "selectAtLeastOneClientError": "You must select at least one client",
+    "assignmentsProcessedMessage": "{count} assignments processed successfully",
+    "@assignmentsProcessedMessage": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "reportProblemTitle": "Report Problem",
+    "myReportedProblemsTitle": "My Reported Problems",
+    "fillTitleAndDetailsError": "Please fill in title and details",
+    "selectReferenceError": "Please select a {type}",
+    "@selectReferenceError": {
+        "placeholders": {
+            "type": {
+                "type": "String"
+            }
+        }
+    },
+    "problemReportedSuccess": "Problem reported successfully",
+    "selectDateRangeLabel": "Select date range",
+    "assignClientLabel": "Assign Client",
+    "noClientsAssignedMessage": "No clients assigned to this job.",
+    "noClientsFoundMessage": "No clients found with selected filters.",
+    "changeStatusTooltip": "Change status",
+    "editAssignmentTooltip": "Edit assignment",
+    "registerActivityLabel": "Register Activity",
+    "noActivitiesMessage": "No activities registered for this job yet.",
+    "unknownTechnicianLabel": "Unknown technician",
+    "unspecifiedClientLabel": "Client not specified",
+    "clientWithIdLabel": "Client (ID: {id})",
+    "@clientWithIdLabel": {
+        "placeholders": {
+            "id": {
+                "type": "String"
+            }
+        }
+    },
+    "businessNamePrefix": "Business name: ",
+    "periodPrefix": "Period: ",
+    "nextDatePrefix": "Next date: ",
+    "dateRangePrefix": "Range: "
 }
