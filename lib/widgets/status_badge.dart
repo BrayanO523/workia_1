@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 
 class StatusBadge extends StatelessWidget {
-  const StatusBadge({super.key, required this.status});
+  const StatusBadge({
+    super.key,
+    required this.status,
+    this.showDropdownIcon = false,
+  });
 
   final String status;
+  final bool showDropdownIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -47,13 +52,22 @@ class StatusBadge extends StatelessWidget {
         color: backgroundColor,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: textColor,
-          fontWeight: FontWeight.bold,
-          fontSize: 12,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: textColor,
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
+          ),
+          if (showDropdownIcon) ...[
+            const SizedBox(width: 4),
+            Icon(Icons.keyboard_arrow_down, size: 16, color: textColor),
+          ],
+        ],
       ),
     );
   }

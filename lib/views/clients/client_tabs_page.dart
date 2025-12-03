@@ -537,11 +537,25 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                       context,
                                     ).textTheme.bodyMedium,
                                   ),
-                                  StatusBadge(status: a.estado),
+                                  GestureDetector(
+                                    onTap: () => _showChangeStatusDialog(a),
+                                    child: StatusBadge(
+                                      status: a.estado,
+                                      showDropdownIcon: true,
+                                    ),
+                                  ),
                                 ],
                               ),
                               Text('Inicio: ${_formatDate(a.fechaInicio)}'),
                               Text('Fin: ${_formatDate(a.fechaFin)}'),
+                              if (widget.role == 'PERF_ADMIN')
+                                Text(
+                                  'Precio: \$${a.precioFinal.toStringAsFixed(2)}',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.green,
+                                  ),
+                                ),
                               if (a.proximaFecha != null)
                                 Text(
                                   'Próxima: ${_formatDate(a.proximaFecha!)}',
@@ -1380,6 +1394,46 @@ class _ClientTabsPageState extends State<ClientTabsPage>
               ],
             );
           },
+        );
+      },
+    );
+  }
+
+  void _showChangeStatusDialog(TrabajoAsignado assignment) {
+    final statuses = ['Pendiente', 'En_progreso', 'Finalizado', 'Cancelado'];
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Cambiar Estado'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: statuses.map((status) {
+              return ListTile(
+                title: Text(status.replaceAll('_', ' ')),
+                leading: Radio<String>(
+                  value: status,
+                  groupValue: assignment.estado,
+                  onChanged: (value) {
+                    if (value != null) {
+                      final updated = assignment.copyWith(estado: value);
+                      context.read<TrabajosAsignadosViewModel>().actualizar(
+                        updated,
+                      );
+                      Navigator.pop(context);
+                    }
+                  },
+                ),
+                onTap: () {
+                  final updated = assignment.copyWith(estado: status);
+                  context.read<TrabajosAsignadosViewModel>().actualizar(
+                    updated,
+                  );
+                  Navigator.pop(context);
+                },
+              );
+            }).toList(),
+          ),
         );
       },
     );
