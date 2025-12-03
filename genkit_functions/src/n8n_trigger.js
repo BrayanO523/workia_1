@@ -1,13 +1,28 @@
-import { onDocumentCreated } from 'firebase-functions/v2/firestore';
+import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 
 // ---------------- Trigger: onUserCreate (n8n Integration) ----------------
-export const onUserCreate = onDocumentCreated('usuarios/{userId}', async (event) => {
+export const onUserCreate = onDocumentWritten('usuarios/{userId}', async (event) => {
     const snapshot = event.data;
     if (!snapshot) {
         console.log("No data associated with the event");
         return;
     }
-    const userData = snapshot.data();
+
+    // Verificar si es una creación nueva (before no existe y after sí existe)
+    const beforeData = snapshot.before.data();
+    const afterData = snapshot.after.data();
+
+    if (beforeData) {
+        console.log("Documento actualizado, no es creación nueva. Ignorando...");
+        return;
+    }
+
+    if (!afterData) {
+        console.log("Documento eliminado. Ignorando...");
+        return;
+    }
+
+    const userData = afterData;
     const userId = event.params.userId;
 
     console.log(`[Cloud Function] Nuevo usuario creado: ${userId}`);
@@ -18,7 +33,7 @@ export const onUserCreate = onDocumentCreated('usuarios/{userId}', async (event)
         const password = '123456';
         const credentials = Buffer.from(`${username}:${password}`).toString('base64');
 
-        const response = await fetch('https://brayan523.app.n8n.cloud/webhook/nuevo-usuario', {
+        const response = await fetch('https://prueba2mesea.app.n8n.cloud/webhook/nuevo-usuario', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
