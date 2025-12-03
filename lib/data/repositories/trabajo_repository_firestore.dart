@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../domain/repositories/trabajo_repository.dart';
 import '../../models/job.dart';
@@ -18,13 +19,10 @@ class TrabajoRepositoryFirestore implements TrabajoRepository {
 
   @override
   Future<List<Trabajo>> obtenerTrabajos(String empresaId) async {
-    // Filtrar solo los trabajos activos y de la empresa actual
     final snapshot = await _coleccion
-        .where('activo', isEqualTo: true)
         .where('empresaId', isEqualTo: empresaId)
         .get();
     final trabajos = snapshot.docs.map(_desdeDocumento).toList();
-    // Ordenar por título para una visualización coherente.  Ya no se
     // ordena por fecha de inicio porque ese campo ha dejado de ser
     // relevante en el catálogo de trabajos.
     trabajos.sort((a, b) => a.titulo.compareTo(b.titulo));
@@ -63,6 +61,9 @@ class TrabajoRepositoryFirestore implements TrabajoRepository {
     String empresaId,
   ) async {
     final lower = consulta.trim().toLowerCase();
+    debugPrint(
+      '--- [TrabajoRepository] buscarTrabajos: fetching for empresaId: $empresaId, query: $consulta',
+    );
     if (lower.isEmpty) {
       return obtenerTrabajos(empresaId);
     }
@@ -130,25 +131,5 @@ class TrabajoRepositoryFirestore implements TrabajoRepository {
       data['actualizadoPor'] = trabajo.actualizadoPor;
     }
     return data;
-  }
-
-  DateTime? _comoFecha(dynamic valor) {
-    if (valor is Timestamp) return valor.toDate();
-    if (valor is DateTime) return valor;
-    if (valor is String) return DateTime.tryParse(valor);
-    return null;
-  }
-
-  double? _comoDouble(dynamic valor) {
-    if (valor is num) return valor.toDouble();
-    if (valor is String) return double.tryParse(valor);
-    return null;
-  }
-
-  List<String> _comoListaString(dynamic valor) {
-    if (valor is Iterable) {
-      return valor.map((e) => e.toString()).toList();
-    }
-    return const [];
   }
 }

@@ -89,6 +89,12 @@ class _JobDetailPageState extends State<JobDetailPage> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     final job = widget.job;
+    if (widget.role == 'PERF_TEC') {
+      debugPrint('[TECHNICIAN_VIEW] JobDetailPage build:');
+      debugPrint('  Job ID: ${job.id}');
+      debugPrint('  Title: ${job.titulo}');
+      debugPrint('  Status: ${job.estado}');
+    }
     return DefaultTabController(
       length: 2,
       child: Builder(
@@ -647,6 +653,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
     }).toList();
     // Si el usuario es técnico, filtrar sólo aquellas asignaciones en las
     // que participa.
+    String currentUserId = '';
     if (widget.role == 'PERF_TEC') {
       final currentUser = usuariosVM.usuarios.firstWhere(
         (u) => u.nombre == widget.userName,
@@ -659,11 +666,21 @@ class _JobDetailPageState extends State<JobDetailPage> {
           perfilId: '',
         ),
       );
-      final currentUserId = currentUser.id;
+      currentUserId = currentUser.id;
       if (currentUserId.isNotEmpty) {
         asignaciones = asignaciones
             .where((a) => a.tecnicosAsignados.contains(currentUserId))
             .toList();
+      }
+    }
+
+    if (widget.role == 'PERF_TEC') {
+      debugPrint('[TECHNICIAN_VIEW] _buildClientsTab:');
+      debugPrint('  Total assignments found: ${asignaciones.length}');
+      for (final a in asignaciones) {
+        debugPrint(
+          '  Assignment: ${a.id} - Client: ${a.clienteId} - Status: ${a.estado}',
+        );
       }
     }
 
@@ -1081,8 +1098,10 @@ class _JobDetailPageState extends State<JobDetailPage> {
                             _showAssignClientDialog(preselectedClient: client),
                       ),
                     if (isAssigned) ...[
-                      // Estado (Dropdown para admin, Label para técnico)
-                      if (widget.role != 'PERF_TEC')
+                      // Estado (Dropdown para admin y técnico asignado)
+                      if (widget.role != 'PERF_TEC' ||
+                          (widget.role == 'PERF_TEC' &&
+                              assign.tecnicosAsignados.contains(currentUserId)))
                         PopupMenuButton<String>(
                           tooltip: t.changeStatusTooltip,
                           onSelected: (String nuevoEstado) async {
@@ -1126,24 +1145,32 @@ class _JobDetailPageState extends State<JobDetailPage> {
                               setState(() {});
                             }
                           },
-                          itemBuilder: (context) => [
-                            PopupMenuItem(
-                              value: 'Pendiente',
-                              child: Text(t.pendingStatus),
-                            ),
-                            PopupMenuItem(
-                              value: 'En progreso',
-                              child: Text(t.inProgressStatus),
-                            ),
-                            PopupMenuItem(
-                              value: 'Completo',
-                              child: Text(t.completedStatus),
-                            ),
-                            PopupMenuItem(
-                              value: 'Cancelado',
-                              child: Text(t.cancelledStatus),
-                            ),
-                          ],
+                          itemBuilder: (context) {
+                            final items = [
+                              PopupMenuItem(
+                                value: 'Pendiente',
+                                child: Text(t.pendingStatus),
+                              ),
+                              PopupMenuItem(
+                                value: 'En progreso',
+                                child: Text(t.inProgressStatus),
+                              ),
+                              PopupMenuItem(
+                                value: 'Completo',
+                                child: Text(t.completedStatus),
+                              ),
+                            ];
+                            // Admin puede cancelar
+                            if (widget.role != 'PERF_TEC') {
+                              items.add(
+                                PopupMenuItem(
+                                  value: 'Cancelado',
+                                  child: Text(t.cancelledStatus),
+                                ),
+                              );
+                            }
+                            return items;
+                          },
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
@@ -1361,9 +1388,22 @@ class _JobDetailPageState extends State<JobDetailPage> {
 
   Widget _buildActivitiesList() {
     final t = AppLocalizations.of(context)!;
-    final jobId = widget.job.id;
+    String jobId = widget.job.id;
     // Accedemos al ViewModel de clientes para resolver nombres a partir de IDs
     final clientesVM = context.read<ClientesViewModel>();
+
+    // Intentar resolver el ID real del trabajo si el ID actual corresponde a una asignación.
+    // Esto corrige el problema de navegación desde la Agenda, donde se pasa el ID de la asignación.
+    final asignadosVM = context.read<TrabajosAsignadosViewModel>();
+    try {
+      final assignment = asignadosVM.trabajos.firstWhere((a) => a.id == jobId);
+      jobId = assignment.trabajoId;
+      if (widget.role == 'PERF_TEC') {
+        debugPrint('[TECHNICIAN_VIEW] Resolved Job ID from Assignment: $jobId');
+      }
+    } catch (_) {
+      // No es un ID de asignación, asumimos que es el ID del trabajo
+    }
 
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: FirebaseFirestore.instance
@@ -1386,6 +1426,11 @@ class _JobDetailPageState extends State<JobDetailPage> {
               style: const TextStyle(color: Colors.black54),
             ),
           );
+        }
+
+        if (widget.role == 'PERF_TEC') {
+          debugPrint('[TECHNICIAN_VIEW] _buildActivitiesTab:');
+          debugPrint('  Total activities found: ${snapshot.data!.docs.length}');
         }
 
         final docs = snapshot.data!.docs;

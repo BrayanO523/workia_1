@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../domain/repositories/problema_repository.dart';
 import '../../models/problem.dart';
@@ -80,6 +81,9 @@ class ProblemaRepositoryFirestore implements ProblemaRepository {
 
   @override
   Future<List<Problema>> obtenerTodosLosProblemas(String empresaId) async {
+    debugPrint(
+      '--- [ProblemaRepository] obtenerTodosLosProblemas: fetching for empresaId: $empresaId',
+    );
     final snapshot = await _coleccion
         .where('empresaId', isEqualTo: empresaId)
         .orderBy('fechaCreacion', descending: true)

@@ -70,6 +70,7 @@ import 'package:anubis_gpt_logo/domain/usecases/empresa/actualizar_empresa.dart'
 import 'package:anubis_gpt_logo/domain/usecases/empresa/obtener_empresa.dart';
 import 'package:anubis_gpt_logo/domain/usecases/empresa/agregar_empresa.dart';
 import 'package:anubis_gpt_logo/domain/usecases/empresa/obtener_empresas.dart';
+import 'package:anubis_gpt_logo/domain/usecases/empresa/existe_empresa.dart';
 
 import 'package:anubis_gpt_logo/domain/usecases/usuarios/agregar_usuario.dart';
 import 'package:anubis_gpt_logo/domain/usecases/usuarios/actualizar_usuario.dart';
@@ -321,7 +322,8 @@ class STGFApp extends StatelessWidget {
             ),
             agregarEmpresa: AgregarEmpresa(context.read<EmpresaRepository>()),
             obtenerEmpresas: ObtenerEmpresas(context.read<EmpresaRepository>()),
-          )..cargarEmpresa(),
+            existeEmpresa: ExisteEmpresa(context.read<EmpresaRepository>()),
+          ),
         ),
         ChangeNotifierProvider<UsuariosViewModel>(
           create: (context) => UsuariosViewModel(

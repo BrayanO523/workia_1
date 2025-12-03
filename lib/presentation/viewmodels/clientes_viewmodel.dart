@@ -76,4 +76,13 @@ class ClientesViewModel extends ChangeNotifier {
     }
     notifyListeners();
   }
+
+  /// Limpia el estado del ViewModel.
+  void limpiar() {
+    _clientes = [];
+    _filtrados = [];
+    _cargando = false;
+    _buscando = false;
+    notifyListeners();
+  }
 }

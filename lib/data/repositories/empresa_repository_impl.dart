@@ -14,8 +14,9 @@ class EmpresaRepositoryImpl implements EmpresaRepository {
   /// ha establecido ninguna.  El valor se devuelve envuelto en un
   /// [Future] para conservar la compatibilidad con APIs asíncronas.
   @override
-  Future<Empresa?> obtenerEmpresa() async {
-    return _empresa;
+  @override
+  Future<Empresa?> obtenerEmpresa(String id) async {
+    return _empresa?.id == id ? _empresa : null;
   }
 
   /// Actualiza la empresa almacenada con la nueva [empresa].  Si no
@@ -37,5 +38,10 @@ class EmpresaRepositoryImpl implements EmpresaRepository {
   @override
   Future<List<Empresa>> obtenerEmpresas() async {
     return _empresa != null ? [_empresa!] : [];
+  }
+
+  @override
+  Future<bool> existeEmpresa(String id) async {
+    return _empresa?.id == id;
   }
 }

@@ -5,7 +5,6 @@ import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 import 'package:anubis_gpt_logo/widgets/language_selector.dart';
 
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
-import 'package:anubis_gpt_logo/providers/locale_provider.dart';
 
 /// A simple login page that demonstrates role‑based navigation.
 ///
@@ -93,18 +92,6 @@ class _LoginPageState extends State<LoginPage> {
     final userName = user.nombre;
     // También incluimos el identificador de usuario y el identificador de
     // empresa asociados al usuario autenticado.  Estos valores se pasan
-    // mediante `extra` para que la aplicación principal pueda
-    // propagarlos a las páginas y así registrar los datos
-    // correctamente en Firestore.
-    final userId = user.id;
-    final empresaId = user.idEmpresa;
-
-    // Aplicar el idioma preferido del usuario
-    if (mounted) {
-      context.read<LocaleProvider>().setLocale(Locale(user.idioma));
-    }
-
-    // Navegamos a la ruta /home usando go_router y pasamos
     // parámetros a través de `extra`.  Esto reemplaza la
     // navegación imperativa con Navigator.pushReplacement.
     context.go(
@@ -113,8 +100,8 @@ class _LoginPageState extends State<LoginPage> {
         'role': role,
         'allowedPages': allowed,
         'userName': userName,
-        'userId': userId,
-        'empresaId': empresaId,
+        'userId': user.id,
+        'empresaId': user.idEmpresa,
       },
     );
   }

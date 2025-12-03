@@ -86,4 +86,11 @@ class ActividadesViewModel extends ChangeNotifier {
     _cargando = false;
     notifyListeners();
   }
+
+  /// Limpia el estado del ViewModel.
+  void limpiar() {
+    _actividadesPorAsignacion.clear();
+    _cargando = false;
+    notifyListeners();
+  }
 }

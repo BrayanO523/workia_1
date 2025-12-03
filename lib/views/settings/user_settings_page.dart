@@ -2,6 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 import 'package:anubis_gpt_logo/widgets/language_selector.dart';
+import 'package:provider/provider.dart';
+import 'package:anubis_gpt_logo/presentation/providers/user_session_provider.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/problemas_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:anubis_gpt_logo/presentation/viewmodels/actividades_viewmodel.dart';
 
 /// Page that shows the current user's information and allows
 /// logging out of the application.  The user name and role
@@ -131,6 +140,16 @@ class UserSettingsPage extends StatelessWidget {
                 icon: const Icon(Icons.logout),
                 label: Text(AppLocalizations.of(context)!.logoutButton),
                 onPressed: () {
+                  // Limpiar sesión y estado de ViewModels para evitar fugas de datos
+                  context.read<UserSessionProvider>().clearSession();
+                  context.read<ProblemasViewModel>().limpiar();
+                  context.read<ClientesViewModel>().limpiar();
+                  context.read<TrabajosViewModel>().limpiar();
+                  context.read<TrabajosAsignadosViewModel>().limpiar();
+                  context.read<GastosViewModel>().limpiar();
+                  context.read<UsuariosViewModel>().limpiar();
+                  context.read<ActividadesViewModel>().limpiar();
+
                   // Navegar a la pantalla de inicio de sesión utilizando go_router.
                   context.go('/login');
                 },

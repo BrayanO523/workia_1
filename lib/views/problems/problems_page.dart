@@ -179,6 +179,11 @@ class _ProblemsPageState extends State<ProblemsPage> {
     final trabajosAsignadosVM = context.watch<TrabajosAsignadosViewModel>();
     final usuariosVM = context.watch<UsuariosViewModel>();
 
+    if (widget.role == 'PERF_TEC') {
+      debugPrint('[TECHNICIAN_VIEW] ProblemsPage build:');
+      debugPrint('  Total problems loaded: ${problemasVM.problemas.length}');
+    }
+
     // 1. Separar pendientes vs historial
     final pendingProblems = problemasVM.problemas
         .where((p) => !p.resuelto && !p.ignorado)

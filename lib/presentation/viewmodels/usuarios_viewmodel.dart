@@ -79,4 +79,11 @@ class UsuariosViewModel extends ChangeNotifier {
       debugPrint('Error al actualizar idioma: $e');
     }
   }
+
+  /// Limpia el estado del ViewModel.
+  void limpiar() {
+    _usuarios = [];
+    _cargando = false;
+    notifyListeners();
+  }
 }

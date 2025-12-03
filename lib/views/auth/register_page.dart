@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:dropdown_search/dropdown_search.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/empresa_viewmodel.dart';
 import 'package:anubis_gpt_logo/models/usuario.dart';
-import 'package:anubis_gpt_logo/models/empresa.dart';
 import 'package:anubis_gpt_logo/views/auth/register_company_page.dart';
 import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
@@ -30,15 +28,13 @@ class _RegisterPageState extends State<RegisterPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
-  String _role = 'PERF_TEC';
-  String _idioma = 'es';
-  String? _selectedCompanyId;
-  List<Empresa> _companies = [];
-  String? _error;
+  String _role = 'PERF_TEC'; // Por defecto técnico
+  String _idioma = 'es'; // Por defecto español
   bool _isLoading = false;
+  String? _error;
+  String? _selectedCompanyId;
 
   late UsuariosViewModel _usuariosVM;
-  late EmpresaViewModel _empresaVM;
 
   @override
   void initState() {
@@ -46,23 +42,6 @@ class _RegisterPageState extends State<RegisterPage> {
     // Si ya viene una empresa predefinida (creación interna), la seleccionamos
     if (widget.empresaId != null) {
       _selectedCompanyId = widget.empresaId;
-    }
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadCompanies();
-    });
-  }
-
-  Future<void> _loadCompanies() async {
-    _empresaVM = context.read<EmpresaViewModel>();
-    try {
-      final companies = await _empresaVM.obtenerTodas();
-      if (mounted) {
-        setState(() {
-          _companies = companies;
-        });
-      }
-    } catch (e) {
-      debugPrint('Error loading companies: $e');
     }
   }
 
@@ -88,9 +67,8 @@ class _RegisterPageState extends State<RegisterPage> {
     final password = _passwordController.text.trim();
     final name = _nameController.text.trim();
     final confirm = _confirmController.text.trim();
-    // Verificar si el correo ya existe mediante el viewmodel.  Capturamos
-    // excepciones para evitar que se quede cargando indefinidamente si
-    // Firebase produce un error.
+
+    // Verificar si el correo ya existe mediante el viewmodel.
     bool exists;
     try {
       exists = await _usuariosVM.emailExistente(email);
@@ -110,6 +88,7 @@ class _RegisterPageState extends State<RegisterPage> {
       });
       return;
     }
+
     if (!mounted) return;
     if (exists) {
       setState(() {
@@ -118,6 +97,7 @@ class _RegisterPageState extends State<RegisterPage> {
       });
       return;
     }
+
     if (password != confirm) {
       setState(() {
         _error = AppLocalizations.of(context)!.passwordsDoNotMatchError;
@@ -128,9 +108,32 @@ class _RegisterPageState extends State<RegisterPage> {
 
     // Determinar el ID de empresa:
     // 1. Si viene por parámetro (creación interna), usar ese.
-    // 2. Si se seleccionó en el dropdown, usar ese.
+    // 2. Si se ingresó manualmente, usar ese.
     // 3. Si es admin público, se asignará al crear la empresa.
     final targetEmpresaId = widget.empresaId ?? _selectedCompanyId ?? '';
+
+    // Si NO es administrador y NO es creación interna, validar que la empresa exista
+    if (_role != 'PERF_ADMIN' && widget.empresaId == null) {
+      if (targetEmpresaId.isEmpty) {
+        setState(() {
+          _error = AppLocalizations.of(context)!.requiredError;
+          _isLoading = false;
+        });
+        return;
+      }
+
+      // Validar existencia de la empresa
+      final empresaVM = context.read<EmpresaViewModel>();
+      final existe = await empresaVM.existeEmpresa(targetEmpresaId);
+      if (!existe) {
+        if (!mounted) return;
+        setState(() {
+          _error = 'El ID de empresa no es válido'; // TODO: Localize
+          _isLoading = false;
+        });
+        return;
+      }
+    }
 
     final newUser = Usuario(
       nombre: name,
@@ -151,15 +154,6 @@ class _RegisterPageState extends State<RegisterPage> {
               RegisterCompanyPage(usuario: newUser, password: password),
         ),
       );
-      return;
-    }
-
-    // Si no es administrador, validar selección de empresa
-    if (_selectedCompanyId == null || _selectedCompanyId!.isEmpty) {
-      setState(() {
-        _error = AppLocalizations.of(context)!.selectCompanyError;
-        _isLoading = false;
-      });
       return;
     }
 
@@ -342,57 +336,24 @@ class _RegisterPageState extends State<RegisterPage> {
                       },
                     ),
                     const SizedBox(height: 12),
-                    // Mostrar selector de empresa solo si NO es administrador Y NO es creación interna
+                    // Mostrar campo de texto para ID de empresa solo si NO es administrador Y NO es creación interna
                     if (_role != 'PERF_ADMIN' && widget.empresaId == null)
-                      DropdownSearch<Empresa>(
-                        items: (filter, infiniteScrollProps) => _companies,
-                        compareFn: (item1, item2) => item1.id == item2.id,
-                        popupProps: PopupProps.menu(
-                          showSearchBox: true,
-                          searchFieldProps: TextFieldProps(
-                            decoration: InputDecoration(
-                              hintText: AppLocalizations.of(
-                                context,
-                              )!.searchClientLabel,
-                              prefixIcon: const Icon(Icons.search),
-                            ),
-                          ),
-                          itemBuilder:
-                              (context, empresa, isDisabled, isSelected) {
-                                return ListTile(
-                                  title: Text(
-                                    empresa.nombreComercial.isNotEmpty
-                                        ? empresa.nombreComercial
-                                        : empresa.nombre,
-                                  ),
-                                  selected: isSelected,
-                                );
-                              },
+                      TextFormField(
+                        decoration: InputDecoration(
+                          labelText: 'ID de Empresa', // TODO: Localize
+                          prefixIcon: const Icon(Icons.business),
+                          hintText: 'Ingrese el ID de su empresa',
                         ),
-                        decoratorProps: DropDownDecoratorProps(
-                          decoration: InputDecoration(
-                            labelText: AppLocalizations.of(
-                              context,
-                            )!.companyLabel,
-                            prefixIcon: const Icon(Icons.business),
-                          ),
-                        ),
-                        itemAsString: (empresa) =>
-                            empresa.nombreComercial.isNotEmpty
-                            ? empresa.nombreComercial
-                            : empresa.nombre,
-                        onChanged: (empresa) {
-                          setState(() => _selectedCompanyId = empresa?.id);
+                        onChanged: (val) {
+                          _selectedCompanyId = val.trim();
                         },
-                        selectedItem: _companies.firstWhere(
-                          (e) => e.id == _selectedCompanyId,
-                          orElse: () => const Empresa(),
-                        ),
-                        validator: (empresa) =>
-                            _role != 'PERF_ADMIN' &&
-                                (empresa == null || empresa.id.isEmpty)
-                            ? AppLocalizations.of(context)!.requiredError
-                            : null,
+                        validator: (value) {
+                          if (_role != 'PERF_ADMIN' &&
+                              (value == null || value.trim().isEmpty)) {
+                            return AppLocalizations.of(context)!.requiredError;
+                          }
+                          return null;
+                        },
                       ),
                     if (_role != 'PERF_ADMIN' && widget.empresaId == null)
                       const SizedBox(height: 12),

@@ -380,24 +380,6 @@ class _AgendaPageState extends State<AgendaPage> {
   /// técnicos ven acciones específicas según el contexto: registrar
   /// una actividad para trabajos activos o iniciar un trabajo
   /// pendiente.  Cualquier otro estado muestra "Ver Detalles".
-  String _buttonLabelForStatus(String status) {
-    // Supervisory roles only need to view details.
-    if (widget.role == 'PERF_ADMIN' || widget.role == 'PERF_FIN') {
-      return 'Ver Detalles';
-    }
-    // Technician role: choose label based on status.
-    final normalized = status.replaceAll('_', ' ').toLowerCase();
-    // Para técnicos: si el trabajo está pendiente puede iniciarlo; si está en
-    // progreso puede registrar actividad; en otros estados solo ver detalles.
-    switch (normalized) {
-      case 'pendiente':
-        return AppLocalizations.of(context)!.startJobButton;
-      case 'en progreso':
-        return AppLocalizations.of(context)!.registerActivityButton;
-      default:
-        return AppLocalizations.of(context)!.viewDetailsButton;
-    }
-  }
 
   @override
   void dispose() {
@@ -592,6 +574,7 @@ class _AgendaPageState extends State<AgendaPage> {
     // utilizables por los widgets existentes.
     final asignadosVM = context.read<TrabajosAsignadosViewModel>();
     final trabajosVM = context.read<TrabajosViewModel>();
+    final clientesVM = context.read<ClientesViewModel>();
     final asignados = asignadosVM.trabajos;
     final converted = _mapAsignacionesToTrabajos(
       asignados,
@@ -654,27 +637,27 @@ class _AgendaPageState extends State<AgendaPage> {
       return;
     }
     if (metric == AppLocalizations.of(context)!.registeredHoursMetric) {
-      final Map<String, double> horasPorTecnico = {};
+      // Agrupar actividades por técnico
+      final Map<String, List<dynamic>> actividadesPorTecnico = {};
       final actividadesVM = context.read<ActividadesViewModel>();
       final actividadesMap = actividadesVM.actividadesPorAsignacion;
+
       actividadesMap.forEach((id, acts) {
         for (final a in acts) {
-          if (widget.role == 'PERF_TEC' && a.empleadoId != widget.userName) {
+          // Fix: Compare tecnicoId (ID) with userId (ID), not userName (Name).
+          if (widget.role == 'PERF_TEC' && a.tecnicoId != widget.userId) {
             continue;
           }
           // Filtrar actividades que no pertenecen a la empresa actual
           if (a.empresaId != widget.empresaId) {
             continue;
           }
-          horasPorTecnico.update(
-            a.empleadoId,
-            (value) => value + a.horasTrabajadas,
-            ifAbsent: () => a.horasTrabajadas,
-          );
+          actividadesPorTecnico.putIfAbsent(a.empleadoId, () => []).add(a);
         }
       });
+
       final usuariosVM = context.read<UsuariosViewModel>();
-      final technicians = horasPorTecnico.keys.map((id) {
+      final technicians = actividadesPorTecnico.keys.map((id) {
         final user = usuariosVM.usuarios.firstWhere(
           (u) => u.id == id,
           orElse: () => Usuario(
@@ -688,7 +671,9 @@ class _AgendaPageState extends State<AgendaPage> {
         );
         return user.nombre;
       }).toSet();
+
       final Set<String> selectedTechnicians = {};
+
       showModalBottomSheet(
         context: context,
         isScrollControlled: true,
@@ -700,12 +685,12 @@ class _AgendaPageState extends State<AgendaPage> {
         builder: (context) {
           return StatefulBuilder(
             builder: (context, setStateModal) {
-              Map<String, double> getFilteredHours() {
+              Map<String, List<dynamic>> getFilteredActivities() {
                 if (selectedTechnicians.isEmpty) {
-                  return horasPorTecnico;
+                  return actividadesPorTecnico;
                 }
-                return Map<String, double>.fromEntries(
-                  horasPorTecnico.entries.where((e) {
+                return Map<String, List<dynamic>>.fromEntries(
+                  actividadesPorTecnico.entries.where((e) {
                     final user = usuariosVM.usuarios.firstWhere(
                       (u) => u.id == e.key,
                       orElse: () => Usuario(
@@ -722,7 +707,8 @@ class _AgendaPageState extends State<AgendaPage> {
                 );
               }
 
-              final filteredHours = getFilteredHours();
+              final filteredActivities = getFilteredActivities();
+
               return SafeArea(
                 child: SizedBox(
                   height: MediaQuery.of(context).size.height * 0.85,
@@ -814,7 +800,7 @@ class _AgendaPageState extends State<AgendaPage> {
                                   ],
                                 ),
                                 const SizedBox(height: 8),
-                                if (filteredHours.isEmpty)
+                                if (filteredActivities.isEmpty)
                                   Padding(
                                     padding: const EdgeInsets.all(8.0),
                                     child: Text(
@@ -828,14 +814,20 @@ class _AgendaPageState extends State<AgendaPage> {
                                     shrinkWrap: true,
                                     physics:
                                         const NeverScrollableScrollPhysics(),
-                                    children: filteredHours.entries.map((
+                                    children: filteredActivities.entries.map((
                                       entry,
                                     ) {
-                                      final hours = entry.value;
+                                      final activities = entry.value;
+                                      double totalHours = 0;
+                                      for (var a in activities) {
+                                        totalHours += a.horasTrabajadas;
+                                      }
                                       final hoursStr =
-                                          hours == hours.roundToDouble()
-                                          ? hours.toStringAsFixed(0)
-                                          : hours.toStringAsFixed(1);
+                                          totalHours ==
+                                              totalHours.roundToDouble()
+                                          ? totalHours.toStringAsFixed(0)
+                                          : totalHours.toStringAsFixed(1);
+
                                       // Resolver nombre para mostrar en la lista
                                       final user = usuariosVM.usuarios
                                           .firstWhere(
@@ -849,7 +841,8 @@ class _AgendaPageState extends State<AgendaPage> {
                                               perfilId: '',
                                             ),
                                           );
-                                      return ListTile(
+
+                                      return ExpansionTile(
                                         leading: const Icon(Icons.access_time),
                                         title: Text(
                                           '${AppLocalizations.of(context)!.technicianPrefix}${user.nombre}',
@@ -857,6 +850,251 @@ class _AgendaPageState extends State<AgendaPage> {
                                         subtitle: Text(
                                           '${AppLocalizations.of(context)!.hoursPrefix}$hoursStr',
                                         ),
+                                        children: activities.map<Widget>((a) {
+                                          final dateStr =
+                                              '${a.fechaActividad.day}/${a.fechaActividad.month}/${a.fechaActividad.year}';
+                                          final hStr =
+                                              a.horasTrabajadas ==
+                                                  a.horasTrabajadas
+                                                      .roundToDouble()
+                                              ? a.horasTrabajadas
+                                                    .toStringAsFixed(0)
+                                              : a.horasTrabajadas
+                                                    .toStringAsFixed(1);
+
+                                          // Resolve Job Object and Title
+                                          Trabajo? jobObject;
+                                          String jobTitle =
+                                              'Trabajo no encontrado';
+
+                                          try {
+                                            // 1. Try to find in catalog
+                                            jobObject = trabajosVM.trabajos
+                                                .firstWhere(
+                                                  (t) => t.id == a.trabajoId,
+                                                );
+                                            jobTitle = jobObject.titulo;
+                                          } catch (_) {
+                                            // 2. Try to find in assignments
+                                            try {
+                                              final assign = asignadosVM
+                                                  .trabajos
+                                                  .firstWhere(
+                                                    (asg) =>
+                                                        asg.trabajoId ==
+                                                            a.trabajoId ||
+                                                        asg.id == a.trabajoId,
+                                                  );
+                                              jobTitle = assign.tituloTrabajo;
+                                              // Convert assignment to Trabajo for navigation
+                                              final convertedList =
+                                                  _mapAsignacionesToTrabajos([
+                                                    assign,
+                                                  ], trabajosVM.trabajos);
+                                              if (convertedList.isNotEmpty) {
+                                                jobObject = convertedList.first;
+                                              }
+                                            } catch (__) {
+                                              jobTitle = 'ID: ${a.trabajoId}';
+                                            }
+                                          }
+
+                                          // Resolve Client Name
+                                          String clientName = '';
+                                          if (a.clienteId.isNotEmpty) {
+                                            try {
+                                              final client = clientesVM.clientes
+                                                  .firstWhere(
+                                                    (c) => c.id == a.clienteId,
+                                                  );
+                                              clientName = client.nombre;
+                                            } catch (_) {
+                                              clientName =
+                                                  'Cliente ID: ${a.clienteId}';
+                                            }
+                                          }
+
+                                          return GestureDetector(
+                                            onTap: jobObject != null
+                                                ? () {
+                                                    Navigator.of(context).push(
+                                                      MaterialPageRoute(
+                                                        builder: (context) =>
+                                                            JobDetailPage(
+                                                              job: jobObject!,
+                                                              userName: widget
+                                                                  .userName,
+                                                              role: widget.role,
+                                                            ),
+                                                      ),
+                                                    );
+                                                  }
+                                                : null,
+                                            child: Container(
+                                              margin:
+                                                  const EdgeInsets.symmetric(
+                                                    vertical: 6,
+                                                    horizontal: 16,
+                                                  ),
+                                              padding: const EdgeInsets.all(12),
+                                              decoration: BoxDecoration(
+                                                color: Colors.grey[50],
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                                border: Border.all(
+                                                  color: Colors.grey.shade200,
+                                                ),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: Colors.black
+                                                        .withOpacity(0.03),
+                                                    blurRadius: 4,
+                                                    offset: const Offset(0, 2),
+                                                  ),
+                                                ],
+                                              ),
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .spaceBetween,
+                                                    children: [
+                                                      Text(
+                                                        dateStr,
+                                                        style: TextStyle(
+                                                          color:
+                                                              Colors.grey[600],
+                                                          fontSize: 12,
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                        ),
+                                                      ),
+                                                      Container(
+                                                        padding:
+                                                            const EdgeInsets.symmetric(
+                                                              horizontal: 8,
+                                                              vertical: 4,
+                                                            ),
+                                                        decoration: BoxDecoration(
+                                                          color: Colors
+                                                              .green
+                                                              .shade50,
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                6,
+                                                              ),
+                                                          border: Border.all(
+                                                            color: Colors
+                                                                .green
+                                                                .shade100,
+                                                          ),
+                                                        ),
+                                                        child: Text(
+                                                          '$hStr h',
+                                                          style: TextStyle(
+                                                            color: Colors
+                                                                .green
+                                                                .shade700,
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                            fontSize: 12,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  const SizedBox(height: 8),
+                                                  Text(
+                                                    jobTitle,
+                                                    style: const TextStyle(
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                      fontSize: 15,
+                                                      color: Colors.black87,
+                                                    ),
+                                                  ),
+                                                  if (clientName
+                                                      .isNotEmpty) ...[
+                                                    const SizedBox(height: 4),
+                                                    Row(
+                                                      children: [
+                                                        Icon(
+                                                          Icons.business,
+                                                          size: 14,
+                                                          color: Colors
+                                                              .indigo
+                                                              .shade400,
+                                                        ),
+                                                        const SizedBox(
+                                                          width: 4,
+                                                        ),
+                                                        Text(
+                                                          clientName,
+                                                          style: TextStyle(
+                                                            color: Colors
+                                                                .indigo
+                                                                .shade700,
+                                                            fontSize: 13,
+                                                            fontWeight:
+                                                                FontWeight.w500,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ],
+                                                  const SizedBox(height: 8),
+                                                  const Divider(height: 16),
+                                                  Text(
+                                                    a.descripcion,
+                                                    style: const TextStyle(
+                                                      fontSize: 14,
+                                                      color: Colors.black87,
+                                                      height: 1.3,
+                                                    ),
+                                                  ),
+                                                  if (a.notas.isNotEmpty) ...[
+                                                    const SizedBox(height: 8),
+                                                    Container(
+                                                      width: double.infinity,
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                            8,
+                                                          ),
+                                                      decoration: BoxDecoration(
+                                                        color: Colors
+                                                            .yellow
+                                                            .shade50,
+                                                        borderRadius:
+                                                            BorderRadius.circular(
+                                                              6,
+                                                            ),
+                                                        border: Border.all(
+                                                          color: Colors
+                                                              .yellow
+                                                              .shade100,
+                                                        ),
+                                                      ),
+                                                      child: Text(
+                                                        'Notas: ${a.notas}',
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          fontStyle:
+                                                              FontStyle.italic,
+                                                          color: Colors
+                                                              .brown
+                                                              .shade700,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        }).toList(),
                                       );
                                     }).toList(),
                                   ),
@@ -940,6 +1178,16 @@ class _AgendaPageState extends State<AgendaPage> {
     bool showClientFilter = true,
     bool showTechnicianFilter = true,
   }) {
+    if (widget.role == 'PERF_TEC') {
+      debugPrint(
+        '[TECHNICIAN_VIEW] _showJobsModal: Showing ${jobs.length} jobs',
+      );
+      for (final j in jobs) {
+        debugPrint(
+          '[TECHNICIAN_VIEW] Job: ${j.id} - ${j.titulo} (${j.estado})',
+        );
+      }
+    }
     // Conjuntos con las opciones de filtros disponibles.
     final clients = <String>{};
     final technicians = <String>{};
@@ -1220,9 +1468,11 @@ class _AgendaPageState extends State<AgendaPage> {
                                         job.clientesAsignados.isNotEmpty
                                         ? job.clientesAsignados.join(', ')
                                         : job.cliente;
-                                    final timeRange =
-                                        "${job.fechaInicio.hour.toString().padLeft(2, '0')}:${job.fechaInicio.minute.toString().padLeft(2, '0')} - "
-                                        "${job.fechaFin.hour.toString().padLeft(2, '0')}:${job.fechaFin.minute.toString().padLeft(2, '0')}";
+                                    final timeRange = widget.role == 'PERF_TEC'
+                                        ? "${job.fechaInicio.day.toString().padLeft(2, '0')}/${job.fechaInicio.month.toString().padLeft(2, '0')}/${job.fechaInicio.year} - "
+                                              "${job.fechaFin.day.toString().padLeft(2, '0')}/${job.fechaFin.month.toString().padLeft(2, '0')}/${job.fechaFin.year}"
+                                        : "${job.fechaInicio.hour.toString().padLeft(2, '0')}:${job.fechaInicio.minute.toString().padLeft(2, '0')} - "
+                                              "${job.fechaFin.hour.toString().padLeft(2, '0')}:${job.fechaFin.minute.toString().padLeft(2, '0')}";
                                     final usuariosModal = context
                                         .read<UsuariosViewModel>();
                                     final techNames =
@@ -1385,6 +1635,14 @@ class _AgendaPageState extends State<AgendaPage> {
       horasStr = totalHoras.toStringAsFixed(0);
     } else {
       horasStr = totalHoras.toStringAsFixed(1);
+    }
+
+    if (widget.role == 'PERF_TEC') {
+      debugPrint('[TECHNICIAN_VIEW] _buildMetricsGrid:');
+      debugPrint('  Jobs Today: ${jobsToday.length}');
+      debugPrint('  Completed: ${completedJobs.length}');
+      debugPrint('  Pending: ${pendingJobs.length}');
+      debugPrint('  Total Hours: $horasStr');
     }
     return GridView.count(
       crossAxisCount: 2,
@@ -1737,63 +1995,6 @@ class _AgendaPageState extends State<AgendaPage> {
   }
 
   /// Section listing today’s jobs with status badges and actions.
-  // ignore: unused_element
-  Widget _buildTodayJobsSection(BuildContext context) {
-    final TextStyle? sectionTitleStyle = Theme.of(
-      context,
-    ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold);
-    // Obtener trabajos del view model y filtrar los que inician hoy.
-    final trabajos = context.watch<TrabajosViewModel>().trabajos;
-    final hoy = DateTime.now();
-    final trabajosHoy = trabajos.where((t) {
-      return t.fechaInicio.year == hoy.year &&
-          t.fechaInicio.month == hoy.month &&
-          t.fechaInicio.day == hoy.day;
-    }).toList();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          AppLocalizations.of(context)!.jobsTodayMetric,
-          style: sectionTitleStyle,
-        ),
-        Text(
-          // Mostrar la fecha de hoy en formato simple
-          '${hoy.day}/${hoy.month}/${hoy.year}',
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
-        ),
-        const SizedBox(height: 8),
-        if (trabajosHoy.isEmpty)
-          Text(AppLocalizations.of(context)!.noJobsTodayMessage)
-        else
-          for (int i = 0; i < trabajosHoy.length; i++) ...[
-            _JobCard(
-              title: trabajosHoy[i].titulo,
-              subtitle: trabajosHoy[i].cliente,
-              timeRange:
-                  "${trabajosHoy[i].fechaInicio.hour.toString().padLeft(2, '0')}:${trabajosHoy[i].fechaInicio.minute.toString().padLeft(2, '0')} - "
-                  "${trabajosHoy[i].fechaFin.hour.toString().padLeft(2, '0')}:${trabajosHoy[i].fechaFin.minute.toString().padLeft(2, '0')}",
-              status: trabajosHoy[i].estado,
-              statusColor: () {
-                // Normalizamos el estado para manejar variantes con guiones bajos.
-                final e = trabajosHoy[i].estado
-                    .replaceAll('_', ' ')
-                    .toLowerCase();
-                if (e == 'pendiente') return Colors.orange;
-                if (e == 'en progreso') return Colors.blue;
-                if (e == 'completo' || e == 'finalizado') return Colors.green;
-                if (e == 'cancelado') return Colors.grey;
-                return Colors.grey;
-              }(),
-              buttonLabel: _buttonLabelForStatus(trabajosHoy[i].estado),
-            ),
-            const SizedBox(height: 8),
-          ],
-      ],
-    );
-  }
 
   /// Section of quick action buttons.
   // ignore: unused_element
@@ -1950,97 +2151,6 @@ class _MetricCard extends StatelessWidget {
       );
     }
     return cardContent;
-  }
-}
-
-/// A card representing a single job entry.
-class _JobCard extends StatelessWidget {
-  const _JobCard({
-    required this.title,
-    required this.subtitle,
-    required this.timeRange,
-    required this.status,
-    required this.statusColor,
-    required this.buttonLabel,
-  });
-
-  final String title;
-  final String subtitle;
-  final String timeRange;
-  final String status;
-  final Color statusColor;
-  final String buttonLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          const BoxShadow(
-            // Use RGBO for semi‑transparent black shadow
-            color: Color.fromRGBO(0, 0, 0, 0.05),
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  // Aplica una opacidad del 15 % al color de estado sin
-                  // utilizar las propiedades de canal (red, green, blue), ya
-                  // que están en desuso.
-                  color: statusColor.withAlpha((255 * 0.15).round()),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  status,
-                  style: TextStyle(color: statusColor, fontSize: 12),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(subtitle, style: const TextStyle(color: Colors.grey)),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              const Icon(Icons.schedule, size: 16, color: Colors.grey),
-              const SizedBox(width: 4),
-              Text(timeRange, style: const TextStyle(color: Colors.grey)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {},
-              style: ElevatedButton.styleFrom(
-                backgroundColor: statusColor,
-                foregroundColor: Colors.white,
-              ),
-              child: Text(buttonLabel),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 

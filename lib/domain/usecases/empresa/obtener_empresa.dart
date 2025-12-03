@@ -6,7 +6,7 @@ class ObtenerEmpresa {
   final EmpresaRepository _repository;
   ObtenerEmpresa(this._repository);
 
-  Future<Empresa?> call() {
-    return _repository.obtenerEmpresa();
+  Future<Empresa?> call(String id) {
+    return _repository.obtenerEmpresa(id);
   }
 }

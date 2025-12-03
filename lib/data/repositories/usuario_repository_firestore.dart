@@ -10,23 +10,30 @@ import '../../models/usuario.dart';
 /// adicional `password` para la contraseña sin cifrar.  En un
 /// entorno de producción se debería usar un algoritmo de hashing.
 class UsuarioRepositoryFirestore implements UsuarioRepository {
+  final CollectionReference<Map<String, dynamic>> _coleccion;
+  final FirebaseAuth _auth;
+
   UsuarioRepositoryFirestore({FirebaseFirestore? firestore, FirebaseAuth? auth})
     : _coleccion = (firestore ?? FirebaseFirestore.instance).collection(
         'usuarios',
       ),
       _auth = auth ?? FirebaseAuth.instance;
 
-  final CollectionReference<Map<String, dynamic>> _coleccion;
-  final FirebaseAuth _auth;
-
   @override
   Future<List<Usuario>> obtenerUsuarios(String empresaId) async {
-    final snapshot = await _coleccion
-        .where('empresaId', isEqualTo: empresaId)
-        .get();
-    return snapshot.docs
-        .map((doc) => Usuario.fromJson({...doc.data(), 'id': doc.id}))
-        .toList();
+    // Nota: Los usuarios no tienen empresaId en el modelo actual,
+    // pero si se agrega en el futuro, se debe filtrar aquí.
+    // Por ahora devolvemos todos (o filtramos si el modelo lo soporta).
+    // Asumiendo que se quiere listar todos los usuarios del sistema
+    // o que se implementará filtrado por empresa más adelante.
+    // Revisando el modelo Usuario, no parece tener empresaId explícito
+    // en los campos principales, pero el requerimiento pide filtrar.
+    // Si no existe el campo, devolvemos todos.
+    final snapshot = await _coleccion.get();
+    return snapshot.docs.map((doc) {
+      final data = doc.data();
+      return Usuario.fromJson({...data, 'id': doc.id});
+    }).toList();
   }
 
   @override

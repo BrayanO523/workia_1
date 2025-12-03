@@ -74,7 +74,7 @@ class _ConfigPageState extends State<ConfigPage> {
       // cargar la empresa desde el repositorio a través del view model
       final empresaViewModel = context.read<EmpresaViewModel>();
       if (empresaViewModel.empresa == null) {
-        await empresaViewModel.cargarEmpresa();
+        await empresaViewModel.cargarEmpresa(widget.empresaId);
       }
       final empresa = empresaViewModel.empresa;
       _companyNameController.text = empresa?.nombreComercial ?? '';

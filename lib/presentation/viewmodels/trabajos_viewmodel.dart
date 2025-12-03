@@ -102,4 +102,15 @@ class TrabajosViewModel extends ChangeNotifier {
     lista.add(actividad);
     notifyListeners();
   }
+
+  /// Limpia el estado del ViewModel.
+  void limpiar() {
+    _trabajos = [];
+    _filtrados = [];
+    _cargando = false;
+    _buscando = false;
+    _lastQuery = '';
+    _actividadesPorTrabajo.clear();
+    notifyListeners();
+  }
 }

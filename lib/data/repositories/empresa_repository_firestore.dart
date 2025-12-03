@@ -19,14 +19,6 @@ class EmpresaRepositoryFirestore implements EmpresaRepository {
   final CollectionReference<Map<String, dynamic>> _coleccion;
 
   @override
-  Future<Empresa?> obtenerEmpresa() async {
-    final snapshot = await _coleccion.limit(1).get();
-    if (snapshot.docs.isEmpty) return null;
-    final doc = snapshot.docs.first;
-    return Empresa.fromJson({...doc.data(), 'id': doc.id});
-  }
-
-  @override
   Future<void> actualizarEmpresa(Empresa empresa) async {
     final id = empresa.id;
     final data = empresa.toJson();
@@ -51,6 +43,23 @@ class EmpresaRepositoryFirestore implements EmpresaRepository {
     return snapshot.docs
         .map((doc) => Empresa.fromJson({...doc.data(), 'id': doc.id}))
         .toList();
+  }
+
+  @override
+  Future<Empresa?> obtenerEmpresa(String id) async {
+    final doc = await _coleccion.doc(id).get();
+    if (!doc.exists) return null;
+    return Empresa.fromJson({...doc.data()!, 'id': doc.id});
+  }
+
+  @override
+  Future<bool> existeEmpresa(String id) async {
+    try {
+      final doc = await _coleccion.doc(id).get();
+      return doc.exists;
+    } catch (e) {
+      return false;
+    }
   }
 
   @override

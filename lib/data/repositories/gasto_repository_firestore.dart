@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../domain/repositories/gasto_repository.dart';
 import '../../models/gasto.dart';
@@ -28,10 +29,9 @@ class GastoRepositoryFirestore implements GastoRepository {
     final snapshot = await _gastosRef
         .where('empresaId', isEqualTo: empresaId)
         .get();
-    final gastos = snapshot.docs.map((doc) {
-      final data = doc.data();
-      return Gasto.fromJson({...data, 'id': doc.id});
-    }).toList();
+    final gastos = snapshot.docs
+        .map((doc) => Gasto.fromJson({...doc.data(), 'id': doc.id}))
+        .toList();
     // Ordenar de más reciente a más antiguo por fecha de gasto
     gastos.sort((a, b) => b.fechaGasto.compareTo(a.fechaGasto));
     return gastos;
@@ -86,6 +86,9 @@ class GastoRepositoryFirestore implements GastoRepository {
 
   @override
   Future<List<Gasto>> gastosPorTipo(String tipoId, String empresaId) async {
+    debugPrint(
+      '--- [GastoRepository] gastosPorTipo: fetching for empresaId: $empresaId, tipoId: $tipoId',
+    );
     final snapshot = await _gastosRef
         .where('empresaId', isEqualTo: empresaId)
         .where('idTipoGasto', isEqualTo: tipoId)
@@ -101,6 +104,9 @@ class GastoRepositoryFirestore implements GastoRepository {
     DateTime fin,
     String empresaId,
   ) async {
+    debugPrint(
+      '--- [GastoRepository] gastosPorRango: fetching for empresaId: $empresaId, range: $inicio - $fin',
+    );
     // Incluir gastos cuyo fechaGasto esté en el rango [inicio, fin].
     final snapshot = await _gastosRef
         .where('empresaId', isEqualTo: empresaId)

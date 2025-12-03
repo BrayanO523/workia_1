@@ -93,4 +93,14 @@ class GastosViewModel extends ChangeNotifier {
   ) {
     return _gastosPorRango(inicio, fin, empresaId);
   }
+
+  /// Limpia el estado del ViewModel.
+  void limpiar() {
+    _gastos = [];
+    _cargando = false;
+    // No limpiamos _tipos porque suelen ser globales o estáticos,
+    // pero si fueran por empresa, deberían limpiarse también.
+    // Asumimos que los tipos pueden ser recargados si es necesario.
+    notifyListeners();
+  }
 }

@@ -65,4 +65,10 @@ class ProblemasViewModel extends ChangeNotifier {
     await _resolverProblema(id, empresaId, userId, userRole);
     await cargarProblemas(empresaId);
   }
+
+  void limpiar() {
+    _problemas = [];
+    _cargando = false;
+    notifyListeners();
+  }
 }
