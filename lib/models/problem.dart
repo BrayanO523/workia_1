@@ -32,12 +32,6 @@ class Problema {
   /// Estado del problema: 'pendiente' | 'resuelto'.
   final String estado;
 
-  /// Ubicación o dirección asociada al problema (opcional).
-  final String? direccion;
-
-  /// URL de la foto de evidencia (antes rutaImagen).
-  final String? fotoUrl;
-
   /// Fecha en que se creó el problema.
   final DateTime? fechaCreacion;
 
@@ -81,8 +75,6 @@ class Problema {
     String? descripcion,
     String? reportadoPorId,
     String? estado,
-    this.direccion,
-    String? fotoUrl,
     this.fechaCreacion,
     this.fechaActualizacion,
     this.trabajoAsignadoId = '',
@@ -93,7 +85,7 @@ class Problema {
     this.resueltoPorId = '',
     // Campos transitorios / compatibilidad
     String? detalles, // Alias para descripcion
-    String? rutaImagen, // Alias para fotoUrl
+
     bool? ignorado, // Alias para estado
     bool? resuelto, // Alias para estado
     this.nombreReportante = '',
@@ -108,8 +100,6 @@ class Problema {
     String? details,
     String? reporterName,
     String? reporterRole,
-    String? address,
-    String? imagePath,
   }) : titulo = titulo ?? title ?? '',
        descripcion = descripcion ?? details ?? detalles ?? '',
        reportadoPorId = reportadoPorId ?? '',
@@ -118,7 +108,7 @@ class Problema {
            ((resuelto == true)
                ? 'resuelto'
                : (ignorado == true ? 'ignorado' : 'pendiente')),
-       fotoUrl = fotoUrl ?? imagePath ?? rutaImagen,
+
        // Si no se pasa creadoPorId, usamos reportadoPorId como fallback o vacío
        creadoPorId = creadoPorId ?? '',
        actualizadoPorId = actualizadoPorId ?? '';
@@ -132,9 +122,6 @@ class Problema {
   String get detalles => descripcion;
   String get reporterName => nombreReportante;
   String get reporterRole => rolReportante;
-  String? get address => direccion;
-  String? get imagePath => fotoUrl;
-  String? get rutaImagen => fotoUrl;
 
   bool get ignored => estado == 'ignorado';
   bool get ignorado => estado == 'ignorado';
@@ -159,8 +146,7 @@ class Problema {
     String? descripcion,
     String? reportadoPorId,
     String? estado,
-    String? direccion,
-    String? fotoUrl,
+
     DateTime? fechaCreacion,
     DateTime? fechaActualizacion,
     String? trabajoAsignadoId,
@@ -179,7 +165,7 @@ class Problema {
     String? clienteId,
     // Compatibilidad
     String? detalles,
-    String? rutaImagen,
+
     bool? ignorado,
     bool? resuelto,
     String? creadoPor,
@@ -199,8 +185,7 @@ class Problema {
       descripcion: descripcion ?? detalles ?? this.descripcion,
       reportadoPorId: reportadoPorId ?? this.reportadoPorId,
       estado: nuevoEstado ?? this.estado,
-      direccion: direccion ?? this.direccion,
-      fotoUrl: fotoUrl ?? rutaImagen ?? this.fotoUrl,
+
       fechaCreacion: fechaCreacion ?? this.fechaCreacion,
       fechaActualizacion: fechaActualizacion ?? this.fechaActualizacion,
       trabajoAsignadoId: trabajoAsignadoId ?? this.trabajoAsignadoId,
@@ -231,12 +216,7 @@ class Problema {
         json['detalles'] as String? ??
         json['details'] as String? ??
         '';
-    final String? direccion =
-        json['direccion'] as String? ?? json['address'] as String?;
-    final String? fotoUrl =
-        json['fotoUrl'] as String? ??
-        json['rutaImagen'] as String? ??
-        json['imagePath'] as String?;
+    '';
 
     // Estado
     String estado = json['estado'] as String? ?? 'pendiente';
@@ -279,8 +259,7 @@ class Problema {
       descripcion: descripcion,
       reportadoPorId: reportadoPorId,
       estado: estado,
-      direccion: direccion,
-      fotoUrl: fotoUrl,
+
       fechaCreacion: _parseProblemaFecha(
         json['fechaCreacion'] ?? json['createdAt'],
       ),
@@ -324,8 +303,7 @@ class Problema {
       'trabajoAsignadoId': trabajoAsignadoId,
       'titulo': titulo,
       'descripcion': descripcion,
-      if (direccion != null) 'direccion': direccion,
-      if (fotoUrl != null) 'fotoUrl': fotoUrl,
+
       'reportadoPorId': reportadoPorId,
       'estado': estado,
       'activo': activo,

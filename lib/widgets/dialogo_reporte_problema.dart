@@ -84,8 +84,6 @@ class DialogoReporteProblema extends StatefulWidget {
 class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
   final _titleController = TextEditingController();
   final _detailsController = TextEditingController();
-  final _addressController = TextEditingController();
-  final _imageController = TextEditingController();
 
   late String _selectedTipo;
   String? _selectedRefId;
@@ -104,8 +102,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
     if (widget.problema != null) {
       _titleController.text = widget.problema!.titulo;
       _detailsController.text = widget.problema!.descripcion;
-      _addressController.text = widget.problema!.direccion ?? '';
-      _imageController.text = widget.problema!.fotoUrl ?? '';
       _selectedTipo = widget.problema!.referenciaTipo;
       _selectedRefId = widget.problema!.referenciaId;
       _selectedReporterId = widget.problema!.reportadoPorId;
@@ -187,6 +183,8 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
             value: a.id,
             child: Text(
               '$titulo - ${a.fechaInicio.day}/${a.fechaInicio.month}/${a.fechaInicio.year}',
+              overflow: TextOverflow.visible,
+              softWrap: true,
             ),
           );
         }).toList();
@@ -204,7 +202,16 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
       }
 
       return genericJobs
-          .map((t) => DropdownMenuItem(value: t.id, child: Text(t.titulo)))
+          .map(
+            (t) => DropdownMenuItem(
+              value: t.id,
+              child: Text(
+                t.titulo,
+                overflow: TextOverflow.visible,
+                softWrap: true,
+              ),
+            ),
+          )
           .toList();
     } else if (_selectedTipo == 'Gasto') {
       return widget.gastos
@@ -222,8 +229,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
   void _onGuardar() {
     final title = _titleController.text.trim();
     final details = _detailsController.text.trim();
-    final address = _addressController.text.trim();
-    final image = _imageController.text.trim();
+
     if (title.isEmpty || details.isEmpty) {
       // Campos obligatorios
       return;
@@ -284,8 +290,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
         ? widget.problema!.copyWith(
             titulo: title,
             descripcion: details,
-            direccion: address.isEmpty ? null : address,
-            fotoUrl: image.isEmpty ? null : image,
+
             referenciaTipo: _selectedTipo,
             referenciaId: _selectedTipo == 'Otro' ? null : _selectedRefId,
             trabajoAsignadoId: trabajoAsignadoId,
@@ -302,8 +307,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
             reportadoPorId: reportadoPor,
             rolReportante: rolReportante,
             nombreReportante: nombreReportante,
-            direccion: address.isEmpty ? null : address,
-            fotoUrl: image.isEmpty ? null : image,
+
             referenciaTipo: _selectedTipo,
             referenciaId: _selectedTipo == 'Otro' ? null : _selectedRefId,
             trabajoAsignadoId: trabajoAsignadoId,
@@ -354,6 +358,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
               if ((widget.allowedTipos ?? [_selectedTipo]).length > 1)
                 DropdownButtonFormField<String>(
                   value: _selectedTipo,
+                  menuMaxHeight: 300,
                   decoration: InputDecoration(
                     labelText: AppLocalizations.of(context)!.referenceTypeLabel,
                     border: OutlineInputBorder(),
@@ -377,6 +382,9 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
               if (_selectedTipo != 'Otro')
                 DropdownButtonFormField<String>(
                   value: _selectedRefId,
+                  isExpanded: true,
+                  itemHeight: null,
+                  menuMaxHeight: 300,
                   decoration: InputDecoration(
                     labelText: _selectedTipo == 'Trabajo'
                         ? (widget.trabajosAsignados.isNotEmpty
@@ -388,28 +396,25 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                     border: const OutlineInputBorder(),
                   ),
                   items: _buildRefItems(context),
+                  selectedItemBuilder: (BuildContext context) {
+                    final items = _buildRefItems(context);
+                    return items.map<Widget>((item) {
+                      return Text(
+                        (item.child as Text).data ?? '',
+                        overflow: TextOverflow.ellipsis,
+                        softWrap: true,
+                        maxLines: 2,
+                      );
+                    }).toList();
+                  },
                   onChanged: (val) {
                     setState(() {
                       _selectedRefId = val;
                     });
                   },
                 ),
+
               const SizedBox(height: 8),
-              TextField(
-                controller: _addressController,
-                decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context)!.problemAddressLabel,
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _imageController,
-                decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context)!.problemImageLabel,
-                  border: OutlineInputBorder(),
-                ),
-              ),
               const SizedBox(height: 12),
               if (widget.role == 'PERF_ADMIN') ...[
                 ExpansionTile(
@@ -429,6 +434,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                             builder: (context, usuariosVM, child) {
                               return DropdownButtonFormField<String>(
                                 value: _selectedReporterId,
+                                menuMaxHeight: 300,
                                 decoration: InputDecoration(
                                   labelText: AppLocalizations.of(
                                     context,
@@ -460,6 +466,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                                         _selectedResolverId!.isNotEmpty
                                     ? _selectedResolverId
                                     : null,
+                                menuMaxHeight: 300,
                                 decoration: InputDecoration(
                                   labelText: AppLocalizations.of(
                                     context,
@@ -577,8 +584,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
   void dispose() {
     _titleController.dispose();
     _detailsController.dispose();
-    _addressController.dispose();
-    _imageController.dispose();
     super.dispose();
   }
 }

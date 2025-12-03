@@ -14,6 +14,8 @@ import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 import '../../presentation/providers/user_session_provider.dart';
 import '../../presentation/viewmodels/usuarios_viewmodel.dart';
 import '../../models/usuario.dart';
+import '../../presentation/viewmodels/clientes_viewmodel.dart';
+import '../../models/cliente.dart';
 
 /// Página para visualizar y reportar problemas.
 ///
@@ -69,6 +71,7 @@ class _ProblemsPageState extends State<ProblemsPage> {
       context.read<UsuariosViewModel>().cargarUsuarios(empresaId);
       context.read<TrabajosViewModel>().cargarTrabajos(empresaId);
       context.read<GastosViewModel>().cargarGastos(empresaId);
+      context.read<ClientesViewModel>().cargarClientes(empresaId);
     });
   }
 
@@ -79,11 +82,30 @@ class _ProblemsPageState extends State<ProblemsPage> {
     super.dispose();
   }
 
+  /// Resuelve el nombre y rol del reportante
+  ({String name, String role}) _resolveReporter(
+    Problema p,
+    List<Usuario> users,
+  ) {
+    String name = p.nombreReportante;
+    String role = p.rolReportante;
+
+    if (p.reportadoPorId.isNotEmpty) {
+      try {
+        final u = users.firstWhere((user) => user.id == p.reportadoPorId);
+        name = u.nombre;
+        role = u.perfilId;
+      } catch (_) {}
+    }
+    return (name: name, role: role);
+  }
+
   /// Aplica filtros a una lista de problemas
   List<Problema> _applyFilters(
     List<Problema> problems,
+    List<Usuario> users,
     String query,
-    String role,
+    String roleFilter,
     String? assignmentId,
   ) {
     var list = problems;
@@ -101,11 +123,13 @@ class _ProblemsPageState extends State<ProblemsPage> {
     }
 
     // Filtrar por rol (ahora el valor es "Rol - Nombre")
-    if (role != 'Todos') {
-      // El formato es "Rol - Nombre", así que comparamos con esa combinación
-      list = list
-          .where((p) => '${p.reporterRole} - ${p.reporterName}' == role)
-          .toList();
+    if (roleFilter != 'Todos') {
+      list = list.where((p) {
+        final resolved = _resolveReporter(p, users);
+        final formattedRole = _formatRole(resolved.role);
+        final key = '$formattedRole - ${resolved.name}';
+        return key == roleFilter;
+      }).toList();
     }
 
     // Filtrar por asignación de trabajo específica
@@ -153,6 +177,7 @@ class _ProblemsPageState extends State<ProblemsPage> {
   Widget build(BuildContext context) {
     final problemasVM = context.watch<ProblemasViewModel>();
     final trabajosAsignadosVM = context.watch<TrabajosAsignadosViewModel>();
+    final usuariosVM = context.watch<UsuariosViewModel>();
 
     // 1. Separar pendientes vs historial
     final pendingProblems = problemasVM.problemas
@@ -162,9 +187,13 @@ class _ProblemsPageState extends State<ProblemsPage> {
         .where((p) => p.resuelto || p.ignorado)
         .toList();
 
-    // 2. Obtener roles disponibles para el filtro
+    // 2. Obtener roles disponibles para el filtro usando datos resueltos
     final allRoles = problemasVM.problemas
-        .map((p) => '${p.reporterRole} - ${p.reporterName}')
+        .map((p) {
+          final resolved = _resolveReporter(p, usuariosVM.usuarios);
+          final formattedRole = _formatRole(resolved.role);
+          return '$formattedRole - ${resolved.name}';
+        })
         .toSet()
         .toList();
     allRoles.sort();
@@ -193,6 +222,7 @@ class _ProblemsPageState extends State<ProblemsPage> {
             // Pestaña Pendientes
             _buildTabContent(
               problems: pendingProblems,
+              users: usuariosVM.usuarios,
               searchController: _pendingSearchController,
               selectedRole: _pendingSelectedRole,
               roleOptions: roleOptions,
@@ -207,6 +237,7 @@ class _ProblemsPageState extends State<ProblemsPage> {
             // Pestaña Historial
             _buildTabContent(
               problems: historyProblems,
+              users: usuariosVM.usuarios,
               searchController: _historySearchController,
               selectedRole: _historySelectedRole,
               roleOptions: roleOptions,
@@ -256,6 +287,7 @@ class _ProblemsPageState extends State<ProblemsPage> {
 
   Widget _buildTabContent({
     required List<Problema> problems,
+    required List<Usuario> users,
     required TextEditingController searchController,
     required String selectedRole,
     required List<String> roleOptions,
@@ -263,52 +295,53 @@ class _ProblemsPageState extends State<ProblemsPage> {
     required String emptyMessage,
     required List<TrabajoAsignado> myAssignments,
   }) {
+    // Validar que la selección actual exista en las opciones, si no, resetear a 'Todos'
+    final validSelectedRole = roleOptions.contains(selectedRole)
+        ? selectedRole
+        : 'Todos';
+
     final filtered = _applyFilters(
       problems,
+      users,
       searchController.text,
-      selectedRole,
+      validSelectedRole,
       null,
     );
 
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Row(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
             children: [
-              Expanded(
-                child: TextField(
-                  controller: searchController,
-                  decoration: InputDecoration(
-                    labelText: AppLocalizations.of(
-                      context,
-                    )!.searchProblemPlaceholder,
-                    prefixIcon: const Icon(Icons.search),
-                    border: const OutlineInputBorder(),
-                  ),
+              TextField(
+                controller: searchController,
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(
+                    context,
+                  )!.searchProblemPlaceholder,
+                  prefixIcon: const Icon(Icons.search),
+                  border: const OutlineInputBorder(),
+                  isDense: true,
                 ),
               ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: DropdownButtonFormField<String>(
-                  value: selectedRole,
-                  decoration: InputDecoration(
-                    labelText: AppLocalizations.of(
-                      context,
-                    )!.roleReportedByLabel,
-                    border: const OutlineInputBorder(),
-                    contentPadding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 0,
-                    ),
-                  ),
-                  items: roleOptions
-                      .map(
-                        (rol) => DropdownMenuItem(value: rol, child: Text(rol)),
-                      )
-                      .toList(),
-                  onChanged: onRoleChanged,
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                value: validSelectedRole,
+                decoration: InputDecoration(
+                  labelText: AppLocalizations.of(context)!.roleReportedByLabel,
+                  border: const OutlineInputBorder(),
                 ),
+                isExpanded: true,
+                items: roleOptions
+                    .map(
+                      (rol) => DropdownMenuItem(
+                        value: rol,
+                        child: Text(rol, overflow: TextOverflow.ellipsis),
+                      ),
+                    )
+                    .toList(),
+                onChanged: onRoleChanged,
               ),
             ],
           ),
@@ -329,7 +362,8 @@ class _ProblemsPageState extends State<ProblemsPage> {
                       trabajosAsignados: context
                           .read<TrabajosAsignadosViewModel>()
                           .trabajos,
-                      onTap: () => _showProblemDetails(context, problema),
+                      onTap: () => _showReadOnlyDetails(context, problema),
+                      onEdit: () => _showProblemDetails(context, problema),
                     );
                   },
                 ),
@@ -365,6 +399,241 @@ class _ProblemsPageState extends State<ProblemsPage> {
       ),
     );
   }
+
+  String _formatRole(String role) {
+    switch (role) {
+      case 'PERF_ADMIN':
+        return 'Administrador';
+      case 'PERF_TEC':
+        return 'Técnico';
+      case 'PERF_FIN':
+        return 'Finanzas';
+      default:
+        return role;
+    }
+  }
+
+  void _showReadOnlyDetails(BuildContext context, Problema problema) {
+    final usuariosVM = context.read<UsuariosViewModel>();
+    final trabajosVM = context.read<TrabajosViewModel>();
+    final asignadosVM = context.read<TrabajosAsignadosViewModel>();
+    final clientesVM = context.read<ClientesViewModel>();
+
+    // Resolver nombre del reportante
+    String reportedByName = problema.nombreReportante;
+    String reportedByRole = problema.rolReportante;
+    if (problema.reportadoPorId.isNotEmpty) {
+      try {
+        final u = usuariosVM.usuarios.firstWhere(
+          (user) => user.id == problema.reportadoPorId,
+        );
+        reportedByName = u.nombre;
+        reportedByRole = u.perfilId;
+      } catch (_) {}
+    }
+
+    // Resolver nombre del que resolvió
+    String resolvedByName = problema.resueltoPorId;
+    if (problema.resuelto && problema.resueltoPorId.isNotEmpty) {
+      try {
+        final u = usuariosVM.usuarios.firstWhere(
+          (user) => user.id == problema.resueltoPorId,
+        );
+        resolvedByName = u.nombre;
+      } catch (_) {}
+    }
+
+    // Resolver información del trabajo (si aplica)
+    String jobTitle = '';
+    String clientName = '';
+    String jobAddress = '';
+
+    if (problema.referenciaTipo == 'Trabajo' && problema.referenciaId != null) {
+      // Intentar buscar en asignaciones primero
+      try {
+        final asig = asignadosVM.trabajos.firstWhere(
+          (a) => a.id == problema.referenciaId,
+        );
+        jobTitle = asig.tituloTrabajo;
+
+        // Buscar cliente y su dirección
+        if (asig.clienteId.isNotEmpty) {
+          try {
+            final c = clientesVM.clientes.firstWhere(
+              (cl) => cl.id == asig.clienteId,
+            );
+            clientName = c.nombre;
+            jobAddress = c.direccion;
+          } catch (_) {}
+        }
+
+        // Si no tiene título, buscar en trabajos
+        if (jobTitle.isEmpty) {
+          try {
+            final t = trabajosVM.trabajos.firstWhere(
+              (j) => j.id == asig.trabajoId,
+            );
+            jobTitle = t.titulo;
+            // Si no encontramos cliente por asignación, intentamos por el trabajo
+            if (clientName.isEmpty && t.clienteId.isNotEmpty) {
+              try {
+                final c = clientesVM.clientes.firstWhere(
+                  (cl) => cl.id == t.clienteId,
+                );
+                clientName = c.nombre;
+                jobAddress = c.direccion;
+              } catch (_) {}
+            }
+          } catch (_) {}
+        }
+      } catch (_) {
+        // Si no es asignación, buscar en trabajos directos
+        try {
+          final t = trabajosVM.trabajos.firstWhere(
+            (j) => j.id == problema.referenciaId,
+          );
+          jobTitle = t.titulo;
+
+          // Cliente del trabajo
+          if (t.clienteId.isNotEmpty) {
+            try {
+              final c = clientesVM.clientes.firstWhere(
+                (cl) => cl.id == t.clienteId,
+              );
+              clientName = c.nombre;
+              jobAddress = c.direccion;
+            } catch (_) {}
+          } else {
+            clientName = t.cliente;
+          }
+        } catch (_) {}
+      }
+    }
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (context) {
+        return DraggableScrollableSheet(
+          initialChildSize: 0.6,
+          minChildSize: 0.4,
+          maxChildSize: 0.9,
+          expand: false,
+          builder: (context, scrollController) {
+            return SingleChildScrollView(
+              controller: scrollController,
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Header con título y botón de cerrar
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            problema.titulo,
+                            style: Theme.of(context).textTheme.headlineSmall,
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                      ],
+                    ),
+                    const Divider(),
+                    const SizedBox(height: 16),
+
+                    // Fecha de reporte
+                    Text(
+                      '${AppLocalizations.of(context)!.datePrefix}${problema.fechaCreacion != null ? '${problema.fechaCreacion!.day}/${problema.fechaCreacion!.month}/${problema.fechaCreacion!.year}' : 'N/A'}',
+                      style: const TextStyle(fontSize: 14, color: Colors.grey),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // Detalles
+                    Text(
+                      AppLocalizations.of(context)!.problemDetailsLabel,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(problema.descripcion),
+                    const SizedBox(height: 16),
+
+                    // Información del Trabajo (si existe)
+                    // Información del Trabajo (si existe)
+                    if (jobTitle.isNotEmpty) ...[
+                      Text(
+                        AppLocalizations.of(context)!.jobLabel,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text('Título: $jobTitle'),
+                      if (clientName.isNotEmpty) Text('Cliente: $clientName'),
+                      if (jobAddress.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text('Dirección: $jobAddress'),
+                      ],
+                      const SizedBox(height: 16),
+                    ],
+
+                    // Reportado por
+                    const Divider(),
+                    const SizedBox(height: 8),
+                    Text(
+                      '${AppLocalizations.of(context)!.reportedByPrefix}$reportedByName (${_formatRole(reportedByRole)})',
+                      style: const TextStyle(fontStyle: FontStyle.italic),
+                    ),
+                    if (problema.resuelto) ...[
+                      const SizedBox(height: 4),
+                      Builder(
+                        builder: (context) {
+                          // Resolver nombre del que resolvió para mostrar
+                          String rName = resolvedByName;
+                          String rRole = '';
+                          if (problema.resueltoPorId.isNotEmpty) {
+                            try {
+                              final u = usuariosVM.usuarios.firstWhere(
+                                (user) => user.id == problema.resueltoPorId,
+                              );
+                              rName = u.nombre;
+                              rRole = u.perfilId;
+                            } catch (_) {}
+                          }
+                          final rRoleStr = rRole.isNotEmpty
+                              ? ' (${_formatRole(rRole)})'
+                              : '';
+
+                          return Text(
+                            '${AppLocalizations.of(context)!.resolvedByLabel}: $rName$rRoleStr',
+                            style: const TextStyle(
+                              color: Colors.green,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
 }
 
 /// Tarjeta para mostrar un problema individual en la lista.
@@ -376,6 +645,7 @@ class _ProblemCard extends StatelessWidget {
     required this.gastos,
     required this.trabajosAsignados,
     this.onTap,
+    this.onEdit,
   });
 
   final Problema problem;
@@ -384,6 +654,7 @@ class _ProblemCard extends StatelessWidget {
   final List<Gasto> gastos;
   final List<TrabajoAsignado> trabajosAsignados;
   final VoidCallback? onTap;
+  final VoidCallback? onEdit;
 
   // Helper para formatear roles
   String formatRole(BuildContext context, String role) {
@@ -517,56 +788,64 @@ class _ProblemCard extends StatelessWidget {
           color: Colors.grey[100],
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Text(
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
                     problem.title,
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${AppLocalizations.of(context)!.reportedByPrefix}$nombreReportante (${formatRole(context, rolReportante)})',
-              style: const TextStyle(fontSize: 13, color: Colors.black87),
-            ),
-            const SizedBox(height: 4),
-            if (problem.referenciaTipo == 'Trabajo' &&
-                problem.referenciaId != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(refText, style: const TextStyle(fontSize: 12)),
-              ),
-            if (problem.resuelto)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Builder(
-                  builder: (context) {
-                    final rName = _getResolverName(problem, usuariosVM);
-                    final rRole = _getResolverRole(problem, usuariosVM);
-                    final rRoleStr = rRole.isNotEmpty
-                        ? ' (${formatRole(context, rRole)})'
-                        : '';
-                    return Text(
-                      '${AppLocalizations.of(context)!.resolvedByLabel}$rName$rRoleStr',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: Colors.green,
-                        fontStyle: FontStyle.italic,
+                  const SizedBox(height: 4),
+                  Text(
+                    '${AppLocalizations.of(context)!.reportedByPrefix}$nombreReportante (${formatRole(context, rolReportante)})',
+                    style: const TextStyle(fontSize: 13, color: Colors.black87),
+                  ),
+                  const SizedBox(height: 4),
+                  if (problem.referenciaTipo == 'Trabajo' &&
+                      problem.referenciaId != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        refText,
+                        style: const TextStyle(fontSize: 12),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  if (problem.resuelto)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Builder(
+                        builder: (context) {
+                          final rName = _getResolverName(problem, usuariosVM);
+                          final rRole = _getResolverRole(problem, usuariosVM);
+                          final rRoleStr = rRole.isNotEmpty
+                              ? ' (${formatRole(context, rRole)})'
+                              : '';
+                          return Text(
+                            '${AppLocalizations.of(context)!.resolvedByLabel}: $rName$rRoleStr',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Colors.green,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                ],
               ),
+            ),
+            IconButton(
+              icon: const Icon(Icons.edit, size: 20, color: Colors.grey),
+              onPressed: onEdit,
+              tooltip: AppLocalizations.of(context)!.editButton,
+            ),
           ],
         ),
       ),
