@@ -308,6 +308,30 @@ abstract class AppLocalizations {
   /// **'Expense Type'**
   String get expenseTypeLabel;
 
+  /// No description provided for @materialsExpenseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Materials'**
+  String get materialsExpenseLabel;
+
+  /// No description provided for @fuelExpenseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel'**
+  String get fuelExpenseLabel;
+
+  /// No description provided for @salariesExpenseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Salaries'**
+  String get salariesExpenseLabel;
+
+  /// No description provided for @officeExpenseLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Office'**
+  String get officeExpenseLabel;
+
   /// No description provided for @expenseDescriptionLabel.
   ///
   /// In en, this message translates to:
@@ -404,11 +428,35 @@ abstract class AppLocalizations {
   /// **'Hours: '**
   String get hoursPrefix;
 
+  /// No description provided for @hoursValueShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h'**
+  String hoursValueShort(String hours);
+
   /// No description provided for @filtersTitle.
   ///
   /// In en, this message translates to:
   /// **'Filters'**
   String get filtersTitle;
+
+  /// No description provided for @assignmentFilterLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by assignment'**
+  String get assignmentFilterLabel;
+
+  /// No description provided for @showFiltersTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show Filters'**
+  String get showFiltersTooltip;
+
+  /// No description provided for @hideFiltersTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Filters'**
+  String get hideFiltersTooltip;
 
   /// No description provided for @withoutClient.
   ///
@@ -440,11 +488,71 @@ abstract class AppLocalizations {
   /// **'Completed Jobs'**
   String get completedJobsMetric;
 
+  /// No description provided for @financialEvolutionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Financial Evolution'**
+  String get financialEvolutionTitle;
+
+  /// No description provided for @chartSummaryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get chartSummaryLabel;
+
+  /// No description provided for @chartDailyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get chartDailyLabel;
+
+  /// No description provided for @chartCumulativeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cumulative'**
+  String get chartCumulativeLabel;
+
+  /// No description provided for @marginLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Margin'**
+  String get marginLabel;
+
   /// No description provided for @pendingJobsMetric.
   ///
   /// In en, this message translates to:
   /// **'Pending'**
   String get pendingJobsMetric;
+
+  /// No description provided for @problemsTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Problems'**
+  String get problemsTooltip;
+
+  /// No description provided for @jobNotFoundLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Job not found'**
+  String get jobNotFoundLabel;
+
+  /// No description provided for @jobIdPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'ID: '**
+  String get jobIdPrefix;
+
+  /// No description provided for @clientIdPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Client ID: '**
+  String get clientIdPrefix;
+
+  /// No description provided for @notesPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes: '**
+  String get notesPrefix;
 
   /// No description provided for @noJobsTodayMessage.
   ///
@@ -493,18 +601,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search Client'**
   String get searchClientLabel;
-
-  /// No description provided for @hideFiltersTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide Filters'**
-  String get hideFiltersTooltip;
-
-  /// No description provided for @showFiltersTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Show Filters'**
-  String get showFiltersTooltip;
 
   /// No description provided for @activeFilter.
   ///
@@ -655,6 +751,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Jobs'**
   String get jobsTitle;
+
+  /// No description provided for @activitiesForJobTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activities - {jobTitle}'**
+  String activitiesForJobTitle(String jobTitle);
+
+  /// No description provided for @noActivitiesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No activities registered for this job yet.'**
+  String get noActivitiesMessage;
 
   /// No description provided for @searchJobLabel.
   ///
@@ -1346,6 +1454,24 @@ abstract class AppLocalizations {
   /// **'Unassign'**
   String get unassignTooltip;
 
+  /// No description provided for @unassignConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to unassign job \"{title}\" from this client?'**
+  String unassignConfirmation(String title);
+
+  /// No description provided for @assignJobsToClientTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign jobs to client'**
+  String get assignJobsToClientTitle;
+
+  /// No description provided for @jobCostPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost: '**
+  String get jobCostPrefix;
+
   /// No description provided for @assignNewJobTitle.
   ///
   /// In en, this message translates to:
@@ -1405,6 +1531,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Technicians'**
   String get techniciansLabel;
+
+  /// No description provided for @assignedTechniciansLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned technicians'**
+  String get assignedTechniciansLabel;
+
+  /// No description provided for @openInGoogleMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Google Maps'**
+  String get openInGoogleMaps;
+
+  /// No description provided for @searchTechnicianLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search technician'**
+  String get searchTechnicianLabel;
+
+  /// No description provided for @noTechniciansAssignedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No technicians assigned'**
+  String get noTechniciansAssignedMessage;
+
+  /// No description provided for @mapTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Map'**
+  String get mapTabLabel;
 
   /// No description provided for @selectJobAndDateRangeMessage.
   ///
@@ -1832,6 +1988,12 @@ abstract class AppLocalizations {
   /// **'You must select a company'**
   String get selectCompanyError;
 
+  /// No description provided for @invalidCompanyIdError.
+  ///
+  /// In en, this message translates to:
+  /// **'Company ID is not valid'**
+  String get invalidCompanyIdError;
+
   /// No description provided for @companyLabel.
   ///
   /// In en, this message translates to:
@@ -2035,12 +2197,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hours worked: '**
   String get hoursWorkedPrefix;
-
-  /// No description provided for @notesPrefix.
-  ///
-  /// In en, this message translates to:
-  /// **'Notes: '**
-  String get notesPrefix;
 
   /// No description provided for @materialPrefix.
   ///
@@ -2293,12 +2449,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Register Activity'**
   String get registerActivityLabel;
-
-  /// No description provided for @noActivitiesMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'No activities registered for this job yet.'**
-  String get noActivitiesMessage;
 
   /// No description provided for @unknownTechnicianLabel.
   ///

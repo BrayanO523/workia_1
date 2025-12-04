@@ -376,10 +376,15 @@ class _UsersPageState extends State<UsersPage> {
                                         title: Text(
                                           AppLocalizations.of(
                                             context,
-                                          )!.deleteUserTooltip,
+                                          )!.deleteUserTitle,
                                         ),
                                         content: Text(
-                                          '¿Desea desactivar al usuario "${user.nombre}"?',
+                                          AppLocalizations.of(
+                                            context,
+                                          )!
+                                              .deleteUserConfirmation(
+                                                user.nombre,
+                                              ),
                                         ),
                                         actions: [
                                           TextButton(

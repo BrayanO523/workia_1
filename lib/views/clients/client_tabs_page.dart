@@ -366,8 +366,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       _showFilters ? Icons.filter_alt_off : Icons.filter_alt,
                     ),
                     tooltip: _showFilters
-                        ? 'Ocultar filtros'
-                        : 'Mostrar filtros',
+                        ? t.hideFiltersTooltip
+                        : t.showFiltersTooltip,
                     onPressed: () {
                       setState(() {
                         _showFilters = !_showFilters;
@@ -642,7 +642,9 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                           return AlertDialog(
                                             title: Text(t.unassignTooltip),
                                             content: Text(
-                                              '¿Está seguro de desasignar el trabajo "${trabajo.titulo}" de este cliente?',
+                                              t.unassignConfirmation(
+                                                trabajo.titulo,
+                                              ),
                                             ),
                                             actions: [
                                               TextButton(

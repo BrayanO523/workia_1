@@ -46,7 +46,7 @@ class _BalancePageState extends State<BalancePage> {
   List<String> _ranges = [];
   final ExportService _exportService = ExportService();
   bool _exportando = false;
-  Set<String> _selectedChart = {'Resumen'};
+  Set<String> _selectedChart = {'summary'};
   int _pieTouchedIndex = -1;
 
   @override
@@ -57,13 +57,11 @@ class _BalancePageState extends State<BalancePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       // Inicializar los rangos con las traducciones
       final t = AppLocalizations.of(context)!;
-      // Inicializar los rangos con las traducciones
-      // TODO: Agregar traducción para 'Todos' en AppLocalizations
       _ranges = [
         t.thisMonthOption,
         t.lastMonthOption,
         t.lastYearOption,
-        'Todos',
+        t.allLabel,
       ];
 
       // Si estamos en los primeros 7 días del mes, mostrar por defecto el mes pasado
@@ -197,9 +195,10 @@ class _BalancePageState extends State<BalancePage> {
     final expenses = reportes.gastos;
     final balance = reportes.balance;
     final margin = reportes.margen;
+    final t = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.balanceTitle),
+        title: Text(t.balanceTitle),
         actions: [
           // Botón de exportación
           IconButton(
@@ -290,7 +289,7 @@ class _BalancePageState extends State<BalancePage> {
                   icon: Icons.account_balance_wallet,
                 ),
                 _SummaryCard(
-                  label: 'Margen',
+                  label: t.marginLabel,
                   value: '${margin.toStringAsFixed(1)}%',
                   color: Colors.orange,
                   icon: Icons.percent,
@@ -308,20 +307,20 @@ class _BalancePageState extends State<BalancePage> {
               const SizedBox(height: 16),
               Center(
                 child: SegmentedButton<String>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
-                      value: 'Resumen',
-                      label: Text('Resumen'),
+                      value: 'summary',
+                      label: Text(t.chartSummaryLabel),
                       icon: Icon(Icons.pie_chart),
                     ),
                     ButtonSegment(
-                      value: 'Diario',
-                      label: Text('Diario'),
+                      value: 'daily',
+                      label: Text(t.chartDailyLabel),
                       icon: Icon(Icons.bar_chart),
                     ),
                     ButtonSegment(
-                      value: 'Acumulado',
-                      label: Text('Acumulado'),
+                      value: 'cumulative',
+                      label: Text(t.chartCumulativeLabel),
                       icon: Icon(Icons.show_chart),
                     ),
                   ],
@@ -334,7 +333,7 @@ class _BalancePageState extends State<BalancePage> {
                 ),
               ),
               const SizedBox(height: 24),
-              if (_selectedChart.contains('Resumen'))
+              if (_selectedChart.contains('summary'))
                 SizedBox(
                   height: 300,
                   child: PieChart(
@@ -443,14 +442,14 @@ class _BalancePageState extends State<BalancePage> {
                     ),
                   ),
                 ),
-              if (_selectedChart.contains('Diario'))
+              if (_selectedChart.contains('daily'))
                 _BalanceCharts(
                   ingresosPorFecha: reportes.ingresosPorFecha,
                   gastosPorFecha: reportes.gastosPorFecha,
                   showBarChart: true,
                   showLineChart: false,
                 ),
-              if (_selectedChart.contains('Acumulado'))
+              if (_selectedChart.contains('cumulative'))
                 _BalanceCharts(
                   ingresosPorFecha: reportes.ingresosPorFecha,
                   gastosPorFecha: reportes.gastosPorFecha,

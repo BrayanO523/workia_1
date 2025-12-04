@@ -955,8 +955,8 @@ class _JobDetailPageState extends State<JobDetailPage> {
                 _showClientFilters ? Icons.filter_alt_off : Icons.filter_alt,
               ),
               tooltip: _showClientFilters
-                  ? 'Ocultar filtros'
-                  : 'Mostrar filtros',
+                  ? t.hideFiltersTooltip
+                  : t.showFiltersTooltip,
               onPressed: () {
                 setState(() {
                   _showClientFilters = !_showClientFilters;
@@ -995,19 +995,19 @@ class _JobDetailPageState extends State<JobDetailPage> {
                           ),
                           DropdownMenuItem(
                             value: 'Pendiente',
-                            child: Text(t.pendingStatus),
+                            child: Text(t.jobStatusPending),
                           ),
                           DropdownMenuItem(
                             value: 'En_progreso',
-                            child: Text(t.inProgressStatus),
+                            child: Text(t.jobStatusInProgress),
                           ),
                           DropdownMenuItem(
                             value: 'Finalizado',
-                            child: Text(t.completedStatus),
+                            child: Text(t.jobStatusCompleted),
                           ),
                           DropdownMenuItem(
                             value: 'Cancelado',
-                            child: Text(t.cancelledStatus),
+                            child: Text(t.jobStatusCancelled),
                           ),
                         ],
                         onChanged: (val) {
@@ -1042,8 +1042,8 @@ class _JobDetailPageState extends State<JobDetailPage> {
                         child: Text(
                           (_clientFilterStartDate != null &&
                                   _clientFilterEndDate != null)
-                              ? 'Rango: ${_clientFilterStartDate!.day}/${_clientFilterStartDate!.month} - ${_clientFilterEndDate!.day}/${_clientFilterEndDate!.month}'
-                              : 'Seleccionar rango de fechas',
+                              ? '${t.rangeLabel}: ${_clientFilterStartDate!.day}/${_clientFilterStartDate!.month} - ${_clientFilterEndDate!.day}/${_clientFilterEndDate!.month}'
+                              : t.selectDateRangeButton,
                         ),
                       ),
                       if (_clientFilterStartDate != null)
@@ -1214,15 +1214,15 @@ class _JobDetailPageState extends State<JobDetailPage> {
                             final items = [
                               PopupMenuItem(
                                 value: 'Pendiente',
-                                child: Text(t.pendingStatus),
+                                child: Text(t.jobStatusPending),
                               ),
                               PopupMenuItem(
                                 value: 'En progreso',
-                                child: Text(t.inProgressStatus),
+                                child: Text(t.jobStatusInProgress),
                               ),
                               PopupMenuItem(
                                 value: 'Completo',
-                                child: Text(t.completedStatus),
+                                child: Text(t.jobStatusCompleted),
                               ),
                             ];
                             // Admin puede cancelar
@@ -1230,7 +1230,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                               items.add(
                                 PopupMenuItem(
                                   value: 'Cancelado',
-                                  child: Text(t.cancelledStatus),
+                                  child: Text(t.jobStatusCancelled),
                                 ),
                               );
                             }
@@ -1713,7 +1713,7 @@ class _ClientInfoModalContentState extends State<_ClientInfoModalContent> {
                       // Segmented Button
                       Center(
                         child: SegmentedButton<String>(
-                          segments: const [
+                          segments: [
                             ButtonSegment<String>(
                               value: 'tecnicos',
                               label: Text('Técnicos'),
@@ -1762,12 +1762,12 @@ class _ClientInfoModalContentState extends State<_ClientInfoModalContent> {
                                 );
                               },
                               child: Row(
-                                children: const [
-                                  Icon(Icons.map, color: Colors.blue, size: 20),
-                                  SizedBox(width: 8),
+                                children: [
+                                  const Icon(Icons.map, color: Colors.blue, size: 20),
+                                  const SizedBox(width: 8),
                                   Text(
-                                    'Abrir en Google Maps',
-                                    style: TextStyle(
+                                    t.openInGoogleMaps,
+                                    style: const TextStyle(
                                       color: Colors.blue,
                                       decoration: TextDecoration.underline,
                                       fontWeight: FontWeight.bold,
@@ -1808,6 +1808,7 @@ class _TechnicianSearchListState extends State<_TechnicianSearchList> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     final filteredTechs = widget.techs
         .where((u) => u.nombre.toLowerCase().contains(search.toLowerCase()))
         .toList();
@@ -1815,10 +1816,10 @@ class _TechnicianSearchListState extends State<_TechnicianSearchList> {
     return Column(
       children: [
         TextField(
-          decoration: const InputDecoration(
-            labelText: 'Buscar técnico',
-            prefixIcon: Icon(Icons.search),
-            border: OutlineInputBorder(),
+          decoration: InputDecoration(
+            labelText: t.searchTechnicianLabel,
+            prefixIcon: const Icon(Icons.search),
+            border: const OutlineInputBorder(),
           ),
           onChanged: (val) {
             setState(() {
@@ -1828,9 +1829,9 @@ class _TechnicianSearchListState extends State<_TechnicianSearchList> {
         ),
         const SizedBox(height: 8),
         if (filteredTechs.isEmpty)
-          const Text(
-            'No hay técnicos asignados',
-            style: TextStyle(color: Colors.black54),
+          Text(
+            t.noTechniciansAssignedMessage,
+            style: const TextStyle(color: Colors.black54),
           )
         else
           ...filteredTechs.map((tech) {
@@ -1844,12 +1845,12 @@ class _TechnicianSearchListState extends State<_TechnicianSearchList> {
                   children: [
                     if (tech.email.isNotEmpty)
                       Text(
-                        'Correo: ${tech.email}',
+                        '${t.emailPrefix}${tech.email}',
                         style: const TextStyle(fontSize: 12),
                       ),
                     if (tech.telefono.isNotEmpty)
                       Text(
-                        'Teléfono: ${tech.telefono}',
+                        '${t.phonePrefix}${tech.telefono}',
                         style: const TextStyle(fontSize: 12),
                       ),
                   ],
@@ -1861,3 +1862,4 @@ class _TechnicianSearchListState extends State<_TechnicianSearchList> {
     );
   }
 }
+

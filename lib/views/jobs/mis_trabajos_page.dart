@@ -696,6 +696,7 @@ class _JobCardOrAccordion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     final bool canEdit = role != 'PERF_TEC';
     final bool showCost = role != 'PERF_TEC' && trabajo.costo > 0;
 
@@ -734,7 +735,7 @@ class _JobCardOrAccordion extends StatelessWidget {
                     if (showCost) ...[
                       const SizedBox(height: 4),
                       Text(
-                        'Precio: \$${trabajo.costo.toStringAsFixed(2)}',
+                        '${t.pricePrefix}\$${trabajo.costo.toStringAsFixed(2)}',
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -750,7 +751,7 @@ class _JobCardOrAccordion extends StatelessWidget {
                   children: [
                     IconButton(
                       icon: const Icon(Icons.edit, color: Colors.grey),
-                      tooltip: 'Editar trabajo',
+                      tooltip: AppLocalizations.of(context)!.editButton,
                       onPressed: () async {
                         final asignadosVM = context
                             .read<TrabajosAsignadosViewModel>();
@@ -769,7 +770,7 @@ class _JobCardOrAccordion extends StatelessWidget {
                     ),
                     IconButton(
                       icon: const Icon(Icons.delete, color: Colors.grey),
-                      tooltip: 'Eliminar trabajo',
+                      tooltip: AppLocalizations.of(context)!.deleteButton,
                       onPressed: () async {
                         final confirm = await showDialog<bool>(
                           context: context,

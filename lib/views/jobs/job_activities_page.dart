@@ -6,6 +6,7 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/actividades_viewmodel.da
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:anubis_gpt_logo/widgets/activity_item.dart';
 import 'package:anubis_gpt_logo/widgets/activity_dialog.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 /// Página que muestra las actividades registradas para una
 /// asignación de trabajo y permite registrar nuevas actividades.
@@ -58,9 +59,12 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     final asig = widget.asignacion;
     return Scaffold(
-      appBar: AppBar(title: Text('Actividades - ${widget.tituloTrabajo}')),
+      appBar: AppBar(
+        title: Text(t.activitiesForJobTitle(widget.tituloTrabajo)),
+      ),
       body: Consumer<ActividadesViewModel>(
         builder: (context, actividadesVM, _) {
           final actividades = actividadesVM.obtenerActividades(asig.id);
@@ -69,7 +73,7 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
             return const Center(child: CircularProgressIndicator());
           }
           if (actividades.isEmpty) {
-            return const Center(child: Text('No hay actividades registradas.'));
+            return Center(child: Text(t.noActivitiesMessage));
           }
           return ListView.builder(
             padding: const EdgeInsets.all(16),

@@ -35,6 +35,10 @@
   "assignButton": "Asignar",
   "registerMaterialExpenseTitle": "Registrar gasto de materiales",
   "expenseTypeLabel": "Tipo de gasto",
+  "materialsExpenseLabel": "Materiales",
+  "fuelExpenseLabel": "Combustible",
+  "salariesExpenseLabel": "Salarios",
+  "officeExpenseLabel": "Oficina",
   "expenseDescriptionLabel": "Descripción del gasto",
   "registerButton": "Registrar",
   "expenseRegisteredMessage": "Gasto registrado y pendiente de aprobación.",
@@ -58,13 +62,33 @@
   "noHoursRegistered": "No se han registrado horas.",
   "technicianPrefix": "Técnico: ",
   "hoursPrefix": "Horas: ",
+  "hoursValueShort": "{hours} h",
+  "@hoursValueShort": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "filtersTitle": "Filtros",
+  "assignmentFilterLabel": "Filtrar por asignación",
+  "showFiltersTooltip": "Mostrar filtros",
+  "hideFiltersTooltip": "Ocultar filtros",
   "withoutClient": "(Sin cliente)",
   "techniciansPrefix": "Técnicos: ",
   "jobsTodayMetric": "Trabajos Hoy",
   "registeredHoursMetric": "Horas Registradas",
   "completedJobsMetric": "Trabajos Completados",
+  "financialEvolutionTitle": "Evolución Financiera",
+  "chartSummaryLabel": "Resumen",
+  "chartDailyLabel": "Diario",
+  "chartCumulativeLabel": "Acumulado",
+  "marginLabel": "Margen",
   "pendingJobsMetric": "Pendientes",
+  "problemsTooltip": "Problemas",
+  "jobNotFoundLabel": "Trabajo no encontrado",
+  "jobIdPrefix": "ID: ",
+  "clientIdPrefix": "ID de Cliente: ",
   "noJobsTodayMessage": "No hay trabajos asignados para hoy.",
   "quickActionsTitle": "Acciones Rápidas",
   "reportProblemAction": "Reportar Problema",
@@ -107,6 +131,15 @@
   "addressLabel": "Dirección",
   "locationPrefix": "Ubicación: ",
   "jobsTitle": "Trabajos",
+  "activitiesForJobTitle": "Actividades - {jobTitle}",
+  "@activitiesForJobTitle": {
+    "placeholders": {
+      "jobTitle": {
+        "type": "String"
+      }
+    }
+  },
+  "noActivitiesMessage": "No hay actividades registradas.",
   "searchJobLabel": "Buscar trabajo",
   "reportedProblemsTitle": "Problemas Reportados",
   "noPendingProblemsMessage": "No hay problemas pendientes.",
@@ -243,6 +276,16 @@
   "noAssignedJobsMessage": "No hay trabajos asignados a este cliente.",
   "viewActivitiesTooltip": "Ver actividades",
   "unassignTooltip": "Desasignar",
+  "unassignConfirmation": "¿Está seguro de desasignar el trabajo \"{title}\" de este cliente?",
+  "@unassignConfirmation": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "assignJobsToClientTitle": "Asignar trabajos al cliente",
+  "jobCostPrefix": "Costo: ",
   "assignNewJobTitle": "Asignar nuevo trabajo",
   "finalPriceLabel": "Precio final",
   "selectDateRangeButton": "Seleccionar rango de fechas",
@@ -253,6 +296,11 @@
   "semiannualOption": "Semestral",
   "annualOption": "Anual",
   "techniciansLabel": "Técnicos",
+  "assignedTechniciansLabel": "Técnicos asignados",
+  "openInGoogleMaps": "Abrir en Google Maps",
+  "searchTechnicianLabel": "Buscar técnico",
+  "noTechniciansAssignedMessage": "No hay técnicos asignados",
+  "mapTabLabel": "Mapa",
   "selectJobAndDateRangeMessage": "Seleccione un trabajo y un rango de fechas",
   "problemTitleLabel": "Título",
   "problemAddressLabel": "Dirección (opcional)",
@@ -324,6 +372,7 @@
   "companyEmailLabel": "Email de Empresa",
   "registerAndFinishButton": "Registrar y Finalizar",
   "selectCompanyError": "Debe seleccionar una empresa",
+  "invalidCompanyIdError": "El ID de empresa no es válido",
   "companyLabel": "Empresa",
   "nextButton": "Siguiente",
   "exportSummarySheet": "Resumen",

@@ -187,7 +187,7 @@ class _RegisterPageState extends State<RegisterPage> {
       if (!existe) {
         if (!mounted) return;
         setState(() {
-          _error = 'El ID de empresa no es válido'; // TODO: Localize
+          _error = AppLocalizations.of(context)!.invalidCompanyIdError;
           _isLoading = false;
         });
         return;
