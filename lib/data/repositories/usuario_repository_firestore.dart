@@ -56,7 +56,7 @@ class UsuarioRepositoryFirestore implements UsuarioRepository {
     final String nameForId = usuario.nombre.replaceAll(RegExp(r'\s+'), '_');
     final String id = usuario.id.isNotEmpty
         ? usuario.id
-        : 'USR_${nameForId.toUpperCase()}';
+        : 'USR_${nameForId.toUpperCase()}_${DateTime.now().millisecondsSinceEpoch}';
     // Establecer fechas de creación y actualización
     final fechaCreacion = usuario.fechaCreacion ?? DateTime.now();
     data['fechaCreacion'] = Timestamp.fromDate(fechaCreacion);

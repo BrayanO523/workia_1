@@ -169,76 +169,95 @@ class _ActivityDialogState extends State<ActivityDialog> {
               maxLines: 2,
             ),
             const SizedBox(height: 16),
-            // Sección de materiales como acordeón con diseño mejorado
-            Card(
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-                side: BorderSide(color: Colors.grey.shade300),
+            // Sección de materiales con diseño más limpio e integrado
+            Container(
+              decoration: BoxDecoration(
+                color: Theme.of(
+                  context,
+                ).colorScheme.surfaceContainerHighest.withOpacity(0.3),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: Theme.of(context).dividerColor.withOpacity(0.1),
+                ),
               ),
-              child: ExpansionTile(
-                leading: Icon(
-                  Icons.construction,
-                  color: Theme.of(context).primaryColor,
-                ),
-                title: Text(
-                  t.materialsOptionalLabel,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                initiallyExpanded: _materialsExpanded,
-                onExpansionChanged: (bool expanded) {
-                  setState(() {
-                    _materialsExpanded = expanded;
-                  });
-                },
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    child: Column(
+              child: Theme(
+                data: Theme.of(
+                  context,
+                ).copyWith(dividerColor: Colors.transparent),
+                child: ExpansionTile(
+                  tilePadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 0,
+                  ),
+                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  leading: Icon(
+                    Icons.construction_outlined,
+                    color: _materialsExpanded
+                        ? Theme.of(context).primaryColor
+                        : Theme.of(context).hintColor,
+                  ),
+                  title: Text(
+                    t.materialsOptionalLabel,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w500,
+                      color: _materialsExpanded
+                          ? Theme.of(context).primaryColor
+                          : Theme.of(context).textTheme.bodyLarge?.color,
+                    ),
+                  ),
+                  initiallyExpanded: _materialsExpanded,
+                  onExpansionChanged: (bool expanded) {
+                    setState(() {
+                      _materialsExpanded = expanded;
+                    });
+                  },
+                  children: [
+                    TextField(
+                      controller: _materialNombreCtrl,
+                      decoration: InputDecoration(
+                        labelText: t.materialNameLabel,
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                        filled: true,
+                        fillColor: Theme.of(context).canvasColor,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
                       children: [
-                        TextField(
-                          controller: _materialNombreCtrl,
-                          decoration: InputDecoration(
-                            labelText: t.materialNameLabel,
-                            border: const OutlineInputBorder(),
-                            isDense: true,
+                        Expanded(
+                          child: TextField(
+                            controller: _materialCantidadCtrl,
+                            decoration: InputDecoration(
+                              labelText: t.quantityLabel,
+                              border: const OutlineInputBorder(),
+                              isDense: true,
+                              filled: true,
+                              fillColor: Theme.of(context).canvasColor,
+                            ),
+                            keyboardType: TextInputType.number,
                           ),
                         ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: TextField(
-                                controller: _materialCantidadCtrl,
-                                decoration: InputDecoration(
-                                  labelText: t.quantityLabel,
-                                  border: const OutlineInputBorder(),
-                                  isDense: true,
-                                ),
-                                keyboardType: TextInputType.number,
-                              ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextField(
+                            controller: _materialCostoCtrl,
+                            decoration: InputDecoration(
+                              labelText: t.unitCostLabel,
+                              border: const OutlineInputBorder(),
+                              isDense: true,
+                              filled: true,
+                              fillColor: Theme.of(context).canvasColor,
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: TextField(
-                                controller: _materialCostoCtrl,
-                                decoration: InputDecoration(
-                                  labelText: t.unitCostLabel,
-                                  border: const OutlineInputBorder(),
-                                  isDense: true,
-                                ),
-                                keyboardType:
-                                    const TextInputType.numberWithOptions(
-                                      decimal: true,
-                                    ),
-                              ),
+                            keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true,
                             ),
-                          ],
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],

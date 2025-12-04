@@ -39,7 +39,10 @@ class TrabajoRepositoryFirestore implements TrabajoRepository {
     // programadas.
     final String id = trabajo.id.isNotEmpty
         ? trabajo.id
-        : 'TRB_' + trabajo.titulo.replaceAll(RegExp(r'\s+'), '_').toUpperCase();
+        : 'TRB_' +
+              trabajo.titulo.replaceAll(RegExp(r'\s+'), '_').toUpperCase() +
+              '_' +
+              DateTime.now().millisecondsSinceEpoch.toString();
     await _coleccion.doc(id).set(_aMapaFirestore(trabajo));
   }
 
