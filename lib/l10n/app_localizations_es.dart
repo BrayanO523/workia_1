@@ -115,6 +115,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get expenseTypeLabel => 'Tipo de gasto';
 
   @override
+  String get materialsExpenseLabel => 'Materiales';
+
+  @override
+  String get fuelExpenseLabel => 'Combustible';
+
+  @override
+  String get salariesExpenseLabel => 'Salarios';
+
+  @override
+  String get officeExpenseLabel => 'Oficina';
+
+  @override
   String get expenseDescriptionLabel => 'Descripción del gasto';
 
   @override
@@ -167,7 +179,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get hoursPrefix => 'Horas: ';
 
   @override
+  String hoursValueShort(String hours) {
+    return '$hours h';
+  }
+
+  @override
   String get filtersTitle => 'Filtros';
+
+  @override
+  String get assignmentFilterLabel => 'Filtrar por asignación';
+
+  @override
+  String get showFiltersTooltip => 'Mostrar filtros';
+
+  @override
+  String get hideFiltersTooltip => 'Ocultar filtros';
 
   @override
   String get withoutClient => '(Sin cliente)';
@@ -185,7 +211,37 @@ class AppLocalizationsEs extends AppLocalizations {
   String get completedJobsMetric => 'Trabajos Completados';
 
   @override
+  String get financialEvolutionTitle => 'Evolución Financiera';
+
+  @override
+  String get chartSummaryLabel => 'Resumen';
+
+  @override
+  String get chartDailyLabel => 'Diario';
+
+  @override
+  String get chartCumulativeLabel => 'Acumulado';
+
+  @override
+  String get marginLabel => 'Margen';
+
+  @override
   String get pendingJobsMetric => 'Pendientes';
+
+  @override
+  String get problemsTooltip => 'Problemas';
+
+  @override
+  String get jobNotFoundLabel => 'Trabajo no encontrado';
+
+  @override
+  String get jobIdPrefix => 'ID: ';
+
+  @override
+  String get clientIdPrefix => 'ID de Cliente: ';
+
+  @override
+  String get notesPrefix => 'Notas: ';
 
   @override
   String get noJobsTodayMessage => 'No hay trabajos asignados para hoy.';
@@ -210,12 +266,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get searchClientLabel => 'Buscar cliente';
-
-  @override
-  String get hideFiltersTooltip => 'Ocultar filtros';
-
-  @override
-  String get showFiltersTooltip => 'Mostrar filtros';
 
   @override
   String get activeFilter => 'Activos';
@@ -293,6 +343,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get jobsTitle => 'Trabajos';
+
+  @override
+  String activitiesForJobTitle(String jobTitle) {
+    return 'Actividades - $jobTitle';
+  }
+
+  @override
+  String get noActivitiesMessage =>
+      'Aún no hay actividades registradas para este trabajo.';
 
   @override
   String get searchJobLabel => 'Buscar trabajo';
@@ -651,6 +710,17 @@ class AppLocalizationsEs extends AppLocalizations {
   String get unassignTooltip => 'Desasignar';
 
   @override
+  String unassignConfirmation(String title) {
+    return '¿Está seguro de desasignar el trabajo \"$title\" de este cliente?';
+  }
+
+  @override
+  String get assignJobsToClientTitle => 'Asignar trabajos al cliente';
+
+  @override
+  String get jobCostPrefix => 'Costo: ';
+
+  @override
   String get assignNewJobTitle => 'Asignar nuevo trabajo';
 
   @override
@@ -679,6 +749,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get techniciansLabel => 'Técnicos';
+
+  @override
+  String get assignedTechniciansLabel => 'Técnicos asignados';
+
+  @override
+  String get openInGoogleMaps => 'Abrir en Google Maps';
+
+  @override
+  String get searchTechnicianLabel => 'Buscar técnico';
+
+  @override
+  String get noTechniciansAssignedMessage => 'No hay técnicos asignados';
+
+  @override
+  String get mapTabLabel => 'Mapa';
 
   @override
   String get selectJobAndDateRangeMessage =>
@@ -902,6 +987,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get selectCompanyError => 'Debe seleccionar una empresa';
 
   @override
+  String get invalidCompanyIdError => 'El ID de empresa no es válido';
+
+  @override
   String get companyLabel => 'Empresa';
 
   @override
@@ -1003,9 +1091,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get hoursWorkedPrefix => 'Horas trabajadas: ';
-
-  @override
-  String get notesPrefix => 'Notas: ';
 
   @override
   String get materialPrefix => 'Material: ';
@@ -1143,10 +1228,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get registerActivityLabel => 'Registrar Actividad';
-
-  @override
-  String get noActivitiesMessage =>
-      'Aún no hay actividades registradas para este trabajo.';
 
   @override
   String get unknownTechnicianLabel => 'Técnico desconocido';

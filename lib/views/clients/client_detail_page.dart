@@ -135,28 +135,29 @@ class ClientDetailPage extends StatelessWidget {
     await showDialog<void>(
       context: context,
       builder: (context) {
+        final t = AppLocalizations.of(context)!;
         return StatefulBuilder(
           builder: (context, setStateDialog) {
             return AlertDialog(
-              title: const Text('Asignar trabajos al cliente'),
+              title: Text(t.assignJobsToClientTitle),
               content: SizedBox(
                 width: double.maxFinite,
                 child: ListView(
                   shrinkWrap: true,
                   children: [
-                    for (final t in trabajos)
+                    for (final job in trabajos)
                       CheckboxListTile(
-                        title: Text(t.titulo),
+                        title: Text(job.titulo),
                         subtitle: Text(
-                          'Costo: \$${t.costo.toStringAsFixed(2)}',
+                          '${t.jobCostPrefix}\$${job.costo.toStringAsFixed(2)}',
                         ),
-                        value: tempSelected.contains(t.id),
+                        value: tempSelected.contains(job.id),
                         onChanged: (checked) {
                           setStateDialog(() {
                             if (checked == true) {
-                              tempSelected.add(t.id);
+                              tempSelected.add(job.id);
                             } else {
-                              tempSelected.remove(t.id);
+                              tempSelected.remove(job.id);
                             }
                           });
                         },
@@ -167,7 +168,7 @@ class ClientDetailPage extends StatelessWidget {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: Text(AppLocalizations.of(context)!.cancelButton),
+                  child: Text(t.cancelButton),
                 ),
                 ElevatedButton(
                   onPressed: () async {
@@ -208,12 +209,12 @@ class ClientDetailPage extends StatelessWidget {
                     await asignadosVM.cargarTrabajosAsignados(client.empresaId);
                     navigator.pop();
                     scaffoldMessenger.showSnackBar(
-                      const SnackBar(
-                        content: Text('Trabajos asignados correctamente.'),
+                      SnackBar(
+                        content: Text(t.jobsAssignedMessage),
                       ),
                     );
                   },
-                  child: const Text('Asignar'),
+                  child: Text(t.assignButton),
                 ),
               ],
             );

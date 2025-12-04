@@ -275,7 +275,8 @@ class _AgendaPageState extends State<AgendaPage> {
   /// On confirmation, the expense is added to the pending list in the
   /// [ExpensesRepository].
   void _showRegisterMaterialExpenseDialog() {
-    String selectedType = 'Materiales';
+    final t = AppLocalizations.of(context)!;
+    String selectedType = t.materialsExpenseLabel;
     final descriptionController = TextEditingController();
     showDialog(
       context: context,
@@ -301,22 +302,22 @@ class _AgendaPageState extends State<AgendaPage> {
                         )!.expenseTypeLabel,
                         border: const OutlineInputBorder(),
                       ),
-                      items: const [
+                      items: [
                         DropdownMenuItem(
-                          value: 'Materiales',
-                          child: Text('Materiales'),
+                          value: t.materialsExpenseLabel,
+                          child: Text(t.materialsExpenseLabel),
                         ),
                         DropdownMenuItem(
-                          value: 'Combustible',
-                          child: Text('Combustible'),
+                          value: t.fuelExpenseLabel,
+                          child: Text(t.fuelExpenseLabel),
                         ),
                         DropdownMenuItem(
-                          value: 'Salarios',
-                          child: Text('Salarios'),
+                          value: t.salariesExpenseLabel,
+                          child: Text(t.salariesExpenseLabel),
                         ),
                         DropdownMenuItem(
-                          value: 'Oficina',
-                          child: Text('Oficina'),
+                          value: t.officeExpenseLabel,
+                          child: Text(t.officeExpenseLabel),
                         ),
                       ],
                       onChanged: (value) {
@@ -501,7 +502,7 @@ class _AgendaPageState extends State<AgendaPage> {
         // Icono de notificaciones que muestra el listado de problemas.
         IconButton(
           icon: const Icon(Icons.notifications),
-          tooltip: 'Problemas',
+          tooltip: AppLocalizations.of(context)!.problemsTooltip,
           onPressed: () {
             // Navegar a la página de problemas.
             Navigator.of(context).push(
@@ -536,23 +537,81 @@ class _AgendaPageState extends State<AgendaPage> {
   // (_buildProblemHistoryButton y _showMyProblemsDialog) para evitar
   // duplicar funcionalidad.
 
+  String _normalizeStatus(String status) {
+    return status.replaceAll('_', ' ').toLowerCase().trim();
+  }
+
+  String _localizedStatusLabel(String status, AppLocalizations t) {
+    final normalized = _normalizeStatus(status);
+    switch (normalized) {
+      case 'en progreso':
+      case 'en curso':
+      case 'in progress':
+        return t.inProgressStatus;
+      case 'completo':
+      case 'completado':
+      case 'completed':
+      case 'complete':
+      case 'finalizado':
+      case 'finalizada':
+      case 'finalized':
+        return t.completedStatus;
+      case 'pendiente':
+      case 'pending':
+        return t.pendingStatus;
+      case 'cancelado':
+      case 'cancelada':
+      case 'cancelled':
+      case 'canceled':
+        return t.cancelledStatus;
+      default:
+        return status;
+    }
+  }
+
+  bool _isCompletedStatus(String status) {
+    final normalized = _normalizeStatus(status);
+    return normalized == 'completo' ||
+        normalized == 'completado' ||
+        normalized == 'completed' ||
+        normalized == 'complete' ||
+        normalized == 'finalizado' ||
+        normalized == 'finalizada' ||
+        normalized == 'finalized';
+  }
+
+  bool _isPendingStatus(String status) {
+    final normalized = _normalizeStatus(status);
+    return normalized == 'pendiente' || normalized == 'pending';
+  }
+
   /// Devuelve un color para el estado de un trabajo.  Se extrae de la
   /// función privada de la clase original para reutilizar en la
   /// sección de trabajos por fecha.
   Color _statusColor(String status) {
-    // Normalizamos el estado reemplazando guiones bajos por espacios y
-    // comparamos en minúsculas para capturar variantes como
-    // 'En_progreso' y 'Finalizado'.
-    final normalized = status.replaceAll('_', ' ').toLowerCase();
+    // Normalizamos el estado para capturar variantes con guiones bajos
+    // y minúsculas/mayúsculas en distintos idiomas.
+    final normalized = _normalizeStatus(status);
     switch (normalized) {
       case 'en progreso':
+      case 'en curso':
+      case 'in progress':
         return Colors.orange;
       case 'completo':
+      case 'completado':
+      case 'completed':
+      case 'complete':
       case 'finalizado':
+      case 'finalizada':
+      case 'finalized':
         return Colors.green;
       case 'pendiente':
+      case 'pending':
         return Colors.blue;
       case 'cancelado':
+      case 'cancelada':
+      case 'cancelled':
+      case 'canceled':
         return Colors.red;
       default:
         return Colors.grey;
@@ -567,6 +626,7 @@ class _AgendaPageState extends State<AgendaPage> {
   /// mostrar sólo los datos relevantes del usuario actual cuando
   /// corresponde.
   void _showMetricDetails(String metric) {
+    final t = AppLocalizations.of(context)!;
     // Obtener los trabajos asignados y fusionarlos con el catálogo para
     // disponer de títulos, clientes y costos.  La métrica ya no se
     // basa en el catálogo de trabajos, pues el estado vive en las
@@ -587,7 +647,7 @@ class _AgendaPageState extends State<AgendaPage> {
               .toList()
         : converted;
     // Comparar contra la traducción para soportar múltiples idiomas.
-    if (metric == AppLocalizations.of(context)!.jobsTodayMetric) {
+    if (metric == t.jobsTodayMetric) {
       final today = DateTime.now();
       final jobsToday = relevant
           .where(
@@ -598,7 +658,7 @@ class _AgendaPageState extends State<AgendaPage> {
           )
           .toList();
       _showJobsModal(
-        title: AppLocalizations.of(context)!.jobsTodayMetric,
+        title: t.jobsTodayMetric,
         jobs: jobsToday,
         showStatusFilter: true,
         showClientFilter: true,
@@ -606,16 +666,11 @@ class _AgendaPageState extends State<AgendaPage> {
       );
       return;
     }
-    if (metric == AppLocalizations.of(context)!.completedJobsMetric) {
-      final completed = relevant
-          .where(
-            (t) =>
-                t.estado.toLowerCase() == 'completo' ||
-                t.estado.toLowerCase() == 'finalizado',
-          )
-          .toList();
+    if (metric == t.completedJobsMetric) {
+      final completed =
+          relevant.where((t) => _isCompletedStatus(t.estado)).toList();
       _showJobsModal(
-        title: AppLocalizations.of(context)!.completedJobsMetric,
+        title: t.completedJobsMetric,
         jobs: completed,
         showStatusFilter: false,
         showClientFilter: true,
@@ -623,12 +678,11 @@ class _AgendaPageState extends State<AgendaPage> {
       );
       return;
     }
-    if (metric == AppLocalizations.of(context)!.pendingJobsMetric) {
-      final pending = relevant
-          .where((t) => t.estado.toLowerCase() == 'pendiente')
-          .toList();
+    if (metric == t.pendingJobsMetric) {
+      final pending =
+          relevant.where((t) => _isPendingStatus(t.estado)).toList();
       _showJobsModal(
-        title: AppLocalizations.of(context)!.pendingJobsMetric,
+        title: t.pendingJobsMetric,
         jobs: pending,
         showStatusFilter: false,
         showClientFilter: true,
@@ -636,7 +690,7 @@ class _AgendaPageState extends State<AgendaPage> {
       );
       return;
     }
-    if (metric == AppLocalizations.of(context)!.registeredHoursMetric) {
+    if (metric == t.registeredHoursMetric) {
       // Agrupar actividades por técnico
       final Map<String, List<dynamic>> actividadesPorTecnico = {};
       final actividadesVM = context.read<ActividadesViewModel>();
@@ -685,6 +739,10 @@ class _AgendaPageState extends State<AgendaPage> {
         builder: (context) {
           return StatefulBuilder(
             builder: (context, setStateModal) {
+              final t = AppLocalizations.of(context)!;
+              final locale = t.localeName;
+              final dateFormatter = DateFormat.yMd(locale);
+              final allValue = t.allOption;
               Map<String, List<dynamic>> getFilteredActivities() {
                 if (selectedTechnicians.isEmpty) {
                   return actividadesPorTecnico;
@@ -723,12 +781,10 @@ class _AgendaPageState extends State<AgendaPage> {
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  )!.registeredHoursMetric,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    t.registeredHoursMetric,
                                   style: Theme.of(context).textTheme.titleLarge
                                       ?.copyWith(fontWeight: FontWeight.bold),
                                 ),
@@ -747,9 +803,7 @@ class _AgendaPageState extends State<AgendaPage> {
                               children: [
                                 ExpansionTile(
                                   title: Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.filterByTechnician,
+                                    t.filterByTechnician,
                                   ),
                                   children: [
                                     const SizedBox(height: 8),
@@ -757,10 +811,12 @@ class _AgendaPageState extends State<AgendaPage> {
                                       DropdownSearch<String>(
                                         items: (filter, _) {
                                           final all = [
-                                            'Todos',
-                                            ...technicians.toList(),
+                                            allValue,
+                                            ...technicians,
                                           ];
-                                          if (filter.isEmpty) return all;
+                                          if (filter.isEmpty) {
+                                            return all;
+                                          }
                                           final f = filter.toLowerCase();
                                           return all
                                               .where(
@@ -771,15 +827,11 @@ class _AgendaPageState extends State<AgendaPage> {
                                         },
                                         selectedItem:
                                             selectedTechnicians.isEmpty
-                                            ? AppLocalizations.of(
-                                                context,
-                                              )!.allLabel
-                                            : selectedTechnicians.first,
+                                                ? allValue
+                                                : selectedTechnicians.first,
                                         decoratorProps: DropDownDecoratorProps(
                                           decoration: InputDecoration(
-                                            labelText: AppLocalizations.of(
-                                              context,
-                                            )!.technicianLabel,
+                                            labelText: t.technicianLabel,
                                             border: const OutlineInputBorder(),
                                           ),
                                         ),
@@ -790,7 +842,7 @@ class _AgendaPageState extends State<AgendaPage> {
                                           setStateModal(() {
                                             selectedTechnicians.clear();
                                             if (value != null &&
-                                                value != 'Todos') {
+                                                value != allValue) {
                                               selectedTechnicians.add(value);
                                             }
                                           });
@@ -804,9 +856,7 @@ class _AgendaPageState extends State<AgendaPage> {
                                   Padding(
                                     padding: const EdgeInsets.all(8.0),
                                     child: Text(
-                                      AppLocalizations.of(
-                                        context,
-                                      )!.noHoursRegistered,
+                                      t.noHoursRegistered,
                                     ),
                                   )
                                 else
@@ -845,14 +895,16 @@ class _AgendaPageState extends State<AgendaPage> {
                                       return ExpansionTile(
                                         leading: const Icon(Icons.access_time),
                                         title: Text(
-                                          '${AppLocalizations.of(context)!.technicianPrefix}${user.nombre}',
+                                          '${t.technicianPrefix}${user.nombre}',
                                         ),
                                         subtitle: Text(
-                                          '${AppLocalizations.of(context)!.hoursPrefix}$hoursStr',
+                                          '${t.hoursPrefix}$hoursStr',
                                         ),
                                         children: activities.map<Widget>((a) {
                                           final dateStr =
-                                              '${a.fechaActividad.day}/${a.fechaActividad.month}/${a.fechaActividad.year}';
+                                              dateFormatter.format(
+                                                a.fechaActividad,
+                                              );
                                           final hStr =
                                               a.horasTrabajadas ==
                                                   a.horasTrabajadas
@@ -865,7 +917,7 @@ class _AgendaPageState extends State<AgendaPage> {
                                           // Resolve Job Object and Title
                                           Trabajo? jobObject;
                                           String jobTitle =
-                                              'Trabajo no encontrado';
+                                              t.jobNotFoundLabel;
 
                                           try {
                                             // 1. Try to find in catalog
@@ -895,7 +947,8 @@ class _AgendaPageState extends State<AgendaPage> {
                                                 jobObject = convertedList.first;
                                               }
                                             } catch (__) {
-                                              jobTitle = 'ID: ${a.trabajoId}';
+                                              jobTitle =
+                                                  '${t.jobIdPrefix}${a.trabajoId}';
                                             }
                                           }
 
@@ -910,7 +963,7 @@ class _AgendaPageState extends State<AgendaPage> {
                                               clientName = client.nombre;
                                             } catch (_) {
                                               clientName =
-                                                  'Cliente ID: ${a.clienteId}';
+                                                  '${t.clientIdPrefix}${a.clienteId}';
                                             }
                                           }
 
@@ -946,8 +999,10 @@ class _AgendaPageState extends State<AgendaPage> {
                                                 ),
                                                 boxShadow: [
                                                   BoxShadow(
-                                                    color: Colors.black
-                                                        .withOpacity(0.03),
+                                                    color:
+                                                        Colors.black.withAlpha(
+                                                      8,
+                                                    ),
                                                     blurRadius: 4,
                                                     offset: const Offset(0, 2),
                                                   ),
@@ -993,7 +1048,9 @@ class _AgendaPageState extends State<AgendaPage> {
                                                           ),
                                                         ),
                                                         child: Text(
-                                                          '$hStr h',
+                                                          t.hoursValueShort(
+                                                            hStr,
+                                                          ),
                                                           style: TextStyle(
                                                             color: Colors
                                                                 .green
@@ -1078,7 +1135,7 @@ class _AgendaPageState extends State<AgendaPage> {
                                                         ),
                                                       ),
                                                       child: Text(
-                                                        'Notas: ${a.notas}',
+                                                        '${t.notesPrefix}${a.notas}',
                                                         style: TextStyle(
                                                           fontSize: 12,
                                                           fontStyle:
@@ -1120,6 +1177,8 @@ class _AgendaPageState extends State<AgendaPage> {
   /// concreta.  Se encarga de filtrar los trabajos por el rango
   /// correspondiente y por el rol del usuario (técnico u otros).
   void _showJobsForDate(DateTime date) {
+    final t = AppLocalizations.of(context)!;
+    final locale = t.localeName;
     // Obtener trabajos asignados convertidos a trabajos del catálogo
     final asignadosVM = context.read<TrabajosAsignadosViewModel>();
     final trabajosVM = context.read<TrabajosViewModel>();
@@ -1147,11 +1206,10 @@ class _AgendaPageState extends State<AgendaPage> {
     // Ya no se muestra una lista debajo del calendario; se utiliza
     // internamente (p. ej., para métricas o posibles futuras
     // funcionalidades).
-    final formattedDate =
-        '${selectedDay.day}/${selectedDay.month}/${selectedDay.year}';
+    final formattedDate = DateFormat.yMd(locale).format(selectedDay);
     // Mostrar el modal y, al cerrarse, limpiar la selección y la lista de trabajos.
     _showJobsModal(
-      title: AppLocalizations.of(context)!.jobsForDateTitle(formattedDate),
+      title: t.jobsForDateTitle(formattedDate),
       jobs: jobsForDate,
       showStatusFilter: true,
       showClientFilter: true,
@@ -1178,6 +1236,11 @@ class _AgendaPageState extends State<AgendaPage> {
     bool showClientFilter = true,
     bool showTechnicianFilter = true,
   }) {
+    final t = AppLocalizations.of(context)!;
+    final locale = t.localeName;
+    final dateFormatter = DateFormat.yMd(locale);
+    final timeFormatter = DateFormat.Hm(locale);
+    final allValue = t.allOption;
     if (widget.role == 'PERF_TEC') {
       debugPrint(
         '[TECHNICIAN_VIEW] _showJobsModal: Showing ${jobs.length} jobs',
@@ -1213,7 +1276,7 @@ class _AgendaPageState extends State<AgendaPage> {
         final nombre = user.nombre;
         technicians.add(nombre);
       }
-      statuses.add(job.estado);
+      statuses.add(_normalizeStatus(job.estado));
     }
     // Conjuntos de filtros seleccionados.  Al usar variables
     // definidas fuera del builder, estas persistirán entre
@@ -1258,7 +1321,7 @@ class _AgendaPageState extends State<AgendaPage> {
                   });
               final statusOk =
                   selectedStatuses.isEmpty ||
-                  selectedStatuses.contains(job.estado);
+                  selectedStatuses.contains(_normalizeStatus(job.estado));
               return clientOk && techOk && statusOk;
             }).toList();
 
@@ -1301,7 +1364,7 @@ class _AgendaPageState extends State<AgendaPage> {
                               // Filtros agrupados en acordeón
                               ExpansionTile(
                                 title: Text(
-                                  AppLocalizations.of(context)!.filtersTitle,
+                                  t.filtersTitle,
                                 ),
                                 children: [
                                   const SizedBox(height: 8),
@@ -1311,29 +1374,32 @@ class _AgendaPageState extends State<AgendaPage> {
                                     DropdownSearch<String>(
                                       items: (filter, _) {
                                         final all = [
-                                          'Todos',
-                                          ...statuses.toList(),
+                                          allValue,
+                                          ...statuses,
                                         ];
-                                        if (filter == null || filter.isEmpty)
-                                          return all;
                                         final f = filter.toLowerCase();
-                                        return all
-                                            .where(
-                                              (e) =>
-                                                  e.toLowerCase().contains(f),
-                                            )
-                                            .toList();
+                                        if (f.isEmpty) return all;
+                                        return all.where((e) {
+                                          final label = e == allValue
+                                              ? allValue
+                                              : _localizedStatusLabel(
+                                                  e,
+                                                  t,
+                                                ).toLowerCase();
+                                          return label.contains(f) ||
+                                              e.toLowerCase().contains(f);
+                                        }).toList();
+                                      },
+                                      itemAsString: (item) {
+                                        if (item == allValue) return allValue;
+                                        return _localizedStatusLabel(item, t);
                                       },
                                       selectedItem: selectedStatuses.isEmpty
-                                          ? AppLocalizations.of(
-                                              context,
-                                            )!.allLabel
+                                          ? allValue
                                           : selectedStatuses.first,
                                       decoratorProps: DropDownDecoratorProps(
                                         decoration: InputDecoration(
-                                          labelText: AppLocalizations.of(
-                                            context,
-                                          )!.statusLabel,
+                                          labelText: t.statusLabel,
                                           border: const OutlineInputBorder(),
                                         ),
                                       ),
@@ -1344,7 +1410,7 @@ class _AgendaPageState extends State<AgendaPage> {
                                         setStateModal(() {
                                           selectedStatuses.clear();
                                           if (value != null &&
-                                              value != 'Todos') {
+                                              value != allValue) {
                                             selectedStatuses.add(value);
                                           }
                                         });
@@ -1358,11 +1424,12 @@ class _AgendaPageState extends State<AgendaPage> {
                                     DropdownSearch<String>(
                                       items: (filter, _) {
                                         final all = [
-                                          'Todos',
-                                          ...clients.toList(),
+                                          allValue,
+                                          ...clients,
                                         ];
-                                        if (filter == null || filter.isEmpty)
+                                        if (filter.isEmpty) {
                                           return all;
+                                        }
                                         final f = filter.toLowerCase();
                                         return all
                                             .where(
@@ -1372,15 +1439,11 @@ class _AgendaPageState extends State<AgendaPage> {
                                             .toList();
                                       },
                                       selectedItem: selectedClients.isEmpty
-                                          ? AppLocalizations.of(
-                                              context,
-                                            )!.allLabel
+                                          ? allValue
                                           : selectedClients.first,
                                       decoratorProps: DropDownDecoratorProps(
                                         decoration: InputDecoration(
-                                          labelText: AppLocalizations.of(
-                                            context,
-                                          )!.clientLabel,
+                                          labelText: t.clientLabel,
                                           border: const OutlineInputBorder(),
                                         ),
                                       ),
@@ -1391,7 +1454,7 @@ class _AgendaPageState extends State<AgendaPage> {
                                         setStateModal(() {
                                           selectedClients.clear();
                                           if (value != null &&
-                                              value != 'Todos') {
+                                              value != allValue) {
                                             selectedClients.add(value);
                                           }
                                         });
@@ -1406,11 +1469,12 @@ class _AgendaPageState extends State<AgendaPage> {
                                     DropdownSearch<String>(
                                       items: (filter, _) {
                                         final all = [
-                                          'Todos',
-                                          ...technicians.toList(),
+                                          allValue,
+                                          ...technicians,
                                         ];
-                                        if (filter == null || filter.isEmpty)
+                                        if (filter.isEmpty) {
                                           return all;
+                                        }
                                         final f = filter.toLowerCase();
                                         return all
                                             .where(
@@ -1420,15 +1484,11 @@ class _AgendaPageState extends State<AgendaPage> {
                                             .toList();
                                       },
                                       selectedItem: selectedTechnicians.isEmpty
-                                          ? AppLocalizations.of(
-                                              context,
-                                            )!.allLabel
+                                          ? allValue
                                           : selectedTechnicians.first,
                                       decoratorProps: DropDownDecoratorProps(
                                         decoration: InputDecoration(
-                                          labelText: AppLocalizations.of(
-                                            context,
-                                          )!.technicianLabel,
+                                          labelText: t.technicianLabel,
                                           border: const OutlineInputBorder(),
                                         ),
                                       ),
@@ -1439,7 +1499,7 @@ class _AgendaPageState extends State<AgendaPage> {
                                         setStateModal(() {
                                           selectedTechnicians.clear();
                                           if (value != null &&
-                                              value != 'Todos') {
+                                              value != allValue) {
                                             selectedTechnicians.add(value);
                                           }
                                         });
@@ -1453,9 +1513,7 @@ class _AgendaPageState extends State<AgendaPage> {
                               const SizedBox(height: 8),
                               if (filtered.isEmpty)
                                 Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  )!.noJobsFilterMessage,
+                                  t.noJobsFilterMessage,
                                 )
                               else
                                 ListView.builder(
@@ -1468,11 +1526,16 @@ class _AgendaPageState extends State<AgendaPage> {
                                         job.clientesAsignados.isNotEmpty
                                         ? job.clientesAsignados.join(', ')
                                         : job.cliente;
-                                    final timeRange = widget.role == 'PERF_TEC'
-                                        ? "${job.fechaInicio.day.toString().padLeft(2, '0')}/${job.fechaInicio.month.toString().padLeft(2, '0')}/${job.fechaInicio.year} - "
-                                              "${job.fechaFin.day.toString().padLeft(2, '0')}/${job.fechaFin.month.toString().padLeft(2, '0')}/${job.fechaFin.year}"
-                                        : "${job.fechaInicio.hour.toString().padLeft(2, '0')}:${job.fechaInicio.minute.toString().padLeft(2, '0')} - "
-                                              "${job.fechaFin.hour.toString().padLeft(2, '0')}:${job.fechaFin.minute.toString().padLeft(2, '0')}";
+                                    final dateRange =
+                                        '${dateFormatter.format(job.fechaInicio)} - ${dateFormatter.format(job.fechaFin)}';
+                                    final timeRange =
+                                        '${timeFormatter.format(job.fechaInicio)} - ${timeFormatter.format(job.fechaFin)}';
+                                    final secondaryText =
+                                        widget.role == 'PERF_ADMIN'
+                                            ? '\$${job.costo.toStringAsFixed(2)}'
+                                            : widget.role == 'PERF_TEC'
+                                                ? dateRange
+                                                : timeRange;
                                     final usuariosModal = context
                                         .read<UsuariosViewModel>();
                                     final techNames =
@@ -1505,14 +1568,10 @@ class _AgendaPageState extends State<AgendaPage> {
                                           Text(
                                             clientNames.isNotEmpty
                                                 ? clientNames
-                                                : AppLocalizations.of(
-                                                    context,
-                                                  )!.withoutClient,
+                                                : t.withoutClient,
                                           ),
                                           Text(
-                                            widget.role == 'PERF_ADMIN'
-                                                ? '\$${job.costo.toStringAsFixed(2)}'
-                                                : timeRange,
+                                            secondaryText,
                                             style: TextStyle(
                                               color: widget.role == 'PERF_ADMIN'
                                                   ? Colors.green
@@ -1525,12 +1584,17 @@ class _AgendaPageState extends State<AgendaPage> {
                                           ),
                                           if (techNames.isNotEmpty)
                                             Text(
-                                              '${AppLocalizations.of(context)!.techniciansPrefix}$techNames',
+                                              '${t.techniciansPrefix}$techNames',
                                             ),
                                         ],
                                       ),
                                       trailing: Chip(
-                                        label: Text(job.estado),
+                                        label: Text(
+                                          _localizedStatusLabel(
+                                            job.estado,
+                                            t,
+                                          ),
+                                        ),
                                         backgroundColor: _statusColor(
                                           job.estado,
                                         ),
@@ -1606,15 +1670,10 @@ class _AgendaPageState extends State<AgendaPage> {
       final end = DateTime(t.fechaFin.year, t.fechaFin.month, t.fechaFin.day);
       return today.compareTo(start) >= 0 && today.compareTo(end) <= 0;
     }).toList();
-    final completedJobs = relevantJobs.where((t) {
-      final status = t.estado.replaceAll('_', ' ').toLowerCase().trim();
-      return status == 'completo' ||
-          status == 'finalizado' ||
-          status == 'completado';
-    }).toList();
-    final pendingJobs = relevantJobs
-        .where((t) => t.estado.toLowerCase() == 'pendiente')
-        .toList();
+    final completedJobs =
+        relevantJobs.where((t) => _isCompletedStatus(t.estado)).toList();
+    final pendingJobs =
+        relevantJobs.where((t) => _isPendingStatus(t.estado)).toList();
     // Calcular horas registradas a partir de actividades asignadas.
     double totalHoras = 0.0;
     final actividadesVM = context.watch<ActividadesViewModel>();
@@ -1990,11 +2049,15 @@ class _AgendaPageState extends State<AgendaPage> {
   // ignore: unused_element
   // ignore: unused_element
   TableRow _buildCalendarRow(List<String> cells, {bool header = false}) {
-    // Genera una fila vacía con tantas celdas como elementos tenga la lista.
+    if (header) {
+      // Placeholder to avoid unused parameter warning.
+    }
+    // Genera una fila vac?a con tantas celdas como elementos tenga la lista.
     return TableRow(children: [for (var _ in cells) const SizedBox.shrink()]);
   }
 
-  /// Section listing today’s jobs with status badges and actions.
+  
+/// Section listing today’s jobs with status badges and actions.
 
   /// Section of quick action buttons.
   // ignore: unused_element

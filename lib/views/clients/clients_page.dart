@@ -68,7 +68,7 @@ class _ClientsPageState extends State<ClientsPage> {
           selectedItem: _asignadoFiltro == 'Todos' ? null : _asignadoFiltro,
           decoratorProps: DropDownDecoratorProps(
             decoration: InputDecoration(
-              labelText: 'Filtrar por trabajo asignado',
+              labelText: AppLocalizations.of(context)!.assignmentFilterLabel,
               border: const OutlineInputBorder(),
               isDense: true,
             ),
