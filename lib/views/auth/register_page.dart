@@ -3,8 +3,10 @@ import 'package:provider/provider.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:anubis_gpt_logo/presentation/viewmodels/empresa_viewmodel.dart';
 import 'package:anubis_gpt_logo/models/usuario.dart';
+import 'package:anubis_gpt_logo/models/empresa.dart';
 import 'package:anubis_gpt_logo/views/auth/register_company_page.dart';
 import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -33,6 +35,9 @@ class _RegisterPageState extends State<RegisterPage> {
   bool _isLoading = false;
   String? _error;
   String? _selectedCompanyId;
+  List<Empresa> _empresas = [];
+  bool _isLoadingCompanies = false;
+  String? _companyLoadError;
 
   late UsuariosViewModel _usuariosVM;
 
@@ -42,6 +47,8 @@ class _RegisterPageState extends State<RegisterPage> {
     // Si ya viene una empresa predefinida (creación interna), la seleccionamos
     if (widget.empresaId != null) {
       _selectedCompanyId = widget.empresaId;
+    } else {
+      _loadCompanies();
     }
   }
 
@@ -52,6 +59,58 @@ class _RegisterPageState extends State<RegisterPage> {
     _passwordController.dispose();
     _confirmController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadCompanies() async {
+    setState(() {
+      _isLoadingCompanies = true;
+      _companyLoadError = null;
+    });
+
+    try {
+      final empresaVM = context.read<EmpresaViewModel>();
+      final empresas = await empresaVM.obtenerTodas();
+      if (!mounted) return;
+      setState(() {
+        _empresas = empresas;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _companyLoadError =
+            AppLocalizations.of(context)!.unexpectedError(e.toString());
+      });
+    }
+    if (!mounted) return;
+    setState(() {
+      _isLoadingCompanies = false;
+    });
+  }
+
+  Empresa? _findSelectedEmpresa() {
+    if (_selectedCompanyId == null) return null;
+    try {
+      return _empresas.firstWhere((e) => e.id == _selectedCompanyId);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String _empresaDisplayName(Empresa empresa) {
+    final displayName = empresa.nombreComercial.isNotEmpty
+        ? empresa.nombreComercial
+        : empresa.nombre;
+    return displayName.isNotEmpty ? displayName : empresa.id;
+  }
+
+  List<Empresa> _filtrarEmpresas(String filter) {
+    final query = filter.trim().toLowerCase();
+    if (query.isEmpty) return _empresas;
+    return _empresas
+        .where(
+          (e) => _empresaDisplayName(e).toLowerCase().contains(query),
+        )
+        .toList();
   }
 
   void _register() async {
@@ -336,30 +395,84 @@ class _RegisterPageState extends State<RegisterPage> {
                       },
                     ),
                     const SizedBox(height: 12),
-                    // Mostrar campo de texto para ID de empresa solo si NO es administrador Y NO es creación interna
+                    // Mostrar selector de empresa solo si NO es administrador Y NO es creación interna
                     if (_role != 'PERF_ADMIN' && widget.empresaId == null)
-                      TextFormField(
-                        decoration: InputDecoration(
-                          labelText: 'ID de Empresa', // TODO: Localize
-                          prefixIcon: const Icon(Icons.business),
-                          hintText: 'Ingrese el ID de su empresa',
-                        ),
-                        onChanged: (val) {
-                          _selectedCompanyId = val.trim();
-                        },
-                        validator: (value) {
-                          if (_role != 'PERF_ADMIN' &&
-                              (value == null || value.trim().isEmpty)) {
-                            return AppLocalizations.of(context)!.requiredError;
-                          }
-                          return null;
-                        },
-                      ),
-                    if (_role != 'PERF_ADMIN' && widget.empresaId == null)
-                      const SizedBox(height: 12),
+                      ...[
+                        if (_isLoadingCompanies)
+                          const Center(
+                            child: CircularProgressIndicator(),
+                          )
+                        else if (_empresas.isNotEmpty)
+                          DropdownSearch<Empresa>(
+                            items: (filter, _) => _filtrarEmpresas(filter),
+                            selectedItem: _findSelectedEmpresa(),
+                            itemAsString: _empresaDisplayName,
+                            compareFn: (a, b) => a.id == b.id,
+                            decoratorProps: DropDownDecoratorProps(
+                              decoration: InputDecoration(
+                                labelText:
+                                    AppLocalizations.of(context)!.companyLabel,
+                                prefixIcon: const Icon(Icons.business),
+                              ),
+                            ),
+                            popupProps: PopupProps.menu(
+                              showSearchBox: true,
+                              searchFieldProps: TextFieldProps(
+                                decoration: InputDecoration(
+                                  hintText:
+                                      AppLocalizations.of(context)!.companyLabel,
+                                  prefixIcon: const Icon(Icons.search),
+                                ),
+                              ),
+                              itemBuilder:
+                                  (context, empresa, isDisabled, isSelected) {
+                                return ListTile(
+                                  enabled: !isDisabled,
+                                  selected: isSelected,
+                                  title: Text(_empresaDisplayName(empresa)),
+                                );
+                              },
+                            ),
+                            validator: (empresa) {
+                              if (_role != 'PERF_ADMIN' &&
+                                  widget.empresaId == null &&
+                                  empresa == null) {
+                                return AppLocalizations.of(context)!
+                                    .selectCompanyError;
+                              }
+                              return null;
+                            },
+                            onChanged: (empresa) {
+                              setState(() {
+                                _selectedCompanyId = empresa?.id;
+                              });
+                            },
+                          )
+                        else
+                          DropdownSearch<Empresa>(
+                            items: (filter, _) => const <Empresa>[],
+                            enabled: false,
+                            decoratorProps: DropDownDecoratorProps(
+                              decoration: InputDecoration(
+                                labelText:
+                                    AppLocalizations.of(context)!.companyLabel,
+                                prefixIcon: const Icon(Icons.business),
+                              ),
+                            ),
+                          ),
+                        if (_companyLoadError != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(
+                              _companyLoadError!,
+                              style: const TextStyle(color: Colors.red),
+                            ),
+                          ),
+                        const SizedBox(height: 12),
+                      ],
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
-                      value: _idioma,
+                      initialValue: _idioma,
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context)!.languageLabel,
                         prefixIcon: const Icon(Icons.language),
