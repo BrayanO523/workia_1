@@ -16,6 +16,7 @@ import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart'
 import 'package:anubis_gpt_logo/views/clients/client_edit_page.dart';
 import 'package:anubis_gpt_logo/views/jobs/job_activities_page.dart';
 import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:intl/intl.dart';
 // Importar calendario compacto con rango de fechas.  Se utiliza en los
 // diálogos de asignación y edición para permitir seleccionar un rango
 // de fechas en un cuadro de diálogo pequeño.
@@ -532,7 +533,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                               Row(
                                 children: [
                                   Text(
-                                    'Estado: ',
+                                    '${AppLocalizations.of(context)!.statusLabel}: ',
                                     style: Theme.of(
                                       context,
                                     ).textTheme.bodyMedium,
@@ -546,11 +547,15 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                   ),
                                 ],
                               ),
-                              Text('Inicio: ${_formatDate(a.fechaInicio)}'),
-                              Text('Fin: ${_formatDate(a.fechaFin)}'),
+                              Text(
+                                '${AppLocalizations.of(context)!.exportStartDate}: ${_formatDate(a.fechaInicio)}',
+                              ),
+                              Text(
+                                '${AppLocalizations.of(context)!.exportEndDate}: ${_formatDate(a.fechaFin)}',
+                              ),
                               if (widget.role == 'PERF_ADMIN')
                                 Text(
-                                  'Precio: \$${a.precioFinal.toStringAsFixed(2)}',
+                                  '${AppLocalizations.of(context)!.pricePrefix}${a.precioFinal.toStringAsFixed(2)}',
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                     color: Colors.green,
@@ -558,8 +563,9 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                 ),
                               if (a.proximaFecha != null)
                                 Text(
-                                  'Próxima: ${_formatDate(a.proximaFecha!)}',
+                                  '${AppLocalizations.of(context)!.nextDatePrefix}${_formatDate(a.proximaFecha!)}',
                                 ),
+                              // Mostrar los nombres de los t?cnicos asignados.  Si
                               // Mostrar los nombres de los técnicos asignados.  Si
                               // alguno no se encuentra en la lista de usuarios,
                               // se muestra su id como nombre.
@@ -762,7 +768,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
         return StatefulBuilder(
           builder: (context, setStateDialog) {
             return AlertDialog(
-              title: const Text('Asignar trabajos'),
+              title: Text(t.assignJobsDialogTitle),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -772,19 +778,19 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       items: (String? filter, LoadProps? props) => trabajos,
                       itemAsString: (Trabajo t) => t.titulo,
                       selectedItems: selectedJobs,
-                      popupProps: const PopupPropsMultiSelection.menu(
+                      popupProps: PopupPropsMultiSelection.menu(
                         showSearchBox: true,
                         searchFieldProps: TextFieldProps(
                           decoration: InputDecoration(
-                            labelText: 'Buscar trabajos',
-                            border: OutlineInputBorder(),
+                            labelText: t.searchJobsLabel,
+                            border: const OutlineInputBorder(),
                           ),
                         ),
                       ),
-                      decoratorProps: const DropDownDecoratorProps(
+                      decoratorProps: DropDownDecoratorProps(
                         decoration: InputDecoration(
-                          labelText: 'Trabajos',
-                          border: OutlineInputBorder(),
+                          labelText: t.jobsLabel,
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       compareFn: (item, selectedItem) =>
@@ -822,10 +828,10 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       },
                       compareFn: (Usuario? a, Usuario? b) =>
                           (a == null || b == null) ? false : a.id == b.id,
-                      decoratorProps: const DropDownDecoratorProps(
+                      decoratorProps: DropDownDecoratorProps(
                         decoration: InputDecoration(
-                          labelText: 'Técnicos',
-                          border: OutlineInputBorder(),
+                          labelText: t.techniciansLabel,
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                     ),
@@ -837,11 +843,10 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      decoration: const InputDecoration(
-                        labelText: 'Precio final (Opcional)',
-                        hintText:
-                            'Dejar vacío para usar precio base de cada trabajo',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        labelText: t.finalPriceOptionalLabel,
+                        hintText: t.useBasePriceHint,
+                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -849,7 +854,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                     // Opciones Cíclicas
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Trabajo cíclico'),
+                      title: Text(t.recurringJobTitle),
                       value: isCyclic,
                       onChanged: (val) {
                         setStateDialog(() {
@@ -860,26 +865,26 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                     if (isCyclic)
                       DropdownButtonFormField<String>(
                         value: frequency,
-                        decoration: const InputDecoration(
-                          labelText: 'Frecuencia',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: t.frequencyLabel,
+                          border: const OutlineInputBorder(),
                         ),
-                        items: const [
+                        items: [
                           DropdownMenuItem(
                             value: 'mensual',
-                            child: Text('Mensual'),
+                            child: Text(t.monthlyFrequency),
                           ),
                           DropdownMenuItem(
                             value: 'trimestral',
-                            child: Text('Trimestral'),
+                            child: Text(t.quarterlyFrequency),
                           ),
                           DropdownMenuItem(
                             value: 'semestral',
-                            child: Text('Semestral'),
+                            child: Text(t.semiannualFrequency),
                           ),
                           DropdownMenuItem(
                             value: 'anual',
-                            child: Text('Anual'),
+                            child: Text(t.annualFrequency),
                           ),
                         ],
                         onChanged: (val) {
@@ -959,8 +964,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                         SnackBar(
                           content: Text(
                             isCyclic
-                                ? 'Seleccione una fecha de inicio'
-                                : 'Seleccione un rango de fechas',
+                                ? t.selectStartDateError
+                                : t.selectDateRangeError,
                           ),
                         ),
                       );
@@ -1164,19 +1169,19 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       items: (String? filter, LoadProps? props) => trabajos,
                       itemAsString: (Trabajo t) => t.titulo,
                       selectedItem: selectedTrabajo,
-                      popupProps: const PopupProps.menu(
+                      popupProps: PopupProps.menu(
                         showSearchBox: true,
                         searchFieldProps: TextFieldProps(
                           decoration: InputDecoration(
-                            labelText: 'Buscar trabajo',
-                            border: OutlineInputBorder(),
+                            labelText: t.searchJobLabel,
+                            border: const OutlineInputBorder(),
                           ),
                         ),
                       ),
-                      decoratorProps: const DropDownDecoratorProps(
+                      decoratorProps: DropDownDecoratorProps(
                         decoration: InputDecoration(
-                          labelText: 'Trabajo',
-                          border: OutlineInputBorder(),
+                          labelText: t.jobLabel,
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                       compareFn: (item, selectedItem) =>
@@ -1213,10 +1218,10 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       },
                       compareFn: (Usuario? a, Usuario? b) =>
                           (a == null || b == null) ? false : a.id == b.id,
-                      decoratorProps: const DropDownDecoratorProps(
+                      decoratorProps: DropDownDecoratorProps(
                         decoration: InputDecoration(
-                          labelText: 'Técnicos',
-                          border: OutlineInputBorder(),
+                          labelText: t.techniciansLabel,
+                          border: const OutlineInputBorder(),
                         ),
                       ),
                     ),
@@ -1230,8 +1235,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       ),
                       decoration: InputDecoration(
                         labelText: t.finalPriceLabel,
-                        hintText:
-                            'Dejar vacío para usar precio base del trabajo',
+                        hintText: t.useBasePriceHint,
                         border: const OutlineInputBorder(),
                       ),
                     ),
@@ -1240,7 +1244,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                     // Opciones Cíclicas
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Trabajo cíclico'),
+                      title: Text(t.recurringJobTitle),
                       value: isCyclic,
                       onChanged: (val) {
                         setStateDialog(() {
@@ -1251,26 +1255,26 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                     if (isCyclic)
                       DropdownButtonFormField<String>(
                         value: frequency,
-                        decoration: const InputDecoration(
-                          labelText: 'Frecuencia',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: t.frequencyLabel,
+                          border: const OutlineInputBorder(),
                         ),
-                        items: const [
+                        items: [
                           DropdownMenuItem(
                             value: 'mensual',
-                            child: Text('Mensual'),
+                            child: Text(t.monthlyFrequency),
                           ),
                           DropdownMenuItem(
                             value: 'trimestral',
-                            child: Text('Trimestral'),
+                            child: Text(t.quarterlyFrequency),
                           ),
                           DropdownMenuItem(
                             value: 'semestral',
-                            child: Text('Semestral'),
+                            child: Text(t.semiannualFrequency),
                           ),
                           DropdownMenuItem(
                             value: 'anual',
-                            child: Text('Anual'),
+                            child: Text(t.annualFrequency),
                           ),
                         ],
                         onChanged: (val) {
@@ -1339,9 +1343,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                   onPressed: () async {
                     if (selectedTrabajo == null) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Debe seleccionar un trabajo'),
-                        ),
+                        SnackBar(content: Text(t.mustSelectJobError)),
                       );
                       return;
                     }
@@ -1351,8 +1353,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                         SnackBar(
                           content: Text(
                             isCyclic
-                                ? 'Seleccione una fecha de inicio'
-                                : 'Seleccione un rango de fechas',
+                                ? t.selectStartDateError
+                                : t.selectDateRangeError,
                           ),
                         ),
                       );
@@ -1474,16 +1476,35 @@ class _ClientTabsPageState extends State<ClientTabsPage>
 
   void _showChangeStatusDialog(TrabajoAsignado assignment) {
     final statuses = ['Pendiente', 'En_progreso', 'Finalizado', 'Cancelado'];
+    final t = AppLocalizations.of(context)!;
+    String _localizedStatus(String s) {
+      switch (s.replaceAll('_', ' ').toLowerCase()) {
+        case 'pendiente':
+          return t.pendingStatus;
+        case 'en progreso':
+        case 'en_progreso':
+        case 'en curso':
+          return t.inProgressStatus;
+        case 'finalizado':
+        case 'completado':
+          return t.completedStatus;
+        case 'cancelado':
+          return t.cancelledStatus;
+        default:
+          return s.replaceAll('_', ' ');
+      }
+    }
+
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Cambiar Estado'),
+          title: Text(t.changeStatusTooltip),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: statuses.map((status) {
               return ListTile(
-                title: Text(status.replaceAll('_', ' ')),
+                title: Text(_localizedStatus(status)),
                 leading: Radio<String>(
                   value: status,
                   groupValue: assignment.estado,
@@ -1513,8 +1534,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
   }
 
   String _formatDate(DateTime date) {
-    return '${date.day.toString().padLeft(2, '0')}/'
-        '${date.month.toString().padLeft(2, '0')}/'
-        '${date.year}';
+    final locale = AppLocalizations.of(context)!.localeName;
+    return DateFormat.yMd(locale).format(date);
   }
 }

@@ -9,6 +9,7 @@ import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:anubis_gpt_logo/providers/locale_provider.dart';
 
 /// Página de registro que permite a los usuarios crear una cuenta nueva.
 /// El formulario recoge el nombre completo, correo electrónico,
@@ -77,14 +78,30 @@ class _RegisterPageState extends State<RegisterPage> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _companyLoadError =
-            AppLocalizations.of(context)!.unexpectedError(e.toString());
+        _companyLoadError = AppLocalizations.of(
+          context,
+        )!.unexpectedError(e.toString());
       });
     }
     if (!mounted) return;
     setState(() {
       _isLoadingCompanies = false;
     });
+  }
+
+  /// Normaliza el string de idioma seleccionado a 'es' o 'en'.
+  /// Acepta variantes como 'en_US', 'en-ingles', 'english', 'es_ES',
+  /// 'es-espanol', 'spanish'. Cualquier otro valor cae en espa?ol.
+  String _normalizeLocale(String raw) {
+    final code = raw.trim().toLowerCase();
+    if (code.isEmpty) return 'es';
+    if (code.startsWith('en') || code.contains('ingl')) return 'en';
+    if (code.startsWith('es') ||
+        code.contains('spanish') ||
+        code.contains('espa')) {
+      return 'es';
+    }
+    return 'es';
   }
 
   Empresa? _findSelectedEmpresa() {
@@ -107,9 +124,7 @@ class _RegisterPageState extends State<RegisterPage> {
     final query = filter.trim().toLowerCase();
     if (query.isEmpty) return _empresas;
     return _empresas
-        .where(
-          (e) => _empresaDisplayName(e).toLowerCase().contains(query),
-        )
+        .where((e) => _empresaDisplayName(e).toLowerCase().contains(query))
         .toList();
   }
 
@@ -207,6 +222,10 @@ class _RegisterPageState extends State<RegisterPage> {
     if (_role == 'PERF_ADMIN' && !widget.isAdminCreation) {
       setState(() => _isLoading = false);
       if (!mounted) return;
+      // Ajustar el idioma de la app antes de navegar al registro de empresa.
+      context.read<LocaleProvider>().setLocale(
+        Locale(_normalizeLocale(_idioma)),
+      );
       Navigator.of(context).push(
         MaterialPageRoute(
           builder: (context) =>
@@ -221,6 +240,10 @@ class _RegisterPageState extends State<RegisterPage> {
       await _usuariosVM.agregar(newUser, password);
       if (!mounted) return;
       setState(() => _isLoading = false);
+      // Aplicar el idioma seleccionado para la nueva sesiИn.
+      context.read<LocaleProvider>().setLocale(
+        Locale(_normalizeLocale(_idioma)),
+      );
 
       scaffoldMessenger.showSnackBar(
         SnackBar(
@@ -396,80 +419,81 @@ class _RegisterPageState extends State<RegisterPage> {
                     ),
                     const SizedBox(height: 12),
                     // Mostrar selector de empresa solo si NO es administrador Y NO es creación interna
-                    if (_role != 'PERF_ADMIN' && widget.empresaId == null)
-                      ...[
-                        if (_isLoadingCompanies)
-                          const Center(
-                            child: CircularProgressIndicator(),
-                          )
-                        else if (_empresas.isNotEmpty)
-                          DropdownSearch<Empresa>(
-                            items: (filter, _) => _filtrarEmpresas(filter),
-                            selectedItem: _findSelectedEmpresa(),
-                            itemAsString: _empresaDisplayName,
-                            compareFn: (a, b) => a.id == b.id,
-                            decoratorProps: DropDownDecoratorProps(
-                              decoration: InputDecoration(
-                                labelText:
-                                    AppLocalizations.of(context)!.companyLabel,
-                                prefixIcon: const Icon(Icons.business),
-                              ),
-                            ),
-                            popupProps: PopupProps.menu(
-                              showSearchBox: true,
-                              searchFieldProps: TextFieldProps(
-                                decoration: InputDecoration(
-                                  hintText:
-                                      AppLocalizations.of(context)!.companyLabel,
-                                  prefixIcon: const Icon(Icons.search),
-                                ),
-                              ),
-                              itemBuilder:
-                                  (context, empresa, isDisabled, isSelected) {
-                                return ListTile(
-                                  enabled: !isDisabled,
-                                  selected: isSelected,
-                                  title: Text(_empresaDisplayName(empresa)),
-                                );
-                              },
-                            ),
-                            validator: (empresa) {
-                              if (_role != 'PERF_ADMIN' &&
-                                  widget.empresaId == null &&
-                                  empresa == null) {
-                                return AppLocalizations.of(context)!
-                                    .selectCompanyError;
-                              }
-                              return null;
-                            },
-                            onChanged: (empresa) {
-                              setState(() {
-                                _selectedCompanyId = empresa?.id;
-                              });
-                            },
-                          )
-                        else
-                          DropdownSearch<Empresa>(
-                            items: (filter, _) => const <Empresa>[],
-                            enabled: false,
-                            decoratorProps: DropDownDecoratorProps(
-                              decoration: InputDecoration(
-                                labelText:
-                                    AppLocalizations.of(context)!.companyLabel,
-                                prefixIcon: const Icon(Icons.business),
-                              ),
+                    if (_role != 'PERF_ADMIN' && widget.empresaId == null) ...[
+                      if (_isLoadingCompanies)
+                        const Center(child: CircularProgressIndicator())
+                      else if (_empresas.isNotEmpty)
+                        DropdownSearch<Empresa>(
+                          items: (filter, _) => _filtrarEmpresas(filter),
+                          selectedItem: _findSelectedEmpresa(),
+                          itemAsString: _empresaDisplayName,
+                          compareFn: (a, b) => a.id == b.id,
+                          decoratorProps: DropDownDecoratorProps(
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(
+                                context,
+                              )!.companyLabel,
+                              prefixIcon: const Icon(Icons.business),
                             ),
                           ),
-                        if (_companyLoadError != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: Text(
-                              _companyLoadError!,
-                              style: const TextStyle(color: Colors.red),
+                          popupProps: PopupProps.menu(
+                            showSearchBox: true,
+                            searchFieldProps: TextFieldProps(
+                              decoration: InputDecoration(
+                                hintText: AppLocalizations.of(
+                                  context,
+                                )!.companyLabel,
+                                prefixIcon: const Icon(Icons.search),
+                              ),
+                            ),
+                            itemBuilder:
+                                (context, empresa, isDisabled, isSelected) {
+                                  return ListTile(
+                                    enabled: !isDisabled,
+                                    selected: isSelected,
+                                    title: Text(_empresaDisplayName(empresa)),
+                                  );
+                                },
+                          ),
+                          validator: (empresa) {
+                            if (_role != 'PERF_ADMIN' &&
+                                widget.empresaId == null &&
+                                empresa == null) {
+                              return AppLocalizations.of(
+                                context,
+                              )!.selectCompanyError;
+                            }
+                            return null;
+                          },
+                          onChanged: (empresa) {
+                            setState(() {
+                              _selectedCompanyId = empresa?.id;
+                            });
+                          },
+                        )
+                      else
+                        DropdownSearch<Empresa>(
+                          items: (filter, _) => const <Empresa>[],
+                          enabled: false,
+                          decoratorProps: DropDownDecoratorProps(
+                            decoration: InputDecoration(
+                              labelText: AppLocalizations.of(
+                                context,
+                              )!.companyLabel,
+                              prefixIcon: const Icon(Icons.business),
                             ),
                           ),
-                        const SizedBox(height: 12),
-                      ],
+                        ),
+                      if (_companyLoadError != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(
+                            _companyLoadError!,
+                            style: const TextStyle(color: Colors.red),
+                          ),
+                        ),
+                      const SizedBox(height: 12),
+                    ],
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       initialValue: _idioma,

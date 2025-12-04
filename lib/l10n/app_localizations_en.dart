@@ -349,10 +349,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noActivitiesMessage =>
-      'No activities registered for this job yet.';
-
-  @override
   String get searchJobLabel => 'Search job';
 
   @override
@@ -694,6 +690,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assignJobsButton => 'Assign jobs';
+
+  @override
+  String get assignJobsDialogTitle => 'Assign jobs';
+
+  @override
+  String get searchJobsLabel => 'Search jobs';
+
+  @override
+  String get jobsLabel => 'Jobs';
+
+  @override
+  String get recurringJobTitle => 'Recurring job';
+
+  @override
+  String get finalPriceOptionalLabel => 'Final price (optional)';
+
+  @override
+  String get useBasePriceHint => 'Leave empty to use job base price';
+
+  @override
+  String get selectDateRangeError => 'Select a date range';
+
+  @override
+  String get mustSelectJobError => 'You must select a job';
 
   @override
   String get newAssignedJobButton => 'New assigned job';
@@ -1221,6 +1241,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get registerActivityLabel => 'Register Activity';
 
   @override
+  String get noActivitiesMessage =>
+      'No activities registered for this job yet.';
+
+  @override
   String get unknownTechnicianLabel => 'Unknown technician';
 
   @override
@@ -1242,4 +1266,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dateRangePrefix => 'Range: ';
+
+  @override
+  String get selectStartDateError => 'Select a start date';
 }

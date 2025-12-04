@@ -758,12 +758,6 @@ abstract class AppLocalizations {
   /// **'Activities - {jobTitle}'**
   String activitiesForJobTitle(String jobTitle);
 
-  /// No description provided for @noActivitiesMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'No activities registered for this job yet.'**
-  String get noActivitiesMessage;
-
   /// No description provided for @searchJobLabel.
   ///
   /// In en, this message translates to:
@@ -1429,6 +1423,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Assign jobs'**
   String get assignJobsButton;
+
+  /// No description provided for @assignJobsDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Assign jobs'**
+  String get assignJobsDialogTitle;
+
+  /// No description provided for @searchJobsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search jobs'**
+  String get searchJobsLabel;
+
+  /// No description provided for @jobsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs'**
+  String get jobsLabel;
+
+  /// No description provided for @recurringJobTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring job'**
+  String get recurringJobTitle;
+
+  /// No description provided for @finalPriceOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Final price (optional)'**
+  String get finalPriceOptionalLabel;
+
+  /// No description provided for @useBasePriceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use job base price'**
+  String get useBasePriceHint;
+
+  /// No description provided for @selectDateRangeError.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a date range'**
+  String get selectDateRangeError;
+
+  /// No description provided for @mustSelectJobError.
+  ///
+  /// In en, this message translates to:
+  /// **'You must select a job'**
+  String get mustSelectJobError;
 
   /// No description provided for @newAssignedJobButton.
   ///
@@ -2450,6 +2492,12 @@ abstract class AppLocalizations {
   /// **'Register Activity'**
   String get registerActivityLabel;
 
+  /// No description provided for @noActivitiesMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No activities registered for this job yet.'**
+  String get noActivitiesMessage;
+
   /// No description provided for @unknownTechnicianLabel.
   ///
   /// In en, this message translates to:
@@ -2491,6 +2539,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Range: '**
   String get dateRangePrefix;
+
+  /// No description provided for @selectStartDateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a start date'**
+  String get selectStartDateError;
 }
 
 class _AppLocalizationsDelegate

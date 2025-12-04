@@ -139,7 +139,6 @@
             }
         }
     },
-    "noActivitiesMessage": "No activities registered.",
     "searchJobLabel": "Search job",
     "reportedProblemsTitle": "Reported Problems",
     "noPendingProblemsMessage": "No pending problems.",
@@ -272,6 +271,14 @@
     "deleteClientTitle": "Delete client",
     "deleteClientConfirmation": "Are you sure you want to delete this client?",
     "assignJobsButton": "Assign jobs",
+    "assignJobsDialogTitle": "Assign jobs",
+    "searchJobsLabel": "Search jobs",
+    "jobsLabel": "Jobs",
+    "recurringJobTitle": "Recurring job",
+    "finalPriceOptionalLabel": "Final price (optional)",
+    "useBasePriceHint": "Leave empty to use job base price",
+    "selectDateRangeError": "Select a date range",
+    "mustSelectJobError": "You must select a job",
     "newAssignedJobButton": "New assigned job",
     "noAssignedJobsMessage": "There are no assigned jobs for this client.",
     "viewActivitiesTooltip": "View activities",
@@ -478,5 +485,6 @@
     "businessNamePrefix": "Business name: ",
     "periodPrefix": "Period: ",
     "nextDatePrefix": "Next date: ",
-    "dateRangePrefix": "Range: "
+    "dateRangePrefix": "Range: ",
+    "selectStartDateError": "Select a start date"
 }
