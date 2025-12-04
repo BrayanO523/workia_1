@@ -34,41 +34,6 @@ class _UserEditPageState extends State<UserEditPage> {
 
   // Eliminado el método _save; UsuarioForm maneja la lógica de guardado.
 
-  void _delete() async {
-    // Capturar el ViewModel y el Navigator antes de mostrar el diálogo
-    final usuariosVM = context.read<UsuariosViewModel>();
-    final navigator = Navigator.of(context);
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        final tDialog = AppLocalizations.of(dialogContext)!;
-        return AlertDialog(
-          title: Text(tDialog.deleteUserTitle),
-          content: Text(tDialog.deleteUserConfirmation(widget.user.nombre)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(tDialog.cancelButton),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(tDialog.deleteButton),
-            ),
-          ],
-        );
-      },
-    );
-    // Verificar que el estado sigue montado antes de continuar
-    if (!mounted) return;
-    if (confirm ?? false) {
-      await usuariosVM.inactivar(
-        widget.user.id,
-        widget.user.idEmpresa,
-      );
-      navigator.pop();
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
@@ -90,12 +55,6 @@ class _UserEditPageState extends State<UserEditPage> {
                 },
               ),
               const SizedBox(height: 16),
-              // Botón para eliminar de forma lógica el usuario
-              ElevatedButton(
-                onPressed: _delete,
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
-                child: Text(t.deleteButton),
-              ),
             ],
           ),
         ),

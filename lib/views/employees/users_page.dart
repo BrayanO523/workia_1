@@ -295,6 +295,7 @@ class _UsersPageState extends State<UsersPage> {
                       final user = list[index];
                       final canEdit = widget.role != 'PERF_TEC';
                       final canDelete = widget.role == 'PERF_ADMIN';
+
                       return Card(
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
