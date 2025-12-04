@@ -81,8 +81,13 @@ class EmpresaRepositoryFirestore implements EmpresaRepository {
       return empresa.id;
     } else {
       // Si no hay ID, generar uno automático como fallback
-      final docRef = await _coleccion.add(data);
-      return docRef.id;
+      final timestamp = DateTime.now().millisecondsSinceEpoch;
+      final sanitizedName = empresa.nombre
+          .replaceAll(RegExp(r'\s+'), '_')
+          .toUpperCase();
+      final id = 'EMP_${sanitizedName}_$timestamp';
+      await _coleccion.doc(id).set(data);
+      return id;
     }
   }
 }

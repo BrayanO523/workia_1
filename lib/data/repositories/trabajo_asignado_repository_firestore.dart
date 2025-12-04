@@ -22,6 +22,7 @@ class TrabajoAsignadoRepositoryFirestore implements TrabajoAsignadoRepository {
   Future<List<TrabajoAsignado>> obtenerTrabajosAsignados(
     String empresaId,
   ) async {
+    if (empresaId.isEmpty) throw ArgumentError('empresaId cannot be empty');
     final snapshot = await _coleccion
         .where('empresaId', isEqualTo: empresaId)
         .get();

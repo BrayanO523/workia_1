@@ -19,6 +19,7 @@ class TrabajoRepositoryFirestore implements TrabajoRepository {
 
   @override
   Future<List<Trabajo>> obtenerTrabajos(String empresaId) async {
+    if (empresaId.isEmpty) throw ArgumentError('empresaId cannot be empty');
     final snapshot = await _coleccion
         .where('empresaId', isEqualTo: empresaId)
         .get();
@@ -38,7 +39,10 @@ class TrabajoRepositoryFirestore implements TrabajoRepository {
     // programadas.
     final String id = trabajo.id.isNotEmpty
         ? trabajo.id
-        : 'TRB_' + trabajo.titulo.replaceAll(RegExp(r'\s+'), '_').toUpperCase();
+        : 'TRB_' +
+              trabajo.titulo.replaceAll(RegExp(r'\s+'), '_').toUpperCase() +
+              '_' +
+              DateTime.now().millisecondsSinceEpoch.toString();
     await _coleccion.doc(id).set(_aMapaFirestore(trabajo));
   }
 

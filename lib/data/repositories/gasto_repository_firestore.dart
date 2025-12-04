@@ -26,6 +26,7 @@ class GastoRepositoryFirestore implements GastoRepository {
 
   @override
   Future<List<Gasto>> obtenerGastos(String empresaId) async {
+    if (empresaId.isEmpty) throw ArgumentError('empresaId cannot be empty');
     final snapshot = await _gastosRef
         .where('empresaId', isEqualTo: empresaId)
         .get();

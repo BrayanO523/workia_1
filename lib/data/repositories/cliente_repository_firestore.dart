@@ -18,6 +18,7 @@ class ClienteRepositoryFirestore implements ClienteRepository {
   @override
   Future<List<Cliente>> obtenerClientes(String empresaId) async {
     try {
+      if (empresaId.isEmpty) throw ArgumentError('empresaId cannot be empty');
       final snapshot = await _coleccion
           .where('empresaId', isEqualTo: empresaId)
           .get();
@@ -38,7 +39,10 @@ class ClienteRepositoryFirestore implements ClienteRepository {
       // Se reemplazan los espacios por guiones bajos y se convierte a mayúsculas
       // anteponiendo el prefijo "CL_" para seguir la nomenclatura solicitada.
       final String id =
-          'CL_' + cliente.nombre.replaceAll(RegExp(r'\s+'), '_').toUpperCase();
+          'CL_' +
+          cliente.nombre.replaceAll(RegExp(r'\s+'), '_').toUpperCase() +
+          '_' +
+          DateTime.now().millisecondsSinceEpoch.toString();
       final data = cliente.toJson();
       // Remover el campo 'id' del objeto ya que Firestore usa el ID del documento
       data.remove('id');

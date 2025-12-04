@@ -139,7 +139,6 @@
             }
         }
     },
-    "noActivitiesMessage": "No activities registered.",
     "searchJobLabel": "Search job",
     "reportedProblemsTitle": "Reported Problems",
     "noPendingProblemsMessage": "No pending problems.",
@@ -486,5 +485,6 @@
     "businessNamePrefix": "Business name: ",
     "periodPrefix": "Period: ",
     "nextDatePrefix": "Next date: ",
-    "dateRangePrefix": "Range: "
+    "dateRangePrefix": "Range: ",
+    "selectStartDateError": "Select a start date"
 }

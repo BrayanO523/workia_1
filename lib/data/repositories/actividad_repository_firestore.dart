@@ -20,6 +20,7 @@ class ActividadRepositoryFirestore implements ActividadRepository {
     String trabajoAsignadoId,
     String empresaId,
   ) async {
+    if (empresaId.isEmpty) throw ArgumentError('empresaId cannot be empty');
     final snapshot = await _coleccion
         .where('empresaId', isEqualTo: empresaId)
         .where('trabajoAsignadoId', isEqualTo: trabajoAsignadoId)
@@ -32,6 +33,7 @@ class ActividadRepositoryFirestore implements ActividadRepository {
 
   @override
   Future<List<Actividad>> obtenerTodasActividades(String empresaId) async {
+    if (empresaId.isEmpty) throw ArgumentError('empresaId cannot be empty');
     debugPrint(
       '--- [ActividadRepository] obtenerTodasActividades: fetching for empresaId: $empresaId',
     );

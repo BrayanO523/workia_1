@@ -350,10 +350,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get noActivitiesMessage =>
-      'Aún no hay actividades registradas para este trabajo.';
-
-  @override
   String get searchJobLabel => 'Buscar trabajo';
 
   @override
@@ -1255,6 +1251,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get registerActivityLabel => 'Registrar Actividad';
 
   @override
+  String get noActivitiesMessage =>
+      'Aún no hay actividades registradas para este trabajo.';
+
+  @override
   String get unknownTechnicianLabel => 'Técnico desconocido';
 
   @override
@@ -1276,4 +1276,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dateRangePrefix => 'Rango: ';
+
+  @override
+  String get selectStartDateError => 'Seleccione una fecha de inicio';
 }

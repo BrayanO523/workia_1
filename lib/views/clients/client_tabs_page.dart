@@ -534,7 +534,9 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                 children: [
                                   Text(
                                     '${AppLocalizations.of(context)!.statusLabel}: ',
-                                    style: Theme.of(context).textTheme.bodyMedium,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium,
                                   ),
                                   GestureDetector(
                                     onTap: () => _showChangeStatusDialog(a),
@@ -545,8 +547,12 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                   ),
                                 ],
                               ),
-                              Text('${AppLocalizations.of(context)!.exportStartDate}: ${_formatDate(a.fechaInicio)}'),
-                              Text('${AppLocalizations.of(context)!.exportEndDate}: ${_formatDate(a.fechaFin)}'),
+                              Text(
+                                '${AppLocalizations.of(context)!.exportStartDate}: ${_formatDate(a.fechaInicio)}',
+                              ),
+                              Text(
+                                '${AppLocalizations.of(context)!.exportEndDate}: ${_formatDate(a.fechaFin)}',
+                              ),
                               if (widget.role == 'PERF_ADMIN')
                                 Text(
                                   '${AppLocalizations.of(context)!.pricePrefix}${a.precioFinal.toStringAsFixed(2)}',
@@ -560,7 +566,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                   '${AppLocalizations.of(context)!.nextDatePrefix}${_formatDate(a.proximaFecha!)}',
                                 ),
                               // Mostrar los nombres de los t?cnicos asignados.  Si
-// Mostrar los nombres de los técnicos asignados.  Si
+                              // Mostrar los nombres de los técnicos asignados.  Si
                               // alguno no se encuentra en la lista de usuarios,
                               // se muestra su id como nombre.
                               Builder(
@@ -883,39 +889,56 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                         ],
                         onChanged: (val) {
                           if (val != null) {
-                          setStateDialog(() {
-                            frequency = val;
-                          });
-                        }
-                      },
+                            setStateDialog(() {
+                              frequency = val;
+                            });
+                          }
+                        },
                       ),
                     const SizedBox(height: 12),
 
-                    // Selección de rango de fechas
+                    // Selección de rango de fechas o fecha única
                     ElevatedButton(
                       onPressed: () async {
                         final List<DateTime?> initialValues = [];
                         if (startDate != null) initialValues.add(startDate);
-                        if (endDate != null) initialValues.add(endDate);
+                        if (!isCyclic && endDate != null) {
+                          initialValues.add(endDate);
+                        }
+
+                        final config =
+                            CalendarDatePicker2WithActionButtonsConfig(
+                              calendarType: isCyclic
+                                  ? CalendarDatePicker2Type.single
+                                  : CalendarDatePicker2Type.range,
+                            );
+
                         final results = await showCalendarDatePicker2Dialog(
                           context: context,
-                          config: CalendarDatePicker2WithActionButtonsConfig(
-                            calendarType: CalendarDatePicker2Type.range,
-                          ),
+                          config: config,
                           dialogSize: const Size(325, 400),
                           value: initialValues,
                         );
-                        if (results != null && results.length >= 2) {
+
+                        if (results != null && results.isNotEmpty) {
                           setStateDialog(() {
                             startDate = results[0];
-                            endDate = results[1];
+                            if (isCyclic) {
+                              endDate = results[0];
+                            } else {
+                              endDate = results.length > 1 ? results[1] : null;
+                            }
                           });
                         }
                       },
                       child: Text(
-                        (startDate != null && endDate != null)
-                            ? 'Rango: ${_formatDate(startDate!)} - ${_formatDate(endDate!)}'
-                            : 'Seleccionar rango de fechas',
+                        isCyclic
+                            ? (startDate != null
+                                  ? 'Fecha Inicio: ${_formatDate(startDate!)}'
+                                  : 'Seleccionar Fecha Inicio')
+                            : (startDate != null && endDate != null
+                                  ? '${t.rangeLabel}: ${_formatDate(startDate!)} - ${_formatDate(endDate!)}'
+                                  : t.selectDateRangeButton),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -936,10 +959,14 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       return;
                     }
 
-                    if (startDate == null || endDate == null) {
+                    if (startDate == null || (!isCyclic && endDate == null)) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(t.selectDateRangeError),
+                          content: Text(
+                            isCyclic
+                                ? t.selectStartDateError
+                                : t.selectDateRangeError,
+                          ),
                         ),
                       );
                       return;
@@ -959,9 +986,9 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       12,
                     );
                     final fin = DateTime(
-                      endDate!.year,
-                      endDate!.month,
-                      endDate!.day,
+                      (isCyclic ? startDate! : endDate!).year,
+                      (isCyclic ? startDate! : endDate!).month,
+                      (isCyclic ? startDate! : endDate!).day,
                       12,
                     );
 
@@ -970,43 +997,54 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       switch (frequency) {
                         case 'mensual':
                           proxima = DateTime(
-                            fin.year,
-                            fin.month + 1,
-                            fin.day,
+                            inicio.year,
+                            inicio.month + 1,
+                            inicio.day,
                             12,
                           );
                           break;
                         case 'trimestral':
                           proxima = DateTime(
-                            fin.year,
-                            fin.month + 3,
-                            fin.day,
+                            inicio.year,
+                            inicio.month + 3,
+                            inicio.day,
                             12,
                           );
                           break;
                         case 'semestral':
                           proxima = DateTime(
-                            fin.year,
-                            fin.month + 6,
-                            fin.day,
+                            inicio.year,
+                            inicio.month + 6,
+                            inicio.day,
                             12,
                           );
                           break;
                         case 'anual':
                           proxima = DateTime(
-                            fin.year + 1,
-                            fin.month,
-                            fin.day,
+                            inicio.year + 1,
+                            inicio.month,
+                            inicio.day,
                             12,
                           );
                           break;
                         default:
                           proxima = DateTime(
-                            fin.year,
-                            fin.month + 1,
-                            fin.day,
+                            inicio.year,
+                            inicio.month + 1,
+                            inicio.day,
                             12,
                           );
+                      }
+
+                      if (!proxima.isAfter(fin)) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'La frecuencia es menor a la duración del trabajo. Ajuste el rango de fechas o la frecuencia.',
+                            ),
+                          ),
+                        );
+                        return;
                       }
                     }
 
@@ -1249,31 +1287,48 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       ),
                     const SizedBox(height: 12),
 
-                    // Selección de rango de fechas
+                    // Selección de rango de fechas o fecha única
                     ElevatedButton(
                       onPressed: () async {
                         final List<DateTime?> initialValues = [];
                         if (startDate != null) initialValues.add(startDate);
-                        if (endDate != null) initialValues.add(endDate);
+                        if (!isCyclic && endDate != null) {
+                          initialValues.add(endDate);
+                        }
+
+                        final config =
+                            CalendarDatePicker2WithActionButtonsConfig(
+                              calendarType: isCyclic
+                                  ? CalendarDatePicker2Type.single
+                                  : CalendarDatePicker2Type.range,
+                            );
+
                         final results = await showCalendarDatePicker2Dialog(
                           context: context,
-                          config: CalendarDatePicker2WithActionButtonsConfig(
-                            calendarType: CalendarDatePicker2Type.range,
-                          ),
+                          config: config,
                           dialogSize: const Size(325, 400),
                           value: initialValues,
                         );
-                        if (results != null && results.length >= 2) {
+
+                        if (results != null && results.isNotEmpty) {
                           setStateDialog(() {
                             startDate = results[0];
-                            endDate = results[1];
+                            if (isCyclic) {
+                              endDate = results[0];
+                            } else {
+                              endDate = results.length > 1 ? results[1] : null;
+                            }
                           });
                         }
                       },
                       child: Text(
-                        (startDate != null && endDate != null)
-                            ? '${t.rangeLabel}: ${_formatDate(startDate!)} - ${_formatDate(endDate!)}'
-                            : t.selectDateRangeButton,
+                        isCyclic
+                            ? (startDate != null
+                                  ? 'Fecha Inicio: ${_formatDate(startDate!)}'
+                                  : 'Seleccionar Fecha Inicio')
+                            : (startDate != null && endDate != null
+                                  ? '${t.rangeLabel}: ${_formatDate(startDate!)} - ${_formatDate(endDate!)}'
+                                  : t.selectDateRangeButton),
                       ),
                     ),
                   ],
@@ -1288,17 +1343,19 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                   onPressed: () async {
                     if (selectedTrabajo == null) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(t.mustSelectJobError),
-                        ),
+                        SnackBar(content: Text(t.mustSelectJobError)),
                       );
                       return;
                     }
 
-                    if (startDate == null || endDate == null) {
+                    if (startDate == null || (!isCyclic && endDate == null)) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: Text(t.selectDateRangeError),
+                          content: Text(
+                            isCyclic
+                                ? t.selectStartDateError
+                                : t.selectDateRangeError,
+                          ),
                         ),
                       );
                       return;
@@ -1318,9 +1375,9 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       12,
                     );
                     final fin = DateTime(
-                      endDate!.year,
-                      endDate!.month,
-                      endDate!.day,
+                      (isCyclic ? startDate! : endDate!).year,
+                      (isCyclic ? startDate! : endDate!).month,
+                      (isCyclic ? startDate! : endDate!).day,
                       12,
                     );
 
@@ -1329,36 +1386,54 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       switch (frequency) {
                         case 'mensual':
                           proxima = DateTime(
-                            fin.year,
-                            fin.month + 1,
-                            fin.day,
+                            inicio.year,
+                            inicio.month + 1,
+                            inicio.day,
                             12,
                           );
                           break;
                         case 'trimestral':
                           proxima = DateTime(
-                            fin.year,
-                            fin.month + 3,
-                            fin.day,
+                            inicio.year,
+                            inicio.month + 3,
+                            inicio.day,
                             12,
                           );
                           break;
                         case 'semestral':
                           proxima = DateTime(
-                            fin.year,
-                            fin.month + 6,
-                            fin.day,
+                            inicio.year,
+                            inicio.month + 6,
+                            inicio.day,
                             12,
                           );
                           break;
                         case 'anual':
                           proxima = DateTime(
-                            fin.year + 1,
-                            fin.month,
-                            fin.day,
+                            inicio.year + 1,
+                            inicio.month,
+                            inicio.day,
                             12,
                           );
                           break;
+                        default:
+                          proxima = DateTime(
+                            inicio.year,
+                            inicio.month + 1,
+                            inicio.day,
+                            12,
+                          );
+                      }
+
+                      if (!proxima.isAfter(fin)) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'La frecuencia es menor a la duración del trabajo. Ajuste el rango de fechas o la frecuencia.',
+                            ),
+                          ),
+                        );
+                        return;
                       }
                     }
 
@@ -1419,6 +1494,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
           return s.replaceAll('_', ' ');
       }
     }
+
     showDialog(
       context: context,
       builder: (context) {
