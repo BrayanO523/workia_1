@@ -41,7 +41,6 @@ class DialogoReporteProblema extends StatefulWidget {
     this.allowedTipos,
     this.trabajosAsignados = const [],
     this.problema,
-    this.onResolver,
   });
 
   /// Nombre del usuario que reporta el problema.
@@ -70,9 +69,6 @@ class DialogoReporteProblema extends StatefulWidget {
 
   /// Callback que se ejecuta cuando el usuario confirma.
   final void Function(Problema) onSave;
-
-  /// Callback para resolver el problema.
-  final VoidCallback? onResolver;
 
   /// Callback opcional para cuando el usuario cancela.
   final VoidCallback? onCancel;
@@ -509,23 +505,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  if (widget.onResolver != null &&
-                      widget.problema != null &&
-                      !widget.problema!.resuelto) ...[
-                    TextButton(
-                      onPressed: () {
-                        widget.onResolver?.call();
-                        Navigator.of(context).maybePop();
-                      },
-                      style: TextButton.styleFrom(
-                        foregroundColor: Colors.green,
-                      ),
-                      child: Text(
-                        AppLocalizations.of(context)!.markAsResolvedButton,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
                   TextButton(
                     onPressed: () {
                       widget.onCancel?.call();

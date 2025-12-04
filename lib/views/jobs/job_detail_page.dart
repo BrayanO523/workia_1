@@ -161,64 +161,67 @@ class _JobDetailPageState extends State<JobDetailPage> {
   }) async {
     final t = AppLocalizations.of(context)!;
     final clientesVM = context.read<ClientesViewModel>();
+    final usuariosVM = context.read<UsuariosViewModel>();
     final asignadosVM = context.read<TrabajosAsignadosViewModel>();
 
-    // Variables de estado del diálogo
-    // Siempre usamos multi selection
-    List<Cliente> selectedClients = [];
+    // Cargar datos necesarios
+    await usuariosVM.cargarUsuarios(widget.job.empresaId);
 
-    // Obtener asignaciones actuales de este trabajo
-    final currentAssignments = asignadosVM.trabajos
-        .where((a) => a.trabajoId == widget.job.id || a.id == widget.job.id)
+    // Preparar listas de selección
+    final clientes = clientesVM.clientes;
+    final tecnicos = usuariosVM.usuarios
+        .where((u) => u.perfilId == 'PERF_TEC')
         .toList();
 
-    final assignedClientIds = currentAssignments
-        .map((a) => a.clienteId)
-        .toSet();
+    // Variables de estado
+    List<Cliente> selectedClients = [];
+    List<String> selectedTechIds = [];
+    List<Cliente> availableClients = [];
 
-    // Si venimos de editar una asignación específica, la preseleccionamos
+    // Inicializar valores
     if (assignment != null) {
+      // MODO EDICIÓN: Mostrar todos los clientes (o al menos el actual)
+      availableClients = clientes;
       try {
-        final client = clientesVM.clientes.firstWhere(
-          (c) => c.id == assignment.clienteId,
-        );
+        final client = clientes.firstWhere((c) => c.id == assignment.clienteId);
         selectedClients.add(client);
       } catch (_) {}
-    }
-    // Si venimos de la tarjeta de cliente (botón +), lo preseleccionamos
-    else if (preselectedClient != null) {
-      selectedClients.add(preselectedClient);
-    }
-    // Si es modo "nuevo" general, preseleccionamos todos los ya asignados
-    // para que el usuario vea el estado actual.
-    // NOTA: Decisión de diseño: ¿Queremos preseleccionar TODOS los asignados siempre?
-    // Si editamos uno solo, tal vez solo queramos ver ese.
-    // Pero el requerimiento es "igual a la de nueva asignación".
-    // En nueva asignación, mostramos los ya asignados.
-    // Así que vamos a cargar todos los asignados siempre, asegurando que estén en la lista.
+      selectedTechIds = List.from(assignment.tecnicosAsignados);
+    } else {
+      // MODO CREACIÓN: Filtrar clientes ya asignados
+      final currentAssignments = asignadosVM.trabajos
+          .where((a) => a.trabajoId == widget.job.id || a.id == widget.job.id)
+          .toList();
+      final assignedIds = currentAssignments.map((a) => a.clienteId).toSet();
 
-    for (final client in clientesVM.clientes) {
-      if (assignedClientIds.contains(client.id)) {
-        // Evitar duplicados
-        if (!selectedClients.any((c) => c.id == client.id)) {
-          selectedClients.add(client);
-        }
+      availableClients = clientes
+          .where((c) => !assignedIds.contains(c.id))
+          .toList();
+
+      if (preselectedClient != null &&
+          !assignedIds.contains(preselectedClient.id)) {
+        selectedClients.add(preselectedClient);
       }
     }
 
-    List<String> selectedTechIds = [];
-    if (assignment != null) {
-      selectedTechIds = List.from(assignment.tecnicosAsignados);
-    }
-
     DateTime? startDate = assignment?.fechaInicio ?? DateTime.now();
-    DateTime? endDate = assignment?.fechaFin ?? DateTime.now();
+    DateTime? endDate = assignment?.fechaFin; // Null inicial si no es edición
 
     bool isCyclic = assignment?.esCiclico ?? false;
     String frequency = assignment?.frecuenciaCiclico ?? 'mensual';
 
+    final priceController = TextEditingController(
+      text: assignment?.precioFinal.toString() ?? '',
+    );
+
+    // Helper para formatear fecha
+    String _formatDate(DateTime date) {
+      return '${date.day}/${date.month}/${date.year}';
+    }
+
     await showDialog(
       context: context,
+      barrierDismissible: false,
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setStateDialog) {
@@ -229,135 +232,112 @@ class _JobDetailPageState extends State<JobDetailPage> {
                 child: SingleChildScrollView(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Selección de Cliente (Siempre Multi)
-                      DropdownSearch<Cliente>.multiSelection(
-                        items: (String? filter, LoadProps? loadProps) =>
-                            clientesVM.clientes,
-                        itemAsString: (Cliente c) => c.nombre,
-                        selectedItems: selectedClients,
-                        popupProps: PopupPropsMultiSelection.menu(
-                          showSearchBox: true,
-                          searchFieldProps: TextFieldProps(
+                      // Selección de Clientes
+                      if (assignment == null)
+                        // MODO CREACIÓN: Multi Selección
+                        DropdownSearch<Cliente>.multiSelection(
+                          items: (String? filter, LoadProps? props) =>
+                              availableClients,
+                          itemAsString: (Cliente c) => c.nombre,
+                          selectedItems: selectedClients,
+                          popupProps: PopupPropsMultiSelection.menu(
+                            showSearchBox: true,
+                            searchFieldProps: TextFieldProps(
+                              decoration: InputDecoration(
+                                labelText: t.searchClientsLabel,
+                                border: OutlineInputBorder(),
+                              ),
+                            ),
+                          ),
+                          decoratorProps: DropDownDecoratorProps(
                             decoration: InputDecoration(
-                              labelText: t.searchClientsLabel,
+                              labelText: t.clientsTab,
                               border: OutlineInputBorder(),
                             ),
                           ),
+                          compareFn: (item, selectedItem) =>
+                              item.id == selectedItem.id,
+                          onChanged: (List<Cliente> data) {
+                            setStateDialog(() {
+                              selectedClients = data;
+                            });
+                          },
+                        )
+                      else
+                        // MODO EDICIÓN: Selección Simple
+                        DropdownSearch<Cliente>(
+                          items: (String? filter, LoadProps? props) =>
+                              availableClients,
+                          itemAsString: (Cliente c) => c.nombre,
+                          selectedItem: selectedClients.isNotEmpty
+                              ? selectedClients.first
+                              : null,
+                          popupProps: PopupProps.menu(
+                            showSearchBox: true,
+                            searchFieldProps: TextFieldProps(
+                              decoration: InputDecoration(
+                                labelText: t.searchClientsLabel,
+                                border: OutlineInputBorder(),
+                              ),
+                            ),
+                          ),
+                          decoratorProps: DropDownDecoratorProps(
+                            decoration: InputDecoration(
+                              labelText: t.clientsTab,
+                              border: OutlineInputBorder(),
+                            ),
+                          ),
+                          compareFn: (item, selectedItem) =>
+                              item.id == selectedItem.id,
+                          onChanged: (Cliente? data) {
+                            setStateDialog(() {
+                              selectedClients = data != null ? [data] : [];
+                            });
+                          },
+                        ),
+                      const SizedBox(height: 12),
+
+                      // Selección de Técnicos (Multi Selection)
+                      DropdownSearch<Usuario>.multiSelection(
+                        items: (String? filter, LoadProps? props) => tecnicos,
+                        itemAsString: (Usuario u) => u.nombre,
+                        selectedItems: tecnicos
+                            .where((t) => selectedTechIds.contains(t.id))
+                            .toList(),
+                        popupProps: const PopupPropsMultiSelection.menu(
+                          showSearchBox: true,
                         ),
                         decoratorProps: DropDownDecoratorProps(
                           decoration: InputDecoration(
-                            labelText: t.clientsTab,
+                            labelText: t.selectTechniciansLabel,
                             border: OutlineInputBorder(),
                           ),
                         ),
                         compareFn: (item, selectedItem) =>
                             item.id == selectedItem.id,
-                        onChanged: (List<Cliente> data) {
+                        onChanged: (List<Usuario> data) {
                           setStateDialog(() {
-                            selectedClients = data;
+                            selectedTechIds = data.map((u) => u.id).toList();
                           });
                         },
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        t.assignmentUpdateNote,
-                        style: TextStyle(fontSize: 12, color: Colors.grey),
-                      ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
 
-                      // Selección de Técnicos
-                      Text(
-                        t.techniciansSectionTitle,
-                        style: Theme.of(context).textTheme.titleSmall,
-                      ),
-                      const SizedBox(height: 8),
-                      Consumer<UsuariosViewModel>(
-                        builder: (context, uVM, _) {
-                          final tecnicos = uVM.usuarios
-                              .where((u) => u.perfilId == 'PERF_TEC')
-                              .toList();
-                          final selectedTechs = tecnicos
-                              .where((t) => selectedTechIds.contains(t.id))
-                              .toList();
-
-                          return DropdownSearch<Usuario>.multiSelection(
-                            items: (String? filter, LoadProps? loadProps) =>
-                                tecnicos,
-                            itemAsString: (Usuario u) => u.nombre,
-                            selectedItems: selectedTechs,
-                            popupProps: const PopupPropsMultiSelection.menu(
-                              showSearchBox: true,
-                            ),
-                            decoratorProps: DropDownDecoratorProps(
-                              decoration: InputDecoration(
-                                labelText: t.selectTechniciansLabel,
-                                border: OutlineInputBorder(),
-                              ),
-                            ),
-                            onChanged: (List<Usuario> data) {
-                              setStateDialog(() {
-                                selectedTechIds = data
-                                    .map((u) => u.id)
-                                    .toList();
-                              });
-                            },
-                            compareFn: (item, selectedItem) =>
-                                item.id == selectedItem.id,
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 16),
-
-                      // Rango de Fechas o Fecha Única
-                      ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(
-                          isCyclic ? 'Fecha Inicio' : t.dateRangeLabel,
+                      // Campo de precio final
+                      TextField(
+                        controller: priceController,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
                         ),
-                        subtitle: Text(
-                          isCyclic
-                              ? '${startDate?.day}/${startDate?.month}/${startDate?.year}'
-                              : '${startDate?.day}/${startDate?.month}/${startDate?.year} - ${endDate?.day}/${endDate?.month}/${endDate?.year}',
+                        decoration: InputDecoration(
+                          labelText: t.finalPriceLabel,
+                          hintText:
+                              'Dejar vacío para usar precio base del trabajo',
+                          border: const OutlineInputBorder(),
                         ),
-                        trailing: const Icon(Icons.calendar_today),
-                        onTap: () async {
-                          final List<DateTime?> initialValues = [];
-                          if (startDate != null) initialValues.add(startDate);
-                          if (!isCyclic && endDate != null) {
-                            initialValues.add(endDate);
-                          }
-
-                          final config =
-                              CalendarDatePicker2WithActionButtonsConfig(
-                                calendarType: isCyclic
-                                    ? CalendarDatePicker2Type.single
-                                    : CalendarDatePicker2Type.range,
-                              );
-
-                          final results = await showCalendarDatePicker2Dialog(
-                            context: context,
-                            config: config,
-                            dialogSize: const Size(325, 400),
-                            value: initialValues,
-                          );
-
-                          if (results != null && results.isNotEmpty) {
-                            setStateDialog(() {
-                              startDate = results[0];
-                              if (isCyclic) {
-                                endDate = results[0];
-                              } else {
-                                endDate = results.length > 1
-                                    ? results[1]
-                                    : null;
-                              }
-                            });
-                          }
-                        },
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
 
                       // Opciones Cíclicas
                       SwitchListTile(
@@ -403,6 +383,54 @@ class _JobDetailPageState extends State<JobDetailPage> {
                             }
                           },
                         ),
+                      const SizedBox(height: 12),
+
+                      // Selección de rango de fechas o fecha única
+                      ElevatedButton(
+                        onPressed: () async {
+                          final List<DateTime?> initialValues = [];
+                          if (startDate != null) initialValues.add(startDate);
+                          if (!isCyclic && endDate != null) {
+                            initialValues.add(endDate);
+                          }
+
+                          final config =
+                              CalendarDatePicker2WithActionButtonsConfig(
+                                calendarType: isCyclic
+                                    ? CalendarDatePicker2Type.single
+                                    : CalendarDatePicker2Type.range,
+                              );
+
+                          final results = await showCalendarDatePicker2Dialog(
+                            context: context,
+                            config: config,
+                            dialogSize: const Size(325, 400),
+                            value: initialValues,
+                          );
+
+                          if (results != null && results.isNotEmpty) {
+                            setStateDialog(() {
+                              startDate = results[0];
+                              if (isCyclic) {
+                                endDate = results[0];
+                              } else {
+                                endDate = results.length > 1
+                                    ? results[1]
+                                    : null;
+                              }
+                            });
+                          }
+                        },
+                        child: Text(
+                          isCyclic
+                              ? (startDate != null
+                                    ? 'Fecha Inicio: ${_formatDate(startDate!)}'
+                                    : 'Seleccionar Fecha Inicio')
+                              : (startDate != null && endDate != null
+                                    ? '${t.rangeLabel}: ${_formatDate(startDate!)} - ${_formatDate(endDate!)}'
+                                    : t.selectDateRangeButton),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -421,88 +449,93 @@ class _JobDetailPageState extends State<JobDetailPage> {
                       return;
                     }
 
-                    // Calcular próxima fecha si es cíclico
-                    DateTime? nextDate;
+                    // Validaciones de fecha
+                    if (startDate == null || (!isCyclic && endDate == null)) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            isCyclic
+                                ? 'Seleccione una fecha de inicio'
+                                : 'Seleccione un rango de fechas',
+                          ),
+                        ),
+                      );
+                      return;
+                    }
+
+                    // Calcular fechas
+                    final inicio = DateTime(
+                      startDate!.year,
+                      startDate!.month,
+                      startDate!.day,
+                      12,
+                    );
+                    final fin = DateTime(
+                      (isCyclic ? startDate! : endDate!).year,
+                      (isCyclic ? startDate! : endDate!).month,
+                      (isCyclic ? startDate! : endDate!).day,
+                      12,
+                    );
+
+                    DateTime? proxima;
                     if (isCyclic) {
-                      // Validar que se haya seleccionado fecha de inicio
-                      if (startDate == null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Seleccione una fecha de inicio'),
-                          ),
-                        );
-                        return;
-                      }
-
-                      // Para trabajos no cíclicos, validar rango completo
-                      if (!isCyclic && endDate == null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Seleccione un rango de fechas'),
-                          ),
-                        );
-                        return;
-                      }
-
-                      // Asegurar fecha fin correcta para cíclicos
-                      final effectiveEndDate = isCyclic ? startDate! : endDate!;
-
-                      // Usar startDate (inicio) para calcular la próxima fecha
-                      final baseDate = startDate!;
-
                       switch (frequency) {
                         case 'mensual':
-                          nextDate = DateTime(
-                            baseDate.year,
-                            baseDate.month + 1,
-                            baseDate.day,
+                          proxima = DateTime(
+                            inicio.year,
+                            inicio.month + 1,
+                            inicio.day,
+                            12,
                           );
                           break;
                         case 'trimestral':
-                          nextDate = DateTime(
-                            baseDate.year,
-                            baseDate.month + 3,
-                            baseDate.day,
+                          proxima = DateTime(
+                            inicio.year,
+                            inicio.month + 3,
+                            inicio.day,
+                            12,
                           );
                           break;
                         case 'semestral':
-                          nextDate = DateTime(
-                            baseDate.year,
-                            baseDate.month + 6,
-                            baseDate.day,
+                          proxima = DateTime(
+                            inicio.year,
+                            inicio.month + 6,
+                            inicio.day,
+                            12,
                           );
                           break;
                         case 'anual':
-                          nextDate = DateTime(
-                            baseDate.year + 1,
-                            baseDate.month,
-                            baseDate.day,
+                          proxima = DateTime(
+                            inicio.year + 1,
+                            inicio.month,
+                            inicio.day,
+                            12,
                           );
                           break;
                         default:
-                          nextDate = DateTime(
-                            baseDate.year,
-                            baseDate.month + 1,
-                            baseDate.day,
+                          proxima = DateTime(
+                            inicio.year,
+                            inicio.month + 1,
+                            inicio.day,
+                            12,
                           );
-                      }
-                    } else {
-                      // Validación para no cíclicos
-                      if (startDate == null || endDate == null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Seleccione un rango de fechas'),
-                          ),
-                        );
-                        return;
                       }
                     }
 
-                    int processedCount = 0;
+                    // Determinar precio manual
+                    double? manualPrice;
+                    final txt = priceController.text.trim();
+                    if (txt.isNotEmpty) {
+                      manualPrice = double.tryParse(txt);
+                    }
 
-                    // Lógica de Bulk Upsert
+                    int processedCount = 0;
+                    final currentAssignments = asignadosVM.trabajos
+                        .where((a) => a.trabajoId == widget.job.id)
+                        .toList();
+
+                    // Procesar asignaciones
                     for (final client in selectedClients) {
-                      // Buscar si ya existe una asignación para este cliente
                       TrabajoAsignado? existingAssignment;
                       try {
                         existingAssignment = currentAssignments.firstWhere(
@@ -510,34 +543,35 @@ class _JobDetailPageState extends State<JobDetailPage> {
                         );
                       } catch (_) {}
 
+                      final finalPrice = manualPrice ?? widget.job.costo;
+
                       if (existingAssignment != null) {
-                        // ACTUALIZAR
-                        final updatedAssignment = existingAssignment.copyWith(
-                          fechaInicio: startDate,
-                          fechaFin: endDate,
+                        // Actualizar
+                        final updated = existingAssignment.copyWith(
+                          fechaInicio: inicio,
+                          fechaFin: fin,
                           esCiclico: isCyclic,
                           frecuenciaCiclico: isCyclic ? frequency : null,
-                          proximaFecha: nextDate,
+                          proximaFecha: proxima,
                           tecnicosAsignados: selectedTechIds,
+                          precioFinal: finalPrice,
                           fechaActualizacion: DateTime.now(),
                           actualizadoPor: widget.userName,
                         );
-                        await asignadosVM.actualizar(updatedAssignment);
+                        await asignadosVM.actualizar(updated);
                       } else {
-                        // CREAR NUEVO
+                        // Crear nuevo
                         final newAssignment = TrabajoAsignado(
-                          id: '', // Se genera en el backend o repositorio
+                          id: '',
                           trabajoId: widget.job.id,
                           tituloTrabajo: widget.job.titulo,
                           precioBase: widget.job.costo,
-                          precioFinal: widget.job.costo,
+                          precioFinal: finalPrice,
                           clienteId: client.id,
                           estado: 'Pendiente',
-                          fechaInicio: startDate ?? DateTime.now(),
-                          fechaFin:
-                              (isCyclic ? startDate : endDate) ??
-                              DateTime.now(),
-                          proximaFecha: nextDate,
+                          fechaInicio: inicio,
+                          fechaFin: fin,
+                          proximaFecha: proxima,
                           esCiclico: isCyclic,
                           frecuenciaCiclico: isCyclic ? frequency : null,
                           tecnicosAsignados: selectedTechIds,
@@ -555,9 +589,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
 
                     if (mounted) {
                       Navigator.of(context).pop();
-                      // Recargar datos
                       asignadosVM.cargarTrabajosAsignados(widget.job.empresaId);
-
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(
@@ -862,24 +894,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
       return c1.compareTo(c2);
     });
 
-    Color _statusColor(String status) {
-      final e = status.replaceAll('_', ' ').toLowerCase();
-      final scheme = Theme.of(context).colorScheme;
-      switch (e) {
-        case 'pendiente':
-          return scheme.error;
-        case 'en progreso':
-          return scheme.primary;
-        case 'completo':
-        case 'finalizado':
-          return Colors.green;
-        case 'cancelado':
-          return Colors.grey;
-        default:
-          return Colors.grey;
-      }
-    }
-
     // Aplicar filtros a la lista de items
     final query = _clientSearchController.text.trim().toLowerCase();
     final filteredItems = items.where((item) {
@@ -1088,210 +1102,163 @@ class _JobDetailPageState extends State<JobDetailPage> {
         else
           ...filteredItems.map((item) {
             final client = item['client'] as Cliente;
-            final assign = item['assignment'] as TrabajoAsignado;
-            final isAssigned = assign.id.isNotEmpty;
-            final String estadoLabel = assign.estado.replaceAll('_', ' ');
-
+            final assignment = item['assignment'] as TrabajoAsignado;
             return Card(
-              margin: const EdgeInsets.only(bottom: 12),
+              margin: const EdgeInsets.only(bottom: 8),
+              elevation: 0,
+              color: Colors.indigo.withOpacity(0.05),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
-              color: isAssigned ? Colors.indigo.shade50 : Colors.white,
-              elevation: isAssigned ? 0 : 2,
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                leading: CircleAvatar(
-                  backgroundColor: isAssigned
-                      ? Colors.indigo
-                      : Colors.grey.shade300,
-                  child: Text(
-                    client.nombre.isNotEmpty
-                        ? client.nombre[0].toUpperCase()
-                        : '?',
-                    style: TextStyle(
-                      color: isAssigned ? Colors.white : Colors.black54,
-                    ),
-                  ),
-                ),
-                title: Text(
-                  client.nombre,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (client.telefono.isNotEmpty)
-                      Text(
-                        client.telefono,
-                        style: TextStyle(
-                          color: isAssigned
-                              ? Colors.indigo.shade700
-                              : Colors.grey[600],
-                        ),
-                      ),
-                    if (isAssigned) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        '${assign.fechaInicio.day}/${assign.fechaInicio.month}/${assign.fechaInicio.year} - ${assign.fechaFin.day}/${assign.fechaFin.month}/${assign.fechaFin.year}',
-                        style: TextStyle(fontSize: 12, color: Colors.grey[800]),
-                      ),
-                      if (assign.proximaFecha != null)
-                        Text(
-                          'Próxima: ${assign.proximaFecha!.day}/${assign.proximaFecha!.month}/${assign.proximaFecha!.year}',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey[800],
-                            fontWeight: FontWeight.w500,
+              child: InkWell(
+                onTap: () => _showClientInfoModal(client),
+                borderRadius: BorderRadius.circular(16),
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      CircleAvatar(
+                        radius: 20,
+                        backgroundColor: Colors.indigo,
+                        child: Text(
+                          client.nombre.isNotEmpty
+                              ? client.nombre[0].toUpperCase()
+                              : '?',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
                           ),
                         ),
-                    ],
-                  ],
-                ),
-                // Mover acciones al trailing para un diseño más limpio
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (!isAssigned && widget.role != 'PERF_TEC')
-                      IconButton(
-                        icon: const Icon(Icons.add_circle_outline),
-                        color: Colors.indigo,
-                        onPressed: () =>
-                            _showAssignClientDialog(preselectedClient: client),
                       ),
-                    if (isAssigned) ...[
-                      // Estado (Dropdown para admin y técnico asignado)
-                      if (widget.role != 'PERF_TEC' ||
-                          (widget.role == 'PERF_TEC' &&
-                              assign.tecnicosAsignados.contains(currentUserId)))
-                        PopupMenuButton<String>(
-                          tooltip: t.changeStatusTooltip,
-                          onSelected: (String nuevoEstado) async {
-                            String estadoFirestore;
-                            switch (nuevoEstado.toLowerCase()) {
-                              case 'en progreso':
-                                estadoFirestore = 'En_progreso';
-                                break;
-                              case 'completo':
-                                estadoFirestore = 'Finalizado';
-                                break;
-                              case 'cancelado':
-                                estadoFirestore = 'Cancelado';
-                                break;
-                              default:
-                                estadoFirestore = 'Pendiente';
-                            }
-                            final asignadosVM = context
-                                .read<TrabajosAsignadosViewModel>();
-
-                            if (nuevoEstado.toLowerCase() == 'cancelado') {
-                              await asignadosVM.cancelar(
-                                assign.id,
-                                widget.job.empresaId,
-                              );
-                            } else {
-                              final updated = assign.copyWith(
-                                estado: estadoFirestore,
-                                fechaActualizacion: DateTime.now(),
-                                actualizadoPor: '',
-                              );
-                              await asignadosVM.actualizar(updated);
-                            }
-                            await asignadosVM.cargarTrabajosAsignados(
-                              widget.job.empresaId,
-                            );
-                            await context
-                                .read<TrabajosViewModel>()
-                                .cargarTrabajos(widget.job.empresaId);
-                            if (mounted) {
-                              setState(() {});
-                            }
-                          },
-                          itemBuilder: (context) {
-                            final items = [
-                              PopupMenuItem(
-                                value: 'Pendiente',
-                                child: Text(t.jobStatusPending),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              client.nombre,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
                               ),
-                              PopupMenuItem(
-                                value: 'En progreso',
-                                child: Text(t.jobStatusInProgress),
-                              ),
-                              PopupMenuItem(
-                                value: 'Completo',
-                                child: Text(t.jobStatusCompleted),
-                              ),
-                            ];
-                            // Admin puede cancelar
-                            if (widget.role != 'PERF_TEC') {
-                              items.add(
-                                PopupMenuItem(
-                                  value: 'Cancelado',
-                                  child: Text(t.jobStatusCancelled),
-                                ),
-                              );
-                            }
-                            return items;
-                          },
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
+                            ),
+                            if (client.telefono.isNotEmpty) ...[
+                              const SizedBox(height: 2),
                               Text(
-                                estadoLabel,
+                                client.telefono,
                                 style: TextStyle(
-                                  color: _statusColor(assign.estado),
-                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                  color: Colors.indigo.shade700,
+                                  fontWeight: FontWeight.w500,
                                 ),
-                              ),
-                              Icon(
-                                Icons.arrow_drop_down,
-                                color: _statusColor(assign.estado),
-                                size: 20,
                               ),
                             ],
-                          ),
-                        )
-                      else
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _statusColor(assign.estado),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            estadoLabel,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
+                            const SizedBox(height: 2),
+                            Text(
+                              '${assignment.fechaInicio.day}/${assignment.fechaInicio.month}/${assignment.fechaInicio.year} - ${assignment.fechaFin.day}/${assignment.fechaFin.month}/${assignment.fechaFin.year}',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Colors.black54,
+                              ),
                             ),
-                          ),
+                            if (assignment.proximaFecha != null)
+                              Text(
+                                'Próxima: ${assignment.proximaFecha!.day}/${assignment.proximaFecha!.month}/${assignment.proximaFecha!.year}',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.black87,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                          ],
                         ),
-
+                      ),
+                      PopupMenuButton<String>(
+                        initialValue: assignment.estado,
+                        onSelected: (String newStatus) {
+                          if (newStatus != assignment.estado) {
+                            final updatedAssignment = assignment.copyWith(
+                              estado: newStatus,
+                            );
+                            context
+                                .read<TrabajosAsignadosViewModel>()
+                                .actualizar(updatedAssignment);
+                          }
+                        },
+                        itemBuilder: (BuildContext context) =>
+                            <PopupMenuEntry<String>>[
+                              PopupMenuItem<String>(
+                                value: 'PENDIENTE',
+                                child: Text(
+                                  'Pendiente',
+                                  style: TextStyle(
+                                    color: _getStatusColor('PENDIENTE'),
+                                  ),
+                                ),
+                              ),
+                              PopupMenuItem<String>(
+                                value: 'EN_PROGRESO',
+                                child: Text(
+                                  'En Progreso',
+                                  style: TextStyle(
+                                    color: _getStatusColor('EN_PROGRESO'),
+                                  ),
+                                ),
+                              ),
+                              PopupMenuItem<String>(
+                                value: 'FINALIZADO',
+                                child: Text(
+                                  'Finalizado',
+                                  style: TextStyle(
+                                    color: _getStatusColor('FINALIZADO'),
+                                  ),
+                                ),
+                              ),
+                              PopupMenuItem<String>(
+                                value: 'CANCELADO',
+                                child: Text(
+                                  'Cancelado',
+                                  style: TextStyle(
+                                    color: _getStatusColor('CANCELADO'),
+                                  ),
+                                ),
+                              ),
+                            ],
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              assignment.estado.replaceAll('_', ' '),
+                              style: TextStyle(
+                                color: _getStatusColor(assignment.estado),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                            Icon(
+                              Icons.arrow_drop_down,
+                              color: _getStatusColor(assignment.estado),
+                            ),
+                          ],
+                        ),
+                      ),
                       const SizedBox(width: 8),
-
-                      // Botón de editar (solo admin)
-                      if (widget.role != 'PERF_TEC')
-                        IconButton(
-                          icon: const Icon(Icons.edit, color: Colors.grey),
-                          tooltip: t.editAssignmentTooltip,
-                          onPressed: () => _showAssignClientDialog(
-                            assignment: assign,
-                            preselectedClient: client,
-                          ),
-                        ),
+                      IconButton(
+                        icon: const Icon(Icons.edit, color: Colors.grey),
+                        onPressed: () =>
+                            _showAssignClientDialog(assignment: assignment),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
                     ],
-                  ],
+                  ),
                 ),
-                onTap: () => _showClientInfoModal(client),
               ),
             );
-          }).toList(),
+          }),
       ],
     );
   }
@@ -1306,6 +1273,24 @@ class _JobDetailPageState extends State<JobDetailPage> {
   /// disponibles.  Utiliza el widget [ClienteMiniMapSection] para
   /// mostrar la ubicación y presenta los datos básicos en un
   /// formato legible.
+  Color _getStatusColor(String status) {
+    final e = status.replaceAll('_', ' ').toLowerCase();
+    final scheme = Theme.of(context).colorScheme;
+    switch (e) {
+      case 'pendiente':
+        return scheme.error;
+      case 'en progreso':
+        return scheme.primary;
+      case 'completo':
+      case 'finalizado':
+        return Colors.green;
+      case 'cancelado':
+        return Colors.grey;
+      default:
+        return Colors.grey;
+    }
+  }
+
   void _showClientInfoModal(Cliente client) {
     // Obtener las asignaciones para este cliente en el contexto del
     // trabajo actual para determinar los técnicos asignados.
@@ -1763,7 +1748,11 @@ class _ClientInfoModalContentState extends State<_ClientInfoModalContent> {
                               },
                               child: Row(
                                 children: [
-                                  const Icon(Icons.map, color: Colors.blue, size: 20),
+                                  const Icon(
+                                    Icons.map,
+                                    color: Colors.blue,
+                                    size: 20,
+                                  ),
                                   const SizedBox(width: 8),
                                   Text(
                                     t.openInGoogleMaps,
@@ -1862,4 +1851,3 @@ class _TechnicianSearchListState extends State<_TechnicianSearchList> {
     );
   }
 }
-

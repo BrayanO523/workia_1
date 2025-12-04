@@ -400,7 +400,6 @@ class _ProblemsPageState extends State<ProblemsPage> {
           final p = pEditado.copyWith(empresaId: empresaId);
           problemasVM.actualizar(p);
         },
-        onResolver: () => _confirmarResolver(problema),
       ),
     );
   }
@@ -518,6 +517,8 @@ class _ProblemsPageState extends State<ProblemsPage> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      isDismissible: false,
+      enableDrag: false,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
@@ -574,7 +575,6 @@ class _ProblemsPageState extends State<ProblemsPage> {
                     const SizedBox(height: 16),
 
                     // Información del Trabajo (si existe)
-                    // Información del Trabajo (si existe)
                     if (jobTitle.isNotEmpty) ...[
                       Text(
                         AppLocalizations.of(context)!.jobLabel,
@@ -628,6 +628,26 @@ class _ProblemsPageState extends State<ProblemsPage> {
                             ),
                           );
                         },
+                      ),
+                    ] else ...[
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () async {
+                            await _confirmarResolver(problema);
+                            if (context.mounted) Navigator.pop(context);
+                          },
+                          icon: const Icon(Icons.check_circle_outline),
+                          label: Text(
+                            AppLocalizations.of(context)!.markAsResolvedButton,
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                        ),
                       ),
                     ],
                   ],
