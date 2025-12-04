@@ -228,7 +228,10 @@ class _UsersPageState extends State<UsersPage> {
                     controller: _searchController,
                     decoration: InputDecoration(
                       labelText: t.searchUserPlaceholder,
-                      prefixIcon: const Icon(Icons.search),
+                      prefixIcon: Icon(
+                        Icons.search,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -237,7 +240,6 @@ class _UsersPageState extends State<UsersPage> {
                 IconButton(
                   icon: Icon(
                     _filtrosVisibles ? Icons.filter_alt_off : Icons.filter_alt,
-                    color: Colors.grey,
                   ),
                   tooltip: _filtrosVisibles
                       ? t.hideFiltersTooltip
@@ -313,10 +315,7 @@ class _UsersPageState extends State<UsersPage> {
                               // Botón para editar
                               if (canEdit)
                                 IconButton(
-                                  icon: const Icon(
-                                    Icons.edit,
-                                    color: Colors.grey,
-                                  ),
+                                  icon: const Icon(Icons.edit),
                                   tooltip: AppLocalizations.of(
                                     context,
                                   )!.editUserTooltip,
@@ -381,10 +380,9 @@ class _UsersPageState extends State<UsersPage> {
                                         content: Text(
                                           AppLocalizations.of(
                                             context,
-                                          )!
-                                              .deleteUserConfirmation(
-                                                user.nombre,
-                                              ),
+                                          )!.deleteUserConfirmation(
+                                            user.nombre,
+                                          ),
                                         ),
                                         actions: [
                                           TextButton(

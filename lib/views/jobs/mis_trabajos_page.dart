@@ -463,7 +463,10 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                       controller: _searchController,
                       decoration: InputDecoration(
                         labelText: t.searchJobLabel,
-                        prefixIcon: const Icon(Icons.search),
+                        prefixIcon: Icon(
+                          Icons.search,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                         border: const OutlineInputBorder(),
                       ),
                     ),
@@ -474,7 +477,6 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                       _filtrosVisibles
                           ? Icons.filter_alt_off
                           : Icons.filter_alt,
-                      color: Colors.grey,
                     ),
                     tooltip: _filtrosVisibles
                         ? t.hideFiltersTooltip
@@ -750,7 +752,7 @@ class _JobCardOrAccordion extends StatelessWidget {
                 Column(
                   children: [
                     IconButton(
-                      icon: const Icon(Icons.edit, color: Colors.grey),
+                      icon: const Icon(Icons.edit),
                       tooltip: AppLocalizations.of(context)!.editButton,
                       onPressed: () async {
                         final asignadosVM = context

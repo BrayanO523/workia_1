@@ -117,7 +117,10 @@ class _JobsPageState extends State<JobsPage> {
                       controller: _searchController,
                       decoration: InputDecoration(
                         labelText: t.searchJobLabel,
-                        prefixIcon: const Icon(Icons.search),
+                        prefixIcon: Icon(
+                          Icons.search,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                         border: const OutlineInputBorder(),
                       ),
                     ),

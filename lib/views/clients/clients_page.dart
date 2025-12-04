@@ -311,7 +311,10 @@ class _ClientsPageState extends State<ClientsPage> {
                       labelText: AppLocalizations.of(
                         context,
                       )!.searchClientLabel,
-                      prefixIcon: const Icon(Icons.search),
+                      prefixIcon: Icon(
+                        Icons.search,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                       border: const OutlineInputBorder(),
                     ),
                   ),
@@ -433,7 +436,6 @@ class _ClientsPageState extends State<ClientsPage> {
                       trailing: IconButton(
                         icon: const Icon(Icons.edit),
                         tooltip: AppLocalizations.of(context)!.editTooltip,
-                        color: Colors.grey,
                         onPressed: () async {
                           final clientesVM = context.read<ClientesViewModel>();
                           await Navigator.of(context).push(

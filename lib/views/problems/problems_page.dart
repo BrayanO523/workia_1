@@ -325,7 +325,10 @@ class _ProblemsPageState extends State<ProblemsPage> {
                   labelText: AppLocalizations.of(
                     context,
                   )!.searchProblemPlaceholder,
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: Icon(
+                    Icons.search,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                   border: const OutlineInputBorder(),
                   isDense: true,
                 ),
