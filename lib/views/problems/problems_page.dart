@@ -15,7 +15,7 @@ import '../../presentation/providers/user_session_provider.dart';
 import '../../presentation/viewmodels/usuarios_viewmodel.dart';
 import '../../models/usuario.dart';
 import '../../presentation/viewmodels/clientes_viewmodel.dart';
-import '../../models/cliente.dart';
+import 'package:intl/intl.dart';
 
 /// Página para visualizar y reportar problemas.
 ///
@@ -332,7 +332,7 @@ class _ProblemsPageState extends State<ProblemsPage> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: validSelectedRole,
+                initialValue: validSelectedRole,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context)!.roleReportedByLabel,
                   border: const OutlineInputBorder(),
@@ -528,6 +528,8 @@ class _ProblemsPageState extends State<ProblemsPage> {
           maxChildSize: 0.9,
           expand: false,
           builder: (context, scrollController) {
+            final t = AppLocalizations.of(context)!;
+            final locale = t.localeName;
             return SingleChildScrollView(
               controller: scrollController,
               child: Padding(
@@ -556,14 +558,14 @@ class _ProblemsPageState extends State<ProblemsPage> {
 
                     // Fecha de reporte
                     Text(
-                      '${AppLocalizations.of(context)!.datePrefix}${problema.fechaCreacion != null ? '${problema.fechaCreacion!.day}/${problema.fechaCreacion!.month}/${problema.fechaCreacion!.year}' : 'N/A'}',
+                      '${t.datePrefix}${problema.fechaCreacion != null ? DateFormat.yMd(locale).format(problema.fechaCreacion!) : '-'}',
                       style: const TextStyle(fontSize: 14, color: Colors.grey),
                     ),
                     const SizedBox(height: 16),
 
                     // Detalles
                     Text(
-                      AppLocalizations.of(context)!.problemDetailsLabel,
+                      t.problemDetailsLabel,
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -577,18 +579,19 @@ class _ProblemsPageState extends State<ProblemsPage> {
                     // Información del Trabajo (si existe)
                     if (jobTitle.isNotEmpty) ...[
                       Text(
-                        AppLocalizations.of(context)!.jobLabel,
+                        t.jobLabel,
                         style: const TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text('Título: $jobTitle'),
-                      if (clientName.isNotEmpty) Text('Cliente: $clientName'),
+                      Text('${t.titleLabel}: $jobTitle'),
+                      if (clientName.isNotEmpty)
+                        Text('${t.clientPrefix}$clientName'),
                       if (jobAddress.isNotEmpty) ...[
                         const SizedBox(height: 4),
-                        Text('Dirección: $jobAddress'),
+                        Text('${t.addressPrefix}$jobAddress'),
                       ],
                       const SizedBox(height: 16),
                     ],
@@ -597,7 +600,7 @@ class _ProblemsPageState extends State<ProblemsPage> {
                     const Divider(),
                     const SizedBox(height: 8),
                     Text(
-                      '${AppLocalizations.of(context)!.reportedByPrefix}$reportedByName (${_formatRole(reportedByRole)})',
+                      '${t.reportedByPrefix}$reportedByName (${_formatRole(reportedByRole)})',
                       style: const TextStyle(fontStyle: FontStyle.italic),
                     ),
                     if (problema.resuelto) ...[

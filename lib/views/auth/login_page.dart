@@ -5,6 +5,7 @@ import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 import 'package:anubis_gpt_logo/widgets/language_selector.dart';
 
 import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:anubis_gpt_logo/providers/locale_provider.dart';
 
 /// A simple login page that demonstrates role‑based navigation.
 ///
@@ -90,6 +91,9 @@ class _LoginPageState extends State<LoginPage> {
     final role = user.perfilId;
     final allowed = roleScreens[role] ?? [];
     final userName = user.nombre;
+    // Ajustar el idioma de la app segун el valor guardado en Firebase.
+    final localeCode = _normalizeLocale(user.idioma);
+    context.read<LocaleProvider>().setLocale(Locale(localeCode));
     // También incluimos el identificador de usuario y el identificador de
     // empresa asociados al usuario autenticado.  Estos valores se pasan
     // parámetros a través de `extra`.  Esto reemplaza la
@@ -186,5 +190,18 @@ class _LoginPageState extends State<LoginPage> {
         ],
       ),
     );
+  }
+
+  /// Normaliza un string de idioma proveniente de Firebase a 'es' o 'en'.
+  /// Soporta variantes como 'en', 'en_US', 'en-ingles', 'english', 'es',
+  /// 'es_ES', 'es-espanol', 'spanish'. Cualquier otro valor cae en español.
+  String _normalizeLocale(String raw) {
+    final code = raw.trim().toLowerCase();
+    if (code.isEmpty) return 'es';
+    if (code.startsWith('en') || code.contains('ingl')) return 'en';
+    if (code.startsWith('es') || code.contains('spanish') || code.contains('espa')) {
+      return 'es';
+    }
+    return 'es';
   }
 }

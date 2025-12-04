@@ -697,6 +697,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get assignJobsButton => 'Asignar trabajos';
 
   @override
+  String get assignJobsDialogTitle => 'Asignar trabajos';
+
+  @override
+  String get searchJobsLabel => 'Buscar trabajos';
+
+  @override
+  String get jobsLabel => 'Trabajos';
+
+  @override
+  String get recurringJobTitle => 'Trabajo c?clico';
+
+  @override
+  String get finalPriceOptionalLabel => 'Precio final (opcional)';
+
+  @override
+  String get useBasePriceHint =>
+      'Dejar vac?o para usar precio base del trabajo';
+
+  @override
+  String get selectDateRangeError => 'Seleccione un rango de fechas';
+
+  @override
+  String get mustSelectJobError => 'Debe seleccionar un trabajo';
+
+  @override
   String get newAssignedJobButton => 'Nuevo trabajo asignado';
 
   @override
