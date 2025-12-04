@@ -21,15 +21,9 @@ class UsuarioRepositoryFirestore implements UsuarioRepository {
 
   @override
   Future<List<Usuario>> obtenerUsuarios(String empresaId) async {
-    // Nota: Los usuarios no tienen empresaId en el modelo actual,
-    // pero si se agrega en el futuro, se debe filtrar aquí.
-    // Por ahora devolvemos todos (o filtramos si el modelo lo soporta).
-    // Asumiendo que se quiere listar todos los usuarios del sistema
-    // o que se implementará filtrado por empresa más adelante.
-    // Revisando el modelo Usuario, no parece tener empresaId explícito
-    // en los campos principales, pero el requerimiento pide filtrar.
-    // Si no existe el campo, devolvemos todos.
-    final snapshot = await _coleccion.get();
+    final snapshot = await _coleccion
+        .where('empresaId', isEqualTo: empresaId)
+        .get();
     return snapshot.docs.map((doc) {
       final data = doc.data();
       return Usuario.fromJson({...data, 'id': doc.id});

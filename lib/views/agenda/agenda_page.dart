@@ -1630,6 +1630,7 @@ class _AgendaPageState extends State<AgendaPage> {
         }
       }
     });
+
     String horasStr;
     if (totalHoras == totalHoras.roundToDouble()) {
       horasStr = totalHoras.toStringAsFixed(0);

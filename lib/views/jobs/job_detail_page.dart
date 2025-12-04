@@ -310,27 +310,49 @@ class _JobDetailPageState extends State<JobDetailPage> {
                       ),
                       const SizedBox(height: 16),
 
-                      // Rango de Fechas
+                      // Rango de Fechas o Fecha Única
                       ListTile(
                         contentPadding: EdgeInsets.zero,
-                        title: Text(t.dateRangeLabel),
+                        title: Text(
+                          isCyclic ? 'Fecha Inicio' : t.dateRangeLabel,
+                        ),
                         subtitle: Text(
-                          '${startDate?.day}/${startDate?.month}/${startDate?.year} - ${endDate?.day}/${endDate?.month}/${endDate?.year}',
+                          isCyclic
+                              ? '${startDate?.day}/${startDate?.month}/${startDate?.year}'
+                              : '${startDate?.day}/${startDate?.month}/${startDate?.year} - ${endDate?.day}/${endDate?.month}/${endDate?.year}',
                         ),
                         trailing: const Icon(Icons.calendar_today),
                         onTap: () async {
+                          final List<DateTime?> initialValues = [];
+                          if (startDate != null) initialValues.add(startDate);
+                          if (!isCyclic && endDate != null) {
+                            initialValues.add(endDate);
+                          }
+
+                          final config =
+                              CalendarDatePicker2WithActionButtonsConfig(
+                                calendarType: isCyclic
+                                    ? CalendarDatePicker2Type.single
+                                    : CalendarDatePicker2Type.range,
+                              );
+
                           final results = await showCalendarDatePicker2Dialog(
                             context: context,
-                            config: CalendarDatePicker2WithActionButtonsConfig(
-                              calendarType: CalendarDatePicker2Type.range,
-                            ),
+                            config: config,
                             dialogSize: const Size(325, 400),
-                            value: [startDate, endDate],
+                            value: initialValues,
                           );
-                          if (results != null && results.length >= 2) {
+
+                          if (results != null && results.isNotEmpty) {
                             setStateDialog(() {
                               startDate = results[0];
-                              endDate = results[1];
+                              if (isCyclic) {
+                                endDate = results[0];
+                              } else {
+                                endDate = results.length > 1
+                                    ? results[1]
+                                    : null;
+                              }
                             });
                           }
                         },
@@ -402,7 +424,32 @@ class _JobDetailPageState extends State<JobDetailPage> {
                     // Calcular próxima fecha si es cíclico
                     DateTime? nextDate;
                     if (isCyclic) {
-                      final baseDate = DateTime.now();
+                      // Validar que se haya seleccionado fecha de inicio
+                      if (startDate == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Seleccione una fecha de inicio'),
+                          ),
+                        );
+                        return;
+                      }
+
+                      // Para trabajos no cíclicos, validar rango completo
+                      if (!isCyclic && endDate == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Seleccione un rango de fechas'),
+                          ),
+                        );
+                        return;
+                      }
+
+                      // Asegurar fecha fin correcta para cíclicos
+                      final effectiveEndDate = isCyclic ? startDate! : endDate!;
+
+                      // Usar startDate (inicio) para calcular la próxima fecha
+                      final baseDate = startDate!;
+
                       switch (frequency) {
                         case 'mensual':
                           nextDate = DateTime(
@@ -432,6 +479,22 @@ class _JobDetailPageState extends State<JobDetailPage> {
                             baseDate.day,
                           );
                           break;
+                        default:
+                          nextDate = DateTime(
+                            baseDate.year,
+                            baseDate.month + 1,
+                            baseDate.day,
+                          );
+                      }
+                    } else {
+                      // Validación para no cíclicos
+                      if (startDate == null || endDate == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Seleccione un rango de fechas'),
+                          ),
+                        );
+                        return;
                       }
                     }
 
@@ -471,7 +534,9 @@ class _JobDetailPageState extends State<JobDetailPage> {
                           clienteId: client.id,
                           estado: 'Pendiente',
                           fechaInicio: startDate ?? DateTime.now(),
-                          fechaFin: endDate ?? DateTime.now(),
+                          fechaFin:
+                              (isCyclic ? startDate : endDate) ??
+                              DateTime.now(),
                           proximaFecha: nextDate,
                           esCiclico: isCyclic,
                           frecuenciaCiclico: isCyclic ? frequency : null,
@@ -1408,6 +1473,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
     return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: FirebaseFirestore.instance
           .collection('actividades')
+          .where('empresaId', isEqualTo: widget.job.empresaId)
           .where('trabajoId', isEqualTo: jobId)
           .snapshots(),
       builder: (context, snapshot) {

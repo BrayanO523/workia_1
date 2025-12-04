@@ -48,7 +48,9 @@ class ActividadesViewModel extends ChangeNotifier {
   ) async {
     _cargando = true;
     notifyListeners();
+
     final actividades = await _obtener.call(trabajoAsignadoId, empresaId);
+
     _actividadesPorAsignacion[trabajoAsignadoId] = actividades;
     _cargando = false;
     notifyListeners();
@@ -69,6 +71,7 @@ class ActividadesViewModel extends ChangeNotifier {
   Future<void> cargarTodasActividades(String empresaId) async {
     _cargando = true;
     notifyListeners();
+
     final actividades = await _obtenerTodas.call(empresaId);
 
     // Organizar las actividades en el mapa por trabajoAsignadoId

@@ -18,6 +18,7 @@ class ClienteRepositoryFirestore implements ClienteRepository {
   @override
   Future<List<Cliente>> obtenerClientes(String empresaId) async {
     try {
+      if (empresaId.isEmpty) throw ArgumentError('empresaId cannot be empty');
       final snapshot = await _coleccion
           .where('empresaId', isEqualTo: empresaId)
           .get();

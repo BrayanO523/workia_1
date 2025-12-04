@@ -64,6 +64,7 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
       body: Consumer<ActividadesViewModel>(
         builder: (context, actividadesVM, _) {
           final actividades = actividadesVM.obtenerActividades(asig.id);
+
           if (actividadesVM.cargando) {
             return const Center(child: CircularProgressIndicator());
           }

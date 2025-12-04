@@ -846,11 +846,12 @@ class _ProblemCard extends StatelessWidget {
                 ],
               ),
             ),
-            IconButton(
-              icon: const Icon(Icons.edit, size: 20, color: Colors.grey),
-              onPressed: onEdit,
-              tooltip: AppLocalizations.of(context)!.editButton,
-            ),
+            if (role != 'PERF_TEC')
+              IconButton(
+                icon: const Icon(Icons.edit, size: 20, color: Colors.grey),
+                onPressed: onEdit,
+                tooltip: AppLocalizations.of(context)!.editButton,
+              ),
           ],
         ),
       ),

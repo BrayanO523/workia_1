@@ -56,6 +56,7 @@ class _ActivityDialogState extends State<ActivityDialog> {
   @override
   void initState() {
     super.initState();
+
     // Si hay un clienteId pre-asignado y una lista de clientes disponibles,
     // seleccionar el cliente correspondiente
     if (widget.clienteId.isNotEmpty && widget.availableClients != null) {
@@ -359,6 +360,7 @@ class _ActivityDialogState extends State<ActivityDialog> {
 
     // Guardar actividad
     final actividadesVM = context.read<ActividadesViewModel>();
+
     await actividadesVM.agregar(actividad);
 
     // Si hay asignación, actualizar TrabajosAsignadosViewModel para métricas
