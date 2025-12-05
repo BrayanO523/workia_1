@@ -152,7 +152,9 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
       // Determinar la lista de asignaciones disponibles.
       List<TrabajoAsignado> asignaciones = widget.trabajosAsignados;
 
-      // Si es Admin o la lista está vacía, intentar cargar todas las asignaciones del VM
+      // Intentar cargar asignaciones si la lista inicial está vacía o es admin.
+      // Modificado: Ahora también intentamos cargar para PERF_TEC si está vacío,
+      // para luego aplicar el filtro sobre esos datos cargados.
       if (widget.role == 'PERF_ADMIN' || asignaciones.isEmpty) {
         try {
           // Usamos el VM que se pasa como argumento (obtenido via watch en build)
@@ -160,6 +162,19 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
           asignaciones = vm.trabajos;
         } catch (_) {
           // Mantener la lista actual si falla
+        }
+      }
+
+      // Filtrar trabajos si es técnico (SIEMPRE aplicar este filtro)
+      if (widget.role == 'PERF_TEC') {
+        final userId = context.read<UserSessionProvider>().userId;
+        if (userId.isNotEmpty) {
+          asignaciones = asignaciones
+              .where((a) => a.tecnicosAsignados.contains(userId))
+              .toList();
+        } else {
+          // Si no hay ID de usuario, por seguridad no mostrar nada
+          asignaciones = [];
         }
       }
 
@@ -186,7 +201,19 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
         }).toList();
       }
 
-      // Fallback: utilizar trabajos del catálogo
+      // IMPORTANTE: Si es técnico y la lista de asignaciones (filtrada) está vacía,
+      // mostrar un mensaje indicando que no hay trabajos asignados.
+      if (widget.role == 'PERF_TEC') {
+        return [
+          const DropdownMenuItem(
+            value: '__NONE__',
+            enabled: false,
+            child: Text('No hay trabajos asignados'),
+          ),
+        ];
+      }
+
+      // Fallback: utilizar trabajos del catálogo (SOLO si NO es técnico)
       List<Job> genericJobs = widget.jobs;
       if (genericJobs.isEmpty) {
         try {
@@ -338,7 +365,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                 controller: _titleController,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context)!.titleLabel,
-                  border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
@@ -346,7 +372,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                 controller: _detailsController,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context)!.problemDetailsLabel,
-                  border: OutlineInputBorder(),
                 ),
                 maxLines: 3,
               ),
@@ -357,7 +382,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                   menuMaxHeight: 300,
                   decoration: InputDecoration(
                     labelText: AppLocalizations.of(context)!.referenceTypeLabel,
-                    border: OutlineInputBorder(),
                   ),
                   items: (widget.allowedTipos ?? ['Trabajo', 'Gasto', 'Otro'])
                       .map((t) => DropdownMenuItem(value: t, child: Text(t)))
@@ -389,7 +413,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                                 )!.selectAssignmentLabel
                               : AppLocalizations.of(context)!.selectJobLabel)
                         : AppLocalizations.of(context)!.selectExpenseLabel,
-                    border: const OutlineInputBorder(),
                   ),
                   items: _buildRefItems(context),
                   selectedItemBuilder: (BuildContext context) {
@@ -435,7 +458,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                                   labelText: AppLocalizations.of(
                                     context,
                                   )!.reportedByLabel,
-                                  border: OutlineInputBorder(),
                                 ),
                                 items: usuariosVM.usuarios.map((u) {
                                   return DropdownMenuItem(
@@ -467,7 +489,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                                   labelText: AppLocalizations.of(
                                     context,
                                   )!.resolvedByLabel,
-                                  border: OutlineInputBorder(),
                                 ),
                                 items: [
                                   DropdownMenuItem(

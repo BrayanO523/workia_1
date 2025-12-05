@@ -164,10 +164,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
           content: TextField(
             controller: amountController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: t.amountLabel,
-              border: const OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: t.amountLabel),
           ),
           actions: [
             TextButton(
@@ -308,7 +305,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: CircleAvatar(
                 radius: 16,
-                backgroundColor: Colors.blue,
+                backgroundColor: Theme.of(context).primaryColor,
                 child: Text(
                   _initials(),
                   style: const TextStyle(color: Colors.white),
@@ -420,10 +417,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                             (a == null || b == null) ? false : a.id == b.id,
                         popupProps: const PopupProps.menu(showSearchBox: true),
                         decoratorProps: DropDownDecoratorProps(
-                          decoration: InputDecoration(
-                            labelText: t.clientLabel,
-                            border: const OutlineInputBorder(),
-                          ),
+                          decoration: InputDecoration(labelText: t.clientLabel),
                         ),
                         onChanged: (Cliente? selected) {
                           if (selected == null) return;
@@ -457,7 +451,6 @@ class _ExpensesPageState extends State<ExpensesPage> {
                         decoratorProps: DropDownDecoratorProps(
                           decoration: InputDecoration(
                             labelText: t.assignmentLabel,
-                            border: const OutlineInputBorder(),
                           ),
                         ),
                         onChanged: (TrabajoAsignado? selected) {
@@ -474,7 +467,6 @@ class _ExpensesPageState extends State<ExpensesPage> {
                           : null,
                       decoration: InputDecoration(
                         labelText: t.expenseTypeLabel,
-                        border: const OutlineInputBorder(),
                       ),
                       items: gastosViewModel.tipos
                           .map(
@@ -495,7 +487,6 @@ class _ExpensesPageState extends State<ExpensesPage> {
                       controller: descriptionController,
                       decoration: InputDecoration(
                         labelText: t.descriptionOptionalLabel,
-                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -515,7 +506,6 @@ class _ExpensesPageState extends State<ExpensesPage> {
                         child: TextFormField(
                           decoration: InputDecoration(
                             labelText: t.dateLabel,
-                            border: const OutlineInputBorder(),
                             suffixIcon: const Icon(Icons.calendar_today),
                           ),
                           controller: TextEditingController(
@@ -532,10 +522,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
                       ),
-                      decoration: InputDecoration(
-                        labelText: t.amountLabel,
-                        border: const OutlineInputBorder(),
-                      ),
+                      decoration: InputDecoration(labelText: t.amountLabel),
                     ),
                   ],
                 ),
@@ -612,7 +599,9 @@ class _ExpenseItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: Colors.white,
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
         onTap: onTap,
@@ -644,37 +633,33 @@ class _PendingExpenseItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          const BoxShadow(
-            // Use RGBO for semi‑transparent black shadow
-            color: Color.fromRGBO(0, 0, 0, 0.05),
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${expense.type}: ${expense.description}',
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-          ),
-          const SizedBox(height: 8),
-          ElevatedButton(
-            onPressed: onAssign,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.purple,
-              foregroundColor: Colors.white,
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: Colors.white,
+      margin: const EdgeInsets.only(bottom: 12), // Added margin for spacing
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${expense.type}: ${expense.description}',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
             ),
-            child: Text(AppLocalizations.of(context)!.assignAmountButtonLabel),
-          ),
-        ],
+            const SizedBox(height: 8),
+            ElevatedButton(
+              onPressed: onAssign,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Theme.of(context).primaryColor,
+                foregroundColor: Colors.white,
+              ),
+              child: Text(
+                AppLocalizations.of(context)!.assignAmountButtonLabel,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

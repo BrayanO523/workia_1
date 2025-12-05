@@ -205,12 +205,12 @@ class _BalancePageState extends State<BalancePage> {
           // Botón de exportación
           IconButton(
             icon: _exportando
-                ? const SizedBox(
+                ? SizedBox(
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Colors.white,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   )
                 : const Icon(Icons.download),
@@ -233,7 +233,7 @@ class _BalancePageState extends State<BalancePage> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: CircleAvatar(
                 radius: 16,
-                backgroundColor: Colors.blue,
+                backgroundColor: Theme.of(context).primaryColor,
                 child: Text(
                   _initials(),
                   style: const TextStyle(color: Colors.white),
@@ -275,25 +275,25 @@ class _BalancePageState extends State<BalancePage> {
                 _SummaryCard(
                   label: AppLocalizations.of(context)!.incomesLabel,
                   value: '\$${incomes.toStringAsFixed(2)}',
-                  color: Colors.green,
+                  color: Theme.of(context).colorScheme.tertiary,
                   icon: Icons.arrow_upward,
                 ),
                 _SummaryCard(
                   label: AppLocalizations.of(context)!.expensesLabel,
                   value: '\$${expenses.toStringAsFixed(2)}',
-                  color: Colors.red,
+                  color: Theme.of(context).colorScheme.error,
                   icon: Icons.arrow_downward,
                 ),
                 _SummaryCard(
                   label: AppLocalizations.of(context)!.netBalanceLabel,
                   value: '\$${balance.toStringAsFixed(2)}',
-                  color: Colors.blue,
+                  color: Theme.of(context).colorScheme.primary,
                   icon: Icons.account_balance_wallet,
                 ),
                 _SummaryCard(
                   label: t.marginLabel,
                   value: '${margin.toStringAsFixed(1)}%',
-                  color: Colors.orange,
+                  color: Theme.of(context).colorScheme.secondary,
                   icon: Icons.percent,
                 ),
               ],
@@ -484,50 +484,43 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.05),
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    color: Colors.black54,
-                    fontWeight: FontWeight.w500,
+    return Card(
+      elevation: 2,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: Colors.white,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              Icon(icon, color: color.withOpacity(0.7), size: 20),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: color,
+                Icon(icon, color: color.withOpacity(0.7), size: 20),
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                color: color,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -571,7 +564,7 @@ class _BalanceChartsState extends State<_BalanceCharts> {
         if (widget.showBarChart) ...[
           Text(
             t.incomeVsExpensesTitle,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -580,7 +573,8 @@ class _BalanceChartsState extends State<_BalanceCharts> {
               BarChartData(
                 barTouchData: BarTouchData(
                   touchTooltipData: BarTouchTooltipData(
-                    getTooltipColor: (_) => Colors.blueGrey.shade900,
+                    getTooltipColor: (_) =>
+                        Theme.of(context).colorScheme.inverseSurface,
                     tooltipHorizontalAlignment: FLHorizontalAlignment.right,
                     tooltipMargin: -10,
                     getTooltipItem: (group, groupIndex, rod, rodIndex) {
@@ -726,7 +720,7 @@ class _BalanceChartsState extends State<_BalanceCharts> {
           const SizedBox(height: 32),
           Text(
             t.accumulatedBalanceTitle,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -735,7 +729,8 @@ class _BalanceChartsState extends State<_BalanceCharts> {
               LineChartData(
                 lineTouchData: LineTouchData(
                   touchTooltipData: LineTouchTooltipData(
-                    getTooltipColor: (_) => Colors.blueGrey.shade900,
+                    getTooltipColor: (_) =>
+                        Theme.of(context).colorScheme.inverseSurface,
                     getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
                       return touchedBarSpots.map((barSpot) {
                         final flSpot = barSpot;
@@ -831,7 +826,7 @@ class _BalanceChartsState extends State<_BalanceCharts> {
                       return FlSpot(index.toDouble(), acumulado);
                     }),
                     isCurved: true,
-                    color: Colors.blue,
+                    color: Theme.of(context).primaryColor,
                     barWidth: 3,
                     isStrokeCapRound: true,
                     dotData: FlDotData(
@@ -841,7 +836,7 @@ class _BalanceChartsState extends State<_BalanceCharts> {
                           radius: 4,
                           color: Colors.white,
                           strokeWidth: 2,
-                          strokeColor: Colors.blue,
+                          strokeColor: Theme.of(context).primaryColor,
                         );
                       },
                     ),
@@ -849,8 +844,8 @@ class _BalanceChartsState extends State<_BalanceCharts> {
                       show: true,
                       gradient: LinearGradient(
                         colors: [
-                          Colors.blue.withOpacity(0.3),
-                          Colors.blue.withOpacity(0.0),
+                          Theme.of(context).primaryColor.withOpacity(0.3),
+                          Theme.of(context).primaryColor.withOpacity(0.0),
                         ],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,

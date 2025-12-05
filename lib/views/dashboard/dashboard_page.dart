@@ -14,7 +14,7 @@ class DashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-        backgroundColor: Colors.grey[100],
+        // backgroundColor: removed to use global theme
         body: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Column(
@@ -56,10 +56,10 @@ class DashboardPage extends StatelessWidget {
   Widget _buildTopBar(BuildContext context) {
     return Row(
       children: [
-        const CircleAvatar(
+        CircleAvatar(
           radius: 24,
-          backgroundColor: Colors.blue,
-          child: Text('JP', style: TextStyle(color: Colors.white)),
+          backgroundColor: Theme.of(context).primaryColor,
+          child: const Text('JP', style: TextStyle(color: Colors.white)),
         ),
         const SizedBox(width: 12),
         Column(
@@ -93,6 +93,7 @@ class DashboardPage extends StatelessWidget {
       mainAxisSpacing: 12,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
+
       children: [
         _MetricCard(
           title: AppLocalizations.of(context)!.jobsTodayMetric,
@@ -102,12 +103,12 @@ class DashboardPage extends StatelessWidget {
         _MetricCard(
           title: AppLocalizations.of(context)!.registeredHoursMetric,
           value: '6.5',
-          color: Colors.green,
+          color: Colors.blueGrey, // Semantic neutral for info
         ),
         _MetricCard(
           title: AppLocalizations.of(context)!.completedJobsMetric,
           value: '12',
-          color: Colors.purple,
+          color: Colors.green, // Semantic Success
         ),
         _MetricCard(
           title: AppLocalizations.of(context)!.pendingJobsMetric,
@@ -152,7 +153,7 @@ class DashboardPage extends StatelessWidget {
             inside: const BorderSide(color: Colors.transparent),
           ),
           children: [
-            _buildCalendarRow([
+            _buildCalendarRow(context, [
               'Dom',
               'Lun',
               'Mar',
@@ -161,11 +162,35 @@ class DashboardPage extends StatelessWidget {
               'Vie',
               'Sáb',
             ], header: true),
-            _buildCalendarRow(['27', '28', '29', '30', '1', '2', '3']),
-            _buildCalendarRow(['4', '5', '6', '7', '8', '9', '10']),
-            _buildCalendarRow(['11', '12', '13', '14', '15', '16', '17']),
-            _buildCalendarRow(['18', '19', '20', '21', '22', '23', '24']),
-            _buildCalendarRow(['25', '26', '27', '28', '29', '30', '']),
+            _buildCalendarRow(context, ['27', '28', '29', '30', '1', '2', '3']),
+            _buildCalendarRow(context, ['4', '5', '6', '7', '8', '9', '10']),
+            _buildCalendarRow(context, [
+              '11',
+              '12',
+              '13',
+              '14',
+              '15',
+              '16',
+              '17',
+            ]),
+            _buildCalendarRow(context, [
+              '18',
+              '19',
+              '20',
+              '21',
+              '22',
+              '23',
+              '24',
+            ]),
+            _buildCalendarRow(context, [
+              '25',
+              '26',
+              '27',
+              '28',
+              '29',
+              '30',
+              '',
+            ]),
           ],
         ),
       ],
@@ -173,7 +198,11 @@ class DashboardPage extends StatelessWidget {
   }
 
   /// Helper to build a row for the calendar table.
-  TableRow _buildCalendarRow(List<String> cells, {bool header = false}) {
+  TableRow _buildCalendarRow(
+    BuildContext context,
+    List<String> cells, {
+    bool header = false,
+  }) {
     return TableRow(
       children: cells
           .map(
@@ -185,7 +214,7 @@ class DashboardPage extends StatelessWidget {
                 color: header
                     ? Colors.transparent
                     : (text.isNotEmpty && text == '8'
-                          ? Colors.blue[100]
+                          ? Theme.of(context).colorScheme.primaryContainer
                           : Colors.transparent),
               ),
               child: Text(
@@ -224,9 +253,9 @@ class DashboardPage extends StatelessWidget {
           title: 'Residencial Sur',
           subtitle: 'Instalación eléctrica completa',
           timeRange: '08:00 - 12:00',
-          status: AppLocalizations.of(context)!.activeFilter,
+          status: 'Activo',
           statusColor: Colors.blue,
-          buttonLabel: AppLocalizations.of(context)!.registerActivityButton,
+          buttonLabel: 'Registrar Actividad',
         ),
         const SizedBox(height: 8),
         _JobCard(
@@ -362,34 +391,27 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            // Use Color.fromRGBO to avoid deprecated withOpacity
-            color: const Color.fromRGBO(0, 0, 0, 0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: const TextStyle(color: Colors.black54)),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: color,
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: Colors.white, // Explicitly lighter than background
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(color: Colors.black54)),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -847,9 +869,6 @@ class _MaterialFieldState extends State<_MaterialField> {
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context)!.quantityLabel,
                   hintText: '10',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
                 ),
               ),
             ),
@@ -921,7 +940,6 @@ class _NotesFieldState extends State<_NotesField> {
           decoration: InputDecoration(
             hintText:
                 'Describe el trabajo realizado, problemas encontrados, recomendaciones, etc.',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           ),
         ),
       ],

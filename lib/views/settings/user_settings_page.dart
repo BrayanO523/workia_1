@@ -72,10 +72,12 @@ class UserSettingsPage extends StatelessWidget {
             Center(
               child: CircleAvatar(
                 radius: 40,
-                backgroundColor: Colors.blue,
+                backgroundColor: Theme.of(context).primaryColor,
                 child: Text(
                   _initials(),
-                  style: const TextStyle(fontSize: 24, color: Colors.white),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.headlineSmall?.copyWith(color: Colors.white),
                 ),
               ),
             ),
@@ -83,24 +85,18 @@ class UserSettingsPage extends StatelessWidget {
             Center(
               child: Text(
                 userName,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(context).textTheme.titleLarge,
               ),
             ),
             const SizedBox(height: 4),
             Center(
               child: Text(
                 _roleLabel(context),
-                style: const TextStyle(color: Colors.grey),
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
             const SizedBox(height: 24),
             Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
               child: Column(
                 children: [
                   ListTile(
@@ -118,9 +114,6 @@ class UserSettingsPage extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
               child: ListTile(
                 leading: const Icon(Icons.language),
                 title: Text(AppLocalizations.of(context)!.languageLabel),

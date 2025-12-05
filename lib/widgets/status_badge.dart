@@ -20,8 +20,8 @@ class StatusBadge extends StatelessWidget {
 
     switch (normalized) {
       case 'pendiente':
-        backgroundColor = Colors.blue.shade100;
-        textColor = Colors.blue.shade800;
+        backgroundColor = Theme.of(context).primaryColor.withOpacity(0.2);
+        textColor = Theme.of(context).primaryColor;
         label = 'Pendiente';
         break;
       case 'en progreso':

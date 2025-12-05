@@ -304,9 +304,9 @@ class _RegisterPageState extends State<RegisterPage> {
             key: _formKey,
             child: Card(
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(16),
               ),
-              elevation: 3,
+              elevation: 2,
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Column(

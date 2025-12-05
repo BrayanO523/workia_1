@@ -191,7 +191,6 @@ class _ClienteFormState extends State<ClienteForm> {
                                   context,
                                 )!.searchAddressHint,
                                 prefixIcon: const Icon(Icons.search),
-                                border: const OutlineInputBorder(),
                               ),
                               onSubmitted: (_) => _searchAddress(),
                             ),
@@ -407,7 +406,6 @@ class _ClienteFormState extends State<ClienteForm> {
               controller: _nameController,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context)!.nameLabel,
-                border: const OutlineInputBorder(),
               ),
               validator: (value) => value == null || value.trim().isEmpty
                   ? AppLocalizations.of(context)!.requiredError
@@ -418,7 +416,6 @@ class _ClienteFormState extends State<ClienteForm> {
               controller: _razonController,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context)!.socialReasonLabel,
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -426,7 +423,6 @@ class _ClienteFormState extends State<ClienteForm> {
               controller: _contactController,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context)!.contactPersonLabel,
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -434,7 +430,6 @@ class _ClienteFormState extends State<ClienteForm> {
               controller: _phoneController,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context)!.phoneLabel,
-                border: const OutlineInputBorder(),
               ),
               keyboardType: TextInputType.phone,
             ),
@@ -443,7 +438,6 @@ class _ClienteFormState extends State<ClienteForm> {
               controller: _emailController,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context)!.emailLabel,
-                border: const OutlineInputBorder(),
               ),
               keyboardType: TextInputType.emailAddress,
             ),
@@ -452,7 +446,6 @@ class _ClienteFormState extends State<ClienteForm> {
               controller: _addressController,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context)!.addressLabel,
-                border: const OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
@@ -460,7 +453,6 @@ class _ClienteFormState extends State<ClienteForm> {
               value: _selectedLanguage,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context)!.languageLabel,
-                border: const OutlineInputBorder(),
               ),
               items: [
                 DropdownMenuItem(

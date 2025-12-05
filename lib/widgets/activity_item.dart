@@ -27,148 +27,148 @@ class ActivityItem extends StatelessWidget {
         ? actividad.tecnicoNombre
         : t.unknownTechnicianLabel;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 0),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.grey[50],
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.shade200),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.03),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '${fecha.day}/${fecha.month}/${fecha.year}',
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.green.shade50,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: Colors.green.shade100),
-                  ),
-                  child: Text(
-                    '${horas.toStringAsFixed(1)} h',
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 0),
+      elevation: 2,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: Colors.grey.shade200),
+      ),
+      color: Colors.white,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '${fecha.day}/${fecha.month}/${fecha.year}',
                     style: TextStyle(
-                      color: Colors.green.shade700,
-                      fontWeight: FontWeight.bold,
+                      color: Colors.grey[600],
                       fontSize: 12,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            // Technician Name
-            Row(
-              children: [
-                Icon(
-                  Icons.engineering,
-                  size: 14,
-                  color: Colors.indigo.shade400,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  tecnicoNombre,
-                  style: TextStyle(
-                    color: Colors.indigo.shade700,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.green.shade50,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: Colors.green.shade100),
+                    ),
+                    child: Text(
+                      '${horas.toStringAsFixed(1)} h',
+                      style: TextStyle(
+                        color: Colors.green.shade700,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
+                    ),
                   ),
-                ),
-              ],
-            ),
-            if (showClient && clienteNombre != null) ...[
-              const SizedBox(height: 4),
+                ],
+              ),
+              const SizedBox(height: 8),
+              // Technician Name
               Row(
                 children: [
                   Icon(
-                    Icons.business,
+                    Icons.engineering,
                     size: 14,
-                    color: Colors.blueGrey.shade400,
+                    color: Theme.of(context).primaryColor.withValues(alpha: .7),
                   ),
                   const SizedBox(width: 4),
                   Text(
-                    clienteNombre!,
+                    tecnicoNombre,
                     style: TextStyle(
-                      color: Colors.blueGrey.shade700,
+                      color: Theme.of(context).primaryColor,
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
               ),
-            ],
-            const SizedBox(height: 8),
-            const Divider(height: 16),
-            Text(
-              actividad.descripcion.trim().isEmpty
-                  ? t.noDescriptionLabel
-                  : actividad.descripcion,
-              style: const TextStyle(
-                fontSize: 14,
-                color: Colors.black87,
-                height: 1.3,
-              ),
-            ),
-            if (notas.trim().isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.yellow.shade50,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: Colors.yellow.shade100),
+              if (showClient && clienteNombre != null) ...[
+                const SizedBox(height: 4),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.business,
+                      size: 14,
+                      color: Colors.blueGrey.shade400,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      clienteNombre!,
+                      style: TextStyle(
+                        color: Colors.blueGrey.shade700,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
                 ),
-                child: Text(
-                  '${t.notesPrefix}$notas',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontStyle: FontStyle.italic,
-                    color: Colors.brown.shade700,
+              ],
+              const SizedBox(height: 8),
+              const Divider(height: 16),
+              Text(
+                actividad.descripcion.trim().isEmpty
+                    ? t.noDescriptionLabel
+                    : actividad.descripcion,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Colors.black87,
+                  height: 1.3,
+                ),
+              ),
+              if (notas.trim().isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.yellow.shade50,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: Colors.yellow.shade100),
+                  ),
+                  child: Text(
+                    '${t.notesPrefix}$notas',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontStyle: FontStyle.italic,
+                      color: Colors.brown.shade700,
+                    ),
                   ),
                 ),
-              ),
-            ],
-            if (material != null && material.nombre.trim().isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: Colors.blue.shade100),
+              ],
+              if (material != null && material.nombre.trim().isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.blueGrey.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(color: Colors.blueGrey.withOpacity(0.3)),
+                  ),
+                  child: Text(
+                    '${t.materialPrefix}${material.nombre} (${material.cantidad} x ${material.precioUnitario})',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).primaryColor,
+                    ),
+                  ),
                 ),
-                child: Text(
-                  '${t.materialPrefix}${material.nombre} (${material.cantidad} x ${material.precioUnitario})',
-                  style: TextStyle(fontSize: 12, color: Colors.blue.shade800),
-                ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

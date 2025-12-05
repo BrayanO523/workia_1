@@ -152,11 +152,11 @@ class _ClientTabsPageState extends State<ClientTabsPage>
 
             // Tarjeta de información con el MISMO estilo que la tarjeta de trabajos
             Card(
-              color: Colors.indigo.shade50,
+              color: Colors.white, // Standard white
+              elevation: 2, // Standard elevation
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
-              elevation: 0,
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
@@ -355,7 +355,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       decoration: InputDecoration(
                         labelText: t.searchJobPlaceholder,
                         prefixIcon: const Icon(Icons.search),
-                        border: const OutlineInputBorder(),
+
                         isDense: true,
                       ),
                       onChanged: (_) => setState(() {}),
@@ -397,7 +397,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                               value: _jobStatusFilter,
                               decoration: InputDecoration(
                                 labelText: t.filterByStatusLabel,
-                                border: const OutlineInputBorder(),
+
                                 isDense: true,
                               ),
                               items: [
@@ -516,10 +516,11 @@ class _ClientTabsPageState extends State<ClientTabsPage>
 
                       return Card(
                         margin: const EdgeInsets.only(bottom: 12),
+                        color: Colors.white,
+                        elevation: 2,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        color: Colors.indigo.shade50,
                         child: Padding(
                           padding: const EdgeInsets.all(16.0),
                           child: Column(
@@ -556,9 +557,11 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                               if (widget.role == 'PERF_ADMIN')
                                 Text(
                                   '${AppLocalizations.of(context)!.pricePrefix}${a.precioFinal.toStringAsFixed(2)}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.green,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.tertiary,
                                   ),
                                 ),
                               if (a.proximaFecha != null)
@@ -783,15 +786,11 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                         searchFieldProps: TextFieldProps(
                           decoration: InputDecoration(
                             labelText: t.searchJobsLabel,
-                            border: const OutlineInputBorder(),
                           ),
                         ),
                       ),
                       decoratorProps: DropDownDecoratorProps(
-                        decoration: InputDecoration(
-                          labelText: t.jobsLabel,
-                          border: const OutlineInputBorder(),
-                        ),
+                        decoration: InputDecoration(labelText: t.jobsLabel),
                       ),
                       compareFn: (item, selectedItem) =>
                           item.id == selectedItem.id,
@@ -831,7 +830,6 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       decoratorProps: DropDownDecoratorProps(
                         decoration: InputDecoration(
                           labelText: t.techniciansLabel,
-                          border: const OutlineInputBorder(),
                         ),
                       ),
                     ),
@@ -846,7 +844,6 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       decoration: InputDecoration(
                         labelText: t.finalPriceOptionalLabel,
                         hintText: t.useBasePriceHint,
-                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -867,7 +864,6 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                         value: frequency,
                         decoration: InputDecoration(
                           labelText: t.frequencyLabel,
-                          border: const OutlineInputBorder(),
                         ),
                         items: [
                           DropdownMenuItem(
@@ -1174,15 +1170,11 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                         searchFieldProps: TextFieldProps(
                           decoration: InputDecoration(
                             labelText: t.searchJobLabel,
-                            border: const OutlineInputBorder(),
                           ),
                         ),
                       ),
                       decoratorProps: DropDownDecoratorProps(
-                        decoration: InputDecoration(
-                          labelText: t.jobLabel,
-                          border: const OutlineInputBorder(),
-                        ),
+                        decoration: InputDecoration(labelText: t.jobLabel),
                       ),
                       compareFn: (item, selectedItem) =>
                           item.id == selectedItem.id,
@@ -1221,7 +1213,6 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       decoratorProps: DropDownDecoratorProps(
                         decoration: InputDecoration(
                           labelText: t.techniciansLabel,
-                          border: const OutlineInputBorder(),
                         ),
                       ),
                     ),
@@ -1236,7 +1227,6 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       decoration: InputDecoration(
                         labelText: t.finalPriceLabel,
                         hintText: t.useBasePriceHint,
-                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -1257,7 +1247,6 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                         value: frequency,
                         decoration: InputDecoration(
                           labelText: t.frequencyLabel,
-                          border: const OutlineInputBorder(),
                         ),
                         items: [
                           DropdownMenuItem(

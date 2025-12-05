@@ -206,7 +206,7 @@ class _UsersPageState extends State<UsersPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: CircleAvatar(
                 radius: 16,
-                backgroundColor: Colors.blue,
+                backgroundColor: Theme.of(context).primaryColor,
                 child: Text(
                   _initials(),
                   style: const TextStyle(color: Colors.white),
@@ -232,7 +232,6 @@ class _UsersPageState extends State<UsersPage> {
                         Icons.search,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -299,8 +298,10 @@ class _UsersPageState extends State<UsersPage> {
                       final canDelete = widget.role == 'PERF_ADMIN';
 
                       return Card(
+                        elevation: 2,
+                        color: Colors.white,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                         margin: const EdgeInsets.only(bottom: 12),
                         child: ListTile(

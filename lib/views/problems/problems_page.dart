@@ -329,7 +329,6 @@ class _ProblemsPageState extends State<ProblemsPage> {
                     Icons.search,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
-                  border: const OutlineInputBorder(),
                   isDense: true,
                 ),
               ),
@@ -338,7 +337,6 @@ class _ProblemsPageState extends State<ProblemsPage> {
                 initialValue: validSelectedRole,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context)!.roleReportedByLabel,
-                  border: const OutlineInputBorder(),
                 ),
                 isExpanded: true,
                 items: roleOptions
@@ -810,75 +808,80 @@ class _ProblemCard extends StatelessWidget {
       }
     }
 
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.grey[100],
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    problem.title,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${AppLocalizations.of(context)!.reportedByPrefix}$nombreReportante (${formatRole(context, rolReportante)})',
-                    style: const TextStyle(fontSize: 13, color: Colors.black87),
-                  ),
-                  const SizedBox(height: 4),
-                  if (problem.referenciaTipo == 'Trabajo' &&
-                      problem.referenciaId != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        refText,
-                        style: const TextStyle(fontSize: 12),
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: Colors.white,
+      margin: const EdgeInsets.only(bottom: 12),
+      clipBehavior: Clip.antiAlias, // Ensure InkWell ripple is clipped
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      problem.title,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  if (problem.resuelto)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Builder(
-                        builder: (context) {
-                          final rName = _getResolverName(problem, usuariosVM);
-                          final rRole = _getResolverRole(problem, usuariosVM);
-                          final rRoleStr = rRole.isNotEmpty
-                              ? ' (${formatRole(context, rRole)})'
-                              : '';
-                          return Text(
-                            '${AppLocalizations.of(context)!.resolvedByLabel}: $rName$rRoleStr',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.green,
-                              fontStyle: FontStyle.italic,
-                            ),
-                          );
-                        },
+                    const SizedBox(height: 4),
+                    Text(
+                      '${AppLocalizations.of(context)!.reportedByPrefix}$nombreReportante (${formatRole(context, rolReportante)})',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Colors.black87,
                       ),
                     ),
-                ],
+                    const SizedBox(height: 4),
+                    if (problem.referenciaTipo == 'Trabajo' &&
+                        problem.referenciaId != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          refText,
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      ),
+                    if (problem.resuelto)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Builder(
+                          builder: (context) {
+                            final rName = _getResolverName(problem, usuariosVM);
+                            final rRole = _getResolverRole(problem, usuariosVM);
+                            final rRoleStr = rRole.isNotEmpty
+                                ? ' (${formatRole(context, rRole)})'
+                                : '';
+                            return Text(
+                              '${AppLocalizations.of(context)!.resolvedByLabel}: $rName$rRoleStr',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.green,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            if (role != 'PERF_TEC')
-              IconButton(
-                icon: const Icon(Icons.edit, size: 20, color: Colors.grey),
-                onPressed: onEdit,
-                tooltip: AppLocalizations.of(context)!.editButton,
-              ),
-          ],
+              if (role != 'PERF_TEC')
+                IconButton(
+                  icon: const Icon(Icons.edit, size: 20, color: Colors.grey),
+                  onPressed: onEdit,
+                  tooltip: AppLocalizations.of(context)!.editButton,
+                ),
+            ],
+          ),
         ),
       ),
     );

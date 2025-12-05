@@ -69,7 +69,7 @@ class _ClientsPageState extends State<ClientsPage> {
           decoratorProps: DropDownDecoratorProps(
             decoration: InputDecoration(
               labelText: AppLocalizations.of(context)!.assignmentFilterLabel,
-              border: const OutlineInputBorder(),
+
               isDense: true,
             ),
           ),
@@ -286,7 +286,7 @@ class _ClientsPageState extends State<ClientsPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: CircleAvatar(
                 radius: 16,
-                backgroundColor: Colors.blue,
+                backgroundColor: Theme.of(context).primaryColor,
                 child: Text(
                   _initials(),
                   style: const TextStyle(color: Colors.white),
@@ -315,7 +315,6 @@ class _ClientsPageState extends State<ClientsPage> {
                         Icons.search,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -382,7 +381,7 @@ class _ClientsPageState extends State<ClientsPage> {
                         vertical: 8,
                       ),
                       leading: CircleAvatar(
-                        backgroundColor: Colors.indigo,
+                        backgroundColor: Theme.of(context).primaryColor,
                         child: Text(
                           client.nombre.isNotEmpty
                               ? client.nombre[0].toUpperCase()

@@ -66,7 +66,7 @@ class ExportFormatDialog extends StatelessWidget {
           // Opción Excel
           _FormatOption(
             icon: Icons.table_chart,
-            iconColor: Colors.blue,
+            iconColor: Theme.of(context).primaryColor,
             title: AppLocalizations.of(context)!.excelFormatLabel,
             description: AppLocalizations.of(context)!.excelDescription,
             onTap: () => Navigator.pop(context, FormatoExportacion.excel),
