@@ -1,4 +1,4 @@
-package com.example.anubis_gpt
+package com.sapinfhn.workia
 
 import io.flutter.embedding.android.FlutterActivity
 

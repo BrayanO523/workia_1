@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import 'package:anubis_gpt_logo/views/settings/user_settings_page.dart';
+import 'package:workia/views/settings/user_settings_page.dart';
 import 'package:provider/provider.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/reportes_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/reportes_viewmodel.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:anubis_gpt_logo/services/export_service.dart';
-import 'package:anubis_gpt_logo/widgets/export_format_dialog.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/services/export_service.dart';
+import 'package:workia/widgets/export_format_dialog.dart';
+import 'package:workia/l10n/app_localizations.dart';
 
 /// Page summarizing financial performance such as income,
 /// expenses and net balance over a selected period.  This simple

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:anubis_gpt_logo/models/cliente.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
-import 'package:anubis_gpt_logo/widgets/cliente_form.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/models/cliente.dart';
+import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
+import 'package:workia/widgets/cliente_form.dart';
+import 'package:workia/l10n/app_localizations.dart';
 
 /// Form page for creating a new client or editing an existing one.
 /// If [client] is null a new client will be created; otherwise

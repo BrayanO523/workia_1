@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
-import 'package:anubis_gpt_logo/models/cliente.dart';
+import 'package:workia/l10n/app_localizations.dart';
+import 'package:workia/models/cliente.dart';
 import 'package:provider/provider.dart';
-import 'package:anubis_gpt_logo/views/clients/client_edit_page.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
-import 'package:anubis_gpt_logo/models/job.dart';
-import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
+import 'package:workia/views/clients/client_edit_page.dart';
+import 'package:workia/presentation/viewmodels/trabajos_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import 'package:workia/models/job.dart';
+import 'package:workia/models/trabajo_asignado.dart';
+import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
 
 /// Detail page for a single client.  Displays all available
 /// information about the [client] and provides actions to edit or
@@ -209,9 +209,7 @@ class ClientDetailPage extends StatelessWidget {
                     await asignadosVM.cargarTrabajosAsignados(client.empresaId);
                     navigator.pop();
                     scaffoldMessenger.showSnackBar(
-                      SnackBar(
-                        content: Text(t.jobsAssignedMessage),
-                      ),
+                      SnackBar(content: Text(t.jobsAssignedMessage)),
                     );
                   },
                   child: Text(t.assignButton),

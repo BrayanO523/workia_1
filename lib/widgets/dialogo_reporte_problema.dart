@@ -9,9 +9,9 @@ import '../models/trabajo_asignado.dart';
 // diálogo muestre trabajos asignados disponibles sin depender de la
 // pantalla que lo invoque.
 import 'package:provider/provider.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import 'package:workia/l10n/app_localizations.dart';
+import 'package:workia/presentation/viewmodels/trabajos_viewmodel.dart';
 import '../presentation/providers/user_session_provider.dart';
 import '../presentation/viewmodels/usuarios_viewmodel.dart';
 

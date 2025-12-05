@@ -1,9 +1,9 @@
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-import 'package:anubis_gpt_logo/models/usuario.dart';
+import 'package:workia/models/usuario.dart';
 import 'package:provider/provider.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
-import 'package:anubis_gpt_logo/widgets/usuario_form.dart';
+import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:workia/widgets/usuario_form.dart';
 
 /// A form page for editing or deleting an existing user.  The
 /// page receives a [Usuario] and a [UsersController] to apply

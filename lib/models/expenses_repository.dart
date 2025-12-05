@@ -1,4 +1,4 @@
-import 'package:anubis_gpt_logo/models/material_expense.dart';
+import 'package:workia/models/material_expense.dart';
 
 /// A simple in-memory repository for tracking material expenses.
 /// Technicians can add pending expenses (without an amount), and

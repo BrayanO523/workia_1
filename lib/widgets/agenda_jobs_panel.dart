@@ -4,7 +4,7 @@ import '../models/job.dart';
 // Importamos dropdown_search para crear filtros con búsqueda y selección
 // múltiple.  Ver https://pub.dev/packages/dropdown_search para detalles.
 import 'package:dropdown_search/dropdown_search.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/l10n/app_localizations.dart';
 
 /// Signature for loading a list of jobs for a given day.
 typedef JobsLoader = Future<List<Trabajo>> Function(DateTime date);

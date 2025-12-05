@@ -1,9 +1,9 @@
-import 'package:anubis_gpt_logo/models/job.dart';
-import 'package:anubis_gpt_logo/models/usuario.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/empresa_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/models/job.dart';
+import 'package:workia/models/usuario.dart';
+import 'package:workia/presentation/viewmodels/empresa_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/trabajos_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:workia/l10n/app_localizations.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';

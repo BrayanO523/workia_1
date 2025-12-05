@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'package:anubis_gpt_logo/views/settings/user_settings_page.dart';
-import 'package:anubis_gpt_logo/models/empresa.dart';
+import 'package:workia/views/settings/user_settings_page.dart';
+import 'package:workia/models/empresa.dart';
 import 'package:provider/provider.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/empresa_viewmodel.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/presentation/viewmodels/empresa_viewmodel.dart';
+import 'package:workia/l10n/app_localizations.dart';
 
 /// Settings page allowing an administrator to configure company
 /// information.  Fields are static in this example and not bound to

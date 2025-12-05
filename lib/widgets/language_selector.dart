@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/locale_provider.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
-import 'package:anubis_gpt_logo/presentation/providers/user_session_provider.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:workia/l10n/app_localizations.dart';
+import 'package:workia/presentation/providers/user_session_provider.dart';
+import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
 
 class LanguageSelector extends StatelessWidget {
   const LanguageSelector({super.key});

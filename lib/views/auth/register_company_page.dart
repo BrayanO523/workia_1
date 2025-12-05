@@ -4,11 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart' as geocoding;
-import 'package:anubis_gpt_logo/presentation/viewmodels/empresa_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
-import 'package:anubis_gpt_logo/models/empresa.dart';
-import 'package:anubis_gpt_logo/models/usuario.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/presentation/viewmodels/empresa_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:workia/models/empresa.dart';
+import 'package:workia/models/usuario.dart';
+import 'package:workia/l10n/app_localizations.dart';
 
 class RegisterCompanyPage extends StatefulWidget {
   final Usuario usuario;

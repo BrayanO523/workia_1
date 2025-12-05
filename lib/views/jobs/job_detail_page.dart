@@ -1,25 +1,25 @@
-import 'package:anubis_gpt_logo/models/usuario.dart';
+import 'package:workia/models/usuario.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:provider/provider.dart';
 
-import 'package:anubis_gpt_logo/models/job.dart';
+import 'package:workia/models/job.dart';
 // Importar el modelo de TrabajoAsignado para poder crear instancias de
 // asignaciones y utilizarlas como tipo genérico en mapas y listas.
-import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:workia/models/trabajo_asignado.dart';
+import 'package:workia/presentation/viewmodels/trabajos_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
 // Importar ViewModel y modelos para gestionar actividades.
-import 'package:anubis_gpt_logo/presentation/viewmodels/actividades_viewmodel.dart';
-import 'package:anubis_gpt_logo/models/actividad.dart';
-import 'package:anubis_gpt_logo/models/cliente.dart';
-import 'package:anubis_gpt_logo/widgets/cliente_mini_map_section.dart';
-import 'package:anubis_gpt_logo/views/jobs/job_form_page.dart';
-import 'package:anubis_gpt_logo/widgets/activity_item.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
-import 'package:anubis_gpt_logo/widgets/activity_dialog.dart';
+import 'package:workia/presentation/viewmodels/actividades_viewmodel.dart';
+import 'package:workia/models/actividad.dart';
+import 'package:workia/models/cliente.dart';
+import 'package:workia/widgets/cliente_mini_map_section.dart';
+import 'package:workia/views/jobs/job_form_page.dart';
+import 'package:workia/widgets/activity_item.dart';
+import 'package:workia/l10n/app_localizations.dart';
+import 'package:workia/widgets/activity_dialog.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:flutter/material.dart';
@@ -1169,58 +1169,9 @@ class _JobDetailPageState extends State<JobDetailPage> {
                           ],
                         ),
                       ),
-                      PopupMenuButton<String>(
-                        initialValue: assignment.estado,
-                        onSelected: (String newStatus) {
-                          if (newStatus != assignment.estado) {
-                            final updatedAssignment = assignment.copyWith(
-                              estado: newStatus,
-                            );
-                            context
-                                .read<TrabajosAsignadosViewModel>()
-                                .actualizar(updatedAssignment);
-                          }
-                        },
-                        itemBuilder: (BuildContext context) =>
-                            <PopupMenuEntry<String>>[
-                              PopupMenuItem<String>(
-                                value: 'PENDIENTE',
-                                child: Text(
-                                  'Pendiente',
-                                  style: TextStyle(
-                                    color: _getStatusColor('PENDIENTE'),
-                                  ),
-                                ),
-                              ),
-                              PopupMenuItem<String>(
-                                value: 'EN_PROGRESO',
-                                child: Text(
-                                  'En Progreso',
-                                  style: TextStyle(
-                                    color: _getStatusColor('EN_PROGRESO'),
-                                  ),
-                                ),
-                              ),
-                              PopupMenuItem<String>(
-                                value: 'FINALIZADO',
-                                child: Text(
-                                  'Finalizado',
-                                  style: TextStyle(
-                                    color: _getStatusColor('FINALIZADO'),
-                                  ),
-                                ),
-                              ),
-                              PopupMenuItem<String>(
-                                value: 'CANCELADO',
-                                child: Text(
-                                  'Cancelado',
-                                  style: TextStyle(
-                                    color: _getStatusColor('CANCELADO'),
-                                  ),
-                                ),
-                              ),
-                            ],
-                        child: Row(
+                      if (widget.role == 'PERF_TEC')
+                        // Vista estática para técnicos
+                        Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
@@ -1231,21 +1182,95 @@ class _JobDetailPageState extends State<JobDetailPage> {
                                 fontSize: 12,
                               ),
                             ),
+                            const SizedBox(width: 4),
+                            // Icono fijo sin función, solo visual o se quita
                             Icon(
-                              Icons.arrow_drop_down,
+                              Icons.circle,
+                              size: 8,
                               color: _getStatusColor(assignment.estado),
                             ),
                           ],
+                        )
+                      else
+                        // Menú desplegable para otros roles
+                        PopupMenuButton<String>(
+                          initialValue: assignment.estado,
+                          onSelected: (String newStatus) {
+                            if (newStatus != assignment.estado) {
+                              final updatedAssignment = assignment.copyWith(
+                                estado: newStatus,
+                              );
+                              context
+                                  .read<TrabajosAsignadosViewModel>()
+                                  .actualizar(updatedAssignment);
+                            }
+                          },
+                          itemBuilder: (BuildContext context) =>
+                              <PopupMenuEntry<String>>[
+                                PopupMenuItem<String>(
+                                  value: 'PENDIENTE',
+                                  child: Text(
+                                    'Pendiente',
+                                    style: TextStyle(
+                                      color: _getStatusColor('PENDIENTE'),
+                                    ),
+                                  ),
+                                ),
+                                PopupMenuItem<String>(
+                                  value: 'EN_PROGRESO',
+                                  child: Text(
+                                    'En Progreso',
+                                    style: TextStyle(
+                                      color: _getStatusColor('EN_PROGRESO'),
+                                    ),
+                                  ),
+                                ),
+                                PopupMenuItem<String>(
+                                  value: 'FINALIZADO',
+                                  child: Text(
+                                    'Finalizado',
+                                    style: TextStyle(
+                                      color: _getStatusColor('FINALIZADO'),
+                                    ),
+                                  ),
+                                ),
+                                PopupMenuItem<String>(
+                                  value: 'CANCELADO',
+                                  child: Text(
+                                    'Cancelado',
+                                    style: TextStyle(
+                                      color: _getStatusColor('CANCELADO'),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                assignment.estado.replaceAll('_', ' '),
+                                style: TextStyle(
+                                  color: _getStatusColor(assignment.estado),
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              Icon(
+                                Icons.arrow_drop_down,
+                                color: _getStatusColor(assignment.estado),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
                       const SizedBox(width: 8),
-                      IconButton(
-                        icon: const Icon(Icons.edit),
-                        onPressed: () =>
-                            _showAssignClientDialog(assignment: assignment),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
-                      ),
+                      if (widget.role != 'PERF_TEC')
+                        IconButton(
+                          icon: const Icon(Icons.edit),
+                          onPressed: () =>
+                              _showAssignClientDialog(assignment: assignment),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                        ),
                     ],
                   ),
                 ),

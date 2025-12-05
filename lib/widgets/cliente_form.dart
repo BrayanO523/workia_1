@@ -3,7 +3,7 @@ import '../models/cliente.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart' as geocoding;
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/l10n/app_localizations.dart';
 
 /// Formulario reutilizable para crear o editar clientes.
 ///

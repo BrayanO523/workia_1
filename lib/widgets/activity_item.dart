@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:anubis_gpt_logo/models/actividad.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/models/actividad.dart';
+import 'package:workia/l10n/app_localizations.dart';
 
 class ActivityItem extends StatelessWidget {
   const ActivityItem({

@@ -3,99 +3,99 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/l10n/app_localizations.dart';
 
-import 'package:anubis_gpt_logo/providers/locale_provider.dart';
+import 'package:workia/providers/locale_provider.dart';
 
 // Importamos vistas
-import 'package:anubis_gpt_logo/views/auth/login_page.dart';
-import 'package:anubis_gpt_logo/views/auth/register_page.dart';
+import 'package:workia/views/auth/login_page.dart';
+import 'package:workia/views/auth/register_page.dart';
 
 // Importamos repositorios
-import 'package:anubis_gpt_logo/domain/repositories/cliente_repository.dart';
-import 'package:anubis_gpt_logo/domain/repositories/trabajo_repository.dart';
-import 'package:anubis_gpt_logo/domain/repositories/gasto_repository.dart';
-import 'package:anubis_gpt_logo/domain/repositories/empresa_repository.dart';
+import 'package:workia/domain/repositories/cliente_repository.dart';
+import 'package:workia/domain/repositories/trabajo_repository.dart';
+import 'package:workia/domain/repositories/gasto_repository.dart';
+import 'package:workia/domain/repositories/empresa_repository.dart';
 
-import 'package:anubis_gpt_logo/domain/repositories/problema_repository.dart';
-import 'package:anubis_gpt_logo/domain/repositories/usuario_repository.dart';
+import 'package:workia/domain/repositories/problema_repository.dart';
+import 'package:workia/domain/repositories/usuario_repository.dart';
 // Importar repositorio de trabajos asignados
-import 'package:anubis_gpt_logo/domain/repositories/trabajo_asignado_repository.dart';
+import 'package:workia/domain/repositories/trabajo_asignado_repository.dart';
 // Importar repositorio de actividades
-import 'package:anubis_gpt_logo/domain/repositories/actividad_repository.dart';
+import 'package:workia/domain/repositories/actividad_repository.dart';
 
 // Importamos implementaciones de repositorios
-import 'package:anubis_gpt_logo/data/repositories/cliente_repository_firestore.dart';
-import 'package:anubis_gpt_logo/data/repositories/trabajo_repository_firestore.dart';
-import 'package:anubis_gpt_logo/data/repositories/gasto_repository_firestore.dart';
-import 'package:anubis_gpt_logo/data/repositories/empresa_repository_firestore.dart';
+import 'package:workia/data/repositories/cliente_repository_firestore.dart';
+import 'package:workia/data/repositories/trabajo_repository_firestore.dart';
+import 'package:workia/data/repositories/gasto_repository_firestore.dart';
+import 'package:workia/data/repositories/empresa_repository_firestore.dart';
 
-import 'package:anubis_gpt_logo/data/repositories/problema_repository_firestore.dart';
-import 'package:anubis_gpt_logo/data/repositories/usuario_repository_firestore.dart';
-import 'package:anubis_gpt_logo/data/repositories/trabajo_asignado_repository_firestore.dart';
-import 'package:anubis_gpt_logo/data/repositories/actividad_repository_firestore.dart';
+import 'package:workia/data/repositories/problema_repository_firestore.dart';
+import 'package:workia/data/repositories/usuario_repository_firestore.dart';
+import 'package:workia/data/repositories/trabajo_asignado_repository_firestore.dart';
+import 'package:workia/data/repositories/actividad_repository_firestore.dart';
 
 // Importamos casos de uso y view models
-import 'package:anubis_gpt_logo/domain/usecases/clientes/agregar_cliente.dart';
-import 'package:anubis_gpt_logo/domain/usecases/clientes/actualizar_cliente.dart';
-import 'package:anubis_gpt_logo/domain/usecases/clientes/inactivar_cliente.dart';
-import 'package:anubis_gpt_logo/domain/usecases/clientes/buscar_clientes.dart';
-import 'package:anubis_gpt_logo/domain/usecases/clientes/obtener_clientes.dart';
+import 'package:workia/domain/usecases/clientes/agregar_cliente.dart';
+import 'package:workia/domain/usecases/clientes/actualizar_cliente.dart';
+import 'package:workia/domain/usecases/clientes/inactivar_cliente.dart';
+import 'package:workia/domain/usecases/clientes/buscar_clientes.dart';
+import 'package:workia/domain/usecases/clientes/obtener_clientes.dart';
 
-import 'package:anubis_gpt_logo/domain/usecases/trabajos/agregar_trabajo.dart';
-import 'package:anubis_gpt_logo/domain/usecases/trabajos/actualizar_trabajo.dart';
-import 'package:anubis_gpt_logo/domain/usecases/trabajos/cancelar_trabajo.dart';
-import 'package:anubis_gpt_logo/domain/usecases/trabajos/buscar_trabajos.dart';
-import 'package:anubis_gpt_logo/domain/usecases/trabajos/obtener_trabajos.dart';
+import 'package:workia/domain/usecases/trabajos/agregar_trabajo.dart';
+import 'package:workia/domain/usecases/trabajos/actualizar_trabajo.dart';
+import 'package:workia/domain/usecases/trabajos/cancelar_trabajo.dart';
+import 'package:workia/domain/usecases/trabajos/buscar_trabajos.dart';
+import 'package:workia/domain/usecases/trabajos/obtener_trabajos.dart';
 // Casos de uso para trabajos asignados
-import 'package:anubis_gpt_logo/domain/usecases/trabajos_asignados/obtener_trabajos_asignados.dart';
-import 'package:anubis_gpt_logo/domain/usecases/trabajos_asignados/agregar_trabajo_asignado.dart';
-import 'package:anubis_gpt_logo/domain/usecases/trabajos_asignados/actualizar_trabajo_asignado.dart';
-import 'package:anubis_gpt_logo/domain/usecases/trabajos_asignados/cancelar_trabajo_asignado.dart';
-import 'package:anubis_gpt_logo/domain/usecases/trabajos_asignados/buscar_trabajos_asignados.dart';
+import 'package:workia/domain/usecases/trabajos_asignados/obtener_trabajos_asignados.dart';
+import 'package:workia/domain/usecases/trabajos_asignados/agregar_trabajo_asignado.dart';
+import 'package:workia/domain/usecases/trabajos_asignados/actualizar_trabajo_asignado.dart';
+import 'package:workia/domain/usecases/trabajos_asignados/cancelar_trabajo_asignado.dart';
+import 'package:workia/domain/usecases/trabajos_asignados/buscar_trabajos_asignados.dart';
 // Casos de uso para actividades
-import 'package:anubis_gpt_logo/domain/usecases/actividades/obtener_actividades.dart';
-import 'package:anubis_gpt_logo/domain/usecases/actividades/obtener_todas_actividades.dart';
-import 'package:anubis_gpt_logo/domain/usecases/actividades/agregar_actividad.dart';
+import 'package:workia/domain/usecases/actividades/obtener_actividades.dart';
+import 'package:workia/domain/usecases/actividades/obtener_todas_actividades.dart';
+import 'package:workia/domain/usecases/actividades/agregar_actividad.dart';
 
-import 'package:anubis_gpt_logo/domain/usecases/gastos/agregar_gasto.dart';
-import 'package:anubis_gpt_logo/domain/usecases/gastos/actualizar_gasto.dart';
-import 'package:anubis_gpt_logo/domain/usecases/gastos/eliminar_gasto.dart';
-import 'package:anubis_gpt_logo/domain/usecases/gastos/gastos_por_rango.dart';
-import 'package:anubis_gpt_logo/domain/usecases/gastos/gastos_por_tipo.dart';
-import 'package:anubis_gpt_logo/domain/usecases/gastos/obtener_gastos.dart';
-import 'package:anubis_gpt_logo/domain/usecases/gastos/obtener_tipos_gasto.dart';
+import 'package:workia/domain/usecases/gastos/agregar_gasto.dart';
+import 'package:workia/domain/usecases/gastos/actualizar_gasto.dart';
+import 'package:workia/domain/usecases/gastos/eliminar_gasto.dart';
+import 'package:workia/domain/usecases/gastos/gastos_por_rango.dart';
+import 'package:workia/domain/usecases/gastos/gastos_por_tipo.dart';
+import 'package:workia/domain/usecases/gastos/obtener_gastos.dart';
+import 'package:workia/domain/usecases/gastos/obtener_tipos_gasto.dart';
 
-import 'package:anubis_gpt_logo/domain/usecases/empresa/actualizar_empresa.dart';
-import 'package:anubis_gpt_logo/domain/usecases/empresa/obtener_empresa.dart';
-import 'package:anubis_gpt_logo/domain/usecases/empresa/agregar_empresa.dart';
-import 'package:anubis_gpt_logo/domain/usecases/empresa/obtener_empresas.dart';
-import 'package:anubis_gpt_logo/domain/usecases/empresa/existe_empresa.dart';
+import 'package:workia/domain/usecases/empresa/actualizar_empresa.dart';
+import 'package:workia/domain/usecases/empresa/obtener_empresa.dart';
+import 'package:workia/domain/usecases/empresa/agregar_empresa.dart';
+import 'package:workia/domain/usecases/empresa/obtener_empresas.dart';
+import 'package:workia/domain/usecases/empresa/existe_empresa.dart';
 
-import 'package:anubis_gpt_logo/domain/usecases/usuarios/agregar_usuario.dart';
-import 'package:anubis_gpt_logo/domain/usecases/usuarios/actualizar_usuario.dart';
-import 'package:anubis_gpt_logo/domain/usecases/usuarios/inactivar_usuario.dart';
-import 'package:anubis_gpt_logo/domain/usecases/usuarios/obtener_usuarios.dart';
-import 'package:anubis_gpt_logo/domain/usecases/usuarios/login_usuario.dart';
-import 'package:anubis_gpt_logo/domain/usecases/usuarios/email_existente.dart';
+import 'package:workia/domain/usecases/usuarios/agregar_usuario.dart';
+import 'package:workia/domain/usecases/usuarios/actualizar_usuario.dart';
+import 'package:workia/domain/usecases/usuarios/inactivar_usuario.dart';
+import 'package:workia/domain/usecases/usuarios/obtener_usuarios.dart';
+import 'package:workia/domain/usecases/usuarios/login_usuario.dart';
+import 'package:workia/domain/usecases/usuarios/email_existente.dart';
 
-import 'package:anubis_gpt_logo/domain/usecases/problemas/agregar_problema.dart';
-import 'package:anubis_gpt_logo/domain/usecases/problemas/ignorar_problema.dart';
-import 'package:anubis_gpt_logo/domain/usecases/problemas/resolver_problema.dart';
-import 'package:anubis_gpt_logo/domain/usecases/problemas/obtener_problemas.dart';
-import 'package:anubis_gpt_logo/domain/usecases/problemas/actualizar_problema.dart';
+import 'package:workia/domain/usecases/problemas/agregar_problema.dart';
+import 'package:workia/domain/usecases/problemas/ignorar_problema.dart';
+import 'package:workia/domain/usecases/problemas/resolver_problema.dart';
+import 'package:workia/domain/usecases/problemas/obtener_problemas.dart';
+import 'package:workia/domain/usecases/problemas/actualizar_problema.dart';
 
-import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/actividades_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/reportes_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/empresa_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/trabajos_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/actividades_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/gastos_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/reportes_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/empresa_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
 
-import 'package:anubis_gpt_logo/presentation/viewmodels/problemas_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/providers/user_session_provider.dart';
+import 'package:workia/presentation/viewmodels/problemas_viewmodel.dart';
+import 'package:workia/presentation/providers/user_session_provider.dart';
 
 /// Entry point for the STGF mobile application.
 ///
@@ -108,15 +108,15 @@ import 'package:anubis_gpt_logo/presentation/providers/user_session_provider.dar
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 
-import 'package:anubis_gpt_logo/views/agenda/agenda_page.dart';
-import 'package:anubis_gpt_logo/views/clients/clients_page.dart';
-import 'package:anubis_gpt_logo/views/expenses/expenses_page.dart';
-import 'package:anubis_gpt_logo/views/reports/balance_page.dart';
-import 'package:anubis_gpt_logo/views/settings/config_page.dart';
-import 'package:anubis_gpt_logo/views/employees/users_page.dart';
+import 'package:workia/views/agenda/agenda_page.dart';
+import 'package:workia/views/clients/clients_page.dart';
+import 'package:workia/views/expenses/expenses_page.dart';
+import 'package:workia/views/reports/balance_page.dart';
+import 'package:workia/views/settings/config_page.dart';
+import 'package:workia/views/employees/users_page.dart';
 
-import 'package:anubis_gpt_logo/views/jobs/mis_trabajos_page.dart';
-import 'package:anubis_gpt_logo/views/settings/user_settings_page.dart';
+import 'package:workia/views/jobs/mis_trabajos_page.dart';
+import 'package:workia/views/settings/user_settings_page.dart';
 
 Future<void> main() async {
   // Inicializamos Firebase para habilitar Firestore y Cloud Functions.

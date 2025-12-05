@@ -3,27 +3,27 @@ import 'package:provider/provider.dart';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:anubis_gpt_logo/models/cliente.dart';
-import 'package:anubis_gpt_logo/models/job.dart';
-import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
-import 'package:anubis_gpt_logo/models/usuario.dart';
+import 'package:workia/models/cliente.dart';
+import 'package:workia/models/job.dart';
+import 'package:workia/models/trabajo_asignado.dart';
+import 'package:workia/models/usuario.dart';
 
-import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/trabajos_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
 
-import 'package:anubis_gpt_logo/views/clients/client_edit_page.dart';
-import 'package:anubis_gpt_logo/views/jobs/job_activities_page.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/views/clients/client_edit_page.dart';
+import 'package:workia/views/jobs/job_activities_page.dart';
+import 'package:workia/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 // Importar calendario compacto con rango de fechas.  Se utiliza en los
 // diálogos de asignación y edición para permitir seleccionar un rango
 // de fechas en un cuadro de diálogo pequeño.
 
 // Mini mapa
-import 'package:anubis_gpt_logo/widgets/mini_map.dart';
-import 'package:anubis_gpt_logo/widgets/status_badge.dart';
+import 'package:workia/widgets/mini_map.dart';
+import 'package:workia/widgets/status_badge.dart';
 
 // DropdownSearch para selección con búsqueda en el diálogo de asignación
 import 'package:dropdown_search/dropdown_search.dart';

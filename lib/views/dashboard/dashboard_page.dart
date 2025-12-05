@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/l10n/app_localizations.dart';
 
 /// Dashboard page showing a personal agenda overview, metrics,
 /// calendar, today’s jobs, quick actions and an activity form.

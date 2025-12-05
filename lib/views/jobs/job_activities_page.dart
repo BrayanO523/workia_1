@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/actividades_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
-import 'package:anubis_gpt_logo/widgets/activity_item.dart';
-import 'package:anubis_gpt_logo/widgets/activity_dialog.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/models/trabajo_asignado.dart';
+import 'package:workia/presentation/viewmodels/actividades_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:workia/widgets/activity_item.dart';
+import 'package:workia/widgets/activity_dialog.dart';
+import 'package:workia/l10n/app_localizations.dart';
 
 /// Página que muestra las actividades registradas para una
 /// asignación de trabajo y permite registrar nuevas actividades.

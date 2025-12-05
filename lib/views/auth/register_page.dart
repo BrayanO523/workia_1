@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/empresa_viewmodel.dart';
-import 'package:anubis_gpt_logo/models/usuario.dart';
-import 'package:anubis_gpt_logo/models/empresa.dart';
-import 'package:anubis_gpt_logo/views/auth/register_company_page.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/empresa_viewmodel.dart';
+import 'package:workia/models/usuario.dart';
+import 'package:workia/models/empresa.dart';
+import 'package:workia/views/auth/register_company_page.dart';
+import 'package:workia/l10n/app_localizations.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:anubis_gpt_logo/providers/locale_provider.dart';
+import 'package:workia/providers/locale_provider.dart';
 
 /// Página de registro que permite a los usuarios crear una cuenta nueva.
 /// El formulario recoge el nombre completo, correo electrónico,

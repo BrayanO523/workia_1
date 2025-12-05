@@ -1,4 +1,4 @@
-import 'package:anubis_gpt_logo/models/problem.dart';
+import 'package:workia/models/problem.dart';
 
 /// A simple in-memory repository for storing and managing reported
 /// problems.  This repository maintains a single list of all

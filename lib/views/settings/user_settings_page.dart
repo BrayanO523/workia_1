@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
-import 'package:anubis_gpt_logo/widgets/language_selector.dart';
+import 'package:workia/l10n/app_localizations.dart';
+import 'package:workia/widgets/language_selector.dart';
 import 'package:provider/provider.dart';
-import 'package:anubis_gpt_logo/presentation/providers/user_session_provider.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/problemas_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/actividades_viewmodel.dart';
+import 'package:workia/presentation/providers/user_session_provider.dart';
+import 'package:workia/presentation/viewmodels/problemas_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/trabajos_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/gastos_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/actividades_viewmodel.dart';
 
 /// Page that shows the current user's information and allows
 /// logging out of the application.  The user name and role

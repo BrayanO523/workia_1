@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:anubis_gpt_logo/models/usuario.dart';
-import 'package:anubis_gpt_logo/views/employees/user_edit_page.dart';
-import 'package:anubis_gpt_logo/views/settings/user_settings_page.dart';
-import 'package:anubis_gpt_logo/views/auth/register_page.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:workia/models/usuario.dart';
+import 'package:workia/views/employees/user_edit_page.dart';
+import 'package:workia/views/settings/user_settings_page.dart';
+import 'package:workia/views/auth/register_page.dart';
+import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
 // Importar dropdown_search para filtros con búsqueda.
 import 'package:dropdown_search/dropdown_search.dart';
-import 'package:anubis_gpt_logo/views/problems/problems_page.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/views/problems/problems_page.dart';
+import 'package:workia/l10n/app_localizations.dart';
 
 /// Page listing and managing users.  This version leverages
 /// [UsersController] to store and search users.  Administrators

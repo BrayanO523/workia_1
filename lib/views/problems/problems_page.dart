@@ -10,7 +10,7 @@ import '../../models/job.dart';
 import '../../models/gasto.dart';
 import '../../models/trabajo_asignado.dart';
 import '../../presentation/viewmodels/trabajos_asignados_viewmodel.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/l10n/app_localizations.dart';
 import '../../presentation/providers/user_session_provider.dart';
 import '../../presentation/viewmodels/usuarios_viewmodel.dart';
 import '../../models/usuario.dart';
@@ -179,21 +179,52 @@ class _ProblemsPageState extends State<ProblemsPage> {
     final trabajosAsignadosVM = context.watch<TrabajosAsignadosViewModel>();
     final usuariosVM = context.watch<UsuariosViewModel>();
 
+    // 3. Obtener mis asignaciones para filtrar (movido arriba para usar en filtro inicial)
+    // NOTE: Se usa read en lugar de watch para userId para evitar rebuilds innecesarios si solo eso cambia,
+    // pero idealmente deberia ser consistente.
+    final userId = context.read<UserSessionProvider>().userId;
+    // Usamos la lista completa de asignados para filtrar los mios
+    final myAssignments = trabajosAsignadosVM.trabajos
+        .where((t) => t.tecnicosAsignados.contains(userId))
+        .toList();
+
+    // 0. Filtrar lista maestra si es técnico
+    List<Problema> masterList = problemasVM.problemas;
+    if (widget.role == 'PERF_TEC') {
+      masterList = masterList.where((p) {
+        // 1. Reportado por mi
+        if (p.reportadoPorId == userId) return true;
+
+        // 2. Relacionado con trabajo asignado a mi
+        if (p.referenciaTipo == 'Trabajo' && p.referenciaId != null) {
+          // Chequear si referenciaId coincide con ID de asignacion o ID de trabajo
+          // En mis asignaciones tengo: id (asignacion) y trabajoId (trabajo original)
+          final isMyAssignment = myAssignments.any(
+            (a) => a.id == p.referenciaId || a.trabajoId == p.referenciaId,
+          );
+          if (isMyAssignment) return true;
+        }
+
+        return false;
+      }).toList();
+    }
+
     if (widget.role == 'PERF_TEC') {
       debugPrint('[TECHNICIAN_VIEW] ProblemsPage build:');
       debugPrint('  Total problems loaded: ${problemasVM.problemas.length}');
+      debugPrint('  Filtered for technician: ${masterList.length}');
     }
 
-    // 1. Separar pendientes vs historial
-    final pendingProblems = problemasVM.problemas
+    // 1. Separar pendientes vs historial usando la lista filtrada
+    final pendingProblems = masterList
         .where((p) => !p.resuelto && !p.ignorado)
         .toList();
-    final historyProblems = problemasVM.problemas
+    final historyProblems = masterList
         .where((p) => p.resuelto || p.ignorado)
         .toList();
 
     // 2. Obtener roles disponibles para el filtro usando datos resueltos
-    final allRoles = problemasVM.problemas
+    final allRoles = masterList
         .map((p) {
           final resolved = _resolveReporter(p, usuariosVM.usuarios);
           final formattedRole = _formatRole(resolved.role);
@@ -203,12 +234,6 @@ class _ProblemsPageState extends State<ProblemsPage> {
         .toList();
     allRoles.sort();
     final roleOptions = ['Todos', ...allRoles];
-
-    // 3. Obtener mis asignaciones para filtrar
-    final userId = context.read<UserSessionProvider>().userId;
-    final myAssignments = trabajosAsignadosVM.trabajos
-        .where((t) => t.tecnicosAsignados.contains(userId))
-        .toList();
 
     return DefaultTabController(
       length: 2,

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import 'package:anubis_gpt_logo/views/expenses/expenses_page.dart';
-import 'package:anubis_gpt_logo/views/reports/balance_page.dart';
-import 'package:anubis_gpt_logo/views/settings/config_page.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
-import 'package:anubis_gpt_logo/views/employees/users_page.dart';
+import 'package:workia/views/expenses/expenses_page.dart';
+import 'package:workia/views/reports/balance_page.dart';
+import 'package:workia/views/settings/config_page.dart';
+import 'package:workia/l10n/app_localizations.dart';
+import 'package:workia/views/employees/users_page.dart';
 
 /// A simple page that lists links to additional sections of the app
 /// not represented directly in the bottom navigation.  Each list

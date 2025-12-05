@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:anubis_gpt_logo/models/job.dart';
+import 'package:workia/models/job.dart';
 import 'package:provider/provider.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_viewmodel.dart';
-import 'package:anubis_gpt_logo/views/jobs/job_form_page.dart';
-import 'package:anubis_gpt_logo/views/jobs/job_detail_page.dart';
-import 'package:anubis_gpt_logo/views/problems/problems_page.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/presentation/viewmodels/trabajos_viewmodel.dart';
+import 'package:workia/views/jobs/job_form_page.dart';
+import 'package:workia/views/jobs/job_detail_page.dart';
+import 'package:workia/views/problems/problems_page.dart';
+import 'package:workia/l10n/app_localizations.dart';
 
 import 'package:dropdown_search/dropdown_search.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
-import 'package:anubis_gpt_logo/models/usuario.dart';
+import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:workia/models/usuario.dart';
 
 /// Page that displays and manages a list of jobs.  Users can
 /// search through existing jobs, view details, edit or delete

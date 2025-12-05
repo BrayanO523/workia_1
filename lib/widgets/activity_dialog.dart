@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:anubis_gpt_logo/models/actividad.dart';
-import 'package:anubis_gpt_logo/models/gasto.dart';
-import 'package:anubis_gpt_logo/models/cliente.dart';
-import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/actividades_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import 'package:workia/models/actividad.dart';
+import 'package:workia/models/gasto.dart';
+import 'package:workia/models/cliente.dart';
+import 'package:workia/models/trabajo_asignado.dart';
+import 'package:workia/presentation/viewmodels/actividades_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/gastos_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 import 'package:dropdown_search/dropdown_search.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/l10n/app_localizations.dart';
 
 /// Diálogo reutilizable para registrar una actividad.
 ///

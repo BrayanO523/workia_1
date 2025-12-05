@@ -4,17 +4,16 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
     <application
-        android:label="anubis_gpt"
+        android:label="Workia"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
 
-        <!-- Google MAPS API KEY -->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyAr9XGvEejT4Zp_ND5sqXGfJSqq5dexDIo" />
+            android:value="TU_API_KEY_AQUI" />
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.sapinfhn.workia.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
@@ -33,11 +32,9 @@
             </intent-filter>
         </activity>
 
-        <!-- Don't delete. Used by Flutter tooling -->
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-
     </application>
 
     <queries>

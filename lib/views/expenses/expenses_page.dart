@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
 
-import 'package:anubis_gpt_logo/views/settings/user_settings_page.dart';
-import 'package:anubis_gpt_logo/models/expenses_repository.dart';
-import 'package:anubis_gpt_logo/models/material_expense.dart';
-import 'package:anubis_gpt_logo/models/gasto.dart';
-import 'package:anubis_gpt_logo/models/tipo_gasto.dart';
+import 'package:workia/views/settings/user_settings_page.dart';
+import 'package:workia/models/expenses_repository.dart';
+import 'package:workia/models/material_expense.dart';
+import 'package:workia/models/gasto.dart';
+import 'package:workia/models/tipo_gasto.dart';
 import 'package:provider/provider.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/gastos_viewmodel.dart';
-import 'package:anubis_gpt_logo/views/problems/problems_page.dart';
+import 'package:workia/presentation/viewmodels/gastos_viewmodel.dart';
+import 'package:workia/views/problems/problems_page.dart';
 
 // Importar viewmodel de trabajos asignados para seleccionar una asignación al registrar gastos.
-import 'package:anubis_gpt_logo/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 // Importar modelo de trabajo asignado para acceder a sus propiedades.
-import 'package:anubis_gpt_logo/models/trabajo_asignado.dart';
+import 'package:workia/models/trabajo_asignado.dart';
 // Importar viewmodel y modelo de clientes para seleccionar el cliente al registrar gastos.
-import 'package:anubis_gpt_logo/presentation/viewmodels/clientes_viewmodel.dart';
-import 'package:anubis_gpt_logo/models/cliente.dart';
+import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
+import 'package:workia/models/cliente.dart';
 // Importar dropdown_search para búsqueda en los desplegables
 import 'package:dropdown_search/dropdown_search.dart';
-import 'package:anubis_gpt_logo/presentation/viewmodels/usuarios_viewmodel.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:workia/l10n/app_localizations.dart';
 
 /// Model representing an expense record for display.
 class Expense {

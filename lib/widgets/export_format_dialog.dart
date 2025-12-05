@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/export_service.dart';
-import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
+import 'package:workia/l10n/app_localizations.dart';
 
 /// Diálogo para seleccionar el formato de exportación.
 ///
