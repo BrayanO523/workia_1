@@ -678,8 +678,10 @@ class _TimeRangeFieldState extends State<_TimeRangeField> {
                     child: TextField(
                       controller: _breakController,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration.collapsed(
-                        hintText: 'Descanso (minutos)',
+                      decoration: InputDecoration.collapsed(
+                        hintText: AppLocalizations.of(
+                          context,
+                        )!.breakMinutesHint,
                       ),
                     ),
                   ),
@@ -830,8 +832,8 @@ class _MaterialFieldState extends State<_MaterialField> {
         TextField(
           controller: _materialController,
           decoration: InputDecoration(
-            labelText: 'Material',
-            hintText: 'Ej: Cable eléctrico 12 AWG',
+            labelText: AppLocalizations.of(context)!.materialLabel,
+            hintText: AppLocalizations.of(context)!.materialExampleHint,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           ),
         ),
@@ -843,7 +845,7 @@ class _MaterialFieldState extends State<_MaterialField> {
                 controller: _quantityController,
                 keyboardType: TextInputType.number,
                 decoration: InputDecoration(
-                  labelText: 'Cantidad',
+                  labelText: AppLocalizations.of(context)!.quantityLabel,
                   hintText: '10',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
@@ -856,15 +858,24 @@ class _MaterialFieldState extends State<_MaterialField> {
               child: DropdownButtonFormField<String>(
                 initialValue: _unit,
                 decoration: InputDecoration(
-                  labelText: 'Unidad',
+                  labelText: AppLocalizations.of(context)!.unitLabel,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                items: const [
-                  DropdownMenuItem(value: 'piezas', child: Text('piezas')),
-                  DropdownMenuItem(value: 'metros', child: Text('metros')),
-                  DropdownMenuItem(value: 'litros', child: Text('litros')),
+                items: [
+                  DropdownMenuItem(
+                    value: 'piezas',
+                    child: Text(AppLocalizations.of(context)!.unitPieces),
+                  ),
+                  DropdownMenuItem(
+                    value: 'metros',
+                    child: Text(AppLocalizations.of(context)!.unitMeters),
+                  ),
+                  DropdownMenuItem(
+                    value: 'litros',
+                    child: Text(AppLocalizations.of(context)!.unitLiters),
+                  ),
                 ],
                 onChanged: (value) {
                   if (value != null) {
@@ -899,9 +910,9 @@ class _NotesFieldState extends State<_NotesField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Notas y Observaciones',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+        Text(
+          AppLocalizations.of(context)!.notesObservationsLabel,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
         ),
         const SizedBox(height: 4),
         TextField(
@@ -952,15 +963,15 @@ class _PhotoUploadField extends StatelessWidget {
                 color: Colors.grey,
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Arrastra fotos aquí o haz clic para seleccionar',
+              Text(
+                AppLocalizations.of(context)!.dragPhotosHint,
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey),
+                style: const TextStyle(color: Colors.grey),
               ),
               const SizedBox(height: 12),
               ElevatedButton(
                 onPressed: () {},
-                child: const Text('Seleccionar Archivos'),
+                child: Text(AppLocalizations.of(context)!.selectFilesButton),
               ),
             ],
           ),

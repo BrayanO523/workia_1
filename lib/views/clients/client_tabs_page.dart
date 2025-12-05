@@ -934,8 +934,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       child: Text(
                         isCyclic
                             ? (startDate != null
-                                  ? 'Fecha Inicio: ${_formatDate(startDate!)}'
-                                  : 'Seleccionar Fecha Inicio')
+                                  ? '${t.startDateLabel} ${_formatDate(startDate!)}'
+                                  : t.selectStartDateLabel)
                             : (startDate != null && endDate != null
                                   ? '${t.rangeLabel}: ${_formatDate(startDate!)} - ${_formatDate(endDate!)}'
                                   : t.selectDateRangeButton),
@@ -1324,8 +1324,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                       child: Text(
                         isCyclic
                             ? (startDate != null
-                                  ? 'Fecha Inicio: ${_formatDate(startDate!)}'
-                                  : 'Seleccionar Fecha Inicio')
+                                  ? '${t.startDateLabel} ${_formatDate(startDate!)}'
+                                  : t.selectStartDateLabel)
                             : (startDate != null && endDate != null
                                   ? '${t.rangeLabel}: ${_formatDate(startDate!)} - ${_formatDate(endDate!)}'
                                   : t.selectDateRangeButton),

@@ -1342,4 +1342,41 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get selectStartDateLabel => 'Seleccionar Fecha Inicio';
+
+  @override
+  String get expenseDetailsTitle => 'Detalles del Gasto';
+
+  @override
+  String get breakMinutesHint => 'Descanso (minutos)';
+
+  @override
+  String get materialLabel => 'Material';
+
+  @override
+  String get materialExampleHint => 'Ej: Cable eléctrico 12 AWG';
+
+  @override
+  String get unitLabel => 'Unidad';
+
+  @override
+  String get unitPieces => 'piezas';
+
+  @override
+  String get unitMeters => 'metros';
+
+  @override
+  String get unitLiters => 'litros';
+
+  @override
+  String get notesObservationsLabel => 'Notas y Observaciones';
+
+  @override
+  String get dragPhotosHint =>
+      'Arrastra fotos aquí o haz clic para seleccionar';
+
+  @override
+  String get selectFilesButton => 'Seleccionar Archivos';
+
+  @override
+  String get adminRole => 'Administrador';
 }

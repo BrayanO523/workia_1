@@ -82,7 +82,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
       builder: (context) {
         final t = AppLocalizations.of(context)!;
         return AlertDialog(
-          title: Text('Detalles del Gasto'),
+          title: Text(t.expenseDetailsTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,12 +94,15 @@ class _ExpensesPageState extends State<ExpensesPage> {
                 color: Colors.red,
               ),
               const SizedBox(height: 8),
-              _detailRow('Fecha:', expense.dateFormatted),
+              _detailRow('${t.dateLabel}:', expense.dateFormatted),
               const SizedBox(height: 8),
               _detailRow('Tipo:', expense.name),
               const SizedBox(height: 8),
               if (expense.description.isNotEmpty) ...[
-                _detailRow('Descripción:', expense.description),
+                _detailRow(
+                  '${t.descriptionOptionalLabel}:',
+                  expense.description,
+                ),
                 const SizedBox(height: 8),
               ],
               _detailRow('Registrado por:', expense.createdBy),

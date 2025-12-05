@@ -137,11 +137,11 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
   String _formatRole(String role) {
     switch (role) {
       case 'PERF_ADMIN':
-        return 'Administrador';
+        return AppLocalizations.of(context)!.adminRole;
       case 'PERF_TEC':
-        return 'Técnico';
+        return AppLocalizations.of(context)!.technicianRole;
       case 'PERF_FIN':
-        return 'Finanzas';
+        return AppLocalizations.of(context)!.financeRole;
       default:
         return role;
     }

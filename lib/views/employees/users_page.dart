@@ -57,10 +57,10 @@ class _UsersPageState extends State<UsersPage> {
               'Inactivos',
             ],
             selectedItem: _estadoFiltro == 'Todos' ? null : _estadoFiltro,
-            decoratorProps: const DropDownDecoratorProps(
+            decoratorProps: DropDownDecoratorProps(
               decoration: InputDecoration(
-                labelText: 'Estado',
-                border: OutlineInputBorder(),
+                labelText: AppLocalizations.of(context)!.statusLabel,
+                border: const OutlineInputBorder(),
                 isDense: true,
               ),
             ),
@@ -82,10 +82,10 @@ class _UsersPageState extends State<UsersPage> {
               'PERF_TEC',
             ],
             selectedItem: _rolFiltro == 'Todos' ? null : _rolFiltro,
-            decoratorProps: const DropDownDecoratorProps(
+            decoratorProps: DropDownDecoratorProps(
               decoration: InputDecoration(
-                labelText: 'Rol',
-                border: OutlineInputBorder(),
+                labelText: AppLocalizations.of(context)!.roleLabel,
+                border: const OutlineInputBorder(),
                 isDense: true,
               ),
             ),
@@ -105,11 +105,11 @@ class _UsersPageState extends State<UsersPage> {
   String _roleLabel(String perfilId) {
     switch (perfilId) {
       case 'PERF_ADMIN':
-        return 'Administrador';
+        return AppLocalizations.of(context)!.adminRole;
       case 'PERF_FIN':
-        return 'Finanzas';
+        return AppLocalizations.of(context)!.financeRole;
       case 'PERF_TEC':
-        return 'Técnico';
+        return AppLocalizations.of(context)!.technicianRole;
       default:
         return perfilId;
     }
@@ -532,13 +532,13 @@ class _UserItem extends StatelessWidget {
     String roleLabel;
     switch (user.perfilId) {
       case 'PERF_ADMIN':
-        roleLabel = 'Administrador';
+        roleLabel = AppLocalizations.of(context)!.adminRole;
         break;
       case 'PERF_FIN':
-        roleLabel = 'Finanzas';
+        roleLabel = AppLocalizations.of(context)!.financeRole;
         break;
       case 'PERF_TEC':
-        roleLabel = 'Técnico';
+        roleLabel = AppLocalizations.of(context)!.technicianRole;
         break;
       default:
         roleLabel = user.perfilId;

@@ -2665,6 +2665,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select Start Date'**
   String get selectStartDateLabel;
+
+  /// No description provided for @expenseDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense Details'**
+  String get expenseDetailsTitle;
+
+  /// No description provided for @breakMinutesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Break (minutes)'**
+  String get breakMinutesHint;
+
+  /// No description provided for @materialLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Material'**
+  String get materialLabel;
+
+  /// No description provided for @materialExampleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'E.g: 12 AWG electrical cable'**
+  String get materialExampleHint;
+
+  /// No description provided for @unitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit'**
+  String get unitLabel;
+
+  /// No description provided for @unitPieces.
+  ///
+  /// In en, this message translates to:
+  /// **'pieces'**
+  String get unitPieces;
+
+  /// No description provided for @unitMeters.
+  ///
+  /// In en, this message translates to:
+  /// **'meters'**
+  String get unitMeters;
+
+  /// No description provided for @unitLiters.
+  ///
+  /// In en, this message translates to:
+  /// **'liters'**
+  String get unitLiters;
+
+  /// No description provided for @notesObservationsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes and Observations'**
+  String get notesObservationsLabel;
+
+  /// No description provided for @dragPhotosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag photos here or click to select'**
+  String get dragPhotosHint;
+
+  /// No description provided for @selectFilesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Files'**
+  String get selectFilesButton;
+
+  /// No description provided for @adminRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Administrator'**
+  String get adminRole;
 }
 
 class _AppLocalizationsDelegate
