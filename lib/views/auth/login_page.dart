@@ -143,7 +143,6 @@ class _LoginPageState extends State<LoginPage> {
                     keyboardType: TextInputType.emailAddress,
                     decoration: InputDecoration(
                       labelText: AppLocalizations.of(context)!.emailLabel,
-                      border: const OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -152,7 +151,7 @@ class _LoginPageState extends State<LoginPage> {
                     obscureText: _obscure,
                     decoration: InputDecoration(
                       labelText: AppLocalizations.of(context)!.passwordLabel,
-                      border: const OutlineInputBorder(),
+
                       suffixIcon: IconButton(
                         icon: Icon(
                           _obscure ? Icons.visibility : Icons.visibility_off,
@@ -199,7 +198,9 @@ class _LoginPageState extends State<LoginPage> {
     final code = raw.trim().toLowerCase();
     if (code.isEmpty) return 'es';
     if (code.startsWith('en') || code.contains('ingl')) return 'en';
-    if (code.startsWith('es') || code.contains('spanish') || code.contains('espa')) {
+    if (code.startsWith('es') ||
+        code.contains('spanish') ||
+        code.contains('espa')) {
       return 'es';
     }
     return 'es';

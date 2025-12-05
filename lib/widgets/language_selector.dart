@@ -21,60 +21,59 @@ class LanguageSelector extends StatelessWidget {
       'en': AppLocalizations.of(context)!.englishLanguage,
     };
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.9),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: provider.locale.languageCode,
-          icon: const Padding(
-            padding: EdgeInsets.only(left: 8.0),
-            child: Icon(Icons.language, color: Colors.blue),
-          ),
-          style: const TextStyle(
-            color: Colors.black87,
-            fontWeight: FontWeight.w600,
-            fontSize: 14,
-          ),
-          dropdownColor: Colors.white,
-          onChanged: (String? newValue) {
-            if (newValue != null && newValue != provider.locale.languageCode) {
-              provider.setLocale(Locale(newValue));
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      color: Colors.white.withOpacity(0.9),
+      margin: EdgeInsets.zero,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            value: provider.locale.languageCode,
+            icon: Padding(
+              padding: const EdgeInsets.only(left: 8.0),
+              child: Icon(
+                Icons.language,
+                color: Theme.of(context).primaryColor,
+              ),
+            ),
+            style: const TextStyle(
+              color: Colors.black87,
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+            ),
+            dropdownColor: Colors.white,
+            onChanged: (String? newValue) {
+              if (newValue != null &&
+                  newValue != provider.locale.languageCode) {
+                provider.setLocale(Locale(newValue));
 
-              // Persistir el cambio si hay un usuario autenticado
-              final userSession = Provider.of<UserSessionProvider>(
-                context,
-                listen: false,
-              );
-              if (userSession.userId.isNotEmpty) {
-                Provider.of<UsuariosViewModel>(
+                // Persistir el cambio si hay un usuario autenticado
+                final userSession = Provider.of<UserSessionProvider>(
                   context,
                   listen: false,
-                ).actualizarIdioma(userSession.userId, newValue);
+                );
+                if (userSession.userId.isNotEmpty) {
+                  Provider.of<UsuariosViewModel>(
+                    context,
+                    listen: false,
+                  ).actualizarIdioma(userSession.userId, newValue);
+                }
               }
-            }
-          },
-          items: languages.entries
-              .map(
-                (entry) => DropdownMenuItem<String>(
-                  value: entry.key,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [Text(entry.value)],
+            },
+            items: languages.entries
+                .map(
+                  (entry) => DropdownMenuItem<String>(
+                    value: entry.key,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [Text(entry.value)],
+                    ),
                   ),
-                ),
-              )
-              .toList(),
+                )
+                .toList(),
+          ),
         ),
       ),
     );

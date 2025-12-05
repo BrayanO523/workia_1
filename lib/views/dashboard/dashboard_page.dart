@@ -13,7 +13,7 @@ class DashboardPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-        backgroundColor: Colors.grey[100],
+        // backgroundColor: removed to use global theme
         body: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Column(
@@ -35,7 +35,7 @@ class DashboardPage extends StatelessWidget {
                 ).textTheme.bodySmall?.copyWith(color: Colors.grey[700]),
               ),
               const SizedBox(height: 16),
-              _buildMetricsGrid(),
+              _buildMetricsGrid(context),
               const SizedBox(height: 16),
               _buildCalendarSection(context),
               const SizedBox(height: 16),
@@ -55,10 +55,10 @@ class DashboardPage extends StatelessWidget {
   Widget _buildTopBar(BuildContext context) {
     return Row(
       children: [
-        const CircleAvatar(
+        CircleAvatar(
           radius: 24,
-          backgroundColor: Colors.blue,
-          child: Text('JP', style: TextStyle(color: Colors.white)),
+          backgroundColor: Theme.of(context).primaryColor,
+          child: const Text('JP', style: TextStyle(color: Colors.white)),
         ),
         const SizedBox(width: 12),
         Column(
@@ -85,26 +85,34 @@ class DashboardPage extends StatelessWidget {
   }
 
   /// Four metric cards laid out in a 2×2 grid.
-  Widget _buildMetricsGrid() {
+  Widget _buildMetricsGrid(BuildContext context) {
     return GridView.count(
       crossAxisCount: 2,
       crossAxisSpacing: 12,
       mainAxisSpacing: 12,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      children: const [
-        _MetricCard(title: 'Trabajos Hoy', value: '3', color: Colors.blue),
+      children: [
+        _MetricCard(
+          title: 'Trabajos Hoy',
+          value: '3',
+          color: Theme.of(context).primaryColor,
+        ),
         _MetricCard(
           title: 'Horas Registradas',
           value: '6.5',
-          color: Colors.green,
+          color: Colors.blueGrey, // Semantic neutral for info
         ),
         _MetricCard(
           title: 'Trabajos Completados',
           value: '12',
-          color: Colors.purple,
+          color: Colors.green, // Semantic Success
         ),
-        _MetricCard(title: 'Pendientes', value: '5', color: Colors.orange),
+        _MetricCard(
+          title: 'Pendientes',
+          value: '5',
+          color: Colors.orange,
+        ), // Semantic Warning
       ],
     );
   }
@@ -143,7 +151,7 @@ class DashboardPage extends StatelessWidget {
             inside: const BorderSide(color: Colors.transparent),
           ),
           children: [
-            _buildCalendarRow([
+            _buildCalendarRow(context, [
               'Dom',
               'Lun',
               'Mar',
@@ -152,11 +160,35 @@ class DashboardPage extends StatelessWidget {
               'Vie',
               'Sáb',
             ], header: true),
-            _buildCalendarRow(['27', '28', '29', '30', '1', '2', '3']),
-            _buildCalendarRow(['4', '5', '6', '7', '8', '9', '10']),
-            _buildCalendarRow(['11', '12', '13', '14', '15', '16', '17']),
-            _buildCalendarRow(['18', '19', '20', '21', '22', '23', '24']),
-            _buildCalendarRow(['25', '26', '27', '28', '29', '30', '']),
+            _buildCalendarRow(context, ['27', '28', '29', '30', '1', '2', '3']),
+            _buildCalendarRow(context, ['4', '5', '6', '7', '8', '9', '10']),
+            _buildCalendarRow(context, [
+              '11',
+              '12',
+              '13',
+              '14',
+              '15',
+              '16',
+              '17',
+            ]),
+            _buildCalendarRow(context, [
+              '18',
+              '19',
+              '20',
+              '21',
+              '22',
+              '23',
+              '24',
+            ]),
+            _buildCalendarRow(context, [
+              '25',
+              '26',
+              '27',
+              '28',
+              '29',
+              '30',
+              '',
+            ]),
           ],
         ),
       ],
@@ -164,7 +196,11 @@ class DashboardPage extends StatelessWidget {
   }
 
   /// Helper to build a row for the calendar table.
-  TableRow _buildCalendarRow(List<String> cells, {bool header = false}) {
+  TableRow _buildCalendarRow(
+    BuildContext context,
+    List<String> cells, {
+    bool header = false,
+  }) {
     return TableRow(
       children: cells
           .map(
@@ -176,7 +212,7 @@ class DashboardPage extends StatelessWidget {
                 color: header
                     ? Colors.transparent
                     : (text.isNotEmpty && text == '8'
-                          ? Colors.blue[100]
+                          ? Theme.of(context).colorScheme.primaryContainer
                           : Colors.transparent),
               ),
               child: Text(
@@ -213,7 +249,7 @@ class DashboardPage extends StatelessWidget {
           subtitle: 'Instalación eléctrica completa',
           timeRange: '08:00 - 12:00',
           status: 'Activo',
-          statusColor: Colors.blue,
+          statusColor: Theme.of(context).primaryColor,
           buttonLabel: 'Registrar Actividad',
         ),
         const SizedBox(height: 8),
@@ -256,7 +292,7 @@ class DashboardPage extends StatelessWidget {
         const SizedBox(height: 6),
         _ActionButton(
           label: 'Solicitar Materiales',
-          color: Colors.purple,
+          color: Theme.of(context).primaryColor,
           onTap: () {},
         ),
         // Removed "Registrar Llegada" and "Ver Historial" actions for Admin.
@@ -338,34 +374,27 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            // Use Color.fromRGBO to avoid deprecated withOpacity
-            color: const Color.fromRGBO(0, 0, 0, 0.05),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: const TextStyle(color: Colors.black54)),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: color,
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: Colors.white, // Explicitly lighter than background
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(color: Colors.black54)),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -391,71 +420,68 @@ class _JobCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          const BoxShadow(
-            // Use RGBO for semi‑transparent black shadow
-            color: Color.fromRGBO(0, 0, 0, 0.05),
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: Colors.white,
+      margin: EdgeInsets.zero, // Dashboard usually controls spacing
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-            // Utiliza withAlpha para aplicar un 15% de opacidad al color
-            // de estado sin acceder a las propiedades de canal (red, green, blue).
-            color: statusColor.withAlpha((255 * 0.15).round()),
-                  borderRadius: BorderRadius.circular(12),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    // Utiliza withAlpha para aplicar un 15% de opacidad al color
+                    // de estado sin acceder a las propiedades de canal (red, green, blue).
+                    color: statusColor.withAlpha((255 * 0.15).round()),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    status,
+                    style: TextStyle(color: statusColor, fontSize: 12),
+                  ),
                 ),
-                child: Text(
-                  status,
-                  style: TextStyle(color: statusColor, fontSize: 12),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(subtitle, style: const TextStyle(color: Colors.grey)),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              const Icon(Icons.schedule, size: 16, color: Colors.grey),
-              const SizedBox(width: 4),
-              Text(timeRange, style: const TextStyle(color: Colors.grey)),
-            ],
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {},
-              style: ElevatedButton.styleFrom(
-                backgroundColor: statusColor,
-                foregroundColor: Colors.white,
-              ),
-              child: Text(buttonLabel),
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: 4),
+            Text(subtitle, style: const TextStyle(color: Colors.grey)),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Icon(Icons.schedule, size: 16, color: Colors.grey),
+                const SizedBox(width: 4),
+                Text(timeRange, style: const TextStyle(color: Colors.grey)),
+              ],
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () {},
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: statusColor,
+                  foregroundColor: Colors.white,
+                ),
+                child: Text(buttonLabel),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -808,7 +834,6 @@ class _MaterialFieldState extends State<_MaterialField> {
           decoration: InputDecoration(
             labelText: 'Material',
             hintText: 'Ej: Cable eléctrico 12 AWG',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           ),
         ),
         const SizedBox(height: 8),
@@ -821,9 +846,6 @@ class _MaterialFieldState extends State<_MaterialField> {
                 decoration: InputDecoration(
                   labelText: 'Cantidad',
                   hintText: '10',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
                 ),
               ),
             ),
@@ -831,12 +853,7 @@ class _MaterialFieldState extends State<_MaterialField> {
             Expanded(
               child: DropdownButtonFormField<String>(
                 initialValue: _unit,
-                decoration: InputDecoration(
-                  labelText: 'Unidad',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
+                decoration: InputDecoration(labelText: 'Unidad'),
                 items: const [
                   DropdownMenuItem(value: 'piezas', child: Text('piezas')),
                   DropdownMenuItem(value: 'metros', child: Text('metros')),
@@ -886,7 +903,6 @@ class _NotesFieldState extends State<_NotesField> {
           decoration: InputDecoration(
             hintText:
                 'Describe el trabajo realizado, problemas encontrados, recomendaciones, etc.',
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           ),
         ),
       ],

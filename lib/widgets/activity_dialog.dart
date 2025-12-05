@@ -119,17 +119,11 @@ class _ActivityDialogState extends State<ActivityDialog> {
                 popupProps: PopupProps.menu(
                   showSearchBox: true,
                   searchFieldProps: TextFieldProps(
-                    decoration: InputDecoration(
-                      labelText: t.searchClientLabel,
-                      border: const OutlineInputBorder(),
-                    ),
+                    decoration: InputDecoration(labelText: t.searchClientLabel),
                   ),
                 ),
                 decoratorProps: DropDownDecoratorProps(
-                  decoration: InputDecoration(
-                    labelText: '${t.clientLabel} *',
-                    border: const OutlineInputBorder(),
-                  ),
+                  decoration: InputDecoration(labelText: '${t.clientLabel} *'),
                 ),
                 compareFn: (item, selectedItem) => item.id == selectedItem.id,
                 onChanged: (Cliente? data) {
@@ -144,17 +138,13 @@ class _ActivityDialogState extends State<ActivityDialog> {
               controller: _descripcionCtrl,
               decoration: InputDecoration(
                 labelText: t.activityDescriptionLabel,
-                border: const OutlineInputBorder(),
               ),
               maxLines: 2,
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _horasCtrl,
-              decoration: InputDecoration(
-                labelText: t.hoursWorkedLabel,
-                border: const OutlineInputBorder(),
-              ),
+              decoration: InputDecoration(labelText: t.hoursWorkedLabel),
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
               ),
@@ -162,10 +152,7 @@ class _ActivityDialogState extends State<ActivityDialog> {
             const SizedBox(height: 8),
             TextField(
               controller: _notasCtrl,
-              decoration: InputDecoration(
-                labelText: t.notesLabel,
-                border: const OutlineInputBorder(),
-              ),
+              decoration: InputDecoration(labelText: t.notesLabel),
               maxLines: 2,
             ),
             const SizedBox(height: 16),
@@ -216,7 +203,6 @@ class _ActivityDialogState extends State<ActivityDialog> {
                       controller: _materialNombreCtrl,
                       decoration: InputDecoration(
                         labelText: t.materialNameLabel,
-                        border: const OutlineInputBorder(),
                         isDense: true,
                         filled: true,
                         fillColor: Theme.of(context).canvasColor,
@@ -230,7 +216,6 @@ class _ActivityDialogState extends State<ActivityDialog> {
                             controller: _materialCantidadCtrl,
                             decoration: InputDecoration(
                               labelText: t.quantityLabel,
-                              border: const OutlineInputBorder(),
                               isDense: true,
                               filled: true,
                               fillColor: Theme.of(context).canvasColor,
@@ -244,7 +229,6 @@ class _ActivityDialogState extends State<ActivityDialog> {
                             controller: _materialCostoCtrl,
                             decoration: InputDecoration(
                               labelText: t.unitCostLabel,
-                              border: const OutlineInputBorder(),
                               isDense: true,
                               filled: true,
                               fillColor: Theme.of(context).canvasColor,

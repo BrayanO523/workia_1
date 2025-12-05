@@ -137,8 +137,8 @@ class STGFApp extends StatelessWidget {
   /// theme also customizes buttons, cards and other widgets to
   /// ensure a cohesive look and feel across the entire app.
   ThemeData _buildWorkiaTheme() {
-    const workiaPrimary = Color(0xFF2D6CDF);
-    const workiaSecondary = Color(0xFF7B61FF);
+    const workiaPrimary = Colors.blue;
+    const workiaSecondary = Colors.blue;
     const workiaError = Color(0xFFEF4444);
     const workiaSurface = Color(0xFFF7F9FC);
     final base = ThemeData.light(useMaterial3: true);
@@ -149,13 +149,25 @@ class STGFApp extends StatelessWidget {
       error: workiaError,
       surface: workiaSurface,
       brightness: Brightness.light,
+      // Semantic Colors Mapping
+      tertiary: const Color(0xFF10B981), // Success Green
+      tertiaryContainer: const Color(0xFFD1FAE5), // Success Light
+      errorContainer: const Color(0xFFFEE2E2), // Error Light
+      surfaceContainerHighest: const Color(
+        0xFFE3F2FD,
+      ), // Tinted Surface (Blue 50 equivalent)
+      outline: Colors.grey, // Border color
     );
     return base.copyWith(
+      primaryColor:
+          workiaPrimary, // Explicitly set legacy primary color to ensure consistency
       colorScheme: scheme,
-      scaffoldBackgroundColor: Colors.white,
+      scaffoldBackgroundColor: const Color(
+        0xFFF5F7FA,
+      ), // Light Blue-Grey Background
       appBarTheme: const AppBarTheme(
         surfaceTintColor: Colors.transparent,
-        backgroundColor: Colors.white,
+        backgroundColor: Color(0xFFF5F7FA), // Match Scaffold Background
         foregroundColor: Colors.black87,
         elevation: 0,
       ),
@@ -163,9 +175,54 @@ class STGFApp extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         labelStyle: const TextStyle(fontWeight: FontWeight.w600),
       ),
-      // The card theme has been removed here to avoid API
-      // incompatibilities between CardTheme and CardThemeData.  Cards
-      // throughout the app apply their own styling individually.
+      textTheme: base.textTheme.copyWith(
+        headlineSmall: const TextStyle(
+          fontWeight: FontWeight.bold,
+          color: Color(0xFF1E293B), // Slate 800
+        ),
+        titleLarge: const TextStyle(
+          fontWeight: FontWeight.bold,
+          color: Color(0xFF1E293B), // Slate 800
+        ),
+        titleMedium: const TextStyle(
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF334155), // Slate 700
+        ),
+        bodyMedium: const TextStyle(color: Color(0xFF334155)), // Slate 700
+        bodySmall: const TextStyle(color: Color(0xFF64748B)), // Slate 500
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: Colors.white,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Colors.grey),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.blueGrey.shade200),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: workiaPrimary, width: 2),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+        labelStyle: const TextStyle(color: Colors.black54),
+      ),
+      cardTheme:
+          const CardThemeData(
+            color: Colors.white,
+            surfaceTintColor: Colors.white,
+            elevation: 2,
+            margin: EdgeInsets.only(bottom: 12),
+          ).copyWith(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: workiaPrimary,
@@ -611,7 +668,7 @@ class _MoreOverflowPage extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: CircleAvatar(
                 radius: 16,
-                backgroundColor: Colors.blue,
+                backgroundColor: Theme.of(context).primaryColor,
                 child: Text(
                   _initials(userName),
                   style: const TextStyle(color: Colors.white),

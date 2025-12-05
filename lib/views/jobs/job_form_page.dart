@@ -183,7 +183,6 @@ class _JobFormPageState extends State<JobFormPage> {
                         controller: _titleController,
                         decoration: InputDecoration(
                           labelText: AppLocalizations.of(context)!.titleLabel,
-                          border: const OutlineInputBorder(),
                         ),
                         validator: (value) =>
                             value == null || value.trim().isEmpty
@@ -197,7 +196,6 @@ class _JobFormPageState extends State<JobFormPage> {
                           labelText: AppLocalizations.of(
                             context,
                           )!.descriptionFieldLabel,
-                          border: const OutlineInputBorder(),
                         ),
                         maxLines: 3,
                         onChanged: (val) {
@@ -212,7 +210,6 @@ class _JobFormPageState extends State<JobFormPage> {
                             labelText: AppLocalizations.of(
                               context,
                             )!.costFieldLabel,
-                            border: const OutlineInputBorder(),
                           ),
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,

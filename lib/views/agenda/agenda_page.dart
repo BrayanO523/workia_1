@@ -81,14 +81,14 @@ class _AgendaPageState extends State<AgendaPage> {
   /// aún no se ha asignado, se elige el siguiente color de una
   /// lista predefinida de tonos y se guarda en [_jobColors].
   Color _colorForJob(String jobId) {
-    const palette = [
-      Colors.blue,
+    final palette = [
+      Theme.of(context).primaryColor,
       Colors.green,
-      Colors.purple,
+      Theme.of(context).primaryColor.withValues(alpha: 0.8),
       Colors.orange,
       Colors.teal,
       Colors.red,
-      Colors.indigo,
+      Theme.of(context).primaryColor.withValues(alpha: 0.6),
       Colors.pink,
     ];
     if (_jobColors.containsKey(jobId)) {
@@ -300,7 +300,6 @@ class _AgendaPageState extends State<AgendaPage> {
                         labelText: AppLocalizations.of(
                           context,
                         )!.expenseTypeLabel,
-                        border: const OutlineInputBorder(),
                       ),
                       items: [
                         DropdownMenuItem(
@@ -333,7 +332,6 @@ class _AgendaPageState extends State<AgendaPage> {
                         labelText: AppLocalizations.of(
                           context,
                         )!.expenseDescriptionLabel,
-                        border: const OutlineInputBorder(),
                       ),
                     ),
                   ],
@@ -393,7 +391,7 @@ class _AgendaPageState extends State<AgendaPage> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-        backgroundColor: Colors.grey[100],
+        // backgroundColor: removed to use global theme
         body: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Column(
@@ -477,7 +475,7 @@ class _AgendaPageState extends State<AgendaPage> {
           },
           child: CircleAvatar(
             radius: 24,
-            backgroundColor: Colors.blue,
+            backgroundColor: Theme.of(context).primaryColor,
             child: Text(
               initials(),
               style: const TextStyle(color: Colors.white),
@@ -607,7 +605,7 @@ class _AgendaPageState extends State<AgendaPage> {
         return Colors.green;
       case 'pendiente':
       case 'pending':
-        return Colors.blue;
+        return Theme.of(context).primaryColor;
       case 'cancelado':
       case 'cancelada':
       case 'cancelled':
@@ -667,8 +665,9 @@ class _AgendaPageState extends State<AgendaPage> {
       return;
     }
     if (metric == t.completedJobsMetric) {
-      final completed =
-          relevant.where((t) => _isCompletedStatus(t.estado)).toList();
+      final completed = relevant
+          .where((t) => _isCompletedStatus(t.estado))
+          .toList();
       _showJobsModal(
         title: t.completedJobsMetric,
         jobs: completed,
@@ -679,8 +678,9 @@ class _AgendaPageState extends State<AgendaPage> {
       return;
     }
     if (metric == t.pendingJobsMetric) {
-      final pending =
-          relevant.where((t) => _isPendingStatus(t.estado)).toList();
+      final pending = relevant
+          .where((t) => _isPendingStatus(t.estado))
+          .toList();
       _showJobsModal(
         title: t.pendingJobsMetric,
         jobs: pending,
@@ -781,10 +781,10 @@ class _AgendaPageState extends State<AgendaPage> {
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 12),
                           child: Row(
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    t.registeredHoursMetric,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  t.registeredHoursMetric,
                                   style: Theme.of(context).textTheme.titleLarge
                                       ?.copyWith(fontWeight: FontWeight.bold),
                                 ),
@@ -802,9 +802,7 @@ class _AgendaPageState extends State<AgendaPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 ExpansionTile(
-                                  title: Text(
-                                    t.filterByTechnician,
-                                  ),
+                                  title: Text(t.filterByTechnician),
                                   children: [
                                     const SizedBox(height: 8),
                                     if (technicians.isNotEmpty)
@@ -827,12 +825,11 @@ class _AgendaPageState extends State<AgendaPage> {
                                         },
                                         selectedItem:
                                             selectedTechnicians.isEmpty
-                                                ? allValue
-                                                : selectedTechnicians.first,
+                                            ? allValue
+                                            : selectedTechnicians.first,
                                         decoratorProps: DropDownDecoratorProps(
                                           decoration: InputDecoration(
                                             labelText: t.technicianLabel,
-                                            border: const OutlineInputBorder(),
                                           ),
                                         ),
                                         popupProps: const PopupProps.menu(
@@ -855,9 +852,7 @@ class _AgendaPageState extends State<AgendaPage> {
                                 if (filteredActivities.isEmpty)
                                   Padding(
                                     padding: const EdgeInsets.all(8.0),
-                                    child: Text(
-                                      t.noHoursRegistered,
-                                    ),
+                                    child: Text(t.noHoursRegistered),
                                   )
                                 else
                                   ListView(
@@ -901,10 +896,9 @@ class _AgendaPageState extends State<AgendaPage> {
                                           '${t.hoursPrefix}$hoursStr',
                                         ),
                                         children: activities.map<Widget>((a) {
-                                          final dateStr =
-                                              dateFormatter.format(
-                                                a.fechaActividad,
-                                              );
+                                          final dateStr = dateFormatter.format(
+                                            a.fechaActividad,
+                                          );
                                           final hStr =
                                               a.horasTrabajadas ==
                                                   a.horasTrabajadas
@@ -916,8 +910,7 @@ class _AgendaPageState extends State<AgendaPage> {
 
                                           // Resolve Job Object and Title
                                           Trabajo? jobObject;
-                                          String jobTitle =
-                                              t.jobNotFoundLabel;
+                                          String jobTitle = t.jobNotFoundLabel;
 
                                           try {
                                             // 1. Try to find in catalog
@@ -999,10 +992,8 @@ class _AgendaPageState extends State<AgendaPage> {
                                                 ),
                                                 boxShadow: [
                                                   BoxShadow(
-                                                    color:
-                                                        Colors.black.withAlpha(
-                                                      8,
-                                                    ),
+                                                    color: Colors.black
+                                                        .withAlpha(8),
                                                     blurRadius: 4,
                                                     offset: const Offset(0, 2),
                                                   ),
@@ -1081,9 +1072,12 @@ class _AgendaPageState extends State<AgendaPage> {
                                                         Icon(
                                                           Icons.business,
                                                           size: 14,
-                                                          color: Colors
-                                                              .indigo
-                                                              .shade400,
+                                                          color:
+                                                              Theme.of(context)
+                                                                  .primaryColor
+                                                                  .withValues(
+                                                                    alpha: .7,
+                                                                  ),
                                                         ),
                                                         const SizedBox(
                                                           width: 4,
@@ -1091,9 +1085,9 @@ class _AgendaPageState extends State<AgendaPage> {
                                                         Text(
                                                           clientName,
                                                           style: TextStyle(
-                                                            color: Colors
-                                                                .indigo
-                                                                .shade700,
+                                                            color: Theme.of(
+                                                              context,
+                                                            ).primaryColor,
                                                             fontSize: 13,
                                                             fontWeight:
                                                                 FontWeight.w500,
@@ -1363,9 +1357,7 @@ class _AgendaPageState extends State<AgendaPage> {
                             children: [
                               // Filtros agrupados en acordeón
                               ExpansionTile(
-                                title: Text(
-                                  t.filtersTitle,
-                                ),
+                                title: Text(t.filtersTitle),
                                 children: [
                                   const SizedBox(height: 8),
 
@@ -1373,10 +1365,7 @@ class _AgendaPageState extends State<AgendaPage> {
                                   if (showStatusFilter && statuses.isNotEmpty)
                                     DropdownSearch<String>(
                                       items: (filter, _) {
-                                        final all = [
-                                          allValue,
-                                          ...statuses,
-                                        ];
+                                        final all = [allValue, ...statuses];
                                         final f = filter.toLowerCase();
                                         if (f.isEmpty) return all;
                                         return all.where((e) {
@@ -1400,7 +1389,6 @@ class _AgendaPageState extends State<AgendaPage> {
                                       decoratorProps: DropDownDecoratorProps(
                                         decoration: InputDecoration(
                                           labelText: t.statusLabel,
-                                          border: const OutlineInputBorder(),
                                         ),
                                       ),
                                       popupProps: const PopupProps.menu(
@@ -1423,10 +1411,7 @@ class _AgendaPageState extends State<AgendaPage> {
                                   if (showClientFilter && clients.isNotEmpty)
                                     DropdownSearch<String>(
                                       items: (filter, _) {
-                                        final all = [
-                                          allValue,
-                                          ...clients,
-                                        ];
+                                        final all = [allValue, ...clients];
                                         if (filter.isEmpty) {
                                           return all;
                                         }
@@ -1444,7 +1429,6 @@ class _AgendaPageState extends State<AgendaPage> {
                                       decoratorProps: DropDownDecoratorProps(
                                         decoration: InputDecoration(
                                           labelText: t.clientLabel,
-                                          border: const OutlineInputBorder(),
                                         ),
                                       ),
                                       popupProps: const PopupProps.menu(
@@ -1468,10 +1452,7 @@ class _AgendaPageState extends State<AgendaPage> {
                                       technicians.isNotEmpty)
                                     DropdownSearch<String>(
                                       items: (filter, _) {
-                                        final all = [
-                                          allValue,
-                                          ...technicians,
-                                        ];
+                                        final all = [allValue, ...technicians];
                                         if (filter.isEmpty) {
                                           return all;
                                         }
@@ -1489,7 +1470,6 @@ class _AgendaPageState extends State<AgendaPage> {
                                       decoratorProps: DropDownDecoratorProps(
                                         decoration: InputDecoration(
                                           labelText: t.technicianLabel,
-                                          border: const OutlineInputBorder(),
                                         ),
                                       ),
                                       popupProps: const PopupProps.menu(
@@ -1512,9 +1492,7 @@ class _AgendaPageState extends State<AgendaPage> {
 
                               const SizedBox(height: 8),
                               if (filtered.isEmpty)
-                                Text(
-                                  t.noJobsFilterMessage,
-                                )
+                                Text(t.noJobsFilterMessage)
                               else
                                 ListView.builder(
                                   shrinkWrap: true,
@@ -1532,10 +1510,10 @@ class _AgendaPageState extends State<AgendaPage> {
                                         '${timeFormatter.format(job.fechaInicio)} - ${timeFormatter.format(job.fechaFin)}';
                                     final secondaryText =
                                         widget.role == 'PERF_ADMIN'
-                                            ? '\$${job.costo.toStringAsFixed(2)}'
-                                            : widget.role == 'PERF_TEC'
-                                                ? dateRange
-                                                : timeRange;
+                                        ? '\$${job.costo.toStringAsFixed(2)}'
+                                        : widget.role == 'PERF_TEC'
+                                        ? dateRange
+                                        : timeRange;
                                     final usuariosModal = context
                                         .read<UsuariosViewModel>();
                                     final techNames =
@@ -1590,10 +1568,7 @@ class _AgendaPageState extends State<AgendaPage> {
                                       ),
                                       trailing: Chip(
                                         label: Text(
-                                          _localizedStatusLabel(
-                                            job.estado,
-                                            t,
-                                          ),
+                                          _localizedStatusLabel(job.estado, t),
                                         ),
                                         backgroundColor: _statusColor(
                                           job.estado,
@@ -1670,10 +1645,12 @@ class _AgendaPageState extends State<AgendaPage> {
       final end = DateTime(t.fechaFin.year, t.fechaFin.month, t.fechaFin.day);
       return today.compareTo(start) >= 0 && today.compareTo(end) <= 0;
     }).toList();
-    final completedJobs =
-        relevantJobs.where((t) => _isCompletedStatus(t.estado)).toList();
-    final pendingJobs =
-        relevantJobs.where((t) => _isPendingStatus(t.estado)).toList();
+    final completedJobs = relevantJobs
+        .where((t) => _isCompletedStatus(t.estado))
+        .toList();
+    final pendingJobs = relevantJobs
+        .where((t) => _isPendingStatus(t.estado))
+        .toList();
     // Calcular horas registradas a partir de actividades asignadas.
     double totalHoras = 0.0;
     final actividadesVM = context.watch<ActividadesViewModel>();
@@ -1718,7 +1695,7 @@ class _AgendaPageState extends State<AgendaPage> {
         _MetricCard(
           title: AppLocalizations.of(context)!.jobsTodayMetric,
           value: '${jobsToday.length}',
-          color: Colors.blue,
+          color: Theme.of(context).primaryColor,
           // Pasar el texto traducido como identificador de métrica.  Esto permite
           // que el método _showMetricDetails compare contra el valor
           // traducido y funcione independientemente del idioma seleccionado.
@@ -1736,7 +1713,7 @@ class _AgendaPageState extends State<AgendaPage> {
         _MetricCard(
           title: AppLocalizations.of(context)!.completedJobsMetric,
           value: '${completedJobs.length}',
-          color: Colors.purple,
+          color: Theme.of(context).primaryColor,
           onTap: () => _showMetricDetails(
             AppLocalizations.of(context)!.completedJobsMetric,
           ),
@@ -1863,7 +1840,7 @@ class _AgendaPageState extends State<AgendaPage> {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(8),
             border: isSelected
-                ? Border.all(color: Colors.blue, width: 2)
+                ? Border.all(color: Theme.of(context).primaryColor, width: 2)
                 : null,
           ),
           child: Stack(
@@ -2057,8 +2034,7 @@ class _AgendaPageState extends State<AgendaPage> {
     return TableRow(children: [for (var _ in cells) const SizedBox.shrink()]);
   }
 
-  
-/// Section listing today’s jobs with status badges and actions.
+  /// Section listing today’s jobs with status badges and actions.
 
   /// Section of quick action buttons.
   // ignore: unused_element
@@ -2109,14 +2085,14 @@ class _AgendaPageState extends State<AgendaPage> {
         if (widget.role == 'PERF_TEC') ...[
           _ActionButton(
             label: AppLocalizations.of(context)!.registerMaterialsAction,
-            color: Colors.purple,
+            color: Theme.of(context).primaryColor,
             onTap: _showRegisterMaterialExpenseDialog,
           ),
           const SizedBox(height: 6),
         ] else ...[
           _ActionButton(
             label: AppLocalizations.of(context)!.requestMaterialsAction,
-            color: Colors.purple,
+            color: Theme.of(context).primaryColor,
             onTap: () {},
           ),
           const SizedBox(height: 6),
@@ -2176,35 +2152,31 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cardContent = Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.05),
-            blurRadius: 4,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
-      // Reducir el padding para hacer más compacta la tarjeta de métricas.
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: const TextStyle(color: Colors.black54)),
-          const SizedBox(height: 6),
-          Text(
-            value,
-            style: TextStyle(
-              // Reducir el tamaño de fuente para una tarjeta más pequeña.
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: color,
+    // Standardized Card styling to match ClientsPage and DashboardPage
+    final cardContent = Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: Colors.white,
+      margin: EdgeInsets.zero,
+      child: Padding(
+        // Reducir el padding para hacer más compacta la tarjeta de métricas.
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(title, style: const TextStyle(color: Colors.black54)),
+            const SizedBox(height: 6),
+            Text(
+              value,
+              style: TextStyle(
+                // Reducir el tamaño de fuente para una tarjeta más pequeña.
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
     if (onTap != null) {

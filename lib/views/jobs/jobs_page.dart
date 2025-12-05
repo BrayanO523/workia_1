@@ -121,7 +121,6 @@ class _JobsPageState extends State<JobsPage> {
                           Icons.search,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
-                        border: const OutlineInputBorder(),
                       ),
                     ),
                   ),
@@ -193,7 +192,6 @@ class _JobsPageState extends State<JobsPage> {
                               decoratorProps: DropDownDecoratorProps(
                                 decoration: InputDecoration(
                                   labelText: t.filterByStatusLabel,
-                                  border: const OutlineInputBorder(),
                                   isDense: true,
                                 ),
                               ),
@@ -235,7 +233,6 @@ class _JobsPageState extends State<JobsPage> {
                                   decoratorProps: DropDownDecoratorProps(
                                     decoration: InputDecoration(
                                       labelText: t.clientLabel,
-                                      border: const OutlineInputBorder(),
                                       isDense: true,
                                     ),
                                   ),
@@ -280,7 +277,6 @@ class _JobsPageState extends State<JobsPage> {
                                   decoratorProps: DropDownDecoratorProps(
                                     decoration: InputDecoration(
                                       labelText: t.technicianLabel,
-                                      border: const OutlineInputBorder(),
                                       isDense: true,
                                     ),
                                   ),
@@ -422,13 +418,15 @@ class _JobListItem extends StatelessWidget {
     final bool showCost = role != 'PERF_TEC' && job.costo > 0;
 
     return Card(
+      elevation: 2,
       margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: Colors.white,
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: CircleAvatar(
-          backgroundColor: Colors.blue.shade100,
-          child: const Icon(Icons.work, color: Colors.blue),
+          backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+          child: Icon(Icons.work, color: Theme.of(context).colorScheme.primary),
         ),
         title: Text(
           job.titulo,

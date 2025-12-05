@@ -109,7 +109,7 @@ class _ConfigPageState extends State<ConfigPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: CircleAvatar(
                 radius: 16,
-                backgroundColor: Colors.blue,
+                backgroundColor: Theme.of(context).primaryColor,
                 child: Text(
                   _initials(),
                   style: const TextStyle(color: Colors.white),
@@ -121,119 +121,124 @@ class _ConfigPageState extends State<ConfigPage> {
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              t.companyDataTitle,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 12),
-            _buildTextField(
-              controller: _companyNameController,
-              label: t.commercialNameLabel,
-            ),
-            const SizedBox(height: 12),
-            _buildTextField(
-              controller: _legalNameController,
-              label: t.legalNameLabel,
-            ),
-            const SizedBox(height: 12),
-            _buildTextField(
-              controller: _phoneController,
-              label: t.phoneLabel,
-              keyboardType: TextInputType.phone,
-            ),
-            const SizedBox(height: 12),
-            _buildTextField(
-              controller: _addressController,
-              label: t.addressLabel,
-              maxLines: 2,
-            ),
-            const SizedBox(height: 12),
-            _buildTextField(
-              controller: _emailController,
-              label: t.emailLabel,
-              keyboardType: TextInputType.emailAddress,
-            ),
-            const SizedBox(height: 12),
-            _buildTextField(
-              controller: _logoUrlController,
-              label: t.logoUrlLabel,
-              keyboardType: TextInputType.url,
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () async {
-                  // Capturar Navigator/ScaffoldMessenger y ViewModel al inicio para no usar context después de await
-                  final empresaVM = context.read<EmpresaViewModel>();
-                  final scaffoldMessenger = ScaffoldMessenger.of(context);
-                  // Recopilar valores y actualizar la empresa a través del view model.
-                  final Empresa nuevaEmpresa = Empresa(
-                    id: empresaVM.empresa?.id ?? '',
-                    nombreComercial: _companyNameController.text.trim(),
-                    razonSocial: _legalNameController.text.trim(),
-                    telefono: _phoneController.text.trim(),
-                    direccion: _addressController.text.trim(),
-                    email: _emailController.text.trim(),
-                    logoUrl: _logoUrlController.text.trim(),
-                  );
-                  // Guardar usando el view model y esperar a que finalice
-                  await empresaVM.guardar(nuevaEmpresa);
-                  if (!mounted) return;
-                  // Actualizar estado local y mostrar mensaje
-                  setState(() {
-                    _savedCompany = nuevaEmpresa;
-                  });
-                  scaffoldMessenger.showSnackBar(
-                    SnackBar(content: Text(t.dataSavedMessage)),
-                  );
-                },
-                child: Text(t.saveChangesButton),
-              ),
-            ),
-            if (_savedCompany != null) ...[
-              const SizedBox(height: 24),
-              Text(
-                t.savedDataTitle,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
+        child: Card(
+          elevation: 2,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  t.companyDataTitle,
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
-              ),
-              const SizedBox(height: 8),
-              Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                const SizedBox(height: 12),
+                _buildTextField(
+                  controller: _companyNameController,
+                  label: t.commercialNameLabel,
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${t.commercialNamePrefix}${_savedCompany!.nombreComercial}',
-                      ),
-                      const SizedBox(height: 4),
-                      Text('${t.legalNamePrefix}${_savedCompany!.razonSocial}'),
-                      const SizedBox(height: 4),
-                      Text('${t.phonePrefix}${_savedCompany!.telefono}'),
-                      const SizedBox(height: 4),
-                      Text('${t.addressPrefix}${_savedCompany!.direccion}'),
-                      const SizedBox(height: 4),
-                      Text('${t.emailPrefix}${_savedCompany!.email}'),
-                      if (_savedCompany!.logoUrl.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text('${t.logoUrlPrefix}${_savedCompany!.logoUrl}'),
-                      ],
-                    ],
+                const SizedBox(height: 12),
+                _buildTextField(
+                  controller: _legalNameController,
+                  label: t.legalNameLabel,
+                ),
+                const SizedBox(height: 12),
+                _buildTextField(
+                  controller: _phoneController,
+                  label: t.phoneLabel,
+                  keyboardType: TextInputType.phone,
+                ),
+                const SizedBox(height: 12),
+                _buildTextField(
+                  controller: _addressController,
+                  label: t.addressLabel,
+                  maxLines: 2,
+                ),
+                const SizedBox(height: 12),
+                _buildTextField(
+                  controller: _emailController,
+                  label: t.emailLabel,
+                  keyboardType: TextInputType.emailAddress,
+                ),
+                const SizedBox(height: 12),
+                _buildTextField(
+                  controller: _logoUrlController,
+                  label: t.logoUrlLabel,
+                  keyboardType: TextInputType.url,
+                ),
+                const SizedBox(height: 24),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () async {
+                      // Capturar Navigator/ScaffoldMessenger y ViewModel al inicio para no usar context después de await
+                      final empresaVM = context.read<EmpresaViewModel>();
+                      final scaffoldMessenger = ScaffoldMessenger.of(context);
+                      // Recopilar valores y actualizar la empresa a través del view model.
+                      final Empresa nuevaEmpresa = Empresa(
+                        id: empresaVM.empresa?.id ?? '',
+                        nombreComercial: _companyNameController.text.trim(),
+                        razonSocial: _legalNameController.text.trim(),
+                        telefono: _phoneController.text.trim(),
+                        direccion: _addressController.text.trim(),
+                        email: _emailController.text.trim(),
+                        logoUrl: _logoUrlController.text.trim(),
+                      );
+                      // Guardar usando el view model y esperar a que finalice
+                      await empresaVM.guardar(nuevaEmpresa);
+                      if (!mounted) return;
+                      // Actualizar estado local y mostrar mensaje
+                      setState(() {
+                        _savedCompany = nuevaEmpresa;
+                      });
+                      scaffoldMessenger.showSnackBar(
+                        SnackBar(content: Text(t.dataSavedMessage)),
+                      );
+                    },
+                    child: Text(t.saveChangesButton),
                   ),
                 ),
-              ),
-            ],
-          ],
+                if (_savedCompany != null) ...[
+                  const SizedBox(height: 24),
+                  Text(
+                    t.savedDataTitle,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${t.commercialNamePrefix}${_savedCompany!.nombreComercial}',
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${t.legalNamePrefix}${_savedCompany!.razonSocial}',
+                          ),
+                          const SizedBox(height: 4),
+                          Text('${t.phonePrefix}${_savedCompany!.telefono}'),
+                          const SizedBox(height: 4),
+                          Text('${t.addressPrefix}${_savedCompany!.direccion}'),
+                          const SizedBox(height: 4),
+                          Text('${t.emailPrefix}${_savedCompany!.email}'),
+                          if (_savedCompany!.logoUrl.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text('${t.logoUrlPrefix}${_savedCompany!.logoUrl}'),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -249,10 +254,7 @@ class _ConfigPageState extends State<ConfigPage> {
       controller: controller,
       keyboardType: keyboardType,
       maxLines: maxLines,
-      decoration: InputDecoration(
-        labelText: label,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-      ),
+      decoration: InputDecoration(labelText: label),
     );
   }
 }

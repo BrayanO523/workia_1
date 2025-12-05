@@ -198,9 +198,7 @@ Future<void> showJobsForDatePanel({
                       decoration: InputDecoration(
                         prefixIcon: const Icon(Icons.search),
                         hintText: t.searchJobOrClientPlaceholder,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+
                         isDense: true,
                       ),
                     ),
@@ -244,7 +242,6 @@ Future<void> showJobsForDatePanel({
                             decoratorProps: DropDownDecoratorProps(
                               decoration: InputDecoration(
                                 labelText: t.statusLabel,
-                                border: const OutlineInputBorder(),
                                 isDense: true,
                               ),
                             ),
@@ -268,7 +265,6 @@ Future<void> showJobsForDatePanel({
                             decoratorProps: DropDownDecoratorProps(
                               decoration: InputDecoration(
                                 labelText: t.clientLabel,
-                                border: const OutlineInputBorder(),
                                 isDense: true,
                               ),
                             ),
@@ -290,7 +286,6 @@ Future<void> showJobsForDatePanel({
                             decoratorProps: DropDownDecoratorProps(
                               decoration: InputDecoration(
                                 labelText: t.techniciansLabel,
-                                border: const OutlineInputBorder(),
                                 isDense: true,
                               ),
                             ),
@@ -493,63 +488,68 @@ class _TrabajoRowDetailed extends StatelessWidget {
         ? t.clientesAsignados
         : [t.cliente];
     final tecnicos = t.empleadosAsignados;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Icono a la izquierda.
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: Theme.of(context).dividerColor),
+    return Card(
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: Colors.white,
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Icono a la izquierda.
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Theme.of(context).dividerColor),
+              ),
+              child: const Icon(Icons.work_outline, size: 20),
             ),
-            child: const Icon(Icons.work_outline, size: 20),
-          ),
-          const SizedBox(width: 12),
-          // Área de texto.
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        t.titulo,
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
+            const SizedBox(width: 12),
+            // Área de texto.
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          t.titulo,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.w600),
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    _EstadoChip(estado: t.estado),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                // Clientes.
-                Text(
-                  'Clientes: ${clientes.join(', ')}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                // Hora.
-                Text(
-                  'Hora: ${_formatRangoHora(t.fechaInicio, t.fechaFin)}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                // Técnicos.
-                Text(
-                  'Técnicos: ${tecnicos.isNotEmpty ? tecnicos.join(', ') : '—'}',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
+                      const SizedBox(width: 8),
+                      _EstadoChip(estado: t.estado),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  // Clientes.
+                  Text(
+                    'Clientes: ${clientes.join(', ')}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  // Hora.
+                  Text(
+                    'Hora: ${_formatRangoHora(t.fechaInicio, t.fechaFin)}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  // Técnicos.
+                  Text(
+                    'Técnicos: ${tecnicos.isNotEmpty ? tecnicos.join(', ') : '—'}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -560,7 +560,7 @@ class _EstadoChip extends StatelessWidget {
   final String estado;
   const _EstadoChip({required this.estado});
 
-  Color _color() {
+  Color _color(BuildContext context) {
     // Normalizamos el estado reemplazando guiones bajos por espacios y
     // convirtiendo a minúsculas para uniformidad.  Esto permite
     // interpretar valores provenientes de Firestore como 'En_progreso'.
@@ -581,7 +581,7 @@ class _EstadoChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = _color();
+    final c = _color(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(

@@ -70,20 +70,14 @@ class _UsuarioFormState extends State<UsuarioForm> {
         children: [
           TextFormField(
             controller: _nameController,
-            decoration: InputDecoration(
-              labelText: t.nameLabel,
-              border: const OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: t.nameLabel),
             validator: (value) =>
                 value == null || value.trim().isEmpty ? t.requiredError : null,
           ),
           const SizedBox(height: 12),
           TextFormField(
             controller: _emailController,
-            decoration: InputDecoration(
-              labelText: t.emailLabel,
-              border: const OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: t.emailLabel),
             keyboardType: TextInputType.emailAddress,
             validator: (value) => value != null && value.contains('@')
                 ? null
@@ -92,19 +86,13 @@ class _UsuarioFormState extends State<UsuarioForm> {
           const SizedBox(height: 12),
           TextFormField(
             controller: _phoneController,
-            decoration: InputDecoration(
-              labelText: t.phoneLabel,
-              border: const OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: t.phoneLabel),
             keyboardType: TextInputType.phone,
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             initialValue: _role,
-            decoration: InputDecoration(
-              labelText: t.profileLabel,
-              border: const OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: t.profileLabel),
             items: [
               DropdownMenuItem(value: 'PERF_ADMIN', child: Text(t.roleAdmin)),
               DropdownMenuItem(value: 'PERF_FIN', child: Text(t.roleFinance)),
@@ -119,10 +107,7 @@ class _UsuarioFormState extends State<UsuarioForm> {
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             value: _idioma,
-            decoration: InputDecoration(
-              labelText: t.languageLabel,
-              border: const OutlineInputBorder(),
-            ),
+            decoration: InputDecoration(labelText: t.languageLabel),
             items: [
               DropdownMenuItem(value: 'es', child: Text(t.spanishLanguage)),
               DropdownMenuItem(value: 'en', child: Text(t.englishLanguage)),

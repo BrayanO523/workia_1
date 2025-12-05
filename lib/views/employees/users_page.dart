@@ -58,11 +58,7 @@ class _UsersPageState extends State<UsersPage> {
             ],
             selectedItem: _estadoFiltro == 'Todos' ? null : _estadoFiltro,
             decoratorProps: const DropDownDecoratorProps(
-              decoration: InputDecoration(
-                labelText: 'Estado',
-                border: OutlineInputBorder(),
-                isDense: true,
-              ),
+              decoration: InputDecoration(labelText: 'Estado', isDense: true),
             ),
             popupProps: const PopupProps.menu(showSearchBox: true),
             onChanged: (String? value) {
@@ -83,11 +79,7 @@ class _UsersPageState extends State<UsersPage> {
             ],
             selectedItem: _rolFiltro == 'Todos' ? null : _rolFiltro,
             decoratorProps: const DropDownDecoratorProps(
-              decoration: InputDecoration(
-                labelText: 'Rol',
-                border: OutlineInputBorder(),
-                isDense: true,
-              ),
+              decoration: InputDecoration(labelText: 'Rol', isDense: true),
             ),
             popupProps: const PopupProps.menu(showSearchBox: true),
             onChanged: (String? value) {
@@ -206,7 +198,7 @@ class _UsersPageState extends State<UsersPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: CircleAvatar(
                 radius: 16,
-                backgroundColor: Colors.blue,
+                backgroundColor: Theme.of(context).primaryColor,
                 child: Text(
                   _initials(),
                   style: const TextStyle(color: Colors.white),
@@ -232,7 +224,6 @@ class _UsersPageState extends State<UsersPage> {
                         Icons.search,
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                      border: const OutlineInputBorder(),
                     ),
                   ),
                 ),
@@ -299,8 +290,10 @@ class _UsersPageState extends State<UsersPage> {
                       final canDelete = widget.role == 'PERF_ADMIN';
 
                       return Card(
+                        elevation: 2,
+                        color: Colors.white,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                         margin: const EdgeInsets.only(bottom: 12),
                         child: ListTile(

@@ -183,7 +183,6 @@ class _RegisterCompanyPageState extends State<RegisterCompanyPage> {
                                   context,
                                 )!.searchAddressHint,
                                 prefixIcon: const Icon(Icons.search),
-                                border: const OutlineInputBorder(),
                               ),
                               onSubmitted: (_) => searchAddress(),
                             ),
@@ -365,6 +364,10 @@ class _RegisterCompanyPageState extends State<RegisterCompanyPage> {
           child: Form(
             key: _formKey,
             child: Card(
+              elevation: 2,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
@@ -380,7 +383,6 @@ class _RegisterCompanyPageState extends State<RegisterCompanyPage> {
                       controller: _nombreController,
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context)!.nameLabel,
-                        border: const OutlineInputBorder(),
                       ),
                       validator: (v) => v?.isEmpty == true
                           ? AppLocalizations.of(context)!.requiredError
@@ -393,7 +395,6 @@ class _RegisterCompanyPageState extends State<RegisterCompanyPage> {
                         labelText: AppLocalizations.of(
                           context,
                         )!.commercialNameLabel,
-                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -403,7 +404,6 @@ class _RegisterCompanyPageState extends State<RegisterCompanyPage> {
                         labelText: AppLocalizations.of(
                           context,
                         )!.socialReasonLabel,
-                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -411,7 +411,6 @@ class _RegisterCompanyPageState extends State<RegisterCompanyPage> {
                       controller: _telefonoController,
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context)!.phoneLabel,
-                        border: const OutlineInputBorder(),
                       ),
                       keyboardType: TextInputType.phone,
                     ),
@@ -420,7 +419,6 @@ class _RegisterCompanyPageState extends State<RegisterCompanyPage> {
                       controller: _direccionController,
                       decoration: InputDecoration(
                         labelText: AppLocalizations.of(context)!.addressLabel,
-                        border: const OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -430,7 +428,6 @@ class _RegisterCompanyPageState extends State<RegisterCompanyPage> {
                         labelText: AppLocalizations.of(
                           context,
                         )!.companyEmailLabel,
-                        border: const OutlineInputBorder(),
                       ),
                       keyboardType: TextInputType.emailAddress,
                     ),

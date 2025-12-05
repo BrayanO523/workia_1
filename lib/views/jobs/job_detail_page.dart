@@ -246,14 +246,12 @@ class _JobDetailPageState extends State<JobDetailPage> {
                             searchFieldProps: TextFieldProps(
                               decoration: InputDecoration(
                                 labelText: t.searchClientsLabel,
-                                border: OutlineInputBorder(),
                               ),
                             ),
                           ),
                           decoratorProps: DropDownDecoratorProps(
                             decoration: InputDecoration(
                               labelText: t.clientsTab,
-                              border: OutlineInputBorder(),
                             ),
                           ),
                           compareFn: (item, selectedItem) =>
@@ -278,14 +276,12 @@ class _JobDetailPageState extends State<JobDetailPage> {
                             searchFieldProps: TextFieldProps(
                               decoration: InputDecoration(
                                 labelText: t.searchClientsLabel,
-                                border: OutlineInputBorder(),
                               ),
                             ),
                           ),
                           decoratorProps: DropDownDecoratorProps(
                             decoration: InputDecoration(
                               labelText: t.clientsTab,
-                              border: OutlineInputBorder(),
                             ),
                           ),
                           compareFn: (item, selectedItem) =>
@@ -311,7 +307,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
                         decoratorProps: DropDownDecoratorProps(
                           decoration: InputDecoration(
                             labelText: t.selectTechniciansLabel,
-                            border: OutlineInputBorder(),
                           ),
                         ),
                         compareFn: (item, selectedItem) =>
@@ -334,7 +329,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
                           labelText: t.finalPriceLabel,
                           hintText:
                               'Dejar vacío para usar precio base del trabajo',
-                          border: const OutlineInputBorder(),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -355,7 +349,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
                           value: frequency,
                           decoration: InputDecoration(
                             labelText: t.frequencyLabel,
-                            border: OutlineInputBorder(),
                           ),
                           items: [
                             DropdownMenuItem(
@@ -957,7 +950,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                 decoration: InputDecoration(
                   labelText: t.searchClientLabel,
                   prefixIcon: Icon(Icons.search),
-                  border: OutlineInputBorder(),
+
                   isDense: true,
                 ),
                 onChanged: (_) => setState(() {}),
@@ -999,7 +992,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                         value: _clientStatusFilter,
                         decoration: InputDecoration(
                           labelText: t.statusLabel,
-                          border: OutlineInputBorder(),
+
                           isDense: true,
                         ),
                         items: [
@@ -1105,8 +1098,8 @@ class _JobDetailPageState extends State<JobDetailPage> {
             final assignment = item['assignment'] as TrabajoAsignado;
             return Card(
               margin: const EdgeInsets.only(bottom: 8),
-              elevation: 0,
-              color: Colors.indigo.withOpacity(0.05),
+              elevation: 2,
+              color: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -1120,7 +1113,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                     children: [
                       CircleAvatar(
                         radius: 20,
-                        backgroundColor: Colors.indigo,
+                        backgroundColor: Theme.of(context).primaryColor,
                         child: Text(
                           client.nombre.isNotEmpty
                               ? client.nombre[0].toUpperCase()
@@ -1151,7 +1144,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                                 client.telefono,
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Colors.indigo.shade700,
+                                  color: Theme.of(context).primaryColor,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -1358,7 +1351,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
             labelText: t.searchTooltip,
             prefixIcon: Icon(Icons.search),
             isDense: true,
-            border: OutlineInputBorder(),
           ),
           onChanged: (val) {
             setState(() {
@@ -1405,7 +1397,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
               decoration: InputDecoration(
                 labelText: t.clientLabel,
                 isDense: true,
-                border: OutlineInputBorder(),
               ),
               items: [
                 DropdownMenuItem(value: null, child: Text(t.allOption)),
@@ -1748,16 +1739,16 @@ class _ClientInfoModalContentState extends State<_ClientInfoModalContent> {
                               },
                               child: Row(
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.map,
-                                    color: Colors.blue,
+                                    color: Theme.of(context).primaryColor,
                                     size: 20,
                                   ),
                                   const SizedBox(width: 8),
                                   Text(
                                     t.openInGoogleMaps,
-                                    style: const TextStyle(
-                                      color: Colors.blue,
+                                    style: TextStyle(
+                                      color: Theme.of(context).primaryColor,
                                       decoration: TextDecoration.underline,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -1808,7 +1799,6 @@ class _TechnicianSearchListState extends State<_TechnicianSearchList> {
           decoration: InputDecoration(
             labelText: t.searchTechnicianLabel,
             prefixIcon: const Icon(Icons.search),
-            border: const OutlineInputBorder(),
           ),
           onChanged: (val) {
             setState(() {

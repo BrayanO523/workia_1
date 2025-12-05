@@ -338,7 +338,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                 controller: _titleController,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context)!.titleLabel,
-                  border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 8),
@@ -346,7 +345,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                 controller: _detailsController,
                 decoration: InputDecoration(
                   labelText: AppLocalizations.of(context)!.problemDetailsLabel,
-                  border: OutlineInputBorder(),
                 ),
                 maxLines: 3,
               ),
@@ -357,7 +355,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                   menuMaxHeight: 300,
                   decoration: InputDecoration(
                     labelText: AppLocalizations.of(context)!.referenceTypeLabel,
-                    border: OutlineInputBorder(),
                   ),
                   items: (widget.allowedTipos ?? ['Trabajo', 'Gasto', 'Otro'])
                       .map((t) => DropdownMenuItem(value: t, child: Text(t)))
@@ -389,7 +386,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                                 )!.selectAssignmentLabel
                               : AppLocalizations.of(context)!.selectJobLabel)
                         : AppLocalizations.of(context)!.selectExpenseLabel,
-                    border: const OutlineInputBorder(),
                   ),
                   items: _buildRefItems(context),
                   selectedItemBuilder: (BuildContext context) {
@@ -435,7 +431,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                                   labelText: AppLocalizations.of(
                                     context,
                                   )!.reportedByLabel,
-                                  border: OutlineInputBorder(),
                                 ),
                                 items: usuariosVM.usuarios.map((u) {
                                   return DropdownMenuItem(
@@ -467,7 +462,6 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                                   labelText: AppLocalizations.of(
                                     context,
                                   )!.resolvedByLabel,
-                                  border: OutlineInputBorder(),
                                 ),
                                 items: [
                                   DropdownMenuItem(

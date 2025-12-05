@@ -83,7 +83,6 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                 decoratorProps: DropDownDecoratorProps(
                   decoration: InputDecoration(
                     labelText: t.clientLabel,
-                    border: const OutlineInputBorder(),
                     isDense: true,
                   ),
                 ),
@@ -107,7 +106,6 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                 decoratorProps: DropDownDecoratorProps(
                   decoration: InputDecoration(
                     labelText: t.technicianLabel,
-                    border: const OutlineInputBorder(),
                     isDense: true,
                   ),
                 ),
@@ -467,7 +465,6 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                           Icons.search,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
-                        border: const OutlineInputBorder(),
                       ),
                     ),
                   ),
