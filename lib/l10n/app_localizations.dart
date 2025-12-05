@@ -449,13 +449,13 @@ abstract class AppLocalizations {
   /// No description provided for @showFiltersTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Show Filters'**
+  /// **'Show filters'**
   String get showFiltersTooltip;
 
   /// No description provided for @hideFiltersTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Hide Filters'**
+  /// **'Hide filters'**
   String get hideFiltersTooltip;
 
   /// No description provided for @withoutClient.
@@ -2545,6 +2545,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select a start date'**
   String get selectStartDateError;
+
+  /// No description provided for @fileSavedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'✓ File saved successfully'**
+  String get fileSavedSuccess;
+
+  /// No description provided for @shareAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareAction;
+
+  /// No description provided for @exportError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error exporting: {error}'**
+  String exportError(String error);
+
+  /// No description provided for @incomeVsExpensesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Income vs Expenses (Daily)'**
+  String get incomeVsExpensesTitle;
+
+  /// No description provided for @accumulatedBalanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accumulated Balance'**
+  String get accumulatedBalanceTitle;
+
+  /// No description provided for @incomeLabelSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'Income'**
+  String get incomeLabelSingular;
+
+  /// No description provided for @expenseLabelSingular.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense'**
+  String get expenseLabelSingular;
+
+  /// No description provided for @selectDatePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Select date…'**
+  String get selectDatePlaceholder;
+
+  /// No description provided for @selectTimePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Select time…'**
+  String get selectTimePlaceholder;
+
+  /// No description provided for @timeLogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time Log'**
+  String get timeLogTitle;
+
+  /// No description provided for @breakTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Break Time'**
+  String get breakTimeLabel;
+
+  /// No description provided for @totalHoursLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Hours'**
+  String get totalHoursLabel;
+
+  /// No description provided for @usedMaterialsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Used Materials'**
+  String get usedMaterialsLabel;
+
+  /// No description provided for @addMaterialButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Material'**
+  String get addMaterialButton;
+
+  /// No description provided for @jobStatusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Job Status'**
+  String get jobStatusLabel;
+
+  /// No description provided for @minutesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'minutes'**
+  String get minutesLabel;
+
+  /// No description provided for @editJobTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit job'**
+  String get editJobTooltip;
+
+  /// No description provided for @emptyForBasePriceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to use job base price'**
+  String get emptyForBasePriceHint;
+
+  /// No description provided for @startDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Date:'**
+  String get startDateLabel;
+
+  /// No description provided for @selectStartDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Start Date'**
+  String get selectStartDateLabel;
 }
 
 class _AppLocalizationsDelegate

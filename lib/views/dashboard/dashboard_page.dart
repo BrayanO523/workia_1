@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anubis_gpt_logo/l10n/app_localizations.dart';
 
 /// Dashboard page showing a personal agenda overview, metrics,
 /// calendar, today’s jobs, quick actions and an activity form.
@@ -22,20 +23,20 @@ class DashboardPage extends StatelessWidget {
               _buildTopBar(context),
               const SizedBox(height: 16),
               Text(
-                'Mi Agenda de Trabajo',
+                AppLocalizations.of(context)!.agendaTitle,
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                'Gestiona tus trabajos asignados y registra actividades diarias',
+                AppLocalizations.of(context)!.agendaSubtitle,
                 style: Theme.of(
                   context,
                 ).textTheme.bodySmall?.copyWith(color: Colors.grey[700]),
               ),
               const SizedBox(height: 16),
-              _buildMetricsGrid(),
+              _buildMetricsGrid(context),
               const SizedBox(height: 16),
               _buildCalendarSection(context),
               const SizedBox(height: 16),
@@ -85,26 +86,34 @@ class DashboardPage extends StatelessWidget {
   }
 
   /// Four metric cards laid out in a 2×2 grid.
-  Widget _buildMetricsGrid() {
+  Widget _buildMetricsGrid(BuildContext context) {
     return GridView.count(
       crossAxisCount: 2,
       crossAxisSpacing: 12,
       mainAxisSpacing: 12,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      children: const [
-        _MetricCard(title: 'Trabajos Hoy', value: '3', color: Colors.blue),
+      children: [
         _MetricCard(
-          title: 'Horas Registradas',
+          title: AppLocalizations.of(context)!.jobsTodayMetric,
+          value: '3',
+          color: Colors.blue,
+        ),
+        _MetricCard(
+          title: AppLocalizations.of(context)!.registeredHoursMetric,
           value: '6.5',
           color: Colors.green,
         ),
         _MetricCard(
-          title: 'Trabajos Completados',
+          title: AppLocalizations.of(context)!.completedJobsMetric,
           value: '12',
           color: Colors.purple,
         ),
-        _MetricCard(title: 'Pendientes', value: '5', color: Colors.orange),
+        _MetricCard(
+          title: AppLocalizations.of(context)!.pendingJobsMetric,
+          value: '5',
+          color: Colors.orange,
+        ),
       ],
     );
   }
@@ -200,7 +209,10 @@ class DashboardPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Trabajos de Hoy', style: sectionTitleStyle),
+        Text(
+          AppLocalizations.of(context)!.todayJobsLabel,
+          style: sectionTitleStyle,
+        ),
         Text(
           'Viernes, 8 de Noviembre',
           style: Theme.of(
@@ -212,27 +224,27 @@ class DashboardPage extends StatelessWidget {
           title: 'Residencial Sur',
           subtitle: 'Instalación eléctrica completa',
           timeRange: '08:00 - 12:00',
-          status: 'Activo',
+          status: AppLocalizations.of(context)!.activeFilter,
           statusColor: Colors.blue,
-          buttonLabel: 'Registrar Actividad',
+          buttonLabel: AppLocalizations.of(context)!.registerActivityButton,
         ),
         const SizedBox(height: 8),
         _JobCard(
           title: 'Plaza Comercial',
           subtitle: 'Mantenimiento preventivo',
           timeRange: '13:00 - 16:00',
-          status: 'Pendiente',
+          status: AppLocalizations.of(context)!.pendingStatus,
           statusColor: Colors.orange,
-          buttonLabel: 'Iniciar Trabajo',
+          buttonLabel: AppLocalizations.of(context)!.startJobButton,
         ),
         const SizedBox(height: 8),
         _JobCard(
           title: 'Inspección Rutinaria',
           subtitle: 'Revisión de instalaciones',
           timeRange: '16:30 - 18:00',
-          status: 'Programado',
+          status: AppLocalizations.of(context)!.assignedFilter,
           statusColor: Colors.grey,
-          buttonLabel: 'Ver Detalles',
+          buttonLabel: AppLocalizations.of(context)!.viewDetailsButton,
         ),
       ],
     );
@@ -246,16 +258,19 @@ class DashboardPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Acciones Rápidas', style: sectionTitleStyle),
+        Text(
+          AppLocalizations.of(context)!.quickActionsTitle,
+          style: sectionTitleStyle,
+        ),
         const SizedBox(height: 8),
         _ActionButton(
-          label: 'Reportar Problema',
+          label: AppLocalizations.of(context)!.reportProblemAction,
           color: Colors.red,
           onTap: () {},
         ),
         const SizedBox(height: 6),
         _ActionButton(
-          label: 'Solicitar Materiales',
+          label: AppLocalizations.of(context)!.requestMaterialsAction,
           color: Colors.purple,
           onTap: () {},
         ),
@@ -275,24 +290,31 @@ class DashboardPage extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Registrar Actividad de Trabajo', style: sectionTitleStyle),
         Text(
-          'Documenta las horas trabajadas, materiales utilizados y observaciones',
+          AppLocalizations.of(context)!.registerJobActivityTitle,
+          style: sectionTitleStyle,
+        ),
+        Text(
+          AppLocalizations.of(context)!.registerJobActivityDescription,
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: Colors.grey[600]),
         ),
         const SizedBox(height: 12),
         _DropdownField(
-          label: 'Trabajo Asignado',
+          label: AppLocalizations.of(context)!.assignedJobLabel,
           items: const ['Trabajo 1', 'Trabajo 2', 'Trabajo 3'],
         ),
         const SizedBox(height: 12),
-        _DateField(label: 'Fecha'),
+        _DateField(label: AppLocalizations.of(context)!.dateLabel),
         const SizedBox(height: 12),
         _DropdownField(
-          label: 'Estado del Trabajo',
-          items: const ['En Progreso', 'Completo', 'Pendiente'],
+          label: AppLocalizations.of(context)!.jobStatusLabel,
+          items: [
+            AppLocalizations.of(context)!.inProgressStatus,
+            AppLocalizations.of(context)!.jobStatusComplete,
+            AppLocalizations.of(context)!.jobStatusPending,
+          ],
         ),
         const SizedBox(height: 12),
         _TimeRangeField(),
@@ -308,14 +330,16 @@ class DashboardPage extends StatelessWidget {
             Expanded(
               child: OutlinedButton(
                 onPressed: () {},
-                child: const Text('Guardar Borrador'),
+                child: Text(AppLocalizations.of(context)!.saveDraftButton),
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: ElevatedButton(
                 onPressed: () {},
-                child: const Text('Registrar Actividad'),
+                child: Text(
+                  AppLocalizations.of(context)!.registerActivityButton,
+                ),
               ),
             ),
           ],
@@ -421,9 +445,9 @@ class _JobCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-            // Utiliza withAlpha para aplicar un 15% de opacidad al color
-            // de estado sin acceder a las propiedades de canal (red, green, blue).
-            color: statusColor.withAlpha((255 * 0.15).round()),
+                  // Utiliza withAlpha para aplicar un 15% de opacidad al color
+                  // de estado sin acceder a las propiedades de canal (red, green, blue).
+                  color: statusColor.withAlpha((255 * 0.15).round()),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -578,7 +602,7 @@ class _DateFieldState extends State<_DateField> {
                 Text(
                   _selectedDate != null
                       ? '${_selectedDate!.day}/${_selectedDate!.month}/${_selectedDate!.year}'
-                      : 'Seleccionar fecha…',
+                      : AppLocalizations.of(context)!.selectDatePlaceholder,
                   style: const TextStyle(color: Colors.black87),
                 ),
                 const Icon(Icons.calendar_today, size: 20, color: Colors.grey),
@@ -609,13 +633,13 @@ class _TimeRangeFieldState extends State<_TimeRangeField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Registro de Tiempo',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+        Text(
+          AppLocalizations.of(context)!.timeLogTitle,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
         ),
         const SizedBox(height: 4),
         _buildTimePickerRow(
-          label: 'Hora de Inicio',
+          label: AppLocalizations.of(context)!.startTimeLabel,
           selected: _startTime,
           onSelect: (TimeOfDay time) {
             setState(() => _startTime = time);
@@ -623,7 +647,7 @@ class _TimeRangeFieldState extends State<_TimeRangeField> {
         ),
         const SizedBox(height: 8),
         _buildTimePickerRow(
-          label: 'Hora de Fin',
+          label: AppLocalizations.of(context)!.endTimeLabel,
           selected: _endTime,
           onSelect: (TimeOfDay time) {
             setState(() => _endTime = time);
@@ -633,9 +657,9 @@ class _TimeRangeFieldState extends State<_TimeRangeField> {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Tiempo de Descanso',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+            Text(
+              AppLocalizations.of(context)!.breakTimeLabel,
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
             ),
             const SizedBox(height: 4),
             Row(
@@ -661,7 +685,7 @@ class _TimeRangeFieldState extends State<_TimeRangeField> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Text('minutos'),
+                Text(AppLocalizations.of(context)!.minutesLabel),
               ],
             ),
           ],
@@ -710,7 +734,7 @@ class _TimeRangeFieldState extends State<_TimeRangeField> {
                 Text(
                   selected != null
                       ? selected.format(context)
-                      : 'Seleccionar hora…',
+                      : AppLocalizations.of(context)!.selectTimePlaceholder,
                   style: const TextStyle(color: Colors.black87),
                 ),
                 const Icon(Icons.access_time, size: 20, color: Colors.grey),
@@ -736,9 +760,9 @@ class _TimeRangeFieldState extends State<_TimeRangeField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Total Horas',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+        Text(
+          AppLocalizations.of(context)!.totalHoursLabel,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
         ),
         const SizedBox(height: 4),
         Container(
@@ -782,9 +806,9 @@ class _MaterialFieldState extends State<_MaterialField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Materiales Utilizados',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+        Text(
+          AppLocalizations.of(context)!.usedMaterialsLabel,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
         ),
         const SizedBox(height: 8),
         _buildMaterialRow(),
@@ -794,7 +818,7 @@ class _MaterialFieldState extends State<_MaterialField> {
             // In a full app this would add another set of fields.
           },
           icon: const Icon(Icons.add),
-          label: const Text('Agregar Material'),
+          label: Text(AppLocalizations.of(context)!.addMaterialButton),
         ),
       ],
     );

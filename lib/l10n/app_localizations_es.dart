@@ -1279,4 +1279,67 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get selectStartDateError => 'Seleccione una fecha de inicio';
+
+  @override
+  String get fileSavedSuccess => '✓ Archivo guardado exitosamente';
+
+  @override
+  String get shareAction => 'Compartir';
+
+  @override
+  String exportError(String error) {
+    return 'Error al exportar: $error';
+  }
+
+  @override
+  String get incomeVsExpensesTitle => 'Ingresos vs Gastos (Diario)';
+
+  @override
+  String get accumulatedBalanceTitle => 'Balance Acumulado';
+
+  @override
+  String get incomeLabelSingular => 'Ingreso';
+
+  @override
+  String get expenseLabelSingular => 'Gasto';
+
+  @override
+  String get selectDatePlaceholder => 'Seleccionar fecha…';
+
+  @override
+  String get selectTimePlaceholder => 'Seleccionar hora…';
+
+  @override
+  String get timeLogTitle => 'Registro de Tiempo';
+
+  @override
+  String get breakTimeLabel => 'Tiempo de Descanso';
+
+  @override
+  String get totalHoursLabel => 'Total Horas';
+
+  @override
+  String get usedMaterialsLabel => 'Materiales Utilizados';
+
+  @override
+  String get addMaterialButton => 'Agregar Material';
+
+  @override
+  String get jobStatusLabel => 'Estado del Trabajo';
+
+  @override
+  String get minutesLabel => 'minutos';
+
+  @override
+  String get editJobTooltip => 'Editar trabajo';
+
+  @override
+  String get emptyForBasePriceHint =>
+      'Dejar vacío para usar precio base del trabajo';
+
+  @override
+  String get startDateLabel => 'Fecha Inicio:';
+
+  @override
+  String get selectStartDateLabel => 'Seleccionar Fecha Inicio';
 }

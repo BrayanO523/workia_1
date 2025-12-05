@@ -108,7 +108,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                 if (widget.role != 'PERF_TEC')
                   IconButton(
                     icon: const Icon(Icons.edit),
-                    tooltip: 'Editar trabajo',
+                    tooltip: t.editJobTooltip,
                     onPressed: () async {
                       final asignadosVM = context
                           .read<TrabajosAsignadosViewModel>();
@@ -332,8 +332,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                         ),
                         decoration: InputDecoration(
                           labelText: t.finalPriceLabel,
-                          hintText:
-                              'Dejar vacío para usar precio base del trabajo',
+                          hintText: t.emptyForBasePriceHint,
                           border: const OutlineInputBorder(),
                         ),
                       ),
@@ -424,8 +423,8 @@ class _JobDetailPageState extends State<JobDetailPage> {
                         child: Text(
                           isCyclic
                               ? (startDate != null
-                                    ? 'Fecha Inicio: ${_formatDate(startDate!)}'
-                                    : 'Seleccionar Fecha Inicio')
+                                    ? '${t.startDateLabel} ${_formatDate(startDate!)}'
+                                    : t.selectStartDateLabel)
                               : (startDate != null && endDate != null
                                     ? '${t.rangeLabel}: ${_formatDate(startDate!)} - ${_formatDate(endDate!)}'
                                     : t.selectDateRangeButton),
@@ -1701,12 +1700,12 @@ class _ClientInfoModalContentState extends State<_ClientInfoModalContent> {
                           segments: [
                             ButtonSegment<String>(
                               value: 'tecnicos',
-                              label: Text('Técnicos'),
+                              label: Text(t.techniciansLabel),
                               icon: Icon(Icons.people),
                             ),
                             ButtonSegment<String>(
                               value: 'mapa',
-                              label: Text('Mapa'),
+                              label: Text(t.mapTabLabel),
                               icon: Icon(Icons.map),
                             ),
                           ],
@@ -1723,7 +1722,7 @@ class _ClientInfoModalContentState extends State<_ClientInfoModalContent> {
                       // Contenido basado en la selección
                       if (_selectedSegment.contains('tecnicos')) ...[
                         Text(
-                          'Técnicos asignados',
+                          t.assignedTechniciansLabel,
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),

@@ -189,10 +189,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get assignmentFilterLabel => 'Filter by assignment';
 
   @override
-  String get showFiltersTooltip => 'Show Filters';
+  String get showFiltersTooltip => 'Show filters';
 
   @override
-  String get hideFiltersTooltip => 'Hide Filters';
+  String get hideFiltersTooltip => 'Hide filters';
 
   @override
   String get withoutClient => '(No Client)';
@@ -1269,4 +1269,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectStartDateError => 'Select a start date';
+
+  @override
+  String get fileSavedSuccess => '✓ File saved successfully';
+
+  @override
+  String get shareAction => 'Share';
+
+  @override
+  String exportError(String error) {
+    return 'Error exporting: $error';
+  }
+
+  @override
+  String get incomeVsExpensesTitle => 'Income vs Expenses (Daily)';
+
+  @override
+  String get accumulatedBalanceTitle => 'Accumulated Balance';
+
+  @override
+  String get incomeLabelSingular => 'Income';
+
+  @override
+  String get expenseLabelSingular => 'Expense';
+
+  @override
+  String get selectDatePlaceholder => 'Select date…';
+
+  @override
+  String get selectTimePlaceholder => 'Select time…';
+
+  @override
+  String get timeLogTitle => 'Time Log';
+
+  @override
+  String get breakTimeLabel => 'Break Time';
+
+  @override
+  String get totalHoursLabel => 'Total Hours';
+
+  @override
+  String get usedMaterialsLabel => 'Used Materials';
+
+  @override
+  String get addMaterialButton => 'Add Material';
+
+  @override
+  String get jobStatusLabel => 'Job Status';
+
+  @override
+  String get minutesLabel => 'minutes';
+
+  @override
+  String get editJobTooltip => 'Edit job';
+
+  @override
+  String get emptyForBasePriceHint => 'Leave empty to use job base price';
+
+  @override
+  String get startDateLabel => 'Start Date:';
+
+  @override
+  String get selectStartDateLabel => 'Select Start Date';
 }

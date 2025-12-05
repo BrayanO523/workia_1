@@ -130,6 +130,8 @@ class _BalancePageState extends State<BalancePage> {
       _exportando = true;
     });
 
+    final t = AppLocalizations.of(context)!;
+
     try {
       // Obtener datos del view model
       final reportes = context.read<ReportesViewModel>();
@@ -155,10 +157,10 @@ class _BalancePageState extends State<BalancePage> {
       // Mostrar mensaje de éxito con opción de compartir
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('✓ Archivo guardado exitosamente'),
+          content: Text(t.fileSavedSuccess),
           backgroundColor: Colors.green,
           action: SnackBarAction(
-            label: 'Compartir',
+            label: t.shareAction,
             textColor: Colors.white,
             onPressed: () async {
               await _exportService.compartirArchivo(rutaArchivo);
@@ -177,7 +179,7 @@ class _BalancePageState extends State<BalancePage> {
       // Mostrar mensaje de error
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error al exportar: $e'),
+          content: Text(t.exportError(e.toString())),
           backgroundColor: Colors.red,
           duration: const Duration(seconds: 4),
         ),
@@ -301,7 +303,7 @@ class _BalancePageState extends State<BalancePage> {
               const Divider(),
               const SizedBox(height: 16),
               Text(
-                'Evolución Financiera',
+                t.financialEvolutionTitle,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 16),
@@ -553,6 +555,7 @@ class _BalanceChartsState extends State<_BalanceCharts> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     // Combinar y ordenar fechas
     final fechas = {
       ...widget.ingresosPorFecha.keys,
@@ -566,9 +569,9 @@ class _BalanceChartsState extends State<_BalanceCharts> {
     return Column(
       children: [
         if (widget.showBarChart) ...[
-          const Text(
-            'Ingresos vs Gastos (Diario)',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          Text(
+            t.incomeVsExpensesTitle,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -582,7 +585,9 @@ class _BalanceChartsState extends State<_BalanceCharts> {
                     tooltipMargin: -10,
                     getTooltipItem: (group, groupIndex, rod, rodIndex) {
                       final fecha = fechas[group.x.toInt()];
-                      final tipo = rodIndex == 0 ? 'Ingreso' : 'Gasto';
+                      final tipo = rodIndex == 0
+                          ? t.incomeLabelSingular
+                          : t.expenseLabelSingular;
                       return BarTooltipItem(
                         '${fecha.day}/${fecha.month}\n',
                         const TextStyle(
@@ -719,9 +724,9 @@ class _BalanceChartsState extends State<_BalanceCharts> {
         ],
         if (widget.showLineChart) ...[
           const SizedBox(height: 32),
-          const Text(
-            'Balance Acumulado',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          Text(
+            t.accumulatedBalanceTitle,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
           SizedBox(

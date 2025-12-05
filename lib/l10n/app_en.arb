@@ -1,4 +1,5 @@
 {
+    "@@locale": "en",
     "loginTitle": "Login",
     "emailLabel": "Email",
     "passwordLabel": "Password",
@@ -97,8 +98,6 @@
     "viewProblemsAction": "View Problems",
     "clientsTitle": "Clients",
     "searchClientLabel": "Search Client",
-    "hideFiltersTooltip": "Hide Filters",
-    "showFiltersTooltip": "Show Filters",
     "activeFilter": "Active",
     "inactiveFilter": "Inactive",
     "assignedFilter": "Assigned",
@@ -382,7 +381,6 @@
     "invalidCompanyIdError": "Company ID is not valid",
     "companyLabel": "Company",
     "nextButton": "Next",
-    "@@locale": "en",
     "exportSummarySheet": "Summary",
     "exportIncomeSheet": "Income",
     "exportExpensesSheet": "Expenses",
@@ -486,5 +484,32 @@
     "periodPrefix": "Period: ",
     "nextDatePrefix": "Next date: ",
     "dateRangePrefix": "Range: ",
-    "selectStartDateError": "Select a start date"
+    "selectStartDateError": "Select a start date",
+    "fileSavedSuccess": "✓ File saved successfully",
+    "shareAction": "Share",
+    "exportError": "Error exporting: {error}",
+    "@exportError": {
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "incomeVsExpensesTitle": "Income vs Expenses (Daily)",
+    "accumulatedBalanceTitle": "Accumulated Balance",
+    "incomeLabelSingular": "Income",
+    "expenseLabelSingular": "Expense",
+    "selectDatePlaceholder": "Select date…",
+    "selectTimePlaceholder": "Select time…",
+    "timeLogTitle": "Time Log",
+    "breakTimeLabel": "Break Time",
+    "totalHoursLabel": "Total Hours",
+    "usedMaterialsLabel": "Used Materials",
+    "addMaterialButton": "Add Material",
+    "jobStatusLabel": "Job Status",
+    "minutesLabel": "minutes",
+    "editJobTooltip": "Edit job",
+    "emptyForBasePriceHint": "Leave empty to use job base price",
+    "startDateLabel": "Start Date:",
+    "selectStartDateLabel": "Select Start Date"
 }
