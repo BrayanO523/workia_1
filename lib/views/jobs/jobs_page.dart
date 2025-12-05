@@ -426,7 +426,7 @@ class _JobListItem extends StatelessWidget {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: CircleAvatar(
           backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-          child: Icon(Icons.work, color: Theme.of(context).colorScheme.primary),
+          child: Icon(Icons.work),
         ),
         title: Text(
           job.titulo,

@@ -133,7 +133,7 @@ class _FormatOption extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: Colors.grey[400]),
+            Icon(Icons.chevron_right),
           ],
         ),
       ),

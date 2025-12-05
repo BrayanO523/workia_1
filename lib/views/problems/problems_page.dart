@@ -876,7 +876,7 @@ class _ProblemCard extends StatelessWidget {
               ),
               if (role != 'PERF_TEC')
                 IconButton(
-                  icon: const Icon(Icons.edit, size: 20, color: Colors.grey),
+                  icon: const Icon(Icons.edit, size: 20),
                   onPressed: onEdit,
                   tooltip: AppLocalizations.of(context)!.editButton,
                 ),

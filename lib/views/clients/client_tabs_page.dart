@@ -602,10 +602,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
                                   IconButton(
-                                    icon: const Icon(
-                                      Icons.edit,
-                                      color: Colors.grey,
-                                    ),
+                                    icon: const Icon(Icons.edit),
                                     tooltip: AppLocalizations.of(
                                       context,
                                     )!.editButton,
@@ -614,10 +611,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                     },
                                   ),
                                   IconButton(
-                                    icon: const Icon(
-                                      Icons.list_alt,
-                                      color: Colors.grey,
-                                    ),
+                                    icon: const Icon(Icons.list_alt),
                                     tooltip: AppLocalizations.of(
                                       context,
                                     )!.viewActivitiesTooltip,
@@ -636,10 +630,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                   ),
                                   // Button to unassign (cancel) the assigned job.
                                   IconButton(
-                                    icon: const Icon(
-                                      Icons.delete,
-                                      color: Colors.grey,
-                                    ),
+                                    icon: const Icon(Icons.delete),
                                     tooltip: AppLocalizations.of(
                                       context,
                                     )!.unassignTooltip,

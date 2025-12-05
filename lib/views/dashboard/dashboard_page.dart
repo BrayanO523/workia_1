@@ -484,7 +484,7 @@ class _JobCard extends StatelessWidget {
           const SizedBox(height: 8),
           Row(
             children: [
-              const Icon(Icons.schedule, size: 16, color: Colors.grey),
+              const Icon(Icons.schedule, size: 16),
               const SizedBox(width: 4),
               Text(timeRange, style: const TextStyle(color: Colors.grey)),
             ],
@@ -627,7 +627,7 @@ class _DateFieldState extends State<_DateField> {
                       : AppLocalizations.of(context)!.selectDatePlaceholder,
                   style: const TextStyle(color: Colors.black87),
                 ),
-                const Icon(Icons.calendar_today, size: 20, color: Colors.grey),
+                const Icon(Icons.calendar_today, size: 20),
               ],
             ),
           ),
@@ -761,7 +761,7 @@ class _TimeRangeFieldState extends State<_TimeRangeField> {
                       : AppLocalizations.of(context)!.selectTimePlaceholder,
                   style: const TextStyle(color: Colors.black87),
                 ),
-                const Icon(Icons.access_time, size: 20, color: Colors.grey),
+                const Icon(Icons.access_time, size: 20),
               ],
             ),
           ),
@@ -975,11 +975,7 @@ class _PhotoUploadField extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
-                Icons.cloud_upload_outlined,
-                size: 40,
-                color: Colors.grey,
-              ),
+              const Icon(Icons.cloud_upload_outlined, size: 40),
               const SizedBox(height: 8),
               Text(
                 AppLocalizations.of(context)!.dragPhotosHint,

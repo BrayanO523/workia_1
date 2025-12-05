@@ -768,7 +768,7 @@ class _JobCardOrAccordion extends StatelessWidget {
                       },
                     ),
                     IconButton(
-                      icon: const Icon(Icons.delete, color: Colors.grey),
+                      icon: const Icon(Icons.delete),
                       tooltip: AppLocalizations.of(context)!.deleteButton,
                       onPressed: () async {
                         final confirm = await showDialog<bool>(

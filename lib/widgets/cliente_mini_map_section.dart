@@ -71,7 +71,7 @@ class ClienteMiniMapSection extends StatelessWidget {
             padding: const EdgeInsets.all(16.0),
             child: Row(
               children: const [
-                Icon(Icons.location_off, color: Colors.grey),
+                Icon(Icons.location_off),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(

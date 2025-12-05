@@ -1240,7 +1240,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                       ),
                       const SizedBox(width: 8),
                       IconButton(
-                        icon: const Icon(Icons.edit, color: Colors.grey),
+                        icon: const Icon(Icons.edit),
                         onPressed: () =>
                             _showAssignClientDialog(assignment: assignment),
                         padding: EdgeInsets.zero,
@@ -1739,11 +1739,7 @@ class _ClientInfoModalContentState extends State<_ClientInfoModalContent> {
                               },
                               child: Row(
                                 children: [
-                                  Icon(
-                                    Icons.map,
-                                    color: Theme.of(context).primaryColor,
-                                    size: 20,
-                                  ),
+                                  Icon(Icons.map, size: 20),
                                   const SizedBox(width: 8),
                                   Text(
                                     t.openInGoogleMaps,

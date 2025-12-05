@@ -79,11 +79,7 @@ class ActivityItem extends StatelessWidget {
               // Technician Name
               Row(
                 children: [
-                  Icon(
-                    Icons.engineering,
-                    size: 14,
-                    color: Theme.of(context).primaryColor.withValues(alpha: .7),
-                  ),
+                  Icon(Icons.engineering, size: 14),
                   const SizedBox(width: 4),
                   Text(
                     tecnicoNombre,
@@ -99,11 +95,7 @@ class ActivityItem extends StatelessWidget {
                 const SizedBox(height: 4),
                 Row(
                   children: [
-                    Icon(
-                      Icons.business,
-                      size: 14,
-                      color: Colors.blueGrey.shade400,
-                    ),
+                    Icon(Icons.business, size: 14),
                     const SizedBox(width: 4),
                     Text(
                       clienteNombre!,

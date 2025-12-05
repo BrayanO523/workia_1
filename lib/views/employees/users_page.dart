@@ -362,10 +362,7 @@ class _UsersPageState extends State<UsersPage> {
                               // Botón para eliminar (solo admin)
                               if (canDelete)
                                 IconButton(
-                                  icon: const Icon(
-                                    Icons.delete,
-                                    color: Colors.grey,
-                                  ),
+                                  icon: const Icon(Icons.delete),
                                   tooltip: AppLocalizations.of(
                                     context,
                                   )!.deleteUserTooltip,
