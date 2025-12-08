@@ -76,10 +76,7 @@ class DashboardPage extends StatelessWidget {
           ],
         ),
         const Spacer(),
-        IconButton(
-          icon: const Icon(Icons.notifications_none),
-          onPressed: () {},
-        ),
+        IconButton(icon: const Icon(Icons.notifications), onPressed: () {}),
         IconButton(icon: const Icon(Icons.settings), onPressed: () {}),
       ],
     );
@@ -975,7 +972,7 @@ class _PhotoUploadField extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.cloud_upload_outlined, size: 40),
+              const Icon(Icons.cloud_upload, size: 40),
               const SizedBox(height: 8),
               Text(
                 AppLocalizations.of(context)!.dragPhotosHint,

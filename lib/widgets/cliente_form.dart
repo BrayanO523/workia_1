@@ -478,7 +478,7 @@ class _ClienteFormState extends State<ClienteForm> {
             // un modal con el mapa y el buscador.
             OutlinedButton.icon(
               onPressed: _openMapModal,
-              icon: const Icon(Icons.location_on_outlined),
+              icon: const Icon(Icons.location_on),
               label: Text(
                 _selectedLatLng == null
                     ? AppLocalizations.of(context)!.selectLocationTitle

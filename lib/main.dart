@@ -248,7 +248,6 @@ class STGFApp extends StatelessWidget {
         ),
       ),
       listTileTheme: const ListTileThemeData(
-        iconColor: workiaPrimary,
         minLeadingWidth: 24,
         contentPadding: EdgeInsets.symmetric(horizontal: 12),
       ),
@@ -690,7 +689,10 @@ class _MoreOverflowPage extends StatelessWidget {
         children: [
           for (final key in overflowPages)
             ListTile(
-              leading: Icon(pageIcons[key]),
+              leading: Icon(
+                pageIcons[key],
+                color: Theme.of(context).primaryColor,
+              ),
               title: Text(pageLabels[key] ?? key),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {

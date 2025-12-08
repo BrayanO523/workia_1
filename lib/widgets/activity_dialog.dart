@@ -230,7 +230,7 @@ class _ActivityDialogState extends State<ActivityDialog> {
                     ),
                     childrenPadding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                     leading: Icon(
-                      Icons.construction_outlined,
+                      Icons.construction,
                       color: _materialsExpanded
                           ? Theme.of(context).primaryColor
                           : Theme.of(context).hintColor,

@@ -506,7 +506,7 @@ class _TrabajoRowDetailed extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: Theme.of(context).dividerColor),
               ),
-              child: const Icon(Icons.work_outline, size: 20),
+              child: const Icon(Icons.work, size: 20),
             ),
             const SizedBox(width: 12),
             // Área de texto.

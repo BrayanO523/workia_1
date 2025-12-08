@@ -117,43 +117,36 @@ class _ClientTabsPageState extends State<ClientTabsPage>
         cliente.lng != null &&
         (cliente.lat != 0 || cliente.lng != 0);
 
+    print('DEBUG MAP: ClientId=${cliente.id} Name=${cliente.nombre}');
+    print('DEBUG MAP: Lat=${cliente.lat} Lng=${cliente.lng}');
+    print('DEBUG MAP: hasCoords=$hasCoords');
+
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Mapa arriba
-            if (hasCoords) ...[
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: SizedBox(
-                  height: 220,
-                  width: double.infinity,
-                  child: MiniMap(lat: cliente.lat!, lng: cliente.lng!),
-                ),
+            MiniMap(lat: cliente.lat ?? 0, lng: cliente.lng ?? 0, height: 220),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () async {
+                  final uri = Uri.parse(
+                    'https://www.google.com/maps/search/?api=1&query=${cliente.lat},${cliente.lng}',
+                  );
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                },
+                icon: const Icon(Icons.map),
+                label: Text(t.openInGoogleMapsButton),
               ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () async {
-                    final uri = Uri.parse(
-                      'https://www.google.com/maps/search/?api=1&query=${cliente.lat},${cliente.lng}',
-                    );
-                    await launchUrl(uri, mode: LaunchMode.externalApplication);
-                  },
-                  icon: const Icon(Icons.map),
-                  label: Text(t.openInGoogleMapsButton),
-                ),
-              ),
-              const SizedBox(height: 24),
-            ],
+            ),
+            const SizedBox(height: 24),
 
-            // Tarjeta de información con el MISMO estilo que la tarjeta de trabajos
             Card(
-              color: Colors.white, // Standard white
-              elevation: 2, // Standard elevation
+              color: Colors.white,
+              elevation: 2,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
@@ -189,7 +182,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                         ),
                         IconButton(
                           tooltip: AppLocalizations.of(context)!.deleteButton,
-                          icon: const Icon(Icons.delete_outline),
+                          icon: const Icon(Icons.delete),
                           onPressed: _deleteClient,
                         ),
                       ],

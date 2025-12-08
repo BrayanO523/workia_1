@@ -863,7 +863,7 @@ class _ProblemsPageState extends State<ProblemsPage> {
                             await _confirmarResolver(problema);
                             if (context.mounted) Navigator.pop(context);
                           },
-                          icon: const Icon(Icons.check_circle_outline),
+                          icon: const Icon(Icons.check_circle),
                           label: Text(
                             AppLocalizations.of(context)!.markAsResolvedButton,
                           ),

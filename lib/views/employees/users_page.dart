@@ -305,8 +305,12 @@ class _UsersPageState extends State<UsersPage> {
                         ),
                         margin: const EdgeInsets.only(bottom: 12),
                         child: ListTile(
-                          leading: const CircleAvatar(
-                            child: Icon(Icons.person),
+                          leading: CircleAvatar(
+                            backgroundColor: Theme.of(context).primaryColor,
+                            child: const Icon(
+                              Icons.person,
+                              color: Colors.white,
+                            ),
                           ),
                           title: Text(user.nombre),
                           subtitle: Text(_roleLabel(user.perfilId)),
@@ -545,10 +549,13 @@ class _UserItem extends StatelessWidget {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
-        leading: const CircleAvatar(child: Icon(Icons.person)),
+        leading: CircleAvatar(
+          backgroundColor: Theme.of(context).primaryColor,
+          child: const Icon(Icons.person, color: Colors.white),
+        ),
         title: Text(user.nombre),
         subtitle: Text(roleLabel),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+        trailing: const Icon(Icons.chevron_right),
         onTap: onTap,
       ),
     );

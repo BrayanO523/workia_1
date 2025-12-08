@@ -434,7 +434,7 @@ class _RegisterCompanyPageState extends State<RegisterCompanyPage> {
                     const SizedBox(height: 12),
                     OutlinedButton.icon(
                       onPressed: _openMapModal,
-                      icon: const Icon(Icons.location_on_outlined),
+                      icon: const Icon(Icons.location_on),
                       label: Text(
                         _selectedLatLng == null
                             ? AppLocalizations.of(context)!.selectLocationTitle

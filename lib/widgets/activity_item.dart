@@ -92,7 +92,7 @@ class ActivityItem extends StatelessWidget {
                             value: 'edit',
                             child: Row(
                               children: [
-                                Icon(Icons.edit, size: 20, color: Colors.blue),
+                                Icon(Icons.edit, size: 20),
                                 const SizedBox(width: 8),
                                 Text(t.editButton),
                               ],
@@ -103,7 +103,7 @@ class ActivityItem extends StatelessWidget {
                             value: 'delete',
                             child: Row(
                               children: [
-                                Icon(Icons.delete, size: 20, color: Colors.red),
+                                Icon(Icons.delete, size: 20),
                                 const SizedBox(width: 8),
                                 Text(t.deleteButton),
                               ],
@@ -112,11 +112,7 @@ class ActivityItem extends StatelessWidget {
                       ],
                       child: Padding(
                         padding: const EdgeInsets.only(left: 8.0),
-                        child: Icon(
-                          Icons.more_vert,
-                          size: 20,
-                          color: Colors.grey[600],
-                        ),
+                        child: Icon(Icons.more_vert, size: 20),
                       ),
                     ),
                 ],

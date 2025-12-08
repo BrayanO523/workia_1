@@ -1133,12 +1133,6 @@ class _AgendaPageState extends State<AgendaPage> {
                                                         Icon(
                                                           Icons.business,
                                                           size: 14,
-                                                          color:
-                                                              Theme.of(context)
-                                                                  .primaryColor
-                                                                  .withValues(
-                                                                    alpha: .7,
-                                                                  ),
                                                         ),
                                                         const SizedBox(
                                                           width: 4,
