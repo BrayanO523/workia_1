@@ -23,6 +23,7 @@ import 'package:workia/models/usuario.dart';
 import 'package:workia/views/problems/problems_page.dart';
 // Importar diálogo reutilizable para reportar problemas
 import 'package:workia/widgets/dialogo_reporte_problema.dart';
+import 'package:workia/widgets/chatbot_sheet.dart';
 // Para obtener nombres de clientes desde las asignaciones
 import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
 import 'package:workia/models/cliente.dart';
@@ -428,6 +429,24 @@ class _AgendaPageState extends State<AgendaPage> {
               // notificaciones en la barra superior.
             ],
           ),
+        ),
+        floatingActionButton: FloatingActionButton(
+          onPressed: () {
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.white,
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              ),
+              builder: (_) => ChatbotSheet(
+                userId: widget.userId,
+                empresaId: widget.empresaId,
+                role: widget.role,
+              ),
+            );
+          },
+          child: const Icon(Icons.chat_bubble_outline),
         ),
       ),
     );

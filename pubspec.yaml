@@ -38,6 +38,9 @@ dependencies:
   # Allows launching URLs, for example to open a location in
   # the default maps application from the mini map widget.
   url_launcher: ^6.3.2
+  
+  # HTTP client for chatbot requests
+  http: ^1.2.0
 
   # Charting library used to display income vs expense charts in the
   # balance report.  Add this package to your pubspec so the pie
