@@ -1379,4 +1379,8 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get adminRole => 'Administrador';
+
+  @override
+  String get confirmDeleteActivityMessage =>
+      '¿Estás seguro de que deseas eliminar esta actividad?';
 }

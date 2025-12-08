@@ -1597,6 +1597,83 @@ class _JobDetailPageState extends State<JobDetailPage> {
               ),
               showClient: true,
               clienteNombre: clienteNombre,
+              onEdit: () {
+                // Determine client object for pre-filling
+                Cliente? clienteObj;
+                try {
+                  clienteObj = clientesVM.clientes.firstWhere(
+                    (c) => c.id == clienteIdActividad,
+                  );
+                } catch (_) {}
+
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    return ActivityDialog(
+                      trabajoId: jobId,
+                      trabajoAsignadoId: data['trabajoAsignadoId'] ?? '',
+                      clienteId: clienteIdActividad,
+                      empresaId: widget.job.empresaId,
+                      userId: widget.userName,
+                      userName: widget.userName,
+                      existingActivity: Actividad(
+                        id: doc.id,
+                        trabajoId: jobId,
+                        trabajoAsignadoId: data['trabajoAsignadoId'] ?? '',
+                        clienteId: clienteIdActividad,
+                        empresaId: widget.job.empresaId,
+                        tecnicoId: data['tecnicoId'] ?? '',
+                        tecnicoNombre: tecnicoNombre,
+                        fechaActividad: fecha ?? DateTime.now(),
+                        descripcion: descripcion,
+                        horasTrabajadas: horas,
+                        materialesUsados:
+                            null, // Add logic if materials need to be edited
+                        notas: notas,
+                        activo: true,
+                        creadoPor: data['creadoPor'] ?? '',
+                        actualizadoPor: '',
+                        fechaCreacion: fecha ?? DateTime.now(),
+                        fechaActualizacion: DateTime.now(),
+                      ),
+                      availableClients: clienteObj != null
+                          ? [clienteObj]
+                          : null,
+                    );
+                  },
+                );
+              },
+              onDelete: () {
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    return AlertDialog(
+                      title: Text(t.confirmDeleteTitle),
+                      content: Text(t.confirmDeleteActivityMessage),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: Text(t.cancelButton),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            context.read<ActividadesViewModel>().eliminar(
+                              doc.id,
+                              data['trabajoAsignadoId'] ?? '',
+                              widget.job.empresaId,
+                            );
+                            Navigator.pop(context);
+                          },
+                          child: Text(
+                            t.deleteButton,
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
             );
           },
         );

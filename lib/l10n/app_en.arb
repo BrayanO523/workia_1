@@ -530,5 +530,6 @@
     "financeRole": "Finance",
     "technicianRole": "Technician",
     "assignedFilter": "Assigned",
-    "unassignedFilter": "Unassigned"
+    "unassignedFilter": "Unassigned",
+    "confirmDeleteActivityMessage": "Are you sure you want to delete this activity?"
 }

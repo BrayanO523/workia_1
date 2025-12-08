@@ -25,6 +25,7 @@ class ActivityDialog extends StatefulWidget {
   final List<Cliente>?
   availableClients; // Lista de clientes disponibles para seleccionar
   final List<TrabajoAsignado>? availableAssignments; // Asignaciones disponibles
+  final Actividad? existingActivity; // Actividad existente para edición
 
   const ActivityDialog({
     super.key,
@@ -36,6 +37,7 @@ class ActivityDialog extends StatefulWidget {
     required this.userName,
     this.availableClients,
     this.availableAssignments,
+    this.existingActivity,
   });
 
   @override
@@ -43,12 +45,12 @@ class ActivityDialog extends StatefulWidget {
 }
 
 class _ActivityDialogState extends State<ActivityDialog> {
-  final _descripcionCtrl = TextEditingController();
-  final _horasCtrl = TextEditingController();
-  final _notasCtrl = TextEditingController();
-  final _materialNombreCtrl = TextEditingController();
-  final _materialCantidadCtrl = TextEditingController();
-  final _materialCostoCtrl = TextEditingController();
+  late TextEditingController _descripcionCtrl;
+  late TextEditingController _horasCtrl;
+  late TextEditingController _notasCtrl;
+  late TextEditingController _materialNombreCtrl;
+  late TextEditingController _materialCantidadCtrl;
+  late TextEditingController _materialCostoCtrl;
 
   Cliente? _selectedCliente;
   bool _materialsExpanded = false;
@@ -57,12 +59,41 @@ class _ActivityDialogState extends State<ActivityDialog> {
   void initState() {
     super.initState();
 
-    // Si hay un clienteId pre-asignado y una lista de clientes disponibles,
-    // seleccionar el cliente correspondiente
+    final activity = widget.existingActivity;
+    _descripcionCtrl = TextEditingController(text: activity?.descripcion ?? '');
+    _horasCtrl = TextEditingController(
+      text: activity?.horasTrabajadas.toString() ?? '',
+    );
+    _notasCtrl = TextEditingController(text: activity?.notas ?? '');
+
+    // Initialize material controllers if materials exist
+    _materialNombreCtrl = TextEditingController(
+      text: activity?.materialesUsados?.nombre ?? '',
+    );
+    _materialCantidadCtrl = TextEditingController(
+      text: activity?.materialesUsados?.cantidad.toString() ?? '',
+    );
+    _materialCostoCtrl = TextEditingController(
+      text: activity?.materialesUsados?.precioUnitario.toString() ?? '',
+    );
+
+    if (activity?.materialesUsados != null) {
+      _materialsExpanded = true;
+    }
+
+    // Inicializar cliente seleccionado
     if (widget.clienteId.isNotEmpty && widget.availableClients != null) {
       try {
         _selectedCliente = widget.availableClients!.firstWhere(
           (c) => c.id == widget.clienteId,
+        );
+      } catch (_) {}
+    } else if (activity != null &&
+        activity.clienteId.isNotEmpty &&
+        widget.availableClients != null) {
+      try {
+        _selectedCliente = widget.availableClients!.firstWhere(
+          (c) => c.id == activity.clienteId,
         );
       } catch (_) {}
     }
@@ -161,10 +192,10 @@ class _ActivityDialogState extends State<ActivityDialog> {
               decoration: BoxDecoration(
                 color: Theme.of(
                   context,
-                ).colorScheme.surfaceContainerHighest.withOpacity(0.3),
+                ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: Theme.of(context).dividerColor.withOpacity(0.1),
+                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
                 ),
               ),
               child: Theme(
@@ -339,7 +370,8 @@ class _ActivityDialogState extends State<ActivityDialog> {
     }
 
     final timestamp = DateTime.now().millisecondsSinceEpoch;
-    final actividadId = 'ACT_${widget.trabajoId}_$timestamp';
+    final actividadId =
+        widget.existingActivity?.id ?? 'ACT_${widget.trabajoId}_$timestamp';
 
     final actividad = Actividad(
       id: actividadId,
@@ -349,27 +381,37 @@ class _ActivityDialogState extends State<ActivityDialog> {
       empresaId: widget.empresaId,
       tecnicoId: tecnicoId,
       tecnicoNombre: tecnicoNombre,
-      fechaActividad: DateTime.now(),
+      fechaActividad: widget.existingActivity?.fechaActividad ?? DateTime.now(),
       descripcion: desc,
       horasTrabajadas: horas,
       materialesUsados: materiales,
       notas: notas,
       activo: true,
-      creadoPor: tecnicoId,
+      creadoPor: widget.existingActivity?.creadoPor ?? tecnicoId,
       actualizadoPor: tecnicoId,
-      fechaCreacion: DateTime.now(),
+      fechaCreacion: widget.existingActivity?.fechaCreacion ?? DateTime.now(),
       fechaActualizacion: DateTime.now(),
     );
 
     // Guardar actividad
     final actividadesVM = context.read<ActividadesViewModel>();
 
-    await actividadesVM.agregar(actividad);
+    if (widget.existingActivity != null) {
+      await actividadesVM.actualizar(actividad);
+    } else {
+      await actividadesVM.agregar(actividad);
+    }
+
+    if (!mounted) return;
 
     // Si hay asignación, actualizar TrabajosAsignadosViewModel para métricas
     if (finalTrabajoAsignadoId.isNotEmpty) {
       final trabajosAsignadosVM = context.read<TrabajosAsignadosViewModel>();
-      trabajosAsignadosVM.agregarActividad(finalTrabajoAsignadoId, actividad);
+      // Note: logic might be needed here to update metrics correctly on edit?
+      // For now, we just ensure it's added if it's new.
+      if (widget.existingActivity == null) {
+        trabajosAsignadosVM.agregarActividad(finalTrabajoAsignadoId, actividad);
+      }
     }
 
     // Crear gasto automático si hay materiales

@@ -530,5 +530,6 @@
     "financeRole": "Finanzas",
     "technicianRole": "Técnico",
     "assignedFilter": "Asignados",
-    "unassignedFilter": "No asignados"
+    "unassignedFilter": "No asignados",
+    "confirmDeleteActivityMessage": "¿Estás seguro de que deseas eliminar esta actividad?"
 }

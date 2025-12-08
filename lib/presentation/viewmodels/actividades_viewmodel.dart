@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import '../../domain/usecases/actividades/obtener_actividades.dart';
 import '../../domain/usecases/actividades/obtener_todas_actividades.dart';
 import '../../domain/usecases/actividades/agregar_actividad.dart';
+import '../../domain/usecases/actividades/actualizar_actividad.dart';
+import '../../domain/usecases/actividades/eliminar_actividad.dart';
 import '../../models/actividad.dart';
 
 /// ViewModel encargado de gestionar las actividades registradas
@@ -14,8 +16,16 @@ class ActividadesViewModel extends ChangeNotifier {
   final ObtenerActividades _obtener;
   final ObtenerTodasActividades _obtenerTodas;
   final AgregarActividad _agregar;
+  final ActualizarActividad _actualizar;
+  final EliminarActividad _eliminar;
 
-  ActividadesViewModel(this._obtener, this._obtenerTodas, this._agregar);
+  ActividadesViewModel(
+    this._obtener,
+    this._obtenerTodas,
+    this._agregar,
+    this._actualizar,
+    this._eliminar,
+  );
 
   /// Mapa de actividades por trabajo asignado.  La clave es el ID
   /// del trabajo asignado y el valor es la lista de actividades
@@ -64,6 +74,22 @@ class ActividadesViewModel extends ChangeNotifier {
     await _agregar.call(actividad);
     // Recargar actividades para el trabajo asignado
     await cargarActividades(actividad.trabajoAsignadoId, actividad.empresaId);
+  }
+
+  /// Actualiza una actividad existente y recarga la lista.
+  Future<void> actualizar(Actividad actividad) async {
+    await _actualizar.call(actividad);
+    await cargarActividades(actividad.trabajoAsignadoId, actividad.empresaId);
+  }
+
+  /// Elimina una actividad por su ID y recarga la lista.
+  Future<void> eliminar(
+    String id,
+    String trabajoAsignadoId,
+    String empresaId,
+  ) async {
+    await _eliminar.call(id);
+    await cargarActividades(trabajoAsignadoId, empresaId);
   }
 
   /// Carga todas las actividades de la empresa y actualiza el mapa local.

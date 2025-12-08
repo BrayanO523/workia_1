@@ -2737,6 +2737,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Administrator'**
   String get adminRole;
+
+  /// No description provided for @confirmDeleteActivityMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this activity?'**
+  String get confirmDeleteActivityMessage;
 }
 
 class _AppLocalizationsDelegate

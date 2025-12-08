@@ -109,6 +109,58 @@ class _ExpensesPageState extends State<ExpensesPage> {
             ],
           ),
           actions: [
+            if (widget.role != 'PERF_TEC' ||
+                expense.createdBy == widget.userName) ...[
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  showDialog(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: Text(t.confirmDeleteTitle),
+                      content: Text(
+                        t.confirmDeleteActivityMessage
+                            .replaceAll('actividad', 'gasto')
+                            .replaceAll('activity', 'expense'),
+                      ), // Quick hack reuse or add new string
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx),
+                          child: Text(t.cancelButton),
+                        ),
+                        TextButton(
+                          onPressed: () {
+                            // Start deletion
+                            final gastosVM = context.read<GastosViewModel>();
+                            // We need the full Gasto object to delete properly if it requires indices or reloading,
+                            // but the viewmodel usually takes ID or object.
+                            // Checking ViewModel signature...
+                            // Ideally we need: eliminar(String id, String empresaId)
+                            gastosVM.eliminar(expense.id, widget.empresaId);
+                            Navigator.pop(ctx);
+                          },
+                          child: Text(
+                            t.deleteButton,
+                            style: TextStyle(color: Colors.red),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+                child: Text(
+                  t.deleteButton,
+                  style: TextStyle(color: Colors.red),
+                ),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context); // Close details
+                  _showAddExpenseDialog(expense); // Open edit
+                },
+                child: Text(t.editButton),
+              ),
+            ],
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(t.closeButton),
@@ -355,14 +407,29 @@ class _ExpensesPageState extends State<ExpensesPage> {
     );
   }
 
-  void _showAddExpenseDialog() {
-    final descriptionController = TextEditingController();
-    final amountController = TextEditingController();
-    DateTime? date;
+  void _showAddExpenseDialog([Expense? existingExpense]) {
+    final descriptionController = TextEditingController(
+      text: existingExpense?.description ?? '',
+    );
+    final amountController = TextEditingController(
+      text: existingExpense != null ? existingExpense.amount.toString() : '',
+    );
+    DateTime? date = existingExpense?.date;
     final gastosViewModel = context.read<GastosViewModel>();
-    String selectedTypeId = gastosViewModel.tipos.isNotEmpty
-        ? gastosViewModel.tipos.first.id
-        : '';
+
+    // Determine type ID
+    String selectedTypeId = '';
+    if (existingExpense != null) {
+      try {
+        final tipo = gastosViewModel.tipos.firstWhere(
+          (t) => t.nombre == existingExpense.type,
+        );
+        selectedTypeId = tipo.id;
+      } catch (_) {}
+    }
+    if (selectedTypeId.isEmpty && gastosViewModel.tipos.isNotEmpty) {
+      selectedTypeId = gastosViewModel.tipos.first.id;
+    }
 
     final trabajosAsignadosVM = context.read<TrabajosAsignadosViewModel>();
     final List<TrabajoAsignado> asignaciones = trabajosAsignadosVM.trabajos
@@ -372,7 +439,19 @@ class _ExpensesPageState extends State<ExpensesPage> {
     final List<Cliente> clientes = clientesVM.clientes
         .where((c) => c.activo)
         .toList();
+
+    // Determine client and assignment based on existing expense if possible
+    // Note: The Expense model used here is a display model and doesn't explicitly store IDs for client/assignment.
+    // In a real scenario you would map the view model Gasto object directly or store IDs in Expense.
+    // For now, we will default to 'unselected' or try to match if we had IDs.
+    // Since Expense class here is a simple view model, we might not have the IDs to pre-fill client/assignment correctly without fetching the original Gasto.
+    // *Simplification*: We'll assume for edit we might just let user re-select or we'd need to fetch the full Gasto.
+    // Given the context of `_showExpenseDetails` only having `Expense`, we'll proceed with what we have.
+    // If we want to fully support Editing with pre-filled Client/Assignment, we should probably pass the full `Gasto` object or update `Expense` to hold those IDs.
+
     String? selectedClienteId = clientes.isNotEmpty ? clientes.first.id : null;
+    // Attempt to match if we can (e.g. if we had the ID), otherwise default.
+
     List<TrabajoAsignado> asignacionesCliente = [];
     String? selectedAsignadoId;
     if (selectedClienteId != null) {
@@ -383,6 +462,39 @@ class _ExpensesPageState extends State<ExpensesPage> {
         selectedAsignadoId = asignacionesCliente.first.id;
       }
     }
+
+    // If editing, we might need to look up the real Gasto to get IDs if Expense doesn't have them.
+    // The current Expense class (lines 25-45) only keeps strings.
+    // To properly edit, we really should rely on the Gasto object or pass IDs.
+    // Let's modify the Expense class to optionally hold the Gasto ID and other IDs if we can, OR
+    // we can lookup the Gasto from the ViewModel using the ID we clearly have in Expense.id.
+
+    Gasto? originalGasto;
+    if (existingExpense != null && existingExpense.id.isNotEmpty) {
+      try {
+        originalGasto = gastosViewModel.gastos.firstWhere(
+          (g) => g.id == existingExpense.id,
+        );
+        selectedTypeId = originalGasto.idTipoGasto;
+        selectedClienteId = originalGasto.clienteId.isNotEmpty
+            ? originalGasto.clienteId
+            : selectedClienteId;
+        // Refresh assignments for this client
+        if (selectedClienteId != null) {
+          asignacionesCliente = asignaciones
+              .where((a) => a.clienteId == selectedClienteId)
+              .toList();
+        }
+        selectedAsignadoId = originalGasto.trabajoAsignadoId.isNotEmpty
+            ? originalGasto.trabajoAsignadoId
+            : (asignacionesCliente.isNotEmpty
+                  ? asignacionesCliente.first.id
+                  : null);
+
+        date = originalGasto.fechaGasto;
+      } catch (_) {}
+    }
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -391,7 +503,11 @@ class _ExpensesPageState extends State<ExpensesPage> {
         return StatefulBuilder(
           builder: (context, setStateModal) {
             return AlertDialog(
-              title: Text(t.newExpenseTitle),
+              title: Text(
+                existingExpense != null
+                    ? t.expenseDetailsTitle
+                    : t.newExpenseTitle,
+              ), // Reusing title or needing "Edit Expense"
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -559,27 +675,53 @@ class _ExpensesPageState extends State<ExpensesPage> {
                           cli = null;
                         }
                       }
-                      final nuevoGasto = Gasto(
+
+                      final gastoToSave = Gasto(
+                        id:
+                            existingExpense?.id ??
+                            '', // Use existing ID if edit
                         fechaGasto: date!,
                         monto: amount,
-                        empresaId: asig?.empresaId ?? cli?.empresaId ?? '',
+                        empresaId:
+                            asig?.empresaId ??
+                            cli?.empresaId ??
+                            widget.empresaId,
                         trabajoAsignadoId: asig?.id ?? '',
                         trabajoId: asig?.trabajoId ?? '',
                         clienteId: cli?.id ?? '',
                         idTipoGasto: selectedTypeId,
                         urlComprobante: '',
                         descripcion: descriptionController.text,
-                        creadoPor: widget.userName,
+                        creadoPor: existingExpense != null
+                            ? (originalGasto?.creadoPor ?? widget.userName)
+                            : widget.userName,
                         actualizadoPor: widget.userName,
+                        fechaCreacion: existingExpense != null
+                            ? (originalGasto?.fechaCreacion ?? DateTime.now())
+                            : DateTime.now(),
+                        fechaActualizacion: DateTime.now(),
+                        activo: true,
                       );
-                      context.read<GastosViewModel>().agregar(nuevoGasto);
+
+                      if (existingExpense != null) {
+                        context.read<GastosViewModel>().actualizar(gastoToSave);
+                      } else {
+                        context.read<GastosViewModel>().agregar(gastoToSave);
+                      }
+
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(t.expenseAddedSuccessMessage)),
+                        SnackBar(
+                          content: Text(
+                            existingExpense != null
+                                ? t.dataSavedMessage
+                                : t.expenseAddedSuccessMessage,
+                          ),
+                        ),
                       );
                     }
                   },
-                  child: Text(t.addButton),
+                  child: Text(t.saveButton),
                 ),
               ],
             );

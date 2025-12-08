@@ -9,12 +9,16 @@ class ActivityItem extends StatelessWidget {
     this.showClient = true,
     this.clienteNombre,
     this.onTap,
+    this.onEdit,
+    this.onDelete,
   });
 
   final Actividad actividad;
   final bool showClient;
   final String? clienteNombre;
   final VoidCallback? onTap;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +77,48 @@ class ActivityItem extends StatelessWidget {
                       ),
                     ),
                   ),
+                  if (onEdit != null || onDelete != null)
+                    PopupMenuButton<String>(
+                      onSelected: (value) {
+                        if (value == 'edit') {
+                          onEdit?.call();
+                        } else if (value == 'delete') {
+                          onDelete?.call();
+                        }
+                      },
+                      itemBuilder: (context) => [
+                        if (onEdit != null)
+                          PopupMenuItem(
+                            value: 'edit',
+                            child: Row(
+                              children: [
+                                Icon(Icons.edit, size: 20, color: Colors.blue),
+                                const SizedBox(width: 8),
+                                Text(t.editButton),
+                              ],
+                            ),
+                          ),
+                        if (onDelete != null)
+                          PopupMenuItem(
+                            value: 'delete',
+                            child: Row(
+                              children: [
+                                Icon(Icons.delete, size: 20, color: Colors.red),
+                                const SizedBox(width: 8),
+                                Text(t.deleteButton),
+                              ],
+                            ),
+                          ),
+                      ],
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 8.0),
+                        child: Icon(
+                          Icons.more_vert,
+                          size: 20,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -146,9 +192,11 @@ class ActivityItem extends StatelessWidget {
                   width: double.infinity,
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Colors.blueGrey.withOpacity(0.1),
+                    color: Colors.blueGrey.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: Colors.blueGrey.withOpacity(0.3)),
+                    border: Border.all(
+                      color: Colors.blueGrey.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Text(
                     '${t.materialPrefix}${material.nombre} (${material.cantidad} x ${material.precioUnitario})',

@@ -66,6 +66,12 @@ class ActividadRepositoryFirestore implements ActividadRepository {
     await _coleccion.doc(actividad.id).update(data);
   }
 
+  @override
+  Future<void> eliminarActividad(String id) async {
+    if (id.isEmpty) return;
+    await _coleccion.doc(id).delete();
+  }
+
   Actividad _desdeDocumento(QueryDocumentSnapshot<Map<String, dynamic>> doc) {
     final rawData = doc.data();
     final Map<String, dynamic> data = {'id': doc.id};
