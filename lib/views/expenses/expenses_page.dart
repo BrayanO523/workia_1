@@ -113,16 +113,19 @@ class _ExpensesPageState extends State<ExpensesPage> {
                 expense.createdBy == widget.userName) ...[
               TextButton(
                 onPressed: () {
-                  Navigator.pop(context);
+                  // Capture the BuildContext of the Page (or stable parent) before popping
+                  final pageContext = this.context;
+                  Navigator.pop(context); // Close details dialog
+
                   showDialog(
-                    context: context,
+                    context: pageContext, // Use the page context
                     builder: (ctx) => AlertDialog(
                       title: Text(t.confirmDeleteTitle),
                       content: Text(
                         t.confirmDeleteActivityMessage
                             .replaceAll('actividad', 'gasto')
                             .replaceAll('activity', 'expense'),
-                      ), // Quick hack reuse or add new string
+                      ),
                       actions: [
                         TextButton(
                           onPressed: () => Navigator.pop(ctx),
@@ -130,12 +133,10 @@ class _ExpensesPageState extends State<ExpensesPage> {
                         ),
                         TextButton(
                           onPressed: () {
-                            // Start deletion
-                            final gastosVM = context.read<GastosViewModel>();
-                            // We need the full Gasto object to delete properly if it requires indices or reloading,
-                            // but the viewmodel usually takes ID or object.
-                            // Checking ViewModel signature...
-                            // Ideally we need: eliminar(String id, String empresaId)
+                            // Use pageContext to Find Provider, as 'ctx' is just the dialog
+                            // and 'context' (details dialog) is dead.
+                            final gastosVM = pageContext
+                                .read<GastosViewModel>();
                             gastosVM.eliminar(expense.id, widget.empresaId);
                             Navigator.pop(ctx);
                           },

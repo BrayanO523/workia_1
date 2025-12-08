@@ -1574,23 +1574,40 @@ class _JobDetailPageState extends State<JobDetailPage> {
               }
             }
 
+            // Parsear materiales si existen
+            MaterialesUsados? materiales;
+            final matNombre = data['materialNombre'] as String?;
+            final matCantidad = data['materialCantidad'] as int?;
+            final matCosto = (data['materialCostoUnitario'] as num?)
+                ?.toDouble();
+
+            if (matNombre != null &&
+                matNombre.isNotEmpty &&
+                matCantidad != null &&
+                matCosto != null) {
+              materiales = MaterialesUsados(
+                nombre: matNombre,
+                cantidad: matCantidad,
+                precioUnitario: matCosto,
+              );
+            }
+
             return ActivityItem(
               actividad: Actividad(
                 id: doc.id,
                 trabajoId: jobId,
-                trabajoAsignadoId: '', // No relevante aquí
+                trabajoAsignadoId: data['trabajoAsignadoId'] as String? ?? '',
                 clienteId: clienteIdActividad,
                 empresaId: widget.job.empresaId,
-                tecnicoId: '', // No relevante para visualización
+                tecnicoId: data['tecnicoId'] as String? ?? '',
                 tecnicoNombre: tecnicoNombre,
                 fechaActividad: fecha ?? DateTime.now(),
                 descripcion: descripcion,
                 horasTrabajadas: horas,
-                materialesUsados:
-                    null, // No se extrae en la consulta original, se asume null o habría que ajustar
+                materialesUsados: materiales,
                 notas: notas,
                 activo: true,
-                creadoPor: '',
+                creadoPor: data['creadoPor'] as String? ?? '',
                 actualizadoPor: '',
                 fechaCreacion: fecha ?? DateTime.now(),
                 fechaActualizacion: fecha ?? DateTime.now(),
@@ -1627,8 +1644,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                         fechaActividad: fecha ?? DateTime.now(),
                         descripcion: descripcion,
                         horasTrabajadas: horas,
-                        materialesUsados:
-                            null, // Add logic if materials need to be edited
+                        materialesUsados: materiales,
                         notas: notas,
                         activo: true,
                         creadoPor: data['creadoPor'] ?? '',

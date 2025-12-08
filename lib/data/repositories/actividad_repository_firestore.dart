@@ -32,6 +32,29 @@ class ActividadRepositoryFirestore implements ActividadRepository {
   }
 
   @override
+  Future<List<Actividad>> obtenerActividadesPorCliente(
+    String trabajoId,
+    String clienteId,
+    String empresaId,
+  ) async {
+    if (empresaId.isEmpty) throw ArgumentError('empresaId cannot be empty');
+
+    // Consultar actividades que coincidan con la empresa, cliente y trabajo.
+    // Esto incluirá actividades creadas desde la vista general de trabajos
+    // (que tienen trabajoId pero no necesariamente trabajoAsignadoId específico de esta asignación
+    // si se creó antes o de otra forma) y actividades específicas de la asignación.
+    final snapshot = await _coleccion
+        .where('empresaId', isEqualTo: empresaId)
+        .where('trabajoId', isEqualTo: trabajoId)
+        .where('clienteId', isEqualTo: clienteId)
+        .get();
+
+    final actividades = snapshot.docs.map(_desdeDocumento).toList();
+    actividades.sort((a, b) => b.fechaActividad.compareTo(a.fechaActividad));
+    return actividades;
+  }
+
+  @override
   Future<List<Actividad>> obtenerTodasActividades(String empresaId) async {
     if (empresaId.isEmpty) throw ArgumentError('empresaId cannot be empty');
     debugPrint(

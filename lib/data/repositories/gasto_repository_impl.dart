@@ -37,7 +37,9 @@ class GastoRepositoryImpl implements GastoRepository {
   @override
   @override
   Future<List<Gasto>> obtenerGastos(String empresaId) async {
-    return List.unmodifiable(_gastos.where((g) => g.empresaId == empresaId));
+    return List.unmodifiable(
+      _gastos.where((g) => g.empresaId == empresaId && g.activo),
+    );
   }
 
   @override
@@ -68,14 +70,20 @@ class GastoRepositoryImpl implements GastoRepository {
 
   @override
   Future<void> eliminarGasto(String id) async {
-    _gastos.removeWhere((e) => e.id == id);
+    final index = _gastos.indexWhere((e) => e.id == id);
+    if (index != -1) {
+      _gastos[index] = _gastos[index].copyWith(activo: false);
+    }
   }
 
   @override
   @override
   Future<List<Gasto>> gastosPorTipo(String tipoId, String empresaId) async {
     return _gastos
-        .where((e) => e.idTipoGasto == tipoId && e.empresaId == empresaId)
+        .where(
+          (e) =>
+              e.idTipoGasto == tipoId && e.empresaId == empresaId && e.activo,
+        )
         .toList();
   }
 
@@ -90,6 +98,7 @@ class GastoRepositoryImpl implements GastoRepository {
         .where(
           (e) =>
               e.empresaId == empresaId &&
+              e.activo &&
               e.fechaGasto.isAfter(
                 inicio.subtract(const Duration(seconds: 1)),
               ) &&

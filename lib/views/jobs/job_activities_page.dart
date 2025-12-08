@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:workia/models/trabajo_asignado.dart';
+import 'package:workia/models/actividad.dart';
 import 'package:workia/presentation/viewmodels/actividades_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:workia/widgets/activity_item.dart';
@@ -44,9 +45,14 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
     // Cargar actividades para la asignación actual cuando se crea la página.
     final actividadesVM = context.read<ActividadesViewModel>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      actividadesVM.cargarActividades(
-        widget.asignacion.id,
+      // Usar la nueva carga robusta por Cliente + Trabajo para asegurar que
+      // se muestren todas las actividades, incluso si el ID de asignación
+      // no coincide (casos legacy o creados desde otra vista).
+      actividadesVM.cargarActividadesPorCliente(
+        widget.asignacion.trabajoId,
+        widget.asignacion.clienteId,
         widget.asignacion.empresaId,
+        widget.asignacion.id, // Usar este ID como clave para el mapa local
       );
       // Asegurar que la lista de usuarios esté cargada para mostrar
       // el nombre del técnico.
@@ -80,7 +86,12 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
             itemCount: actividades.length,
             itemBuilder: (context, index) {
               final act = actividades[index];
-              return ActivityItem(actividad: act, showClient: false);
+              return ActivityItem(
+                actividad: act,
+                showClient: false,
+                onEdit: () => _showEditActivityDialog(context, act),
+                onDelete: () => _deleteActivity(context, act),
+              );
             },
           );
         },
@@ -109,5 +120,57 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
         );
       },
     );
+  }
+
+  void _showEditActivityDialog(BuildContext context, Actividad activity) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return ActivityDialog(
+          trabajoId: widget.asignacion.trabajoId,
+          trabajoAsignadoId: widget.asignacion.id,
+          clienteId: widget.asignacion.clienteId,
+          empresaId: widget.asignacion.empresaId,
+          userId: widget.userId,
+          userName: widget.userId,
+          existingActivity: activity,
+        );
+      },
+    );
+  }
+
+  Future<void> _deleteActivity(BuildContext context, Actividad activity) async {
+    final t = AppLocalizations.of(context)!;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(t.confirmDeleteTitle),
+          content: Text(t.confirmDeleteActivityMessage),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(t.cancelButton),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(
+                t.deleteButton,
+                style: const TextStyle(color: Colors.red),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm == true && context.mounted) {
+      final actividadesVM = context.read<ActividadesViewModel>();
+      await actividadesVM.eliminar(
+        activity.id,
+        widget.asignacion.id,
+        widget.asignacion.empresaId,
+      );
+    }
   }
 }

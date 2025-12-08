@@ -54,6 +54,7 @@ class _ActivityDialogState extends State<ActivityDialog> {
 
   Cliente? _selectedCliente;
   bool _materialsExpanded = false;
+  final GlobalKey _materialsKey = GlobalKey();
 
   @override
   void initState() {
@@ -127,155 +128,177 @@ class _ActivityDialogState extends State<ActivityDialog> {
 
     return AlertDialog(
       title: Text(t.registerJobActivityTitle),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Selector de cliente (si hay múltiples clientes disponibles)
-            if (showClientSelector) ...[
-              DropdownSearch<Cliente>(
-                items: (String? filter, LoadProps? loadProps) {
-                  // Debug: imprimir cuántos clientes hay
-                  print(
-                    'DEBUG: availableClients count = ${widget.availableClients!.length}',
-                  );
-                  for (var c in widget.availableClients!) {
-                    print('DEBUG: Cliente ID=${c.id}, nombre=${c.nombre}');
-                  }
-                  return widget.availableClients!;
-                },
-                itemAsString: (Cliente c) => c.nombre,
-                selectedItem: _selectedCliente,
-                popupProps: PopupProps.menu(
-                  showSearchBox: true,
-                  searchFieldProps: TextFieldProps(
-                    decoration: InputDecoration(labelText: t.searchClientLabel),
-                  ),
-                ),
-                decoratorProps: DropDownDecoratorProps(
-                  decoration: InputDecoration(labelText: '${t.clientLabel} *'),
-                ),
-                compareFn: (item, selectedItem) => item.id == selectedItem.id,
-                onChanged: (Cliente? data) {
-                  setState(() {
-                    _selectedCliente = data;
-                  });
-                },
-              ),
-              const SizedBox(height: 12),
-            ],
-            TextField(
-              controller: _descripcionCtrl,
-              decoration: InputDecoration(
-                labelText: t.activityDescriptionLabel,
-              ),
-              maxLines: 2,
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _horasCtrl,
-              decoration: InputDecoration(labelText: t.hoursWorkedLabel),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _notasCtrl,
-              decoration: InputDecoration(labelText: t.notesLabel),
-              maxLines: 2,
-            ),
-            const SizedBox(height: 16),
-            // Sección de materiales con diseño más limpio e integrado
-            Container(
-              decoration: BoxDecoration(
-                color: Theme.of(
-                  context,
-                ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
-                ),
-              ),
-              child: Theme(
-                data: Theme.of(
-                  context,
-                ).copyWith(dividerColor: Colors.transparent),
-                child: ExpansionTile(
-                  tilePadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 0,
-                  ),
-                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  leading: Icon(
-                    Icons.construction_outlined,
-                    color: _materialsExpanded
-                        ? Theme.of(context).primaryColor
-                        : Theme.of(context).hintColor,
-                  ),
-                  title: Text(
-                    t.materialsOptionalLabel,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w500,
-                      color: _materialsExpanded
-                          ? Theme.of(context).primaryColor
-                          : Theme.of(context).textTheme.bodyLarge?.color,
-                    ),
-                  ),
-                  initiallyExpanded: _materialsExpanded,
-                  onExpansionChanged: (bool expanded) {
-                    setState(() {
-                      _materialsExpanded = expanded;
-                    });
+      content: SizedBox(
+        width: double.maxFinite,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Selector de cliente (si hay múltiples clientes disponibles)
+              if (showClientSelector) ...[
+                DropdownSearch<Cliente>(
+                  items: (String? filter, LoadProps? loadProps) {
+                    return widget.availableClients!;
                   },
-                  children: [
-                    TextField(
-                      controller: _materialNombreCtrl,
+                  itemAsString: (Cliente c) => c.nombre,
+                  selectedItem: _selectedCliente,
+                  popupProps: PopupProps.menu(
+                    showSearchBox: true,
+                    searchFieldProps: TextFieldProps(
                       decoration: InputDecoration(
-                        labelText: t.materialNameLabel,
-                        isDense: true,
-                        filled: true,
-                        fillColor: Theme.of(context).canvasColor,
+                        labelText: t.searchClientLabel,
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _materialCantidadCtrl,
-                            decoration: InputDecoration(
-                              labelText: t.quantityLabel,
-                              isDense: true,
-                              filled: true,
-                              fillColor: Theme.of(context).canvasColor,
-                            ),
-                            keyboardType: TextInputType.number,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: TextField(
-                            controller: _materialCostoCtrl,
-                            decoration: InputDecoration(
-                              labelText: t.unitCostLabel,
-                              isDense: true,
-                              filled: true,
-                              fillColor: Theme.of(context).canvasColor,
-                            ),
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                          ),
-                        ),
-                      ],
+                  ),
+                  decoratorProps: DropDownDecoratorProps(
+                    decoration: InputDecoration(
+                      labelText: '${t.clientLabel} *',
+                      border: const OutlineInputBorder(),
+                      filled: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 16,
+                      ),
                     ),
-                  ],
+                  ),
+                  compareFn: (item, selectedItem) => item.id == selectedItem.id,
+                  onChanged: (Cliente? data) {
+                    setState(() {
+                      _selectedCliente = data;
+                    });
+                  },
+                ),
+                const SizedBox(height: 12),
+              ],
+              TextField(
+                controller: _descripcionCtrl,
+                decoration: InputDecoration(
+                  labelText: t.activityDescriptionLabel,
+                  border: const OutlineInputBorder(),
+                  filled: true,
+                ),
+                maxLines: 3,
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _horasCtrl,
+                decoration: InputDecoration(
+                  labelText: t.hoursWorkedLabel,
+                  border: const OutlineInputBorder(),
+                  filled: true,
+                ),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 16),
+              TextField(
+                controller: _notasCtrl,
+                decoration: InputDecoration(
+                  labelText: t.notesLabel,
+                  border: const OutlineInputBorder(),
+                  filled: true,
+                ),
+                maxLines: 3,
+              ),
+              const SizedBox(height: 16),
+              // Sección de materiales con diseño más limpio e integrado
+              Container(
+                decoration: BoxDecoration(
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Theme.of(
+                      context,
+                    ).dividerColor.withValues(alpha: 0.1),
+                  ),
+                ),
+                child: Theme(
+                  data: Theme.of(
+                    context,
+                  ).copyWith(dividerColor: Colors.transparent),
+                  child: ExpansionTile(
+                    key: _materialsKey,
+                    shape: const Border(),
+                    collapsedShape: const Border(),
+                    tilePadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 0,
+                    ),
+                    childrenPadding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                    leading: Icon(
+                      Icons.construction_outlined,
+                      color: _materialsExpanded
+                          ? Theme.of(context).primaryColor
+                          : Theme.of(context).hintColor,
+                    ),
+                    title: Text(
+                      t.materialsOptionalLabel,
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        color: _materialsExpanded
+                            ? Theme.of(context).primaryColor
+                            : Theme.of(context).textTheme.bodyLarge?.color,
+                      ),
+                    ),
+                    initiallyExpanded: _materialsExpanded,
+                    onExpansionChanged: (bool expanded) {
+                      setState(() {
+                        _materialsExpanded = expanded;
+                      });
+                    },
+                    children: [
+                      TextField(
+                        controller: _materialNombreCtrl,
+                        decoration: InputDecoration(
+                          labelText: t.materialNameLabel,
+                          filled: true,
+                          fillColor: Theme.of(context).canvasColor,
+                          border: const OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              controller: _materialCantidadCtrl,
+                              decoration: InputDecoration(
+                                labelText: t.quantityLabel,
+                                filled: true,
+                                fillColor: Theme.of(context).canvasColor,
+                                border: const OutlineInputBorder(),
+                              ),
+                              keyboardType: TextInputType.number,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: TextField(
+                              controller: _materialCostoCtrl,
+                              decoration: InputDecoration(
+                                labelText: t.unitCostLabel,
+                                filled: true,
+                                fillColor: Theme.of(context).canvasColor,
+                                border: const OutlineInputBorder(),
+                              ),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
       actions: [
@@ -433,8 +456,9 @@ class _ActivityDialogState extends State<ActivityDialog> {
               : throw Exception('No expense types available'),
         );
         tipoGastoId = tipo.id;
+        tipoGastoId = tipo.id;
       } catch (e) {
-        print('Error finding expense type for materials: $e');
+        // print('Error finding expense type for materials: $e');
       }
 
       if (tipoGastoId.isNotEmpty) {

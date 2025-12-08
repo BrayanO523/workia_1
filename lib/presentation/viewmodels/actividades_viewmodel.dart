@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../domain/usecases/actividades/obtener_actividades.dart';
 import '../../domain/usecases/actividades/obtener_todas_actividades.dart';
+import '../../domain/usecases/actividades/obtener_actividades_por_cliente.dart';
 import '../../domain/usecases/actividades/agregar_actividad.dart';
 import '../../domain/usecases/actividades/actualizar_actividad.dart';
 import '../../domain/usecases/actividades/eliminar_actividad.dart';
@@ -15,6 +16,7 @@ import '../../models/actividad.dart';
 class ActividadesViewModel extends ChangeNotifier {
   final ObtenerActividades _obtener;
   final ObtenerTodasActividades _obtenerTodas;
+  final ObtenerActividadesPorCliente _obtenerPorCliente;
   final AgregarActividad _agregar;
   final ActualizarActividad _actualizar;
   final EliminarActividad _eliminar;
@@ -22,6 +24,7 @@ class ActividadesViewModel extends ChangeNotifier {
   ActividadesViewModel(
     this._obtener,
     this._obtenerTodas,
+    this._obtenerPorCliente,
     this._agregar,
     this._actualizar,
     this._eliminar,
@@ -62,6 +65,32 @@ class ActividadesViewModel extends ChangeNotifier {
     final actividades = await _obtener.call(trabajoAsignadoId, empresaId);
 
     _actividadesPorAsignacion[trabajoAsignadoId] = actividades;
+    _cargando = false;
+    notifyListeners();
+    _actividadesPorAsignacion[trabajoAsignadoId] = actividades;
+    _cargando = false;
+    notifyListeners();
+  }
+
+  /// Carga las actividades filtradas por trabajo y cliente.
+  /// Se almacena en el mapa bajo la clave [trabajoAsignadoKey] para que
+  /// los widgets suscritos a esa key (como JobActivitiesPage) reciban la actualización.
+  Future<void> cargarActividadesPorCliente(
+    String trabajoId,
+    String clienteId,
+    String empresaId,
+    String trabajoAsignadoKey,
+  ) async {
+    _cargando = true;
+    notifyListeners();
+
+    final actividades = await _obtenerPorCliente.call(
+      trabajoId,
+      clienteId,
+      empresaId,
+    );
+
+    _actividadesPorAsignacion[trabajoAsignadoKey] = actividades;
     _cargando = false;
     notifyListeners();
   }

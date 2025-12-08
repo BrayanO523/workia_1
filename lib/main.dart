@@ -56,6 +56,7 @@ import 'package:workia/domain/usecases/trabajos_asignados/buscar_trabajos_asigna
 // Casos de uso para actividades
 import 'package:workia/domain/usecases/actividades/obtener_actividades.dart';
 import 'package:workia/domain/usecases/actividades/obtener_todas_actividades.dart';
+import 'package:workia/domain/usecases/actividades/obtener_actividades_por_cliente.dart';
 import 'package:workia/domain/usecases/actividades/agregar_actividad.dart';
 import 'package:workia/domain/usecases/actividades/actualizar_actividad.dart';
 import 'package:workia/domain/usecases/actividades/eliminar_actividad.dart';
@@ -413,6 +414,7 @@ class STGFApp extends StatelessWidget {
           create: (context) => ActividadesViewModel(
             ObtenerActividades(context.read<ActividadRepository>()),
             ObtenerTodasActividades(context.read<ActividadRepository>()),
+            ObtenerActividadesPorCliente(context.read<ActividadRepository>()),
             AgregarActividad(context.read<ActividadRepository>()),
             ActualizarActividad(context.read<ActividadRepository>()),
             EliminarActividad(context.read<ActividadRepository>()),
