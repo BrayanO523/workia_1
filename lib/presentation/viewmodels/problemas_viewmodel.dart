@@ -5,6 +5,7 @@ import '../../domain/usecases/problemas/agregar_problema.dart';
 import '../../domain/usecases/problemas/ignorar_problema.dart';
 import '../../domain/usecases/problemas/resolver_problema.dart';
 import '../../domain/usecases/problemas/actualizar_problema.dart';
+import '../../domain/usecases/problemas/eliminar_problema.dart';
 import '../../models/problem.dart';
 
 /// ViewModel para gestionar problemas reportados por técnicos.
@@ -14,6 +15,7 @@ class ProblemasViewModel extends ChangeNotifier {
   final IgnorarProblema _ignorarProblema;
   final ResolverProblema _resolverProblema;
   final ActualizarProblema _actualizarProblema;
+  final EliminarProblema _eliminarProblema;
 
   ProblemasViewModel(
     this._obtenerProblemas,
@@ -21,6 +23,7 @@ class ProblemasViewModel extends ChangeNotifier {
     this._ignorarProblema,
     this._resolverProblema,
     this._actualizarProblema,
+    this._eliminarProblema,
   );
 
   List<Problema> _problemas = [];
@@ -70,5 +73,19 @@ class ProblemasViewModel extends ChangeNotifier {
     _problemas = [];
     _cargando = false;
     notifyListeners();
+  }
+
+  Future<void> eliminarProblema(String id, String empresaId) async {
+    _cargando = true;
+    notifyListeners();
+    try {
+      await _eliminarProblema(id);
+      await cargarProblemas(empresaId);
+    } catch (e) {
+      debugPrint('Error eliminando problema: $e');
+    } finally {
+      _cargando = false;
+      notifyListeners();
+    }
   }
 }

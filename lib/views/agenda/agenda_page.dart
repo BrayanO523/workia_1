@@ -517,16 +517,58 @@ class _AgendaPageState extends State<AgendaPage> {
         ),
         const Spacer(),
         // Icono de notificaciones que muestra el listado de problemas.
-        IconButton(
-          icon: const Icon(Icons.notifications),
-          tooltip: AppLocalizations.of(context)!.problemsTooltip,
-          onPressed: () {
-            // Navegar a la página de problemas.
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) =>
-                    ProblemsPage(userName: widget.userName, role: widget.role),
+        // Icono de notificaciones que muestra el listado de problemas.
+        Builder(
+          builder: (context) {
+            final problemasVM = context.watch<ProblemasViewModel>();
+            final asignadosVM = context.watch<TrabajosAsignadosViewModel>();
+
+            var pendingProblems = problemasVM.problemas
+                .where((p) => !p.resuelto && !p.ignorado)
+                .toList();
+
+            if (widget.role == 'PERF_TEC') {
+              final myAssignments = asignadosVM.trabajos
+                  .where((t) => t.tecnicosAsignados.contains(widget.userId))
+                  .toList();
+
+              pendingProblems = pendingProblems.where((p) {
+                // 1. Reportado por mi
+                if (p.reportadoPorId == widget.userId) return true;
+
+                // 2. Relacionado con trabajo asignado a mi
+                if (p.referenciaTipo == 'Trabajo' && p.referenciaId != null) {
+                  final isMyAssignment = myAssignments.any(
+                    (a) =>
+                        a.id == p.referenciaId || a.trabajoId == p.referenciaId,
+                  );
+                  if (isMyAssignment) return true;
+                }
+                return false;
+              }).toList();
+            }
+
+            final pendingCount = pendingProblems.length;
+
+            return IconButton(
+              icon: Badge(
+                isLabelVisible: pendingCount > 0,
+                label: Text('$pendingCount'),
+                backgroundColor: Colors.red,
+                child: const Icon(Icons.notifications),
               ),
+              tooltip: AppLocalizations.of(context)!.problemsTooltip,
+              onPressed: () {
+                // Navegar a la página de problemas.
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => ProblemsPage(
+                      userName: widget.userName,
+                      role: widget.role,
+                    ),
+                  ),
+                );
+              },
             );
           },
         ),

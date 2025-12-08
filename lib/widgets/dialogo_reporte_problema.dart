@@ -14,6 +14,7 @@ import 'package:workia/l10n/app_localizations.dart';
 import 'package:workia/presentation/viewmodels/trabajos_viewmodel.dart';
 import '../presentation/providers/user_session_provider.dart';
 import '../presentation/viewmodels/usuarios_viewmodel.dart';
+import '../presentation/viewmodels/clientes_viewmodel.dart';
 
 /// Diálogo reutilizable para reportar un nuevo problema.
 ///
@@ -80,6 +81,7 @@ class DialogoReporteProblema extends StatefulWidget {
 class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
   final _titleController = TextEditingController();
   final _detailsController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
 
   late String _selectedTipo;
   String? _selectedRefId;
@@ -116,6 +118,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
           empresaId,
         );
         context.read<UsuariosViewModel>().cargarUsuarios(empresaId);
+        context.read<ClientesViewModel>().cargarClientes(empresaId);
       });
     }
   }
@@ -179,7 +182,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
       }
 
       if (asignaciones.isNotEmpty) {
-        return asignaciones.map((a) {
+        final mainItems = asignaciones.map((a) {
           String titulo = a.tituloTrabajo;
           if (titulo.isEmpty) {
             // Intentar buscar el título en la lista de trabajos genéricos
@@ -190,15 +193,69 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
               titulo = a.trabajoId;
             }
           }
+
+          // Resolver nombre del cliente
+          String clientName = 'Cliente desconocido';
+          try {
+            final clientesVM = context.read<ClientesViewModel>();
+            final cliente = clientesVM.clientes.firstWhere(
+              (c) => c.id == a.clienteId,
+            );
+            clientName = cliente.nombre;
+          } catch (_) {}
+
           return DropdownMenuItem(
             value: a.id,
             child: Text(
-              '$titulo - ${a.fechaInicio.day}/${a.fechaInicio.month}/${a.fechaInicio.year}',
+              '$titulo - $clientName',
               overflow: TextOverflow.visible,
               softWrap: true,
             ),
           );
         }).toList();
+
+        // PROTECCION CONTRA CRASH: Asegurar que _selectedRefId esté en la lista si es asignación
+        if (_selectedRefId != null && _selectedRefId!.isNotEmpty) {
+          final exists = mainItems.any((item) => item.value == _selectedRefId);
+          if (!exists) {
+            // Construir item fallback
+            String label = 'Asignación Pasada/Borrada';
+            // Intentar Smart Parse
+            if (_selectedRefId!.startsWith('ASIG_')) {
+              final parts = _selectedRefId!.split('__');
+              if (parts.isNotEmpty && parts[0].length > 5) {
+                final jobId = parts[0].substring(5);
+                try {
+                  final job = widget.jobs.firstWhere((j) => j.id == jobId);
+                  label = job.titulo;
+                } catch (_) {
+                  label = 'Trabajo ID: $jobId';
+                }
+              }
+            } else {
+              // Si no es ASIG, puede ser un ID de trabajo directo (caso Admin/Legacy)
+              try {
+                final job = widget.jobs.firstWhere(
+                  (j) => j.id == _selectedRefId,
+                );
+                label = job.titulo;
+              } catch (_) {
+                // Mantener default
+              }
+            }
+
+            mainItems.add(
+              DropdownMenuItem(
+                value: _selectedRefId,
+                child: Text(
+                  label,
+                  style: const TextStyle(fontStyle: FontStyle.italic),
+                ),
+              ),
+            );
+          }
+        }
+        return mainItems;
       }
 
       // IMPORTANTE: Si es técnico y la lista de asignaciones (filtrada) está vacía,
@@ -224,7 +281,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
         }
       }
 
-      return genericJobs
+      final finalItems = genericJobs
           .map(
             (t) => DropdownMenuItem(
               value: t.id,
@@ -236,6 +293,27 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
             ),
           )
           .toList();
+
+      // PROTECCION CONTRA CRASH: Asegurar que _selectedRefId esté en la lista
+      if (_selectedRefId != null && _selectedRefId!.isNotEmpty) {
+        final exists = finalItems.any((item) => item.value == _selectedRefId);
+        if (!exists) {
+          String label = 'ID: $_selectedRefId';
+          // Intentar encontrar nombre job
+          try {
+            final job = widget.jobs.firstWhere((j) => j.id == _selectedRefId);
+            label = '${job.titulo} (No listado)';
+          } catch (_) {}
+
+          finalItems.add(
+            DropdownMenuItem(
+              value: _selectedRefId,
+              child: Text(label, style: const TextStyle(color: Colors.red)),
+            ),
+          );
+        }
+      }
+      return finalItems;
     } else if (_selectedTipo == 'Gasto') {
       return widget.gastos
           .map(
@@ -257,6 +335,12 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
       // Campos obligatorios
       return;
     }
+
+    // VALIDACION: Usar Form Key
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
     // Construir la instancia de Problema.
     String trabajoAsignadoId = '';
     String trabajoId = '';
@@ -357,190 +441,204 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
             right: 16,
             bottom: MediaQuery.of(context).viewInsets.bottom + 16,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                controller: _titleController,
-                decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context)!.titleLabel,
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _detailsController,
-                decoration: InputDecoration(
-                  labelText: AppLocalizations.of(context)!.problemDetailsLabel,
-                ),
-                maxLines: 3,
-              ),
-              const SizedBox(height: 8),
-              if ((widget.allowedTipos ?? [_selectedTipo]).length > 1)
-                DropdownButtonFormField<String>(
-                  value: _selectedTipo,
-                  menuMaxHeight: 300,
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: _titleController,
                   decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context)!.referenceTypeLabel,
+                    labelText: AppLocalizations.of(context)!.titleLabel,
                   ),
-                  items: (widget.allowedTipos ?? ['Trabajo', 'Gasto', 'Otro'])
-                      .map((t) => DropdownMenuItem(value: t, child: Text(t)))
-                      .toList(),
-                  onChanged: (val) {
-                    if (val == null) return;
-                    setState(() {
-                      _selectedTipo = val;
-                      _selectedRefId = null;
-                    });
-                  },
-                )
-              else
-                Text(
-                  '${AppLocalizations.of(context)!.referenceTypePrefix}$_selectedTipo',
                 ),
-              const SizedBox(height: 8),
-              if (_selectedTipo != 'Otro')
-                DropdownButtonFormField<String>(
-                  value: _selectedRefId,
-                  isExpanded: true,
-                  itemHeight: null,
-                  menuMaxHeight: 300,
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _detailsController,
                   decoration: InputDecoration(
-                    labelText: _selectedTipo == 'Trabajo'
-                        ? (widget.trabajosAsignados.isNotEmpty
-                              ? AppLocalizations.of(
-                                  context,
-                                )!.selectAssignmentLabel
-                              : AppLocalizations.of(context)!.selectJobLabel)
-                        : AppLocalizations.of(context)!.selectExpenseLabel,
+                    labelText: AppLocalizations.of(
+                      context,
+                    )!.problemDetailsLabel,
                   ),
-                  items: _buildRefItems(context),
-                  selectedItemBuilder: (BuildContext context) {
-                    final items = _buildRefItems(context);
-                    return items.map<Widget>((item) {
-                      return Text(
-                        (item.child as Text).data ?? '',
-                        overflow: TextOverflow.ellipsis,
-                        softWrap: true,
-                        maxLines: 2,
-                      );
-                    }).toList();
-                  },
-                  onChanged: (val) {
-                    setState(() {
-                      _selectedRefId = val;
-                    });
-                  },
+                  maxLines: 3,
                 ),
-
-              const SizedBox(height: 8),
-              const SizedBox(height: 12),
-              if (widget.role == 'PERF_ADMIN') ...[
-                ExpansionTile(
-                  title: Text(
-                    AppLocalizations.of(context)!.responsibleManagementTitle,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
+                const SizedBox(height: 8),
+                if ((widget.allowedTipos ?? [_selectedTipo]).length > 1)
+                  DropdownButtonFormField<String>(
+                    value: _selectedTipo,
+                    menuMaxHeight: 300,
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(
+                        context,
+                      )!.referenceTypeLabel,
                     ),
+                    items: (widget.allowedTipos ?? ['Trabajo', 'Gasto', 'Otro'])
+                        .map((t) => DropdownMenuItem(value: t, child: Text(t)))
+                        .toList(),
+                    onChanged: (val) {
+                      if (val == null) return;
+                      setState(() {
+                        _selectedTipo = val;
+                        _selectedRefId = null;
+                      });
+                    },
+                  )
+                else
+                  Text(
+                    '${AppLocalizations.of(context)!.referenceTypePrefix}$_selectedTipo',
                   ),
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Column(
-                        children: [
-                          Consumer<UsuariosViewModel>(
-                            builder: (context, usuariosVM, child) {
-                              return DropdownButtonFormField<String>(
-                                value: _selectedReporterId,
-                                menuMaxHeight: 300,
-                                decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(
+                const SizedBox(height: 8),
+                if (_selectedTipo != 'Otro')
+                  DropdownButtonFormField<String>(
+                    value: _selectedRefId,
+                    isExpanded: true,
+                    itemHeight: null,
+                    menuMaxHeight: 300,
+                    decoration: InputDecoration(
+                      labelText: _selectedTipo == 'Trabajo'
+                          ? (widget.trabajosAsignados.isNotEmpty
+                                ? AppLocalizations.of(
                                     context,
-                                  )!.reportedByLabel,
-                                ),
-                                items: usuariosVM.usuarios.map((u) {
-                                  return DropdownMenuItem(
-                                    value: u.id,
-                                    child: Text(
-                                      '${u.nombre} (${_formatRole(u.perfilId)})',
-                                    ),
-                                  );
-                                }).toList(),
-                                onChanged: (val) {
-                                  setState(() {
-                                    _selectedReporterId = val;
-                                  });
-                                },
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 8),
-                          Consumer<UsuariosViewModel>(
-                            builder: (context, usuariosVM, child) {
-                              return DropdownButtonFormField<String>(
-                                value:
-                                    _selectedResolverId != null &&
-                                        _selectedResolverId!.isNotEmpty
-                                    ? _selectedResolverId
-                                    : null,
-                                menuMaxHeight: 300,
-                                decoration: InputDecoration(
-                                  labelText: AppLocalizations.of(
-                                    context,
-                                  )!.resolvedByLabel,
-                                ),
-                                items: [
-                                  DropdownMenuItem(
-                                    value: null,
-                                    child: Text(
-                                      AppLocalizations.of(
-                                        context,
-                                      )!.notResolvedStatus,
-                                    ),
+                                  )!.selectAssignmentLabel
+                                : AppLocalizations.of(context)!.selectJobLabel)
+                          : AppLocalizations.of(context)!.selectExpenseLabel,
+                    ),
+                    items: _buildRefItems(context),
+                    selectedItemBuilder: (BuildContext context) {
+                      final items = _buildRefItems(context);
+                      return items.map<Widget>((item) {
+                        return Text(
+                          (item.child as Text).data ?? '',
+                          overflow: TextOverflow.ellipsis,
+                          softWrap: true,
+                          maxLines: 2,
+                        );
+                      }).toList();
+                    },
+                    onChanged: (val) {
+                      setState(() {
+                        _selectedRefId = val;
+                      });
+                    },
+                    validator: (value) {
+                      if (_selectedTipo == 'Trabajo' &&
+                          (value == null || value.isEmpty)) {
+                        return AppLocalizations.of(context)!.mustSelectJobError;
+                      }
+                      return null;
+                    },
+                  ),
+
+                const SizedBox(height: 8),
+                const SizedBox(height: 12),
+                if (widget.role == 'PERF_ADMIN') ...[
+                  ExpansionTile(
+                    title: Text(
+                      AppLocalizations.of(context)!.responsibleManagementTitle,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.all(8.0),
+                        child: Column(
+                          children: [
+                            Consumer<UsuariosViewModel>(
+                              builder: (context, usuariosVM, child) {
+                                return DropdownButtonFormField<String>(
+                                  value: _selectedReporterId,
+                                  menuMaxHeight: 300,
+                                  decoration: InputDecoration(
+                                    labelText: AppLocalizations.of(
+                                      context,
+                                    )!.reportedByLabel,
                                   ),
-                                  ...usuariosVM.usuarios.map((u) {
+                                  items: usuariosVM.usuarios.map((u) {
                                     return DropdownMenuItem(
                                       value: u.id,
                                       child: Text(
                                         '${u.nombre} (${_formatRole(u.perfilId)})',
                                       ),
                                     );
-                                  }),
-                                ],
-                                onChanged: (val) {
-                                  setState(() {
-                                    _selectedResolverId = val;
-                                  });
-                                },
-                              );
-                            },
-                          ),
-                        ],
+                                  }).toList(),
+                                  onChanged: (val) {
+                                    setState(() {
+                                      _selectedReporterId = val;
+                                    });
+                                  },
+                                );
+                              },
+                            ),
+                            const SizedBox(height: 8),
+                            Consumer<UsuariosViewModel>(
+                              builder: (context, usuariosVM, child) {
+                                return DropdownButtonFormField<String>(
+                                  value:
+                                      _selectedResolverId != null &&
+                                          _selectedResolverId!.isNotEmpty
+                                      ? _selectedResolverId
+                                      : null,
+                                  menuMaxHeight: 300,
+                                  decoration: InputDecoration(
+                                    labelText: AppLocalizations.of(
+                                      context,
+                                    )!.resolvedByLabel,
+                                  ),
+                                  items: [
+                                    DropdownMenuItem(
+                                      value: null,
+                                      child: Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        )!.notResolvedStatus,
+                                      ),
+                                    ),
+                                    ...usuariosVM.usuarios.map((u) {
+                                      return DropdownMenuItem(
+                                        value: u.id,
+                                        child: Text(
+                                          '${u.nombre} (${_formatRole(u.perfilId)})',
+                                        ),
+                                      );
+                                    }),
+                                  ],
+                                  onChanged: (val) {
+                                    setState(() {
+                                      _selectedResolverId = val;
+                                    });
+                                  },
+                                );
+                              },
+                            ),
+                          ],
+                        ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () {
+                        widget.onCancel?.call();
+                        Navigator.of(context).maybePop();
+                      },
+                      child: Text(AppLocalizations.of(context)!.cancelButton),
+                    ),
+                    const SizedBox(width: 8),
+                    ElevatedButton(
+                      onPressed: _onGuardar,
+                      child: Text(AppLocalizations.of(context)!.saveButton),
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
               ],
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () {
-                      widget.onCancel?.call();
-                      Navigator.of(context).maybePop();
-                    },
-                    child: Text(AppLocalizations.of(context)!.cancelButton),
-                  ),
-                  const SizedBox(width: 8),
-                  ElevatedButton(
-                    onPressed: _onGuardar,
-                    child: Text(AppLocalizations.of(context)!.saveButton),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
         ),
       );

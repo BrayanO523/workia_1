@@ -301,6 +301,7 @@ class Problema {
     return {
       'empresaId': empresaId,
       'trabajoAsignadoId': trabajoAsignadoId,
+      'trabajoId': trabajoId,
       'titulo': titulo,
       'descripcion': descripcion,
 

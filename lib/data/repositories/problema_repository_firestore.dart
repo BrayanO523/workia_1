@@ -26,6 +26,7 @@ class ProblemaRepositoryFirestore implements ProblemaRepository {
     final snapshot = await _coleccion
         .where('empresaId', isEqualTo: empresaId)
         .where('estado', isEqualTo: 'pendiente')
+        .where('activo', isEqualTo: true) // Filtrar borrados lógicos
         .orderBy('fechaCreacion', descending: true)
         .get();
     return snapshot.docs.map((doc) {
@@ -87,6 +88,7 @@ class ProblemaRepositoryFirestore implements ProblemaRepository {
     );
     final snapshot = await _coleccion
         .where('empresaId', isEqualTo: empresaId)
+        .where('activo', isEqualTo: true) // Filtrar borrados lógicos
         .orderBy('fechaCreacion', descending: true)
         .get();
     return snapshot.docs.map((doc) {
@@ -150,6 +152,14 @@ class ProblemaRepositoryFirestore implements ProblemaRepository {
     await _actualizarProblemaPorIndice(indice, empresaId, {
       'estado': 'resuelto',
       'actualizadoPorId': userName,
+    });
+  }
+
+  @override
+  Future<void> eliminarProblema(String id) async {
+    await _coleccion.doc(id).update({
+      'activo': false,
+      'fechaActualizacion': Timestamp.fromDate(DateTime.now()),
     });
   }
 }

@@ -86,6 +86,7 @@ import 'package:workia/domain/usecases/problemas/ignorar_problema.dart';
 import 'package:workia/domain/usecases/problemas/resolver_problema.dart';
 import 'package:workia/domain/usecases/problemas/obtener_problemas.dart';
 import 'package:workia/domain/usecases/problemas/actualizar_problema.dart';
+import 'package:workia/domain/usecases/problemas/eliminar_problema.dart';
 
 import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/trabajos_viewmodel.dart';
@@ -402,6 +403,7 @@ class STGFApp extends StatelessWidget {
             IgnorarProblema(context.read<ProblemaRepository>()),
             ResolverProblema(context.read<ProblemaRepository>()),
             ActualizarProblema(context.read<ProblemaRepository>()),
+            EliminarProblema(context.read<ProblemaRepository>()),
           ),
         ),
         // ViewModel para actividades.  No se cargan actividades

@@ -16,7 +16,8 @@ class ProblemaRepositoryImpl implements ProblemaRepository {
   Future<List<Problema>> obtenerProblemasPendientes(String empresaId) async {
     return List.unmodifiable(
       _problemas.where(
-        (p) => !p.ignorado && !p.resuelto && p.empresaId == empresaId,
+        (p) =>
+            !p.ignorado && !p.resuelto && p.empresaId == empresaId && p.activo,
       ),
     );
   }
@@ -57,7 +58,9 @@ class ProblemaRepositoryImpl implements ProblemaRepository {
 
   @override
   Future<List<Problema>> obtenerTodosLosProblemas(String empresaId) async {
-    return List.unmodifiable(_problemas.where((p) => p.empresaId == empresaId));
+    return List.unmodifiable(
+      _problemas.where((p) => p.empresaId == empresaId && p.activo),
+    );
   }
 
   @override
@@ -106,6 +109,14 @@ class ProblemaRepositoryImpl implements ProblemaRepository {
   ) async {
     if (indice >= 0 && indice < _problemas.length) {
       _problemas[indice] = _problemas[indice].copyWith(estado: 'resuelto');
+    }
+  }
+
+  @override
+  Future<void> eliminarProblema(String id) async {
+    final index = _problemas.indexWhere((p) => p.id == id);
+    if (index != -1) {
+      _problemas[index] = _problemas[index].copyWith(activo: false);
     }
   }
 }

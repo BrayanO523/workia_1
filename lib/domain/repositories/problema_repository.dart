@@ -33,4 +33,7 @@ abstract class ProblemaRepository {
 
   /// DEPRECATED: Use resolverProblemaPorId instead.
   Future<void> resolverProblema(int indice, String empresaId, String userName);
+
+  /// Elimina (lógicamente) un problema dado su ID.
+  Future<void> eliminarProblema(String id);
 }

@@ -15,6 +15,7 @@ import '../../presentation/providers/user_session_provider.dart';
 import '../../presentation/viewmodels/usuarios_viewmodel.dart';
 import '../../models/usuario.dart';
 import '../../presentation/viewmodels/clientes_viewmodel.dart';
+import '../../models/cliente.dart';
 import 'package:intl/intl.dart';
 
 /// Página para visualizar y reportar problemas.
@@ -140,6 +141,167 @@ class _ProblemsPageState extends State<ProblemsPage> {
     return list;
   }
 
+  /// Helper para resolver información de trabajo robustamente
+  static ({
+    String titulo,
+    String cliente,
+    String direccion,
+    String descripcion,
+    String fechas,
+    String estado,
+  })
+  _resolveJobInfo(
+    String? refId,
+    String? fallbackJobId,
+    List<TrabajoAsignado> asignaciones,
+    List<Job> trabajos,
+    List<Cliente> clientes,
+  ) {
+    // DEBUG LOGS
+    // DEBUG LOGS
+
+    debugPrint('--- _resolveJobInfo Debug ---');
+    debugPrint('RefId: $refId');
+    debugPrint('FallbackJobId: $fallbackJobId');
+    debugPrint('Asignaciones Count: ${asignaciones.length}');
+    debugPrint('Trabajos Count: ${trabajos.length}');
+
+    if ((refId == null || refId.isEmpty) &&
+        (fallbackJobId == null || fallbackJobId.isEmpty)) {
+      return (
+        titulo: '',
+        cliente: '',
+        direccion: '',
+        descripcion: '',
+        fechas: '',
+        estado: '',
+      );
+    }
+
+    String titulo = '';
+    String clienteName = '';
+    String direccion = '';
+    String descripcion = '';
+    String fechas = '';
+    String estado = '';
+    String? clienteId;
+    String? trabajoId;
+    DateTime? fInicio;
+    DateTime? fFin;
+
+    // 1. Intentar buscar como Asignación
+    try {
+      if (refId != null) {
+        final asig = asignaciones.firstWhere((a) => a.id == refId);
+        titulo = asig.tituloTrabajo;
+        clienteId = asig.clienteId;
+        trabajoId = asig.trabajoId;
+        estado = asig.estado;
+        fInicio = asig.fechaInicio;
+        fFin = asig.fechaFin;
+        debugPrint('FOUND Assignment: ${asig.id}');
+        debugPrint('  Title: $titulo');
+        debugPrint('  RefId Match: $refId');
+        debugPrint('  Dates: $fInicio - $fFin');
+      }
+    } catch (_) {
+      debugPrint('Assignment NOT FOUND for RefId: $refId');
+    }
+
+    // 2. Si titulo vacio, buscar en catálogo de trabajos
+    if (titulo.isEmpty) {
+      // Prioridad:
+      // 1. trabajoId de asignación
+      // 2. fallbackJobId
+      // 3. refId (si fuera ID directo de trabajo)
+      // 4. PARSEO INTELIGENTE: Si refId es de asignacion (ASIG_...) extraer el ID de trabajo
+
+      String? idToSearch = (trabajoId != null && trabajoId.isNotEmpty)
+          ? trabajoId
+          : (fallbackJobId != null && fallbackJobId.isNotEmpty)
+          ? fallbackJobId
+          : refId;
+
+      // LOGICA DE PARSEO DE LEGADO
+      if ((idToSearch == null || idToSearch == refId) &&
+          refId != null &&
+          refId.startsWith('ASIG_')) {
+        // Formato: ASIG_[JOB_ID]__[CLIENT_ID]_[TIMESTAMP]
+        final parts = refId.split('__');
+        if (parts.isNotEmpty) {
+          final firstPart = parts[0]; // ASIG_[JOB_ID]
+          if (firstPart.length > 5) {
+            final extractedId = firstPart.substring(5); // [JOB_ID]
+            // Solo usamos este si no teniamos nada mejor
+            if (idToSearch == refId) {
+              idToSearch = extractedId;
+              debugPrint('Smart Parsed Job ID: $idToSearch from $refId');
+            }
+          }
+        }
+      }
+
+      if (idToSearch != null && idToSearch.isNotEmpty) {
+        try {
+          final t = trabajos.firstWhere((j) => j.id == idToSearch);
+          titulo = t.titulo;
+          debugPrint('FOUND Job Title via $idToSearch: $titulo');
+          if (descripcion.isEmpty) descripcion = t.descripcion;
+
+          // Solo sobrescribir estado si no lo teníamos (ej. null assignment)
+          if (estado.isEmpty) estado = t.estado;
+
+          // Solo sobrescribir fechas si no las teníamos
+          if (fInicio == null || fFin == null) {
+            fInicio = t.fechaInicio;
+            fFin = t.fechaFin;
+          }
+
+          if (clienteId == null || clienteId.isEmpty) {
+            clienteId = t.clienteId;
+            if (clienteId.isEmpty) clienteName = t.cliente;
+          }
+        } catch (_) {
+          // DEBUG: MOSTRAR ERROR EN PANTALLA
+          titulo = '[ERR] ID:$idToSearch | Jobs:${trabajos.length}';
+        }
+      }
+    }
+
+    // Formatear fechas si existen
+    if (fInicio != null && fFin != null) {
+      final df = DateFormat('dd/MM/yyyy');
+      final isSameDay =
+          fInicio.year == fFin.year &&
+          fInicio.month == fFin.month &&
+          fInicio.day == fFin.day;
+
+      if (isSameDay) {
+        fechas = df.format(fInicio);
+      } else {
+        fechas = '${df.format(fInicio)} - ${df.format(fFin)}';
+      }
+    }
+
+    // 3. Resolver Cliente si tenemos ID
+    if (clienteId != null && clienteId.isNotEmpty) {
+      try {
+        final c = clientes.firstWhere((cl) => cl.id == clienteId);
+        clienteName = c.nombre;
+        direccion = c.direccion;
+      } catch (_) {}
+    }
+
+    return (
+      titulo: titulo,
+      cliente: clienteName,
+      direccion: direccion,
+      descripcion: descripcion,
+      fechas: fechas,
+      estado: estado,
+    );
+  }
+
   /// Confirmar y marcar como resuelto
   Future<void> _confirmarResolver(Problema problema) async {
     final confirmed = await showDialog<bool>(
@@ -173,11 +335,41 @@ class _ProblemsPageState extends State<ProblemsPage> {
     }
   }
 
+  /// Confirmar y eliminar problema
+  Future<void> _confirmarEliminar(Problema problema) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(AppLocalizations.of(context)!.confirmTitle),
+        content: Text('¿Está seguro de que desea eliminar este problema?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text(AppLocalizations.of(context)!.cancelButton),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: Text(AppLocalizations.of(context)!.deleteButton),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      if (!mounted) return;
+      final problemasVM = context.read<ProblemasViewModel>();
+      await problemasVM.eliminarProblema(problema.id, problema.empresaId);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final problemasVM = context.watch<ProblemasViewModel>();
     final trabajosAsignadosVM = context.watch<TrabajosAsignadosViewModel>();
     final usuariosVM = context.watch<UsuariosViewModel>();
+    final trabajosVM = context.watch<TrabajosViewModel>();
+    final gastosVM = context.watch<GastosViewModel>();
 
     // 3. Obtener mis asignaciones para filtrar (movido arriba para usar en filtro inicial)
     // NOTE: Se usa read en lugar de watch para userId para evitar rebuilds innecesarios si solo eso cambia,
@@ -263,6 +455,9 @@ class _ProblemsPageState extends State<ProblemsPage> {
                 context,
               )!.noPendingProblemsMessage,
               myAssignments: myAssignments,
+              trabajos: trabajosVM.trabajos,
+              gastos: gastosVM.gastos,
+              trabajosAsignados: trabajosAsignadosVM.trabajos,
             ),
             // Pestaña Historial
             _buildTabContent(
@@ -278,6 +473,9 @@ class _ProblemsPageState extends State<ProblemsPage> {
                 context,
               )!.noHistoryProblemsMessage,
               myAssignments: myAssignments,
+              trabajos: trabajosVM.trabajos,
+              gastos: gastosVM.gastos,
+              trabajosAsignados: trabajosAsignadosVM.trabajos,
             ),
           ],
         ),
@@ -324,6 +522,9 @@ class _ProblemsPageState extends State<ProblemsPage> {
     required Function(String?) onRoleChanged,
     required String emptyMessage,
     required List<TrabajoAsignado> myAssignments,
+    required List<Job> trabajos,
+    required List<Gasto> gastos,
+    required List<TrabajoAsignado> trabajosAsignados,
   }) {
     // Validar que la selección actual exista en las opciones, si no, resetear a 'Todos'
     final validSelectedRole = roleOptions.contains(selectedRole)
@@ -388,13 +589,12 @@ class _ProblemsPageState extends State<ProblemsPage> {
                     return _ProblemCard(
                       problem: problema,
                       role: widget.role,
-                      trabajos: context.read<TrabajosViewModel>().trabajos,
-                      gastos: context.read<GastosViewModel>().gastos,
-                      trabajosAsignados: context
-                          .read<TrabajosAsignadosViewModel>()
-                          .trabajos,
+                      trabajos: trabajos,
+                      gastos: gastos,
+                      trabajosAsignados: trabajosAsignados,
                       onTap: () => _showReadOnlyDetails(context, problema),
                       onEdit: () => _showProblemDetails(context, problema),
+                      onDelete: () => _confirmarEliminar(problema),
                     );
                   },
                 ),
@@ -474,69 +674,36 @@ class _ProblemsPageState extends State<ProblemsPage> {
     }
 
     // Resolver información del trabajo (si aplica)
+    // Resolver información del trabajo (si aplica)
     String jobTitle = '';
     String clientName = '';
     String jobAddress = '';
+    // Inicializar vacios para el resto de info
+    var info = (
+      titulo: '',
+      cliente: '',
+      direccion: '',
+      descripcion: '',
+      fechas: '',
+      estado: '',
+    );
 
-    if (problema.referenciaTipo == 'Trabajo' && problema.referenciaId != null) {
-      // Intentar buscar en asignaciones primero
-      try {
-        final asig = asignadosVM.trabajos.firstWhere(
-          (a) => a.id == problema.referenciaId,
-        );
-        jobTitle = asig.tituloTrabajo;
+    if (problema.referenciaTipo == 'Trabajo') {
+      info = _resolveJobInfo(
+        problema.referenciaId,
+        problema.trabajoId,
+        asignadosVM.trabajos,
+        trabajosVM.trabajos,
+        clientesVM.clientes,
+      );
+      jobTitle = info.titulo;
+      clientName = info.cliente;
+      jobAddress = info.direccion;
 
-        // Buscar cliente y su dirección
-        if (asig.clienteId.isNotEmpty) {
-          try {
-            final c = clientesVM.clientes.firstWhere(
-              (cl) => cl.id == asig.clienteId,
-            );
-            clientName = c.nombre;
-            jobAddress = c.direccion;
-          } catch (_) {}
-        }
-
-        // Si no tiene título, buscar en trabajos
-        if (jobTitle.isEmpty) {
-          try {
-            final t = trabajosVM.trabajos.firstWhere(
-              (j) => j.id == asig.trabajoId,
-            );
-            jobTitle = t.titulo;
-            // Si no encontramos cliente por asignación, intentamos por el trabajo
-            if (clientName.isEmpty && t.clienteId.isNotEmpty) {
-              try {
-                final c = clientesVM.clientes.firstWhere(
-                  (cl) => cl.id == t.clienteId,
-                );
-                clientName = c.nombre;
-                jobAddress = c.direccion;
-              } catch (_) {}
-            }
-          } catch (_) {}
-        }
-      } catch (_) {
-        // Si no es asignación, buscar en trabajos directos
-        try {
-          final t = trabajosVM.trabajos.firstWhere(
-            (j) => j.id == problema.referenciaId,
-          );
-          jobTitle = t.titulo;
-
-          // Cliente del trabajo
-          if (t.clienteId.isNotEmpty) {
-            try {
-              final c = clientesVM.clientes.firstWhere(
-                (cl) => cl.id == t.clienteId,
-              );
-              clientName = c.nombre;
-              jobAddress = c.direccion;
-            } catch (_) {}
-          } else {
-            clientName = t.cliente;
-          }
-        } catch (_) {}
+      // Fallback ID si no se encontró título
+      if (jobTitle.isEmpty) {
+        jobTitle =
+            '${AppLocalizations.of(context)!.jobIdLabel} ${problema.referenciaId}';
       }
     }
 
@@ -584,8 +751,9 @@ class _ProblemsPageState extends State<ProblemsPage> {
                     const SizedBox(height: 16),
 
                     // Fecha de reporte
+                    // Fecha de reporte
                     Text(
-                      '${t.datePrefix}${problema.fechaCreacion != null ? DateFormat.yMd(locale).format(problema.fechaCreacion!) : '-'}',
+                      'Fecha del problema: ${problema.fechaCreacion != null ? DateFormat.yMd(locale).format(problema.fechaCreacion!) : '-'}',
                       style: const TextStyle(fontSize: 14, color: Colors.grey),
                     ),
                     const SizedBox(height: 16),
@@ -604,6 +772,8 @@ class _ProblemsPageState extends State<ProblemsPage> {
 
                     // Información del Trabajo (si existe)
                     if (jobTitle.isNotEmpty) ...[
+                      const Divider(),
+                      const SizedBox(height: 8),
                       Text(
                         t.jobLabel,
                         style: const TextStyle(
@@ -612,12 +782,38 @@ class _ProblemsPageState extends State<ProblemsPage> {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Text('${t.titleLabel}: $jobTitle'),
-                      if (clientName.isNotEmpty)
-                        Text('${t.clientPrefix}$clientName'),
+                      if (clientName.isNotEmpty) ...[
+                        Text(
+                          '${t.clientPrefix}$clientName',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                      ],
+                      if (jobTitle.isNotEmpty && jobTitle != problema.titulo)
+                        Text('${t.titleLabel}: $jobTitle'),
+
                       if (jobAddress.isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Text('${t.addressPrefix}$jobAddress'),
+                      ],
+                      if (info.fechas.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text('${t.datePrefix}${info.fechas}'),
+                      ],
+                      if (info.estado.isNotEmpty) ...[
+                        const SizedBox(height: 4),
+                        Text('${t.statusLabel}: ${info.estado}'),
+                      ],
+                      if (info.descripcion.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Text(
+                          t.descriptionLabel,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        Text(info.descripcion),
                       ],
                       const SizedBox(height: 16),
                     ],
@@ -700,6 +896,7 @@ class _ProblemCard extends StatelessWidget {
     required this.trabajosAsignados,
     this.onTap,
     this.onEdit,
+    this.onDelete,
   });
 
   final Problema problem;
@@ -709,6 +906,7 @@ class _ProblemCard extends StatelessWidget {
   final List<TrabajoAsignado> trabajosAsignados;
   final VoidCallback? onTap;
   final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   // Helper para formatear roles
   String formatRole(BuildContext context, String role) {
@@ -778,45 +976,37 @@ class _ProblemCard extends StatelessWidget {
     final nombreReportante = reportante?.nombre ?? problem.nombreReportante;
     final rolReportante = reportante?.perfilId ?? problem.rolReportante;
 
-    // Construir texto de referencia según el tipo.
     String refText =
         '${AppLocalizations.of(context)!.typeLabel}: ${problem.referenciaTipo}';
+
     if (problem.referenciaTipo == 'Trabajo' && problem.referenciaId != null) {
-      // Primero buscar en asignaciones concretas.
-      TrabajoAsignado? asig;
-      try {
-        asig = trabajosAsignados.firstWhere(
-          (a) => a.id == problem.referenciaId,
-        );
-      } catch (_) {
-        asig = null;
-      }
-      if (asig != null) {
-        String titulo = asig.tituloTrabajo;
-        if (titulo.isEmpty) {
-          try {
-            final job = trabajos.firstWhere((j) => j.id == asig!.trabajoId);
-            titulo = job.titulo;
-          } catch (_) {
-            titulo = 'Trabajo ${asig.trabajoId}';
-          }
-        }
-        final date = asig.fechaInicio;
-        final dateStr = '${date.day}/${date.month}/${date.year}';
-        refText =
-            '${AppLocalizations.of(context)!.assignedJobLabel}: $titulo - $dateStr';
-      } else {
-        // Fallback: buscar en catálogo de trabajos por id
-        final matching = trabajos
-            .where((t) => t.id == problem.referenciaId)
-            .toList();
-        if (matching.isNotEmpty) {
-          final job = matching.first;
-          refText = '${AppLocalizations.of(context)!.jobLabel}: ${job.titulo}';
-        } else {
+      final info = _ProblemsPageState._resolveJobInfo(
+        problem.referenciaId,
+        problem.trabajoId,
+        trabajosAsignados,
+        trabajos,
+        [], // No necesitamos clientes aquí para la tarjeta simple, o podríamos pasarlos si queremos nombre de cliente
+      );
+
+      String titulo = info.titulo;
+
+      if (titulo.isNotEmpty) {
+        if (info.fechas.isNotEmpty) {
           refText =
-              '${AppLocalizations.of(context)!.jobIdLabel} ${problem.referenciaId}';
+              '${AppLocalizations.of(context)!.assignedJobLabel}: $titulo - ${info.fechas}';
+        } else {
+          refText = '${AppLocalizations.of(context)!.jobLabel}: $titulo';
         }
+      } else {
+        // Fallback debug
+        refText =
+            '${AppLocalizations.of(context)!.jobIdLabel} ${problem.referenciaId}';
+      }
+
+      // Fallback si sigue vacío
+      if (titulo.isEmpty) {
+        refText =
+            '${AppLocalizations.of(context)!.jobIdLabel} ${problem.referenciaId}';
       }
     } else if (problem.referenciaTipo == 'Gasto' &&
         problem.referenciaId != null) {
@@ -904,6 +1094,12 @@ class _ProblemCard extends StatelessWidget {
                   icon: const Icon(Icons.edit, size: 20),
                   onPressed: onEdit,
                   tooltip: AppLocalizations.of(context)!.editButton,
+                ),
+              if (role != 'PERF_TEC')
+                IconButton(
+                  icon: const Icon(Icons.delete, size: 20),
+                  onPressed: onDelete,
+                  tooltip: AppLocalizations.of(context)!.deleteButton,
                 ),
             ],
           ),

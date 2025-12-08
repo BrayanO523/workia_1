@@ -121,14 +121,19 @@ class TrabajoAsignado {
       precioFinal: (json['precioFinal'] as num?)?.toDouble() ?? 0.0,
       clienteId: (json['clienteId'] as String?) ?? '',
       estado: (json['estado'] as String?) ?? '',
-      fechaInicio: _parseDate(json['fechaInicio']) ?? DateTime.now(),
-      fechaFin: _parseDate(json['fechaFin']) ?? DateTime.now(),
+      fechaInicio:
+          _parseDate(json['fechaInicio'] ?? json['startDate']) ??
+          DateTime.now(),
+      fechaFin:
+          _parseDate(json['fechaFin'] ?? json['endDate']) ?? DateTime.now(),
       proximaFecha: _parseDate(json['proximaFecha']),
       esCiclico: (json['esCiclico'] as bool?) ?? false,
       frecuenciaCiclico: json['frecuenciaCiclico'] as String?,
       tecnicosAsignados:
-          (json['tecnicosAsignados'] as List?)?.map((e) => e.toString()).toList() ??
-              <String>[],
+          (json['tecnicosAsignados'] as List?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          <String>[],
       empresaId: (json['empresaId'] as String?) ?? '',
       activo: (json['activo'] as bool?) ?? true,
       fechaCreacion: _parseDate(json['fechaCreacion']),
@@ -152,8 +157,7 @@ class TrabajoAsignado {
       if (proximaFecha != null)
         'proximaFecha': Timestamp.fromDate(proximaFecha!),
       'esCiclico': esCiclico,
-      if (frecuenciaCiclico != null)
-        'frecuenciaCiclico': frecuenciaCiclico,
+      if (frecuenciaCiclico != null) 'frecuenciaCiclico': frecuenciaCiclico,
       'tecnicosAsignados': tecnicosAsignados,
       'empresaId': empresaId,
       'activo': activo,
@@ -203,13 +207,12 @@ class TrabajoAsignado {
       proximaFecha: proximaFecha ?? this.proximaFecha,
       esCiclico: esCiclico ?? this.esCiclico,
       frecuenciaCiclico: frecuenciaCiclico ?? this.frecuenciaCiclico,
-      tecnicosAsignados: tecnicosAsignados ??
-          List<String>.from(this.tecnicosAsignados),
+      tecnicosAsignados:
+          tecnicosAsignados ?? List<String>.from(this.tecnicosAsignados),
       empresaId: empresaId ?? this.empresaId,
       activo: activo ?? this.activo,
       fechaCreacion: fechaCreacion ?? this.fechaCreacion,
-      fechaActualizacion:
-          fechaActualizacion ?? this.fechaActualizacion,
+      fechaActualizacion: fechaActualizacion ?? this.fechaActualizacion,
       creadoPor: creadoPor ?? this.creadoPor,
       actualizadoPor: actualizadoPor ?? this.actualizadoPor,
     );
