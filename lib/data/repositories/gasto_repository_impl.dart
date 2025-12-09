@@ -67,8 +67,15 @@ class GastoRepositoryImpl implements GastoRepository {
   }
 
   @override
-  Future<void> eliminarGasto(String id) async {
-    _gastos.removeWhere((e) => e.id == id);
+  Future<void> eliminarGasto(String id, String actualizadoPor) async {
+    final index = _gastos.indexWhere((e) => e.id == id);
+    if (index != -1) {
+      _gastos[index] = _gastos[index].copyWith(
+        activo: false,
+        actualizadoPor: actualizadoPor,
+        fechaActualizacion: DateTime.now(),
+      );
+    }
   }
 
   @override

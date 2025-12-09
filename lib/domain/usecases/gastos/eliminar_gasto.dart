@@ -9,7 +9,7 @@ class EliminarGasto {
   final GastoRepository _repository;
   EliminarGasto(this._repository);
 
-  Future<void> call(String id) {
-    return _repository.eliminarGasto(id);
+  Future<void> call(String id, String actualizadoPor) {
+    return _repository.eliminarGasto(id, actualizadoPor);
   }
 }

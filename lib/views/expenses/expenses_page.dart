@@ -77,6 +77,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
   }
 
   void _showExpenseDetails(Expense expense) {
+    final gastosVM = context.read<GastosViewModel>();
     showDialog(
       context: context,
       builder: (context) {
@@ -88,65 +89,66 @@ class _ExpensesPageState extends State<ExpensesPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _detailRow(
-                'Monto:',
+                t.amountLabel,
                 '\$${expense.amount.toStringAsFixed(2)}',
                 isBold: true,
                 color: Colors.red,
               ),
               const SizedBox(height: 8),
-              _detailRow('${t.dateLabel}:', expense.dateFormatted),
+              _detailRow(t.dateLabel, expense.dateFormatted),
               const SizedBox(height: 8),
-              _detailRow('Tipo:', expense.name),
-              const SizedBox(height: 8),
+              _detailRow(t.expenseTypeLabel, expense.name),
               if (expense.description.isNotEmpty) ...[
-                _detailRow(
-                  '${t.descriptionOptionalLabel}:',
-                  expense.description,
-                ),
                 const SizedBox(height: 8),
+                _detailRow(t.descriptionOptionalLabel, expense.description),
               ],
-              _detailRow('Registrado por:', expense.createdBy),
+              const SizedBox(height: 8),
+              _detailRow(t.reportedByLabel, expense.createdBy),
             ],
           ),
           actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(t.closeButton),
+            ),
             if (widget.role != 'PERF_TEC' ||
                 expense.createdBy == widget.userName) ...[
               TextButton(
                 onPressed: () {
-                  Navigator.pop(context);
+                  // Show confirm delete dialog
                   showDialog(
                     context: context,
-                    builder: (ctx) => AlertDialog(
+                    builder: (ctx2) => AlertDialog(
                       title: Text(t.confirmDeleteTitle),
                       content: Text(
                         t.confirmDeleteActivityMessage
                             .replaceAll('actividad', 'gasto')
                             .replaceAll('activity', 'expense'),
-                      ), // Quick hack reuse or add new string
+                      ),
                       actions: [
                         TextButton(
-                          onPressed: () => Navigator.pop(ctx),
+                          onPressed: () => Navigator.pop(ctx2),
                           child: Text(t.cancelButton),
                         ),
                         TextButton(
                           onPressed: () async {
-                            final gastosVM = context.read<GastosViewModel>();
                             try {
                               await gastosVM.eliminar(
                                 expense.id,
                                 widget.empresaId,
+                                widget
+                                    .userName, // Or userId if preferred, but schema says actualizadoPor is string name usually
                               );
-                              if (context.mounted) {
-                                Navigator.pop(ctx);
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Gasto eliminado'),
-                                  ),
+                              if (ctx2.mounted) {
+                                Navigator.pop(ctx2); // Close confirm
+                                Navigator.pop(context); // Close details
+                                ScaffoldMessenger.of(ctx2).showSnackBar(
+                                  SnackBar(content: Text(t.expenseDeleted)),
                                 );
                               }
                             } catch (e) {
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
+                              if (ctx2.mounted) {
+                                ScaffoldMessenger.of(ctx2).showSnackBar(
                                   SnackBar(
                                     content: Text('Error: $e'),
                                     backgroundColor: Colors.red,
@@ -157,7 +159,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                           },
                           child: Text(
                             t.deleteButton,
-                            style: TextStyle(color: Colors.red),
+                            style: const TextStyle(color: Colors.red),
                           ),
                         ),
                       ],
@@ -166,21 +168,17 @@ class _ExpensesPageState extends State<ExpensesPage> {
                 },
                 child: Text(
                   t.deleteButton,
-                  style: TextStyle(color: Colors.red),
+                  style: const TextStyle(color: Colors.red),
                 ),
               ),
               TextButton(
                 onPressed: () {
-                  Navigator.pop(context); // Close details
-                  _showAddExpenseDialog(expense); // Open edit
+                  Navigator.pop(context);
+                  _showAddExpenseDialog(expense);
                 },
                 child: Text(t.editButton),
               ),
             ],
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(t.closeButton),
-            ),
           ],
         );
       },

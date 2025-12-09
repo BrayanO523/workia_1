@@ -6,7 +6,7 @@ abstract class GastoRepository {
   Future<List<Gasto>> obtenerGastos(String empresaId);
   Future<void> agregarGasto(Gasto gasto);
   Future<void> actualizarGasto(Gasto gasto);
-  Future<void> eliminarGasto(String id);
+  Future<void> eliminarGasto(String id, String actualizadoPor);
   Future<List<Gasto>> gastosPorTipo(String tipoId, String empresaId);
   Future<List<Gasto>> gastosPorRango(
     DateTime inicio,

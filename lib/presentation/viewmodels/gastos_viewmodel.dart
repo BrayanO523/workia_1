@@ -78,11 +78,19 @@ class GastosViewModel extends ChangeNotifier {
     await cargarGastos(gasto.empresaId);
   }
 
-  Future<void> eliminar(String id, String empresaId) async {
+  Future<void> eliminar(
+    String id,
+    String empresaId,
+    String actualizadoPor,
+  ) async {
     // Usamos el caso de uso de eliminar, que ya implementa el borrado lógico
     // en el repositorio.
-    await _eliminarGasto(id);
-    await cargarGastos(empresaId);
+    try {
+      await _eliminarGasto(id, actualizadoPor);
+      await cargarGastos(empresaId);
+    } catch (e) {
+      rethrow;
+    }
   }
 
   Future<List<Gasto>> obtenerPorTipo(String tipoId, String empresaId) {

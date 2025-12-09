@@ -63,10 +63,14 @@ class GastoRepositoryFirestore implements GastoRepository {
   }
 
   @override
-  Future<void> eliminarGasto(String id) async {
+  Future<void> eliminarGasto(String id, String actualizadoPor) async {
     if (id.isEmpty) return;
-    // Borrado lógico: update activo = false
-    await _gastosRef.doc(id).update({'activo': false});
+    // Borrado lógico: update activo, updatedBy, updatedAt
+    await _gastosRef.doc(id).update({
+      'activo': false,
+      'actualizadoPor': actualizadoPor,
+      'fechaActualizacion': Timestamp.now(),
+    });
   }
 
   @override
