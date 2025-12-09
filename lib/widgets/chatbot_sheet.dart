@@ -52,7 +52,7 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
     _messages.add(
       const _ChatMessage(
         fromUser: false,
-        text: 'HOLA, BIENVENIDO A WORKKIA, ¿cómo te puedo ayudar hoy?',
+        text: 'HOLA, BIENVENIDO A WORKIA, ¿cómo te puedo ayudar hoy?',
       ),
     );
   }
@@ -135,7 +135,7 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
               ),
             ),
             const Text(
-              'Asistente Workkia',
+              'Asistente Workia',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const Divider(),
