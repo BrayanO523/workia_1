@@ -1386,4 +1386,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get expenseDeleted => 'Gasto eliminado correctamente.';
+
+  @override
+  String get chatbotWelcomeMessage =>
+      'HOLA, BIENVENIDO A WORKIA, ¿cómo te puedo ayudar hoy?';
+
+  @override
+  String get chatbotErrorNoResponse =>
+      'Lo siento, no pude obtener una respuesta. ¿Puedes intentarlo de nuevo?';
+
+  @override
+  String get chatbotErrorException =>
+      'Lo siento, se produjo un error al consultar al bot.';
+
+  @override
+  String get chatbotAssistantTitle => 'Asistente Workia';
+
+  @override
+  String get chatbotInputPlaceholder => 'Escribe aquí tu mensaje...';
 }

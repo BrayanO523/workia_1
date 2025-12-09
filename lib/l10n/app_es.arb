@@ -532,5 +532,10 @@
     "assignedFilter": "Asignados",
     "unassignedFilter": "No asignados",
     "confirmDeleteActivityMessage": "¿Estás seguro de que deseas eliminar esta actividad?",
-    "expenseDeleted": "Gasto eliminado correctamente."
+    "expenseDeleted": "Gasto eliminado correctamente.",
+    "chatbotWelcomeMessage": "HOLA, BIENVENIDO A WORKIA, ¿cómo te puedo ayudar hoy?",
+    "chatbotErrorNoResponse": "Lo siento, no pude obtener una respuesta. ¿Puedes intentarlo de nuevo?",
+    "chatbotErrorException": "Lo siento, se produjo un error al consultar al bot.",
+    "chatbotAssistantTitle": "Asistente Workia",
+    "chatbotInputPlaceholder": "Escribe aquí tu mensaje..."
 }

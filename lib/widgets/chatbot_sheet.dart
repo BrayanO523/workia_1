@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'package:workia/l10n/app_localizations.dart';
 
 /// Sheet that displays a simple chat interface backed by your n8n
 /// chatbot workflow. When opened it greets the user and allows them
@@ -48,13 +49,20 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
   @override
   void initState() {
     super.initState();
-    // Add a welcome message when the sheet is first opened.
-    _messages.add(
-      const _ChatMessage(
-        fromUser: false,
-        text: 'HOLA, BIENVENIDO A WORKIA, ¿cómo te puedo ayudar hoy?',
-      ),
-    );
+    // Welcome message will be added after build when context is available
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() {
+          _messages.insert(
+            0,
+            _ChatMessage(
+              fromUser: false,
+              text: AppLocalizations.of(context)!.chatbotWelcomeMessage,
+            ),
+          );
+        });
+      }
+    });
   }
 
   @override
@@ -83,6 +91,7 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
   /// fallback message is returned. Adapt the payload structure and
   /// response parsing to match your backend implementation.
   Future<String> _fetchReply(String message) async {
+    final l10n = AppLocalizations.of(context)!;
     try {
       // Construir cabecera de Basic Auth: "Basic base64(user:pass)"
       final basicAuth =
@@ -109,9 +118,9 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
           return data['reply'] as String;
         }
       }
-      return 'Lo siento, no pude obtener una respuesta. ¿Puedes intentarlo de nuevo?';
+      return l10n.chatbotErrorNoResponse;
     } catch (e) {
-      return 'Lo siento, se produjo un error al consultar al bot.';
+      return l10n.chatbotErrorException;
     }
   }
 
@@ -134,9 +143,9 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
                 borderRadius: BorderRadius.circular(20),
               ),
             ),
-            const Text(
-              'Asistente Workia',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            Text(
+              AppLocalizations.of(context)!.chatbotAssistantTitle,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const Divider(),
             Expanded(
@@ -156,9 +165,11 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
                   Expanded(
                     child: TextField(
                       controller: _controller,
-                      decoration: const InputDecoration(
-                        hintText: 'Escribe aquí tu mensaje...',
-                        border: OutlineInputBorder(),
+                      decoration: InputDecoration(
+                        hintText: AppLocalizations.of(
+                          context,
+                        )!.chatbotInputPlaceholder,
+                        border: const OutlineInputBorder(),
                         isDense: true,
                       ),
                       onSubmitted: (_) => _sendMessage(),
