@@ -2743,6 +2743,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to delete this activity?'**
   String get confirmDeleteActivityMessage;
+
+  /// No description provided for @chatbotWelcomeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'HELLO, WELCOME TO WORKIA, how can I help you today?'**
+  String get chatbotWelcomeMessage;
+
+  /// No description provided for @chatbotErrorNoResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, I couldn\'t get a response. Can you try again?'**
+  String get chatbotErrorNoResponse;
+
+  /// No description provided for @chatbotErrorException.
+  ///
+  /// In en, this message translates to:
+  /// **'Sorry, an error occurred while querying the bot.'**
+  String get chatbotErrorException;
+
+  /// No description provided for @chatbotAssistantTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Workia Assistant'**
+  String get chatbotAssistantTitle;
+
+  /// No description provided for @chatbotInputPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your message here...'**
+  String get chatbotInputPlaceholder;
 }
 
 class _AppLocalizationsDelegate
