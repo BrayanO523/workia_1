@@ -253,7 +253,11 @@ class _ClientTabsPageState extends State<ClientTabsPage>
       },
     );
     if (confirm ?? false) {
-      await clientesVM.eliminar(_currentClient.id, widget.empresaId);
+      await clientesVM.eliminar(
+        _currentClient.id,
+        widget.empresaId,
+        widget.userId,
+      );
       if (!context.mounted) return;
       Navigator.of(context).pop();
     }
@@ -673,6 +677,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                           await asignadosVM.cancelar(
                                             a.id,
                                             widget.empresaId,
+                                            widget.userId,
                                           );
                                           await asignadosVM
                                               .cargarTrabajosAsignados(
@@ -1497,7 +1502,11 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                   groupValue: assignment.estado,
                   onChanged: (value) {
                     if (value != null) {
-                      final updated = assignment.copyWith(estado: value);
+                      final updated = assignment.copyWith(
+                        estado: value,
+                        actualizadoPor: widget.userId,
+                        fechaActualizacion: DateTime.now(),
+                      );
                       context.read<TrabajosAsignadosViewModel>().actualizar(
                         updated,
                       );
@@ -1506,7 +1515,11 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                   },
                 ),
                 onTap: () {
-                  final updated = assignment.copyWith(estado: status);
+                  final updated = assignment.copyWith(
+                    estado: status,
+                    actualizadoPor: widget.userId,
+                    fechaActualizacion: DateTime.now(),
+                  );
                   context.read<TrabajosAsignadosViewModel>().actualizar(
                     updated,
                   );

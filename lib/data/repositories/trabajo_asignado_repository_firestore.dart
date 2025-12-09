@@ -57,11 +57,12 @@ class TrabajoAsignadoRepositoryFirestore implements TrabajoAsignadoRepository {
   }
 
   @override
-  Future<void> cancelarTrabajoAsignado(String id) async {
+  Future<void> cancelarTrabajoAsignado(String id, String actualizadoPor) async {
     if (id.isEmpty) return;
     await _coleccion.doc(id).update({
       'estado': 'Cancelado',
       'activo': false,
+      'actualizadoPor': actualizadoPor,
       'fechaActualizacion': Timestamp.fromDate(DateTime.now()),
     });
   }

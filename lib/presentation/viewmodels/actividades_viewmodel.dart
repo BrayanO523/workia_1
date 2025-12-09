@@ -89,8 +89,9 @@ class ActividadesViewModel extends ChangeNotifier {
     String id,
     String trabajoAsignadoId,
     String empresaId,
+    String actualizadoPor,
   ) async {
-    await _eliminar.call(id);
+    await _eliminar.call(id, actualizadoPor);
     await cargarActividades(trabajoAsignadoId, empresaId);
   }
 

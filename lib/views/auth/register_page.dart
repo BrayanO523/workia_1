@@ -10,6 +10,7 @@ import 'package:dropdown_search/dropdown_search.dart';
 import 'package:go_router/go_router.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:workia/providers/locale_provider.dart';
+import 'package:workia/presentation/providers/user_session_provider.dart';
 
 /// Página de registro que permite a los usuarios crear una cuenta nueva.
 /// El formulario recoge el nombre completo, correo electrónico,
@@ -209,12 +210,22 @@ class _RegisterPageState extends State<RegisterPage> {
       }
     }
 
+    // Obtener ID del usuario actual si existe (para auditoría)
+    String currentUserId = '';
+    try {
+      currentUserId = context.read<UserSessionProvider>().userId;
+    } catch (_) {}
+
     final newUser = Usuario(
       nombre: name,
       email: email,
       idEmpresa: targetEmpresaId,
       perfilId: _role,
       idioma: _idioma,
+      creadoPor: currentUserId,
+      actualizadoPor: currentUserId,
+      fechaCreacion: DateTime.now(),
+      fechaActualizacion: DateTime.now(),
     );
 
     // Si es administrador Y NO es una creación interna (es registro público),

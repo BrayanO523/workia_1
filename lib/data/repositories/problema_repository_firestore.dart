@@ -152,9 +152,10 @@ class ProblemaRepositoryFirestore implements ProblemaRepository {
   }
 
   @override
-  Future<void> eliminarProblema(String id) async {
+  Future<void> eliminarProblema(String id, String actualizadoPor) async {
     await _coleccion.doc(id).update({
       'activo': false,
+      'actualizadoPorId': actualizadoPor,
       'fechaActualizacion': Timestamp.fromDate(DateTime.now()),
     });
   }

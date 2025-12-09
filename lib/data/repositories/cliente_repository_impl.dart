@@ -47,7 +47,7 @@ class ClienteRepositoryImpl implements ClienteRepository {
   }
 
   @override
-  Future<void> inactivarCliente(String id) async {
+  Future<void> inactivarCliente(String id, String actualizadoPor) async {
     final index = _clientes.indexWhere((c) => c.id == id);
     if (index != -1) {
       final c = _clientes[index];
@@ -63,6 +63,7 @@ class ClienteRepositoryImpl implements ClienteRepository {
         lat: c.lat,
         lng: c.lng,
         empresaId: c.empresaId,
+        actualizadoPor: actualizadoPor,
       );
       _clientes[index] = actualizado;
     }

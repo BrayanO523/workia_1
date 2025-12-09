@@ -113,10 +113,13 @@ class ProblemaRepositoryImpl implements ProblemaRepository {
   }
 
   @override
-  Future<void> eliminarProblema(String id) async {
+  Future<void> eliminarProblema(String id, String actualizadoPor) async {
     final index = _problemas.indexWhere((p) => p.id == id);
     if (index != -1) {
-      _problemas[index] = _problemas[index].copyWith(activo: false);
+      _problemas[index] = _problemas[index].copyWith(
+        activo: false,
+        actualizadoPorId: actualizadoPor,
+      );
     }
   }
 }

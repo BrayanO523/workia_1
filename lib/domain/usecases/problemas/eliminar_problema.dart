@@ -5,7 +5,7 @@ class EliminarProblema {
 
   EliminarProblema(this._repository);
 
-  Future<void> call(String id) async {
-    return _repository.eliminarProblema(id);
+  Future<void> call(String id, String actualizadoPor) async {
+    return _repository.eliminarProblema(id, actualizadoPor);
   }
 }

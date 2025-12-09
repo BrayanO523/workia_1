@@ -397,6 +397,7 @@ class _UsersPageState extends State<UsersPage> {
                                         await usuariosVM.inactivar(
                                           user.id,
                                           widget.empresaId,
+                                          widget.userId,
                                         );
                                         // Recargar usuarios después de eliminar
                                         await usuariosVM.cargarUsuarios(

@@ -5,7 +5,7 @@ class InactivarUsuario {
   final UsuarioRepository _repository;
   InactivarUsuario(this._repository);
 
-  Future<void> call(String id) {
-    return _repository.inactivarUsuario(id);
+  Future<void> call(String id, String actualizadoPor) {
+    return _repository.inactivarUsuario(id, actualizadoPor);
   }
 }

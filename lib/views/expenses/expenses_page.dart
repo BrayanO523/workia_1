@@ -137,7 +137,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                                 expense.id,
                                 widget.empresaId,
                                 widget
-                                    .userName, // Or userId if preferred, but schema says actualizadoPor is string name usually
+                                    .userId, // Using userId for consistency with other modules
                               );
                               if (ctx2.mounted) {
                                 Navigator.pop(ctx2); // Close confirm
@@ -260,8 +260,8 @@ class _ExpensesPageState extends State<ExpensesPage> {
                       clienteId: asig?.clienteId ?? '',
                       idTipoGasto: 'TG001',
                       urlComprobante: '',
-                      creadoPor: widget.userName,
-                      actualizadoPor: widget.userName,
+                      creadoPor: widget.userId,
+                      actualizadoPor: widget.userId,
                     ),
                   );
                   Navigator.pop(context);
@@ -713,9 +713,9 @@ class _ExpensesPageState extends State<ExpensesPage> {
                         urlComprobante: '',
                         descripcion: descriptionController.text,
                         creadoPor: existingExpense != null
-                            ? (originalGasto?.creadoPor ?? widget.userName)
-                            : widget.userName,
-                        actualizadoPor: widget.userName,
+                            ? (originalGasto?.creadoPor ?? widget.userId)
+                            : widget.userId,
+                        actualizadoPor: widget.userId,
                         fechaCreacion: existingExpense != null
                             ? (originalGasto?.fechaCreacion ?? DateTime.now())
                             : DateTime.now(),

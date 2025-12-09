@@ -360,30 +360,50 @@ class _ClienteFormState extends State<ClienteForm> {
 
   void _handleSave() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    final newClient = Cliente(
-      id: widget.initial?.id ?? '',
-      nombre: _nameController.text.trim(),
-      razonSocial: _razonController.text.trim(),
-      personaContacto: _contactController.text.trim(),
-      telefono: _phoneController.text.trim(),
-      correo: _emailController.text.trim(),
-      direccion: _addressController.text.trim(),
-      idioma: _selectedLanguage,
-      activo: _isActive,
-      // Tomar la latitud/longitud seleccionada desde el mapa si
-      // existe; de lo contrario intentar parsear los valores de los
-      // controladores en caso de que se hayan inicializado.
-      lat:
-          _selectedLatLng?.latitude ??
-          (_latController.text.trim().isNotEmpty
-              ? double.tryParse(_latController.text.trim())
-              : null),
-      lng:
-          _selectedLatLng?.longitude ??
-          (_lngController.text.trim().isNotEmpty
-              ? double.tryParse(_lngController.text.trim())
-              : null),
-    );
+    Cliente newClient;
+    if (widget.initial != null) {
+      newClient = widget.initial!.copyWith(
+        nombre: _nameController.text.trim(),
+        razonSocial: _razonController.text.trim(),
+        personaContacto: _contactController.text.trim(),
+        telefono: _phoneController.text.trim(),
+        correo: _emailController.text.trim(),
+        direccion: _addressController.text.trim(),
+        idioma: _selectedLanguage,
+        lat:
+            _selectedLatLng?.latitude ??
+            (_latController.text.trim().isNotEmpty
+                ? double.tryParse(_latController.text.trim())
+                : null),
+        lng:
+            _selectedLatLng?.longitude ??
+            (_lngController.text.trim().isNotEmpty
+                ? double.tryParse(_lngController.text.trim())
+                : null),
+      );
+    } else {
+      newClient = Cliente(
+        id: '',
+        nombre: _nameController.text.trim(),
+        razonSocial: _razonController.text.trim(),
+        personaContacto: _contactController.text.trim(),
+        telefono: _phoneController.text.trim(),
+        correo: _emailController.text.trim(),
+        direccion: _addressController.text.trim(),
+        idioma: _selectedLanguage,
+        activo: _isActive,
+        lat:
+            _selectedLatLng?.latitude ??
+            (_latController.text.trim().isNotEmpty
+                ? double.tryParse(_latController.text.trim())
+                : null),
+        lng:
+            _selectedLatLng?.longitude ??
+            (_lngController.text.trim().isNotEmpty
+                ? double.tryParse(_lngController.text.trim())
+                : null),
+      );
+    }
     widget.onSave(newClient);
   }
 

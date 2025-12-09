@@ -51,8 +51,8 @@ class UsuariosViewModel extends ChangeNotifier {
     await cargarUsuarios(usuario.idEmpresa);
   }
 
-  Future<void> inactivar(String id, String empresaId) async {
-    await _inactivarUsuario(id);
+  Future<void> inactivar(String id, String empresaId, String userId) async {
+    await _inactivarUsuario(id, userId);
     await cargarUsuarios(empresaId);
   }
 

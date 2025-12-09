@@ -21,7 +21,7 @@ abstract class TrabajoAsignadoRepository {
 
   /// Marca una asignación como cancelada. La implementación puede
   /// actualizar el campo `estado` y establecer `activo` en `false`.
-  Future<void> cancelarTrabajoAsignado(String id);
+  Future<void> cancelarTrabajoAsignado(String id, String actualizadoPor);
 
   /// Devuelve las asignaciones de una empresa cuyo identificador de trabajo, cliente o
   /// estado coincida con la [consulta] (sin distinción entre mayúsculas

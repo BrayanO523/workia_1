@@ -81,10 +81,11 @@ class UsuarioRepositoryFirestore implements UsuarioRepository {
   }
 
   @override
-  Future<void> inactivarUsuario(String id) async {
+  Future<void> inactivarUsuario(String id, String actualizadoPor) async {
     if (id.isEmpty) return;
     await _coleccion.doc(id).update({
       'activo': false,
+      'actualizadoPor': actualizadoPor,
       'fechaActualizacion': Timestamp.fromDate(DateTime.now()),
     });
   }

@@ -5,7 +5,7 @@ class CancelarTrabajoAsignado {
   final TrabajoAsignadoRepository _repo;
   CancelarTrabajoAsignado(this._repo);
 
-  Future<void> call(String id) async {
-    await _repo.cancelarTrabajoAsignado(id);
+  Future<void> call(String id, String actualizadoPor) async {
+    await _repo.cancelarTrabajoAsignado(id, actualizadoPor);
   }
 }

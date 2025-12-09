@@ -5,7 +5,7 @@ class EliminarActividad {
 
   EliminarActividad(this._repository);
 
-  Future<void> call(String id) {
-    return _repository.eliminarActividad(id);
+  Future<void> call(String id, String actualizadoPor) {
+    return _repository.eliminarActividad(id, actualizadoPor);
   }
 }

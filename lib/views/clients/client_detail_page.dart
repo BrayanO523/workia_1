@@ -8,6 +8,7 @@ import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart
 import 'package:workia/models/job.dart';
 import 'package:workia/models/trabajo_asignado.dart';
 import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
+import 'package:workia/presentation/providers/user_session_provider.dart';
 
 /// Detail page for a single client.  Displays all available
 /// information about the [client] and provides actions to edit or
@@ -93,7 +94,12 @@ class ClientDetailPage extends StatelessWidget {
                     );
                     if (!context.mounted) return;
                     if (confirm ?? false) {
-                      await clientesVM.eliminar(client.id, client.empresaId);
+                      final userId = context.read<UserSessionProvider>().userId;
+                      await clientesVM.eliminar(
+                        client.id,
+                        client.empresaId,
+                        userId,
+                      );
                       navigator.pop();
                     }
                   },

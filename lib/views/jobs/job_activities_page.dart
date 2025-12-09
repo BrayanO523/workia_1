@@ -133,6 +133,7 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
                                       act.id,
                                       widget.asignacion.id,
                                       widget.asignacion.empresaId,
+                                      widget.userId,
                                     );
                                   },
                                   child: Text(

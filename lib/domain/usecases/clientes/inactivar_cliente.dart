@@ -9,7 +9,7 @@ class InactivarCliente {
   final ClienteRepository _repository;
   InactivarCliente(this._repository);
 
-  Future<void> call(String id) {
-    return _repository.inactivarCliente(id);
+  Future<void> call(String id, String actualizadoPor) {
+    return _repository.inactivarCliente(id, actualizadoPor);
   }
 }

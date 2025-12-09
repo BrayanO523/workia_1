@@ -23,6 +23,7 @@ import 'package:workia/widgets/activity_dialog.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:flutter/material.dart';
+import 'package:workia/presentation/providers/user_session_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class JobDetailPage extends StatefulWidget {
@@ -1647,6 +1648,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                               doc.id,
                               data['trabajoAsignadoId'] ?? '',
                               widget.job.empresaId,
+                              context.read<UserSessionProvider>().userId,
                             );
                             Navigator.pop(context);
                           },

@@ -76,11 +76,15 @@ class ProblemasViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> eliminarProblema(String id, String empresaId) async {
+  Future<void> eliminarProblema(
+    String id,
+    String empresaId,
+    String userId,
+  ) async {
     _cargando = true;
     notifyListeners();
     try {
-      await _eliminarProblema(id);
+      await _eliminarProblema(id, userId);
       await cargarProblemas(empresaId);
     } catch (e) {
     } finally {

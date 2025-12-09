@@ -66,10 +66,11 @@ class ActividadRepositoryFirestore implements ActividadRepository {
   }
 
   @override
-  Future<void> eliminarActividad(String id) async {
+  Future<void> eliminarActividad(String id, String actualizadoPor) async {
     if (id.isEmpty) return;
     await _coleccion.doc(id).update({
       'activo': false,
+      'actualizadoPor': actualizadoPor,
       'fechaActualizacion': Timestamp.fromDate(DateTime.now()),
     });
   }

@@ -17,6 +17,6 @@ abstract class ActividadRepository {
   /// Actualiza una actividad existente.
   Future<void> actualizarActividad(Actividad actividad);
 
-  /// Elimina una actividad por su ID.
-  Future<void> eliminarActividad(String id);
+  /// Elimina una actividad por su ID (borrado lógico).
+  Future<void> eliminarActividad(String id, String actualizadoPor);
 }

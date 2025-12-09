@@ -32,11 +32,14 @@ class UsuarioRepositoryImpl implements UsuarioRepository {
   }
 
   @override
-  Future<void> inactivarUsuario(String id) async {
+  Future<void> inactivarUsuario(String id, String actualizadoPor) async {
     final index = _usuarios.indexWhere((u) => u.usuario.id == id);
     if (index != -1) {
       final existente = _usuarios[index];
-      final usuarioInactivo = existente.usuario.copyWith(activo: false);
+      final usuarioInactivo = existente.usuario.copyWith(
+        activo: false,
+        actualizadoPor: actualizadoPor,
+      );
       _usuarios[index] = _UsuarioConClave(usuarioInactivo, existente.password);
     }
   }
@@ -45,8 +48,7 @@ class UsuarioRepositoryImpl implements UsuarioRepository {
   Future<Usuario?> login(String email, String password) async {
     try {
       final encontrado = _usuarios.firstWhere(
-        (u) =>
-            u.usuario.email == email.trim() && u.password == password.trim(),
+        (u) => u.usuario.email == email.trim() && u.password == password.trim(),
       );
       return encontrado.usuario;
     } catch (_) {
@@ -67,4 +69,3 @@ class _UsuarioConClave {
   final String password;
   _UsuarioConClave(this.usuario, this.password);
 }
-

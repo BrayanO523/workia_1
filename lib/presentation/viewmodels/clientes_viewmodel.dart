@@ -61,8 +61,8 @@ class ClientesViewModel extends ChangeNotifier {
   }
 
   /// Inactiva lógicamente un cliente por id y recarga la lista.
-  Future<void> eliminar(String id, String empresaId) async {
-    await _inactivarCliente(id);
+  Future<void> eliminar(String id, String empresaId, String userId) async {
+    await _inactivarCliente(id, userId);
     await cargarClientes(empresaId);
   }
 

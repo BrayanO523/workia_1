@@ -345,7 +345,12 @@ class _ProblemsPageState extends State<ProblemsPage> {
     if (confirmed == true) {
       if (!mounted) return;
       final problemasVM = context.read<ProblemasViewModel>();
-      await problemasVM.eliminarProblema(problema.id, problema.empresaId);
+      final userId = context.read<UserSessionProvider>().userId;
+      await problemasVM.eliminarProblema(
+        problema.id,
+        problema.empresaId,
+        userId,
+      );
     }
   }
 

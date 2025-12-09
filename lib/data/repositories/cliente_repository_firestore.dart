@@ -80,9 +80,13 @@ class ClienteRepositoryFirestore implements ClienteRepository {
   }
 
   @override
-  Future<void> inactivarCliente(String id) async {
+  Future<void> inactivarCliente(String id, String actualizadoPor) async {
     try {
-      await _coleccion.doc(id).update({'activo': false});
+      await _coleccion.doc(id).update({
+        'activo': false,
+        'actualizadoPor': actualizadoPor,
+        'fechaActualizacion': Timestamp.fromDate(DateTime.now()),
+      });
     } catch (e) {
       rethrow;
     }

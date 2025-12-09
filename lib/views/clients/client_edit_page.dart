@@ -78,7 +78,9 @@ class _ClientEditPageState extends State<ClientEditPage> {
                         : cliente.empresaId,
                     fechaCreacion: cliente.fechaCreacion ?? now,
                     fechaActualizacion: now,
-                    creadoPor: widget.userId,
+                    creadoPor: cliente.creadoPor.isNotEmpty
+                        ? cliente.creadoPor
+                        : widget.userId,
                     actualizadoPor: widget.userId,
                   );
                   if (widget.client == null) {

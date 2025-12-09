@@ -60,8 +60,12 @@ class TrabajosAsignadosViewModel extends ChangeNotifier {
     await cargarTrabajosAsignados(trabajoAsignado.empresaId);
   }
 
-  Future<void> cancelar(String id, String empresaId) async {
-    await _cancelar(id);
+  Future<void> cancelar(
+    String id,
+    String empresaId,
+    String actualizadoPor,
+  ) async {
+    await _cancelar(id, actualizadoPor);
     await cargarTrabajosAsignados(empresaId);
   }
 

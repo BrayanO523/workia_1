@@ -16,7 +16,7 @@ abstract class ClienteRepository {
   Future<void> actualizarCliente(Cliente cliente);
 
   /// Inactiva (elimina lógicamente) un cliente por su ID.
-  Future<void> inactivarCliente(String id);
+  Future<void> inactivarCliente(String id, String actualizadoPor);
 
   /// Busca clientes de una empresa cuyo nombre, razón social o persona de contacto
   /// coincida con la consulta.

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:workia/l10n/app_localizations.dart';
 import '../models/usuario.dart';
+import 'package:provider/provider.dart';
+import 'package:workia/presentation/providers/user_session_provider.dart';
 
 /// Formulario reutilizable para editar usuarios existentes.
 ///
@@ -46,16 +48,16 @@ class _UsuarioFormState extends State<UsuarioForm> {
   }
 
   void _handleSave() {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    final updated = Usuario(
-      id: widget.initial.id,
+    final currentUserId = context.read<UserSessionProvider>().userId;
+
+    final updated = widget.initial.copyWith(
       nombre: _nameController.text.trim(),
       email: _emailController.text.trim(),
       telefono: _phoneController.text.trim(),
-      activo: widget.initial.activo,
-      idEmpresa: widget.initial.idEmpresa,
       perfilId: _role,
       idioma: _idioma,
+      actualizadoPor: currentUserId,
+      fechaActualizacion: DateTime.now(),
     );
     widget.onSave(updated);
   }
