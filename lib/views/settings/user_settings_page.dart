@@ -132,9 +132,11 @@ class UserSettingsPage extends StatelessWidget {
               child: ElevatedButton.icon(
                 icon: const Icon(Icons.logout),
                 label: Text(AppLocalizations.of(context)!.logoutButton),
-                onPressed: () {
+                onPressed: () async {
                   // Limpiar sesión y estado de ViewModels para evitar fugas de datos
-                  context.read<UserSessionProvider>().clearSession();
+                  await context.read<UserSessionProvider>().clearSession();
+                  if (!context.mounted) return;
+
                   context.read<ProblemasViewModel>().limpiar();
                   context.read<ClientesViewModel>().limpiar();
                   context.read<TrabajosViewModel>().limpiar();

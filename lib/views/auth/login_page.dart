@@ -6,6 +6,7 @@ import 'package:workia/widgets/language_selector.dart';
 
 import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:workia/providers/locale_provider.dart';
+import 'package:workia/presentation/providers/user_session_provider.dart';
 
 /// A simple login page that demonstrates role‑based navigation.
 ///
@@ -89,25 +90,23 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
     final role = user.perfilId;
-    final allowed = roleScreens[role] ?? [];
     final userName = user.nombre;
-    // Ajustar el idioma de la app segун el valor guardado en Firebase.
+    // Ajustar el idioma de la app segn el valor guardado en Firebase.
     final localeCode = _normalizeLocale(user.idioma);
     context.read<LocaleProvider>().setLocale(Locale(localeCode));
-    // También incluimos el identificador de usuario y el identificador de
-    // empresa asociados al usuario autenticado.  Estos valores se pasan
-    // parámetros a través de `extra`.  Esto reemplaza la
-    // navegación imperativa con Navigator.pushReplacement.
-    context.go(
-      '/home',
-      extra: {
-        'role': role,
-        'allowedPages': allowed,
-        'userName': userName,
-        'userId': user.id,
-        'empresaId': user.idEmpresa,
-      },
+
+    // Guardar sesión en SharedPreferences a través del provider
+    await context.read<UserSessionProvider>().setSession(
+      empresaId: user.idEmpresa,
+      userId: user.id,
+      userName: userName,
+      userRole: role,
     );
+
+    // Navegar a home. El redirect del router se encarga de validar,
+    // pero aqu forzamos la navegacin ya que acabamos de loguearnos.
+    // No necesitamos pasar 'extra' porque el provider ya tiene la info.
+    context.go('/home');
   }
 
   @override
