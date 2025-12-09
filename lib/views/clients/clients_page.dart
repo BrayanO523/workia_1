@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import 'package:workia/models/cliente.dart';
 import 'package:workia/views/clients/client_edit_page.dart';
 import 'package:workia/views/settings/user_settings_page.dart';
 import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
-
+import 'package:workia/models/job.dart';
 import 'package:workia/presentation/viewmodels/trabajos_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
-
+import 'package:workia/models/trabajo_asignado.dart';
 import 'package:workia/views/problems/problems_page.dart';
 import 'package:workia/views/clients/client_tabs_page.dart';
 // Importar viewmodel y modelo de problemas para mostrar desde el
@@ -84,6 +84,103 @@ class _ClientsPageState extends State<ClientsPage> {
     );
   }
 
+  void _assignJobs(Cliente client) async {
+    final trabajosVM = context.read<TrabajosViewModel>();
+    final trabajos = List<Trabajo>.from(trabajosVM.trabajos);
+    final asignadosVM = context.read<TrabajosAsignadosViewModel>();
+    final tempSelected = <String>{};
+    await showDialog<void>(
+      context: context,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setStateDialog) {
+            return AlertDialog(
+              title: Text(
+                AppLocalizations.of(context)!.assignJobsTitle(client.nombre),
+              ),
+              content: SizedBox(
+                width: double.maxFinite,
+                child: ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final t in trabajos)
+                      CheckboxListTile(
+                        title: Text(t.titulo),
+                        subtitle: Text(
+                          '${AppLocalizations.of(context)!.costPrefix}\$${t.costo.toStringAsFixed(2)}',
+                        ),
+                        value: tempSelected.contains(t.id),
+                        onChanged: (checked) {
+                          setStateDialog(() {
+                            if (checked == true) {
+                              tempSelected.add(t.id);
+                            } else {
+                              tempSelected.remove(t.id);
+                            }
+                          });
+                        },
+                      ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: Text(AppLocalizations.of(context)!.cancelButton),
+                ),
+                ElevatedButton(
+                  onPressed: () async {
+                    final navigator = Navigator.of(context);
+                    final scaffoldMessenger = ScaffoldMessenger.of(context);
+                    for (final id in tempSelected) {
+                      final idx = trabajos.indexWhere((j) => j.id == id);
+                      if (idx == -1) continue;
+                      final trabajo = trabajos[idx];
+                      final nuevoAsignado = TrabajoAsignado(
+                        id: '',
+                        clienteId: client.id,
+                        trabajoId: trabajo.id,
+                        tituloTrabajo: trabajo.titulo,
+                        precioBase: trabajo.costo,
+                        precioFinal: trabajo.costo,
+                        estado: 'Pendiente',
+                        fechaInicio: DateTime.now(),
+                        fechaFin: DateTime.now(),
+                        proximaFecha: trabajo.esCiclico
+                            ? DateTime.now().add(const Duration(days: 365))
+                            : null,
+                        esCiclico: trabajo.esCiclico,
+                        frecuenciaCiclico: trabajo.frecuenciaCiclico,
+                        tecnicosAsignados: const [],
+                        empresaId: trabajo.empresaId,
+                        activo: true,
+                        fechaCreacion: DateTime.now(),
+                        fechaActualizacion: DateTime.now(),
+                        creadoPor: '',
+                        actualizadoPor: '',
+                      );
+                      await asignadosVM.agregar(nuevoAsignado);
+                    }
+                    await asignadosVM.cargarTrabajosAsignados(widget.empresaId);
+                    navigator.pop();
+                    scaffoldMessenger.showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          AppLocalizations.of(context)!.jobsAssignedMessage,
+                        ),
+                      ),
+                    );
+                  },
+                  child: Text(AppLocalizations.of(context)!.assignButton),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -150,13 +247,10 @@ class _ClientsPageState extends State<ClientsPage> {
     // Filtrar por estado y asignaciones
     final filteredClients = clients.where((c) {
       bool ok = true;
-      if (_asignadoFiltro == 'Asignados' && !assignedClientIds.contains(c.id)) {
+      if (_asignadoFiltro == 'Asignados' && !assignedClientIds.contains(c.id))
         ok = false;
-      }
-      if (_asignadoFiltro == 'No asignados' &&
-          assignedClientIds.contains(c.id)) {
+      if (_asignadoFiltro == 'No asignados' && assignedClientIds.contains(c.id))
         ok = false;
-      }
       return ok;
     }).toList();
 

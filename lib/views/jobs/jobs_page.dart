@@ -176,21 +176,14 @@ class _JobsPageState extends State<JobsPage> {
                                 'Cancelado',
                               ],
                               itemAsString: (item) {
-                                if (item == 'Todos') {
-                                  return t.allOption;
-                                }
-                                if (item == 'Pendiente') {
-                                  return t.pendingStatus;
-                                }
-                                if (item == 'En proceso') {
+                                if (item == 'Todos') return t.allOption;
+                                if (item == 'Pendiente') return t.pendingStatus;
+                                if (item == 'En proceso')
                                   return t.inProgressStatus;
-                                }
-                                if (item == 'Terminado') {
+                                if (item == 'Terminado')
                                   return t.completedStatus;
-                                }
-                                if (item == 'Cancelado') {
+                                if (item == 'Cancelado')
                                   return t.cancelledStatus;
-                                }
                                 return item;
                               },
                               selectedItem: _statusFilter == 'Todos'

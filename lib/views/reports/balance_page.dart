@@ -507,7 +507,7 @@ class _SummaryCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                Icon(icon, color: color.withValues(alpha: 0.7), size: 20),
+                Icon(icon, color: color.withOpacity(0.7), size: 20),
               ],
             ),
             const SizedBox(height: 8),
@@ -708,7 +708,7 @@ class _BalanceChartsState extends State<_BalanceCharts> {
                   show: true,
                   drawVerticalLine: false,
                   getDrawingHorizontalLine: (value) => FlLine(
-                    color: Colors.grey.withValues(alpha: 0.2),
+                    color: Colors.grey.withOpacity(0.2),
                     strokeWidth: 1,
                   ),
                 ),
@@ -752,7 +752,7 @@ class _BalanceChartsState extends State<_BalanceCharts> {
                   show: true,
                   drawVerticalLine: false,
                   getDrawingHorizontalLine: (value) => FlLine(
-                    color: Colors.grey.withValues(alpha: 0.2),
+                    color: Colors.grey.withOpacity(0.2),
                     strokeWidth: 1,
                     dashArray: [5, 5],
                   ),
@@ -810,7 +810,7 @@ class _BalanceChartsState extends State<_BalanceCharts> {
                 ),
                 borderData: FlBorderData(
                   show: true,
-                  border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
+                  border: Border.all(color: Colors.grey.withOpacity(0.2)),
                 ),
                 lineBarsData: [
                   LineChartBarData(
@@ -844,8 +844,8 @@ class _BalanceChartsState extends State<_BalanceCharts> {
                       show: true,
                       gradient: LinearGradient(
                         colors: [
-                          Theme.of(context).primaryColor.withValues(alpha: 0.3),
-                          Theme.of(context).primaryColor.withValues(alpha: 0.0),
+                          Theme.of(context).primaryColor.withOpacity(0.3),
+                          Theme.of(context).primaryColor.withOpacity(0.0),
                         ],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,

@@ -110,7 +110,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
                       await asignadosVM.cargarTrabajosAsignados(
                         widget.job.empresaId,
                       );
-                      if (!context.mounted) return;
                       final trabajosVM = context.read<TrabajosViewModel>();
                       await Navigator.of(context).push(
                         MaterialPageRoute(
@@ -119,7 +118,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
                         ),
                       );
                       await trabajosVM.cargarTrabajos(widget.job.empresaId);
-                      if (!mounted) return;
                       setState(() {});
                     },
                   ),
@@ -182,9 +180,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
       try {
         final client = clientes.firstWhere((c) => c.id == assignment.clienteId);
         selectedClients.add(client);
-      } catch (_) {
-        // Client not found in list
-      }
+      } catch (_) {}
       selectedTechIds = List.from(assignment.tecnicosAsignados);
     } else {
       // MODO CREACIÓN: Filtrar clientes ya asignados
@@ -214,11 +210,10 @@ class _JobDetailPageState extends State<JobDetailPage> {
     );
 
     // Helper para formatear fecha
-    String formatDate(DateTime date) {
+    String _formatDate(DateTime date) {
       return '${date.day}/${date.month}/${date.year}';
     }
 
-    if (!mounted) return;
     await showDialog(
       context: context,
       barrierDismissible: false,
@@ -346,7 +341,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                       ),
                       if (isCyclic)
                         DropdownButtonFormField<String>(
-                          initialValue: frequency,
+                          value: frequency,
                           decoration: InputDecoration(
                             labelText: t.frequencyLabel,
                           ),
@@ -417,10 +412,10 @@ class _JobDetailPageState extends State<JobDetailPage> {
                         child: Text(
                           isCyclic
                               ? (startDate != null
-                                    ? '${t.startDateLabel} ${formatDate(startDate!)}'
+                                    ? '${t.startDateLabel} ${_formatDate(startDate!)}'
                                     : t.selectStartDateLabel)
                               : (startDate != null && endDate != null
-                                    ? '${t.rangeLabel}: ${formatDate(startDate!)} - ${formatDate(endDate!)}'
+                                    ? '${t.rangeLabel}: ${_formatDate(startDate!)} - ${_formatDate(endDate!)}'
                                     : t.selectDateRangeButton),
                         ),
                       ),
@@ -534,9 +529,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                         existingAssignment = currentAssignments.firstWhere(
                           (a) => a.clienteId == client.id,
                         );
-                      } catch (_) {
-                        // Assignment not found
-                      }
+                      } catch (_) {}
 
                       final finalPrice = manualPrice ?? widget.job.costo;
 
@@ -666,7 +659,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
         addedClientIds.add(id);
         addedClientNames.add(cliente.nombre.toLowerCase());
       } catch (_) {
-        // Client not found
         // Solo crear cliente temporal si no existe ya uno con el mismo nombre
         final normalizedId = id.toLowerCase();
         if (!addedClientNames.contains(normalizedId)) {
@@ -683,10 +675,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
           );
           addedClientIds.add(id);
           addedClientNames.add(normalizedId);
-          addedClientNames.add(normalizedId);
-        } else {
-          // Client already exists
-        }
+        } else {}
       }
     }
 
@@ -698,10 +687,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
           (a) => a.clienteId == widget.job.clienteId,
         );
         initialAssignmentId = asig.id;
-        initialAssignmentId = asig.id;
-      } catch (_) {
-        // Assignment not found
-      }
+      } catch (_) {}
     }
 
     showDialog(
@@ -816,10 +802,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
           (c) => c.id == id || c.nombre == id,
         );
         resolvedId = client.id;
-        resolvedId = client.id;
-      } catch (_) {
-        // Client not found
-      }
+      } catch (_) {}
 
       if (!bestByClient.containsKey(resolvedId)) {
         bestByClient[resolvedId] = TrabajoAsignado(
@@ -990,7 +973,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                   child: Column(
                     children: [
                       DropdownButtonFormField<String>(
-                        initialValue: _clientStatusFilter,
+                        value: _clientStatusFilter,
                         decoration: InputDecoration(
                           labelText: t.statusLabel,
 
@@ -1419,7 +1402,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
             clientes.sort((a, b) => a.nombre.compareTo(b.nombre));
 
             return DropdownButtonFormField<String>(
-              initialValue: _clientFilter.isEmpty ? null : _clientFilter,
+              value: _clientFilter.isEmpty ? null : _clientFilter,
               decoration: InputDecoration(
                 labelText: t.clientLabel,
                 isDense: true,
@@ -1901,7 +1884,7 @@ class _TechnicianSearchListState extends State<_TechnicianSearchList> {
                 ),
               ),
             );
-          }),
+          }).toList(),
       ],
     );
   }

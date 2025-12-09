@@ -14,9 +14,10 @@ import '../../l10n/app_localizations.dart';
 class CsvExporter {
   /// Genera el contenido CSV a partir de los datos proporcionados.
   ///
+  /// [datos] debe contener:
   /// - resumen: Map con ingresos, gastos, balance
-  /// - trabajos: List of Trabajo de trabajos completados
-  /// - gastos: List of Gasto
+  /// - trabajos: List<Trabajo> de trabajos completados
+  /// - gastos: List<Gasto>
   /// - periodo: Map con inicio y fin (DateTime)
   ///
   /// [nombreRango] es el nombre del rango seleccionado (ej: "Este Mes")
@@ -68,7 +69,7 @@ class CsvExporter {
     buffer.writeln();
 
     // Detalle de Ingresos
-    buffer.writeln(l10n.exportIncomeSheet.toUpperCase());
+    buffer.writeln('${l10n.exportIncomeSheet.toUpperCase()}');
     buffer.writeln(
       '${l10n.exportStartDate},${l10n.exportEndDate},${l10n.exportClient},${l10n.exportJob},${l10n.exportAmount}',
     );
@@ -87,7 +88,7 @@ class CsvExporter {
     buffer.writeln();
 
     // Detalle de Gastos
-    buffer.writeln(l10n.exportExpensesSheet.toUpperCase());
+    buffer.writeln('${l10n.exportExpensesSheet.toUpperCase()}');
     buffer.writeln(
       '${l10n.exportDate},${l10n.exportDescription},${l10n.exportAmount}',
     );

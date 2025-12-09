@@ -225,7 +225,6 @@ class _ClientTabsPageState extends State<ClientTabsPage>
       (c) => c.id == _currentClient.id,
       orElse: () => _currentClient,
     );
-    if (!mounted) return;
     setState(() {
       _currentClient = updated;
     });
@@ -379,7 +378,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                         child: Column(
                           children: [
                             DropdownButtonFormField<String>(
-                              initialValue: _jobStatusFilter,
+                              value: _jobStatusFilter,
                               decoration: InputDecoration(
                                 labelText: t.filterByStatusLabel,
 
@@ -1110,9 +1109,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
       selectedTrabajo = trabajos.firstWhere(
         (t) => t.id == asignacion.trabajoId,
       );
-    } catch (_) {
-      // Work not found
-    }
+    } catch (_) {}
 
     DateTime? startDate = asignacion.fechaInicio;
     DateTime? endDate = asignacion.fechaFin;
@@ -1444,7 +1441,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
   void _showChangeStatusDialog(TrabajoAsignado assignment) {
     final statuses = ['Pendiente', 'En_progreso', 'Finalizado', 'Cancelado'];
     final t = AppLocalizations.of(context)!;
-    String localizedStatus(String s) {
+    String _localizedStatus(String s) {
       switch (s.replaceAll('_', ' ').toLowerCase()) {
         case 'pendiente':
           return t.pendingStatus;
@@ -1471,7 +1468,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
             mainAxisSize: MainAxisSize.min,
             children: statuses.map((status) {
               return ListTile(
-                title: Text(localizedStatus(status)),
+                title: Text(_localizedStatus(status)),
                 leading: Radio<String>(
                   value: status,
                   groupValue: assignment.estado,

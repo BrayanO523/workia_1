@@ -118,7 +118,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
                         ),
                       );
                       await trabajosVM.cargarTrabajos(widget.job.empresaId);
-                      if (!mounted) return;
                       setState(() {});
                     },
                   ),
@@ -211,11 +210,10 @@ class _JobDetailPageState extends State<JobDetailPage> {
     );
 
     // Helper para formatear fecha
-    String formatDate(DateTime date) {
+    String _formatDate(DateTime date) {
       return '${date.day}/${date.month}/${date.year}';
     }
 
-    if (!mounted) return;
     await showDialog(
       context: context,
       barrierDismissible: false,
@@ -343,7 +341,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                       ),
                       if (isCyclic)
                         DropdownButtonFormField<String>(
-                          initialValue: frequency,
+                          value: frequency,
                           decoration: InputDecoration(
                             labelText: t.frequencyLabel,
                           ),
@@ -414,10 +412,10 @@ class _JobDetailPageState extends State<JobDetailPage> {
                         child: Text(
                           isCyclic
                               ? (startDate != null
-                                    ? '${t.startDateLabel} ${formatDate(startDate!)}'
+                                    ? '${t.startDateLabel} ${_formatDate(startDate!)}'
                                     : t.selectStartDateLabel)
                               : (startDate != null && endDate != null
-                                    ? '${t.rangeLabel}: ${formatDate(startDate!)} - ${formatDate(endDate!)}'
+                                    ? '${t.rangeLabel}: ${_formatDate(startDate!)} - ${_formatDate(endDate!)}'
                                     : t.selectDateRangeButton),
                         ),
                       ),
@@ -960,7 +958,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                   child: Column(
                     children: [
                       DropdownButtonFormField<String>(
-                        initialValue: _clientStatusFilter,
+                        value: _clientStatusFilter,
                         decoration: InputDecoration(
                           labelText: t.statusLabel,
 
@@ -1389,7 +1387,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
             clientes.sort((a, b) => a.nombre.compareTo(b.nombre));
 
             return DropdownButtonFormField<String>(
-              initialValue: _clientFilter.isEmpty ? null : _clientFilter,
+              value: _clientFilter.isEmpty ? null : _clientFilter,
               decoration: InputDecoration(
                 labelText: t.clientLabel,
                 isDense: true,

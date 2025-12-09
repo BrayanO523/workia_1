@@ -83,9 +83,7 @@ class _ClienteFormState extends State<ClienteForm> {
       setState(() {
         _currentLocation = LatLng(pos.latitude, pos.longitude);
       });
-    } catch (e) {
-      // Ignore location error
-    }
+    } catch (e) {}
   }
 
   /// Abre un modal de mapa para seleccionar la ubicación del cliente.
@@ -103,7 +101,6 @@ class _ClienteFormState extends State<ClienteForm> {
   Future<void> _openMapModal() async {
     // Asegurarse de tener la ubicación actual antes de abrir el modal.
     await _determineCurrentPosition();
-    if (!mounted) return;
     // Variables locales para la selección dentro del modal.
     LatLng? modalSelected = _selectedLatLng;
     GoogleMapController? mapController;
@@ -446,7 +443,7 @@ class _ClienteFormState extends State<ClienteForm> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
-              initialValue: _selectedLanguage,
+              value: _selectedLanguage,
               decoration: InputDecoration(
                 labelText: AppLocalizations.of(context)!.languageLabel,
               ),

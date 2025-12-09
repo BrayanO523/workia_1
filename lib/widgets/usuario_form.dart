@@ -106,7 +106,7 @@ class _UsuarioFormState extends State<UsuarioForm> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
-            initialValue: _idioma,
+            value: _idioma,
             decoration: InputDecoration(labelText: t.languageLabel),
             items: [
               DropdownMenuItem(value: 'es', child: Text(t.spanishLanguage)),

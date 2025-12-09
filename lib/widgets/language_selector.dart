@@ -24,7 +24,7 @@ class LanguageSelector extends StatelessWidget {
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      color: Colors.white.withValues(alpha: 0.9),
+      color: Colors.white.withOpacity(0.9),
       margin: EdgeInsets.zero,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),

@@ -106,7 +106,7 @@ class TrabajoAsignado {
   /// para las fechas; se convierten a [DateTime] con `toDate()`. Los
   /// campos que no existan en el mapa reciben valores por defecto.
   factory TrabajoAsignado.fromJson(Map<String, dynamic> json) {
-    DateTime? parseDate(dynamic value) {
+    DateTime? _parseDate(dynamic value) {
       if (value == null) return null;
       if (value is DateTime) return value;
       if (value is Timestamp) return value.toDate();
@@ -122,10 +122,11 @@ class TrabajoAsignado {
       clienteId: (json['clienteId'] as String?) ?? '',
       estado: (json['estado'] as String?) ?? '',
       fechaInicio:
-          parseDate(json['fechaInicio'] ?? json['startDate']) ?? DateTime.now(),
+          _parseDate(json['fechaInicio'] ?? json['startDate']) ??
+          DateTime.now(),
       fechaFin:
-          parseDate(json['fechaFin'] ?? json['endDate']) ?? DateTime.now(),
-      proximaFecha: parseDate(json['proximaFecha']),
+          _parseDate(json['fechaFin'] ?? json['endDate']) ?? DateTime.now(),
+      proximaFecha: _parseDate(json['proximaFecha']),
       esCiclico: (json['esCiclico'] as bool?) ?? false,
       frecuenciaCiclico: json['frecuenciaCiclico'] as String?,
       tecnicosAsignados:
@@ -135,8 +136,8 @@ class TrabajoAsignado {
           <String>[],
       empresaId: (json['empresaId'] as String?) ?? '',
       activo: (json['activo'] as bool?) ?? true,
-      fechaCreacion: parseDate(json['fechaCreacion']),
-      fechaActualizacion: parseDate(json['fechaActualizacion']),
+      fechaCreacion: _parseDate(json['fechaCreacion']),
+      fechaActualizacion: _parseDate(json['fechaActualizacion']),
       creadoPor: (json['creadoPor'] as String?) ?? '',
       actualizadoPor: (json['actualizadoPor'] as String?) ?? '',
     );

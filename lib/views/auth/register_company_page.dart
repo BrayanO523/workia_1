@@ -100,18 +100,14 @@ class _RegisterCompanyPageState extends State<RegisterCompanyPage> {
       if (permission == LocationPermission.deniedForever) return;
 
       final pos = await Geolocator.getCurrentPosition();
-      if (!mounted) return;
       setState(() {
         _currentLocation = LatLng(pos.latitude, pos.longitude);
       });
-    } catch (e) {
-      // Ignore location error
-    }
+    } catch (e) {}
   }
 
   Future<void> _openMapModal() async {
     await _determineCurrentPosition();
-    if (!mounted) return;
     LatLng? modalSelected = _selectedLatLng;
     GoogleMapController? mapController;
 

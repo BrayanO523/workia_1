@@ -92,7 +92,7 @@ class Actividad {
   String get empleadoNombre => tecnicoNombre;
 
   factory Actividad.fromJson(Map<String, dynamic> json) {
-    DateTime? parseFecha(dynamic valor) {
+    DateTime? _parseFecha(dynamic valor) {
       if (valor == null) return null;
       if (valor is DateTime) return valor;
       if (valor is String && valor.isNotEmpty) {
@@ -125,7 +125,7 @@ class Actividad {
           json['empleadoNombre'] as String? ??
           '',
       fechaActividad:
-          parseFecha(json['fechaActividad'] ?? json['fechaActividad']) ??
+          _parseFecha(json['fechaActividad'] ?? json['fechaActividad']) ??
           DateTime.now(),
       descripcion: json['descripcion'] as String? ?? '',
       horasTrabajadas: (json['horasTrabajadas'] as num?)?.toDouble() ?? 0.0,
@@ -149,10 +149,10 @@ class Actividad {
           json['actualizadoPor'] as String? ??
           json['responsable'] as String? ??
           '',
-      fechaCreacion: parseFecha(
+      fechaCreacion: _parseFecha(
         json['fechaCreacion'] ?? json['fecha_creacion'],
       ),
-      fechaActualizacion: parseFecha(
+      fechaActualizacion: _parseFecha(
         json['fechaActualizacion'] ?? json['fecha_actualizacion'],
       ),
     );
