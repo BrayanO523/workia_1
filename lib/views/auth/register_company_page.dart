@@ -83,8 +83,9 @@ class _RegisterCompanyPageState extends State<RegisterCompanyPage> {
     // Reemplazar espacios por guiones bajos
     id = id.replaceAll(' ', '_');
 
-    // Agregar prefijo
-    return 'EMP_$id';
+    // Agregar prefijo y timestamp para unicidad
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    return 'EMP_${id}_$timestamp';
   }
 
   Future<void> _determineCurrentPosition() async {

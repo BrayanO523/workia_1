@@ -73,17 +73,10 @@ class _JobFormPageState extends State<JobFormPage> {
     }
 
     // Generar el identificador del trabajo.  Si se está editando un
-    // trabajo existente se conserva su id.  De lo contrario se usa
-    // una convención similar a la del repositorio Firestore: se
-    // antepone "TRB_" al título normalizado (sin espacios y en
-    // mayúsculas) para evitar colisiones.
-    final jobId = widget.job?.id.isNotEmpty == true
-        ? widget.job!.id
-        : 'TRB_' +
-              _titleController.text
-                  .trim()
-                  .replaceAll(RegExp(r'\s+'), '_')
-                  .toUpperCase();
+    // trabajo existente se conserva su id.  Si es nuevo, enviamos
+    // una cadena vacía y el repositorio se encargará de generar un ID
+    // único (TRB_TITULO_TIMESTAMP).
+    final jobId = widget.job?.id ?? '';
 
     // Obtener el id de la empresa asociada al usuario actual.
     final empresaVM = context.read<EmpresaViewModel?>();

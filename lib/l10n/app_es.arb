@@ -84,7 +84,7 @@
     "chartDailyLabel": "Diario",
     "chartCumulativeLabel": "Acumulado",
     "marginLabel": "Margen",
-    "pendingJobsMetric": "Pendientes",
+    "pendingJobsMetric": "Pend. / En Progreso",
     "problemsTooltip": "Problemas",
     "jobNotFoundLabel": "Trabajo no encontrado",
     "jobIdPrefix": "ID: ",

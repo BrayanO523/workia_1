@@ -23,6 +23,7 @@ class ActividadRepositoryFirestore implements ActividadRepository {
     final snapshot = await _coleccion
         .where('empresaId', isEqualTo: empresaId)
         .where('trabajoAsignadoId', isEqualTo: trabajoAsignadoId)
+        .where('activo', isEqualTo: true)
         .get();
 
     final actividades = snapshot.docs.map(_desdeDocumento).toList();
@@ -36,6 +37,7 @@ class ActividadRepositoryFirestore implements ActividadRepository {
 
     final snapshot = await _coleccion
         .where('empresaId', isEqualTo: empresaId)
+        .where('activo', isEqualTo: true)
         .get();
 
     final actividades = snapshot.docs.map(_desdeDocumento).toList();
@@ -66,7 +68,10 @@ class ActividadRepositoryFirestore implements ActividadRepository {
   @override
   Future<void> eliminarActividad(String id) async {
     if (id.isEmpty) return;
-    await _coleccion.doc(id).delete();
+    await _coleccion.doc(id).update({
+      'activo': false,
+      'fechaActualizacion': Timestamp.fromDate(DateTime.now()),
+    });
   }
 
   Actividad _desdeDocumento(QueryDocumentSnapshot<Map<String, dynamic>> doc) {

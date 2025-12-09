@@ -644,6 +644,13 @@ class _AgendaPageState extends State<AgendaPage> {
     return normalized == 'pendiente' || normalized == 'pending';
   }
 
+  bool _isInProgressStatus(String status) {
+    final normalized = _normalizeStatus(status);
+    return normalized == 'en progreso' ||
+        normalized == 'en curso' ||
+        normalized == 'in progress';
+  }
+
   /// Devuelve un color para el estado de un trabajo.  Se extrae de la
   /// función privada de la clase original para reutilizar en la
   /// sección de trabajos por fecha.
@@ -740,7 +747,9 @@ class _AgendaPageState extends State<AgendaPage> {
     }
     if (metric == t.pendingJobsMetric) {
       final pending = relevant
-          .where((t) => _isPendingStatus(t.estado))
+          .where(
+            (t) => _isPendingStatus(t.estado) || _isInProgressStatus(t.estado),
+          )
           .toList();
       _showJobsModal(
         title: t.pendingJobsMetric,
@@ -1695,7 +1704,9 @@ class _AgendaPageState extends State<AgendaPage> {
         .where((t) => _isCompletedStatus(t.estado))
         .toList();
     final pendingJobs = relevantJobs
-        .where((t) => _isPendingStatus(t.estado))
+        .where(
+          (t) => _isPendingStatus(t.estado) || _isInProgressStatus(t.estado),
+        )
         .toList();
     // Calcular horas registradas a partir de actividades asignadas.
     double totalHoras = 0.0;

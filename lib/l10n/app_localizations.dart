@@ -521,7 +521,7 @@ abstract class AppLocalizations {
   /// No description provided for @pendingJobsMetric.
   ///
   /// In en, this message translates to:
-  /// **'Pending'**
+  /// **'Pend. / In Progress'**
   String get pendingJobsMetric;
 
   /// No description provided for @problemsTooltip.

@@ -225,7 +225,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marginLabel => 'Margin';
 
   @override
-  String get pendingJobsMetric => 'Pending';
+  String get pendingJobsMetric => 'Pend. / In Progress';
 
   @override
   String get problemsTooltip => 'Problems';
