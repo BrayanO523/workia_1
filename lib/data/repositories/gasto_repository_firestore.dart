@@ -29,7 +29,6 @@ class GastoRepositoryFirestore implements GastoRepository {
     if (empresaId.isEmpty) throw ArgumentError('empresaId cannot be empty');
     final snapshot = await _gastosRef
         .where('empresaId', isEqualTo: empresaId)
-        .where('activo', isEqualTo: true)
         .get();
     final gastos = snapshot.docs
         .map((doc) => Gasto.fromJson({...doc.data(), 'id': doc.id}))
@@ -46,7 +45,10 @@ class GastoRepositoryFirestore implements GastoRepository {
     // prefijo "GST_", seguido del identificador del tipo de gasto y un
     // timestamp en milisegundos para asegurar unicidad.
     final String id =
-        'GST_${gasto.idTipoGasto}_${DateTime.now().millisecondsSinceEpoch}';
+        'GST_' +
+        gasto.idTipoGasto +
+        '_' +
+        DateTime.now().millisecondsSinceEpoch.toString();
     // Convertir DateTime a Timestamp para Firestore
     data['fechaGasto'] = Timestamp.fromDate(gasto.fechaGasto);
     if (gasto.fechaCreacion != null) {
@@ -91,7 +93,6 @@ class GastoRepositoryFirestore implements GastoRepository {
     final snapshot = await _gastosRef
         .where('empresaId', isEqualTo: empresaId)
         .where('idTipoGasto', isEqualTo: tipoId)
-        .where('activo', isEqualTo: true)
         .get();
     return snapshot.docs
         .map((doc) => Gasto.fromJson({...doc.data(), 'id': doc.id}))
@@ -112,7 +113,6 @@ class GastoRepositoryFirestore implements GastoRepository {
         .where('empresaId', isEqualTo: empresaId)
         .where('fechaGasto', isGreaterThanOrEqualTo: Timestamp.fromDate(inicio))
         .where('fechaGasto', isLessThanOrEqualTo: Timestamp.fromDate(fin))
-        .where('activo', isEqualTo: true)
         .get();
     return snapshot.docs
         .map((doc) => Gasto.fromJson({...doc.data(), 'id': doc.id}))

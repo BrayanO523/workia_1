@@ -8,13 +8,6 @@ abstract class ActividadRepository {
     String empresaId,
   );
 
-  /// Obtiene las actividades asociadas a un trabajo y cliente específicos dentro de una empresa.
-  Future<List<Actividad>> obtenerActividadesPorCliente(
-    String trabajoId,
-    String clienteId,
-    String empresaId,
-  );
-
   /// Obtiene todas las actividades de una empresa.
   Future<List<Actividad>> obtenerTodasActividades(String empresaId);
 
