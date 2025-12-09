@@ -1290,16 +1290,7 @@ class _AgendaPageState extends State<AgendaPage> {
     final dateFormatter = DateFormat.yMd(locale);
     final timeFormatter = DateFormat.Hm(locale);
     final allValue = t.allOption;
-    if (widget.role == 'PERF_TEC') {
-      debugPrint(
-        '[TECHNICIAN_VIEW] _showJobsModal: Showing ${jobs.length} jobs',
-      );
-      for (final j in jobs) {
-        debugPrint(
-          '[TECHNICIAN_VIEW] Job: ${j.id} - ${j.titulo} (${j.estado})',
-        );
-      }
-    }
+
     // Conjuntos con las opciones de filtros disponibles.
     final clients = <String>{};
     final technicians = <String>{};
@@ -1729,13 +1720,6 @@ class _AgendaPageState extends State<AgendaPage> {
       horasStr = totalHoras.toStringAsFixed(1);
     }
 
-    if (widget.role == 'PERF_TEC') {
-      debugPrint('[TECHNICIAN_VIEW] _buildMetricsGrid:');
-      debugPrint('  Jobs Today: ${jobsToday.length}');
-      debugPrint('  Completed: ${completedJobs.length}');
-      debugPrint('  Pending: ${pendingJobs.length}');
-      debugPrint('  Total Hours: $horasStr');
-    }
     return GridView.count(
       crossAxisCount: 2,
       // Ajustar el aspect ratio para hacer las tarjetas más anchas

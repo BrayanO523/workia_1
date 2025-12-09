@@ -72,12 +72,8 @@ class UsuariosViewModel extends ChangeNotifier {
         final usuario = _usuarios[index].copyWith(idioma: nuevoIdioma);
         // Actualizar en backend
         await actualizar(usuario);
-      } else {
-        debugPrint('Usuario no encontrado para actualizar idioma: $userId');
       }
-    } catch (e) {
-      debugPrint('Error al actualizar idioma: $e');
-    }
+    } catch (e) {}
   }
 
   /// Limpia el estado del ViewModel.

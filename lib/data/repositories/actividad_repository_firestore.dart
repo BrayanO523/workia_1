@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 
 import '../../domain/repositories/actividad_repository.dart';
 import '../../models/actividad.dart';
@@ -34,9 +33,7 @@ class ActividadRepositoryFirestore implements ActividadRepository {
   @override
   Future<List<Actividad>> obtenerTodasActividades(String empresaId) async {
     if (empresaId.isEmpty) throw ArgumentError('empresaId cannot be empty');
-    debugPrint(
-      '--- [ActividadRepository] obtenerTodasActividades: fetching for empresaId: $empresaId',
-    );
+
     final snapshot = await _coleccion
         .where('empresaId', isEqualTo: empresaId)
         .get();

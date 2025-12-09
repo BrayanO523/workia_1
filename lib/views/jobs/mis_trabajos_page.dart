@@ -612,14 +612,7 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                       return true;
                     }).toList();
 
-                    if (widget.role == 'PERF_TEC') {
-                      debugPrint('[TECHNICIAN_VIEW] MisTrabajosPage build:');
-                      debugPrint('  Total merged jobs: ${merged.length}');
-                      debugPrint('  Grouped jobs: ${grouped.length}');
-                      debugPrint(
-                        '  Filtered for technician: ${filtered.length}',
-                      );
-                    }
+                    if (widget.role == 'PERF_TEC') {}
 
                     return ListView.builder(
                       itemCount: filtered.length,

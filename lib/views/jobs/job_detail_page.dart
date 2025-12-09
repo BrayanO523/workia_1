@@ -89,12 +89,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     final job = widget.job;
-    if (widget.role == 'PERF_TEC') {
-      debugPrint('[TECHNICIAN_VIEW] JobDetailPage build:');
-      debugPrint('  Job ID: ${job.id}');
-      debugPrint('  Title: ${job.titulo}');
-      debugPrint('  Status: ${job.estado}');
-    }
+    if (widget.role == 'PERF_TEC') {}
     return DefaultTabController(
       length: 2,
       child: Builder(
@@ -650,17 +645,11 @@ class _JobDetailPageState extends State<JobDetailPage> {
     final Set<String> addedClientNames =
         {}; // Para rastrear nombres ya agregados
 
-    print(
-      'DEBUG _openAddActivityDialog: clientIds count = ${clientIds.length}',
-    );
-    for (final clientId in clientIds) {
-      print('DEBUG _openAddActivityDialog: clientId = $clientId');
-    }
-
     for (final id in clientIds) {
       // Evitar duplicados verificando si ya fue agregado
       if (addedClientIds.contains(id)) {
-        print('DEBUG: Skipping duplicate client ID: $id');
+        // Skipping duplicate
+
         continue;
       }
 
@@ -669,7 +658,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
         availableClients.add(cliente);
         addedClientIds.add(id);
         addedClientNames.add(cliente.nombre.toLowerCase());
-        print('DEBUG: Added client ID=${cliente.id}, nombre=${cliente.nombre}');
       } catch (_) {
         // Solo crear cliente temporal si no existe ya uno con el mismo nombre
         final normalizedId = id.toLowerCase();
@@ -687,23 +675,27 @@ class _JobDetailPageState extends State<JobDetailPage> {
           );
           addedClientIds.add(id);
           addedClientNames.add(normalizedId);
-          print('DEBUG: Added temporary client ID=$id');
-        } else {
-          print('DEBUG: Skipping temporary client "$id" - name already exists');
-        }
+        } else {}
       }
     }
 
-    print(
-      'DEBUG _openAddActivityDialog: Final availableClients count = ${availableClients.length}',
-    );
+    // Intentar resolver trabajoAsignadoId inicial si hay un cliente definido en el trabajo
+    String initialAssignmentId = '';
+    if (widget.job.clienteId.isNotEmpty) {
+      try {
+        final asig = asignaciones.firstWhere(
+          (a) => a.clienteId == widget.job.clienteId,
+        );
+        initialAssignmentId = asig.id;
+      } catch (_) {}
+    }
 
     showDialog(
       context: context,
       builder: (context) {
         return ActivityDialog(
           trabajoId: widget.job.id,
-          trabajoAsignadoId: '',
+          trabajoAsignadoId: initialAssignmentId,
           clienteId: widget.job.clienteId,
           empresaId: widget.job.empresaId,
           userId: widget.userName,
@@ -764,15 +756,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
       }
     }
 
-    if (widget.role == 'PERF_TEC') {
-      debugPrint('[TECHNICIAN_VIEW] _buildClientsTab:');
-      debugPrint('  Total assignments found: ${asignaciones.length}');
-      for (final a in asignaciones) {
-        debugPrint(
-          '  Assignment: ${a.id} - Client: ${a.clienteId} - Status: ${a.estado}',
-        );
-      }
-    }
+    if (widget.role == 'PERF_TEC') {}
 
     // Determinar la mejor asignación (según estado) por cada cliente.
     final Map<String, TrabajoAsignado> bestByClient = {};
@@ -1464,9 +1448,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
     try {
       final assignment = asignadosVM.trabajos.firstWhere((a) => a.id == jobId);
       jobId = assignment.trabajoId;
-      if (widget.role == 'PERF_TEC') {
-        debugPrint('[TECHNICIAN_VIEW] Resolved Job ID from Assignment: $jobId');
-      }
     } catch (_) {
       // No es un ID de asignación, asumimos que es el ID del trabajo
     }
@@ -1493,11 +1474,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
               style: const TextStyle(color: Colors.black54),
             ),
           );
-        }
-
-        if (widget.role == 'PERF_TEC') {
-          debugPrint('[TECHNICIAN_VIEW] _buildActivitiesTab:');
-          debugPrint('  Total activities found: ${snapshot.data!.docs.length}');
         }
 
         final docs = snapshot.data!.docs;
@@ -1544,9 +1520,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
           itemBuilder: (context, index) {
             final doc = filteredDocs[index];
             final data = doc.data();
-            final descripcion = data['descripcion'] ?? '';
-            final notas = data['notas'] ?? '';
-            final horas = (data['horasTrabajadas'] ?? 0).toDouble();
             final ts = data['fechaActividad'];
             DateTime? fecha;
             if (ts is Timestamp) {
@@ -1575,26 +1548,16 @@ class _JobDetailPageState extends State<JobDetailPage> {
             }
 
             return ActivityItem(
-              actividad: Actividad(
-                id: doc.id,
-                trabajoId: jobId,
-                trabajoAsignadoId: '', // No relevante aquí
-                clienteId: clienteIdActividad,
-                empresaId: widget.job.empresaId,
-                tecnicoId: '', // No relevante para visualización
-                tecnicoNombre: tecnicoNombre,
-                fechaActividad: fecha ?? DateTime.now(),
-                descripcion: descripcion,
-                horasTrabajadas: horas,
-                materialesUsados:
-                    null, // No se extrae en la consulta original, se asume null o habría que ajustar
-                notas: notas,
-                activo: true,
-                creadoPor: '',
-                actualizadoPor: '',
-                fechaCreacion: fecha ?? DateTime.now(),
-                fechaActualizacion: fecha ?? DateTime.now(),
-              ),
+              actividad: Actividad.fromJson({
+                ...data,
+                'id': doc.id,
+                'trabajoId': jobId,
+                'clienteId': clienteIdActividad,
+                'tecnicoNombre': tecnicoNombre,
+                'fechaActividad': fecha ?? DateTime.now(),
+                'fechaCreacion': fecha ?? DateTime.now(),
+                'fechaActualizacion': fecha ?? DateTime.now(),
+              }),
               showClient: true,
               clienteNombre: clienteNombre,
               onEdit: () {
@@ -1616,26 +1579,13 @@ class _JobDetailPageState extends State<JobDetailPage> {
                       empresaId: widget.job.empresaId,
                       userId: widget.userName,
                       userName: widget.userName,
-                      existingActivity: Actividad(
-                        id: doc.id,
-                        trabajoId: jobId,
-                        trabajoAsignadoId: data['trabajoAsignadoId'] ?? '',
-                        clienteId: clienteIdActividad,
-                        empresaId: widget.job.empresaId,
-                        tecnicoId: data['tecnicoId'] ?? '',
-                        tecnicoNombre: tecnicoNombre,
-                        fechaActividad: fecha ?? DateTime.now(),
-                        descripcion: descripcion,
-                        horasTrabajadas: horas,
-                        materialesUsados:
-                            null, // Add logic if materials need to be edited
-                        notas: notas,
-                        activo: true,
-                        creadoPor: data['creadoPor'] ?? '',
-                        actualizadoPor: '',
-                        fechaCreacion: fecha ?? DateTime.now(),
-                        fechaActualizacion: DateTime.now(),
-                      ),
+                      existingActivity: Actividad.fromJson({
+                        ...data,
+                        'id': doc.id,
+                        'fechaActividad': fecha ?? DateTime.now(),
+                        'fechaCreacion': fecha,
+                        'fechaActualizacion': DateTime.now(),
+                      }),
                       availableClients: clienteObj != null
                           ? [clienteObj]
                           : null,

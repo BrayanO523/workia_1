@@ -160,12 +160,6 @@ class _ProblemsPageState extends State<ProblemsPage> {
     // DEBUG LOGS
     // DEBUG LOGS
 
-    debugPrint('--- _resolveJobInfo Debug ---');
-    debugPrint('RefId: $refId');
-    debugPrint('FallbackJobId: $fallbackJobId');
-    debugPrint('Asignaciones Count: ${asignaciones.length}');
-    debugPrint('Trabajos Count: ${trabajos.length}');
-
     if ((refId == null || refId.isEmpty) &&
         (fallbackJobId == null || fallbackJobId.isEmpty)) {
       return (
@@ -199,14 +193,8 @@ class _ProblemsPageState extends State<ProblemsPage> {
         estado = asig.estado;
         fInicio = asig.fechaInicio;
         fFin = asig.fechaFin;
-        debugPrint('FOUND Assignment: ${asig.id}');
-        debugPrint('  Title: $titulo');
-        debugPrint('  RefId Match: $refId');
-        debugPrint('  Dates: $fInicio - $fFin');
       }
-    } catch (_) {
-      debugPrint('Assignment NOT FOUND for RefId: $refId');
-    }
+    } catch (_) {}
 
     // 2. Si titulo vacio, buscar en catálogo de trabajos
     if (titulo.isEmpty) {
@@ -235,7 +223,6 @@ class _ProblemsPageState extends State<ProblemsPage> {
             // Solo usamos este si no teniamos nada mejor
             if (idToSearch == refId) {
               idToSearch = extractedId;
-              debugPrint('Smart Parsed Job ID: $idToSearch from $refId');
             }
           }
         }
@@ -245,7 +232,7 @@ class _ProblemsPageState extends State<ProblemsPage> {
         try {
           final t = trabajos.firstWhere((j) => j.id == idToSearch);
           titulo = t.titulo;
-          debugPrint('FOUND Job Title via $idToSearch: $titulo');
+
           if (descripcion.isEmpty) descripcion = t.descripcion;
 
           // Solo sobrescribir estado si no lo teníamos (ej. null assignment)
@@ -262,8 +249,7 @@ class _ProblemsPageState extends State<ProblemsPage> {
             if (clienteId.isEmpty) clienteName = t.cliente;
           }
         } catch (_) {
-          // DEBUG: MOSTRAR ERROR EN PANTALLA
-          titulo = '[ERR] ID:$idToSearch | Jobs:${trabajos.length}';
+          titulo = '';
         }
       }
     }
@@ -401,11 +387,7 @@ class _ProblemsPageState extends State<ProblemsPage> {
       }).toList();
     }
 
-    if (widget.role == 'PERF_TEC') {
-      debugPrint('[TECHNICIAN_VIEW] ProblemsPage build:');
-      debugPrint('  Total problems loaded: ${problemasVM.problemas.length}');
-      debugPrint('  Filtered for technician: ${masterList.length}');
-    }
+    if (widget.role == 'PERF_TEC') {}
 
     // 1. Separar pendientes vs historial usando la lista filtrada
     final pendingProblems = masterList

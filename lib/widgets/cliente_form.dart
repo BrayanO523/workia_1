@@ -55,42 +55,35 @@ class _ClienteFormState extends State<ClienteForm> {
   /// geolocalización al usuario si aún no han sido concedidos.  Si
   /// se obtiene una posición válida se actualiza [_currentLocation].
   Future<void> _determineCurrentPosition() async {
-    print('DEBUG: Iniciando _determineCurrentPosition');
     try {
       // Verificar si el servicio de ubicación está habilitado.
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-      print('DEBUG: Servicio de ubicación habilitado: $serviceEnabled');
+
       if (!serviceEnabled) {
-        print('DEBUG: Servicio de ubicación deshabilitado. Retornando.');
         return;
       }
       LocationPermission permission = await Geolocator.checkPermission();
-      print('DEBUG: Estado de permisos inicial: $permission');
+
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
-        print('DEBUG: Estado de permisos tras solicitud: $permission');
+
         if (permission == LocationPermission.denied) {
-          print('DEBUG: Permisos denegados. Retornando.');
           return;
         }
       }
       if (permission == LocationPermission.deniedForever) {
         // Los permisos están denegados permanentemente.
-        print('DEBUG: Permisos denegados permanentemente. Retornando.');
+
         return;
       }
-      print('DEBUG: Solicitando posición actual...');
+
       final pos = await Geolocator.getCurrentPosition();
       // Imprimir la ubicación actual en la terminal para depuración.
-      print(
-        'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA Ubicación actual del dispositivo: ${pos.latitude}, ${pos.longitude}',
-      );
+
       setState(() {
         _currentLocation = LatLng(pos.latitude, pos.longitude);
       });
-    } catch (e) {
-      print('DEBUG: Error al obtener ubicación: $e');
-    }
+    } catch (e) {}
   }
 
   /// Abre un modal de mapa para seleccionar la ubicación del cliente.

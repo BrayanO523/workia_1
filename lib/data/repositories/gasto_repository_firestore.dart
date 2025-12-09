@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 
 import '../../domain/repositories/gasto_repository.dart';
 import '../../models/gasto.dart';
@@ -87,9 +86,6 @@ class GastoRepositoryFirestore implements GastoRepository {
 
   @override
   Future<List<Gasto>> gastosPorTipo(String tipoId, String empresaId) async {
-    debugPrint(
-      '--- [GastoRepository] gastosPorTipo: fetching for empresaId: $empresaId, tipoId: $tipoId',
-    );
     final snapshot = await _gastosRef
         .where('empresaId', isEqualTo: empresaId)
         .where('idTipoGasto', isEqualTo: tipoId)
@@ -105,9 +101,6 @@ class GastoRepositoryFirestore implements GastoRepository {
     DateTime fin,
     String empresaId,
   ) async {
-    debugPrint(
-      '--- [GastoRepository] gastosPorRango: fetching for empresaId: $empresaId, range: $inicio - $fin',
-    );
     // Incluir gastos cuyo fechaGasto esté en el rango [inicio, fin].
     final snapshot = await _gastosRef
         .where('empresaId', isEqualTo: empresaId)

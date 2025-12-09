@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 
 import '../../domain/repositories/trabajo_asignado_repository.dart';
 import '../../models/trabajo_asignado.dart';
@@ -72,9 +71,6 @@ class TrabajoAsignadoRepositoryFirestore implements TrabajoAsignadoRepository {
     String consulta,
     String empresaId,
   ) async {
-    debugPrint(
-      '--- [TrabajoAsignadoRepository] buscarTrabajosAsignados: fetching for empresaId: $empresaId, query: $consulta',
-    );
     final lower = consulta.trim().toLowerCase();
     if (lower.isEmpty) {
       return obtenerTrabajosAsignados(empresaId);

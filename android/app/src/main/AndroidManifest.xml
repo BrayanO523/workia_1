@@ -10,7 +10,7 @@
 
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="TU_API_KEY_AQUI" />
+            android:value="AIzaSyAr9XGvEejT4Zp_ND5sqXGfJSqq5dexDIo" />
 
         <activity
             android:name="com.sapinfhn.workia.MainActivity"

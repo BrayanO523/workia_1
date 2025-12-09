@@ -103,9 +103,7 @@ class _RegisterCompanyPageState extends State<RegisterCompanyPage> {
       setState(() {
         _currentLocation = LatLng(pos.latitude, pos.longitude);
       });
-    } catch (e) {
-      debugPrint('Error getting location: $e');
-    }
+    } catch (e) {}
   }
 
   Future<void> _openMapModal() async {

@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 
 import '../../domain/repositories/trabajo_repository.dart';
 import '../../models/job.dart';
@@ -65,9 +64,7 @@ class TrabajoRepositoryFirestore implements TrabajoRepository {
     String empresaId,
   ) async {
     final lower = consulta.trim().toLowerCase();
-    debugPrint(
-      '--- [TrabajoRepository] buscarTrabajos: fetching for empresaId: $empresaId, query: $consulta',
-    );
+
     if (lower.isEmpty) {
       return obtenerTrabajos(empresaId);
     }

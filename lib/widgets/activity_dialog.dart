@@ -60,11 +60,18 @@ class _ActivityDialogState extends State<ActivityDialog> {
     super.initState();
 
     final activity = widget.existingActivity;
-    _descripcionCtrl = TextEditingController(text: activity?.descripcion ?? '');
-    _horasCtrl = TextEditingController(
-      text: activity?.horasTrabajadas.toString() ?? '',
-    );
-    _notasCtrl = TextEditingController(text: activity?.notas ?? '');
+
+    if (activity != null) {
+      _descripcionCtrl = TextEditingController(text: activity.descripcion);
+      _horasCtrl = TextEditingController(
+        text: activity.horasTrabajadas.toString(),
+      );
+      _notasCtrl = TextEditingController(text: activity.notas);
+    } else {
+      _descripcionCtrl = TextEditingController();
+      _horasCtrl = TextEditingController();
+      _notasCtrl = TextEditingController();
+    }
 
     // Initialize material controllers if materials exist
     _materialNombreCtrl = TextEditingController(
@@ -137,12 +144,8 @@ class _ActivityDialogState extends State<ActivityDialog> {
               DropdownSearch<Cliente>(
                 items: (String? filter, LoadProps? loadProps) {
                   // Debug: imprimir cuántos clientes hay
-                  print(
-                    'DEBUG: availableClients count = ${widget.availableClients!.length}',
-                  );
-                  for (var c in widget.availableClients!) {
-                    print('DEBUG: Cliente ID=${c.id}, nombre=${c.nombre}');
-                  }
+                  // Debug logs removed
+
                   return widget.availableClients!;
                 },
                 itemAsString: (Cliente c) => c.nombre,
@@ -230,6 +233,7 @@ class _ActivityDialogState extends State<ActivityDialog> {
                     });
                   },
                   children: [
+                    const SizedBox(height: 12),
                     TextField(
                       controller: _materialNombreCtrl,
                       decoration: InputDecoration(
@@ -348,8 +352,15 @@ class _ActivityDialogState extends State<ActivityDialog> {
           );
           finalTrabajoAsignadoId = assignment.id;
         } catch (_) {
-          // Si no se encuentra asignación, dejar vacío
-          finalTrabajoAsignadoId = '';
+          // Si no se encuentra asignación en la lista disponible:
+          // Validar si el cliente seleccionado es el mismo que se pasó por parámetros
+          // y si ya venía un trabajoAsignadoId válido.
+          if (_selectedCliente!.id == widget.clienteId &&
+              widget.trabajoAsignadoId.isNotEmpty) {
+            finalTrabajoAsignadoId = widget.trabajoAsignadoId;
+          } else {
+            finalTrabajoAsignadoId = '';
+          }
         }
       }
     }
@@ -434,7 +445,7 @@ class _ActivityDialogState extends State<ActivityDialog> {
         );
         tipoGastoId = tipo.id;
       } catch (e) {
-        print('Error finding expense type for materials: $e');
+        // Error silently ignored
       }
 
       if (tipoGastoId.isNotEmpty) {

@@ -112,15 +112,6 @@ class _ClientTabsPageState extends State<ClientTabsPage>
     // Localization instance for this tab
     final t = AppLocalizations.of(context)!;
 
-    final hasCoords =
-        cliente.lat != null &&
-        cliente.lng != null &&
-        (cliente.lat != 0 || cliente.lng != 0);
-
-    print('DEBUG MAP: ClientId=${cliente.id} Name=${cliente.nombre}');
-    print('DEBUG MAP: Lat=${cliente.lat} Lng=${cliente.lng}');
-    print('DEBUG MAP: hasCoords=$hasCoords');
-
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: SingleChildScrollView(

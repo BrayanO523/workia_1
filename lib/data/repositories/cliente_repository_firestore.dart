@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart';
 
 import '../../domain/repositories/cliente_repository.dart';
 import '../../models/cliente.dart';
@@ -95,9 +94,6 @@ class ClienteRepositoryFirestore implements ClienteRepository {
     String empresaId,
   ) async {
     try {
-      debugPrint(
-        '--- [ClienteRepository] buscarClientes: fetching for empresaId: $empresaId, query: $consulta',
-      );
       final lower = consulta.trim().toLowerCase();
       if (lower.isEmpty) {
         return obtenerClientes(empresaId);
