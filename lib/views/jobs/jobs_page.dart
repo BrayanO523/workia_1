@@ -339,32 +339,44 @@ class _JobsPageState extends State<JobsPage> {
                       return true;
                     }).toList();
 
-                    return ListView.builder(
-                      itemCount: listaFiltrada.length,
-                      itemBuilder: (context, index) {
-                        final job = listaFiltrada[index];
-                        return _JobListItem(
-                          job: job,
-                          role: widget.role,
-                          onTap: () async {
-                            // Capturar el ViewModel antes de navegar para evitar usar context después del await
-                            final trabajosVM = context
-                                .read<TrabajosViewModel>();
-                            // Abrir página de detalle y recargar al volver
-                            await Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => JobDetailPage(
-                                  job: job,
-                                  role: widget.role,
-                                  userName: widget.userName,
-                                ),
-                              ),
-                            );
-                            // Recargar trabajos después de volver usando el ViewModel capturado
-                            await trabajosVM.cargarTrabajos(widget.empresaId);
-                          },
-                        );
+                    return RefreshIndicator(
+                      onRefresh: () async {
+                        final trabajosVM = context.read<TrabajosViewModel>();
+                        final clientesVM = context.read<ClientesViewModel>();
+                        final usuariosVM = context.read<UsuariosViewModel>();
+                        await Future.wait([
+                          trabajosVM.cargarTrabajos(widget.empresaId),
+                          clientesVM.cargarClientes(widget.empresaId),
+                          usuariosVM.cargarUsuarios(widget.empresaId),
+                        ]);
                       },
+                      child: ListView.builder(
+                        itemCount: listaFiltrada.length,
+                        itemBuilder: (context, index) {
+                          final job = listaFiltrada[index];
+                          return _JobListItem(
+                            job: job,
+                            role: widget.role,
+                            onTap: () async {
+                              // Capturar el ViewModel antes de navegar para evitar usar context después del await
+                              final trabajosVM = context
+                                  .read<TrabajosViewModel>();
+                              // Abrir página de detalle y recargar al volver
+                              await Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => JobDetailPage(
+                                    job: job,
+                                    role: widget.role,
+                                    userName: widget.userName,
+                                  ),
+                                ),
+                              );
+                              // Recargar trabajos después de volver usando el ViewModel capturado
+                              await trabajosVM.cargarTrabajos(widget.empresaId);
+                            },
+                          );
+                        },
+                      ),
                     );
                   },
                 ),

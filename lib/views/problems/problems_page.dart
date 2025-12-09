@@ -563,22 +563,45 @@ class _ProblemsPageState extends State<ProblemsPage> {
         Expanded(
           child: filtered.isEmpty
               ? Center(child: Text(emptyMessage))
-              : ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: filtered.length,
-                  itemBuilder: (context, index) {
-                    final problema = filtered[index];
-                    return _ProblemCard(
-                      problem: problema,
-                      role: widget.role,
-                      trabajos: trabajos,
-                      gastos: gastos,
-                      trabajosAsignados: trabajosAsignados,
-                      onTap: () => _showReadOnlyDetails(context, problema),
-                      onEdit: () => _showProblemDetails(context, problema),
-                      onDelete: () => _confirmarEliminar(problema),
-                    );
+              : RefreshIndicator(
+                  onRefresh: () async {
+                    final problemasVM = context.read<ProblemasViewModel>();
+                    final trabajosAsignadosVM = context
+                        .read<TrabajosAsignadosViewModel>();
+                    final usuariosVM = context.read<UsuariosViewModel>();
+                    final trabajosVM = context.read<TrabajosViewModel>();
+                    final gastosVM = context.read<GastosViewModel>();
+                    final clientesVM = context.read<ClientesViewModel>();
+
+                    final empresaId = context
+                        .read<UserSessionProvider>()
+                        .empresaId;
+                    await Future.wait([
+                      problemasVM.cargarProblemas(empresaId),
+                      trabajosAsignadosVM.cargarTrabajosAsignados(empresaId),
+                      usuariosVM.cargarUsuarios(empresaId),
+                      trabajosVM.cargarTrabajos(empresaId),
+                      gastosVM.cargarGastos(empresaId),
+                      clientesVM.cargarClientes(empresaId),
+                    ]);
                   },
+                  child: ListView.builder(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemCount: filtered.length,
+                    itemBuilder: (context, index) {
+                      final problema = filtered[index];
+                      return _ProblemCard(
+                        problem: problema,
+                        role: widget.role,
+                        trabajos: trabajos,
+                        gastos: gastos,
+                        trabajosAsignados: trabajosAsignados,
+                        onTap: () => _showReadOnlyDetails(context, problema),
+                        onEdit: () => _showProblemDetails(context, problema),
+                        onDelete: () => _confirmarEliminar(problema),
+                      );
+                    },
+                  ),
                 ),
         ),
       ],

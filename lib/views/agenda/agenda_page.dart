@@ -393,43 +393,62 @@ class _AgendaPageState extends State<AgendaPage> {
     return SafeArea(
       child: Scaffold(
         // backgroundColor: removed to use global theme
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildTopBar(context),
-              const SizedBox(height: 16),
-              Text(
-                AppLocalizations.of(context)!.agendaTitle,
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
+        body: RefreshIndicator(
+          onRefresh: () async {
+            final empresaId = widget.empresaId;
+            await Future.wait([
+              context.read<ProblemasViewModel>().cargarProblemas(empresaId),
+              context
+                  .read<TrabajosAsignadosViewModel>()
+                  .cargarTrabajosAsignados(empresaId),
+              context.read<ActividadesViewModel>().cargarTodasActividades(
+                empresaId,
+              ),
+              context.read<TrabajosViewModel>().cargarTrabajos(empresaId),
+              context.read<ClientesViewModel>().cargarClientes(empresaId),
+              context.read<UsuariosViewModel>().cargarUsuarios(empresaId),
+            ]);
+          },
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildTopBar(context),
+                const SizedBox(height: 16),
+                Text(
+                  AppLocalizations.of(context)!.agendaTitle,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                AppLocalizations.of(context)!.agendaSubtitle,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: Colors.grey[700]),
-              ),
-              const SizedBox(height: 16),
-              _buildMetricsGrid(),
-              const SizedBox(height: 16),
-              // Calendario dinámico que permite navegar entre meses y
-              // seleccionar una fecha para ver los trabajos asignados.
-              _buildCalendarSection(context),
-              const SizedBox(height: 16),
-              // Lista de trabajos para la fecha seleccionada.  Si no se
-              // ha seleccionado una fecha, no se muestra ninguna lista.
-              // Eliminado: ya no mostramos la lista de trabajos debajo
-              // del calendario.  Al tocar una fecha se abre un modal
-              // directamente, de manera similar a las tarjetas de métricas.
-              // El botón de problemas se ha movido al icono de
-              // notificaciones en la barra superior.
-            ],
+                const SizedBox(height: 4),
+                Text(
+                  AppLocalizations.of(context)!.agendaSubtitle,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodySmall?.copyWith(color: Colors.grey[700]),
+                ),
+                const SizedBox(height: 16),
+                _buildMetricsGrid(),
+                const SizedBox(height: 16),
+                // Calendario dinámico que permite navegar entre meses y
+                // seleccionar una fecha para ver los trabajos asignados.
+                _buildCalendarSection(context),
+                const SizedBox(height: 16),
+                // Lista de trabajos para la fecha seleccionada.  Si no se
+                // ha seleccionado una fecha, no se muestra ninguna lista.
+                // Eliminado: ya no mostramos la lista de trabajos debajo
+                // del calendario.  Al tocar una fecha se abre un modal
+                // directamente, de manera similar a las tarjetas de métricas.
+                // El botón de problemas se ha movido al icono de
+                // notificaciones en la barra superior.
+              ],
+            ),
           ),
         ),
+
         floatingActionButton: FloatingActionButton(
           onPressed: () {
             showModalBottomSheet(

@@ -367,39 +367,57 @@ class _ExpensesPageState extends State<ExpensesPage> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (showPending && pending.isNotEmpty) ...[
+      body: RefreshIndicator(
+        onRefresh: () async {
+          final gastosVM = context.read<GastosViewModel>();
+          final trabajosAsignadosVM = context
+              .read<TrabajosAsignadosViewModel>();
+          final clientesVM = context.read<ClientesViewModel>();
+          final usuariosVM = context.read<UsuariosViewModel>();
+
+          await Future.wait([
+            gastosVM.cargarGastos(widget.empresaId),
+            gastosVM.cargarTipos(),
+            trabajosAsignadosVM.cargarTrabajosAsignados(widget.empresaId),
+            clientesVM.cargarClientes(widget.empresaId),
+            usuariosVM.cargarUsuarios(widget.empresaId),
+          ]);
+        },
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (showPending && pending.isNotEmpty) ...[
+              Text(
+                t.pendingExpensesTitle,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 8),
+              for (int i = 0; i < pending.length; i++) ...[
+                _PendingExpenseItem(
+                  expense: pending[i],
+                  onAssign: () => _showAssignAmountDialog(i),
+                ),
+                const SizedBox(height: 6),
+              ],
+              const SizedBox(height: 16),
+            ],
             Text(
-              t.pendingExpensesTitle,
+              t.registeredExpensesTitle,
               style: Theme.of(
                 context,
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            for (int i = 0; i < pending.length; i++) ...[
-              _PendingExpenseItem(
-                expense: pending[i],
-                onAssign: () => _showAssignAmountDialog(i),
-              ),
+            for (final exp in completed) ...[
+              _ExpenseItem(expense: exp, onTap: () => _showExpenseDetails(exp)),
               const SizedBox(height: 6),
             ],
-            const SizedBox(height: 16),
           ],
-          Text(
-            t.registeredExpensesTitle,
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          for (final exp in completed) ...[
-            _ExpenseItem(expense: exp, onTap: () => _showExpenseDetails(exp)),
-            const SizedBox(height: 6),
-          ],
-        ],
+        ),
       ),
+
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddExpenseDialog,
         child: const Icon(Icons.add),

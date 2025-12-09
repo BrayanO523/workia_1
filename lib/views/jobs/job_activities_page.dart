@@ -75,13 +75,18 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
           if (actividades.isEmpty) {
             return Center(child: Text(t.noActivitiesMessage));
           }
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: actividades.length,
-            itemBuilder: (context, index) {
-              final act = actividades[index];
-              return ActivityItem(actividad: act, showClient: false);
+          return RefreshIndicator(
+            onRefresh: () async {
+              await actividadesVM.cargarActividades(asig.id, asig.empresaId);
             },
+            child: ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: actividades.length,
+              itemBuilder: (context, index) {
+                final act = actividades[index];
+                return ActivityItem(actividad: act, showClient: false);
+              },
+            ),
           );
         },
       ),

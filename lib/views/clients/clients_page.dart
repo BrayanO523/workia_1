@@ -363,107 +363,120 @@ class _ClientsPageState extends State<ClientsPage> {
             // Agregar un espacio vertical constante cuando los filtros están ocultos
             if (!_filtrosVisibles) const SizedBox(height: 12),
             Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.only(bottom: 80),
-                itemCount: filteredClients.length,
-                itemBuilder: (context, index) {
-                  final client = filteredClients[index];
-                  return Card(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    margin: const EdgeInsets.only(bottom: 12),
-                    elevation: 2,
-
-                    child: ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
+              child: RefreshIndicator(
+                onRefresh: () async {
+                  final clientesVM = context.read<ClientesViewModel>();
+                  final trabajosVM = context.read<TrabajosViewModel>();
+                  final asignadosVM = context
+                      .read<TrabajosAsignadosViewModel>();
+                  await Future.wait([
+                    clientesVM.cargarClientes(widget.empresaId),
+                    trabajosVM.cargarTrabajos(widget.empresaId),
+                    asignadosVM.cargarTrabajosAsignados(widget.empresaId),
+                  ]);
+                },
+                child: ListView.builder(
+                  padding: const EdgeInsets.only(bottom: 80),
+                  itemCount: filteredClients.length,
+                  itemBuilder: (context, index) {
+                    final client = filteredClients[index];
+                    return Card(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
                       ),
-                      leading: CircleAvatar(
-                        backgroundColor: Theme.of(context).primaryColor,
-                        child: Text(
-                          client.nombre.isNotEmpty
-                              ? client.nombre[0].toUpperCase()
-                              : '?',
-                          style: const TextStyle(color: Colors.white),
+                      margin: const EdgeInsets.only(bottom: 12),
+                      elevation: 2,
+                      child: ListTile(
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
                         ),
-                      ),
-                      title: Text(
-                        client.nombre,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      subtitle: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (client.razonSocial.isNotEmpty)
-                            Text(
-                              client.razonSocial,
-                              style: const TextStyle(
-                                fontStyle: FontStyle.italic,
-                                color: Colors.black54,
+                        leading: CircleAvatar(
+                          backgroundColor: Theme.of(context).primaryColor,
+                          child: Text(
+                            client.nombre.isNotEmpty
+                                ? client.nombre[0].toUpperCase()
+                                : '?',
+                            style: const TextStyle(color: Colors.white),
+                          ),
+                        ),
+                        title: Text(
+                          client.nombre,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (client.razonSocial.isNotEmpty)
+                              Text(
+                                client.razonSocial,
+                                style: const TextStyle(
+                                  fontStyle: FontStyle.italic,
+                                  color: Colors.black54,
+                                ),
                               ),
-                            ),
-                          if (client.direccion.isNotEmpty)
-                            Text(client.direccion),
-                          if (client.personaContacto.isNotEmpty)
-                            Text(
-                              '${AppLocalizations.of(context)!.contactPrefix}${client.personaContacto}',
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontSize: 12,
+                            if (client.direccion.isNotEmpty)
+                              Text(client.direccion),
+                            if (client.personaContacto.isNotEmpty)
+                              Text(
+                                '${AppLocalizations.of(context)!.contactPrefix}${client.personaContacto}',
+                                style: const TextStyle(
+                                  color: Colors.black54,
+                                  fontSize: 12,
+                                ),
                               ),
-                            ),
-                          if (client.telefono.isNotEmpty)
-                            Text(
-                              '${AppLocalizations.of(context)!.phonePrefix}${client.telefono}',
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontSize: 12,
+                            if (client.telefono.isNotEmpty)
+                              Text(
+                                '${AppLocalizations.of(context)!.phonePrefix}${client.telefono}',
+                                style: const TextStyle(
+                                  color: Colors.black54,
+                                  fontSize: 12,
+                                ),
                               ),
-                            ),
-                          if (client.correo.isNotEmpty)
-                            Text(
-                              '${AppLocalizations.of(context)!.emailPrefix}${client.correo}',
-                              style: const TextStyle(
-                                color: Colors.black54,
-                                fontSize: 12,
+                            if (client.correo.isNotEmpty)
+                              Text(
+                                '${AppLocalizations.of(context)!.emailPrefix}${client.correo}',
+                                style: const TextStyle(
+                                  color: Colors.black54,
+                                  fontSize: 12,
+                                ),
                               ),
-                            ),
-                        ],
-                      ),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.edit),
-                        tooltip: AppLocalizations.of(context)!.editTooltip,
-                        onPressed: () async {
-                          final clientesVM = context.read<ClientesViewModel>();
-                          await Navigator.of(context).push(
+                          ],
+                        ),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.edit),
+                          tooltip: AppLocalizations.of(context)!.editTooltip,
+                          onPressed: () async {
+                            final clientesVM = context
+                                .read<ClientesViewModel>();
+                            await Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => ClientEditPage(
+                                  client: client,
+                                  userId: widget.userId,
+                                  empresaId: widget.empresaId,
+                                ),
+                              ),
+                            );
+                            await clientesVM.cargarClientes(widget.empresaId);
+                          },
+                        ),
+                        onTap: () {
+                          Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (_) => ClientEditPage(
+                              builder: (_) => ClientTabsPage(
                                 client: client,
                                 userId: widget.userId,
                                 empresaId: widget.empresaId,
+                                role: widget.role,
                               ),
                             ),
                           );
-                          await clientesVM.cargarClientes(widget.empresaId);
                         },
                       ),
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => ClientTabsPage(
-                              client: client,
-                              userId: widget.userId,
-                              empresaId: widget.empresaId,
-                              role: widget.role,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ),
           ],

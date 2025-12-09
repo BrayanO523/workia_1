@@ -614,34 +614,49 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
 
                     if (widget.role == 'PERF_TEC') {}
 
-                    return ListView.builder(
-                      itemCount: filtered.length,
-                      itemBuilder: (context, index) {
-                        final trabajo = filtered[index];
-                        return _JobCardOrAccordion(
-                          trabajo: trabajo,
-                          role: widget.role,
-                          onTap: () async {
-                            final asignadosVM2 = context
-                                .read<TrabajosAsignadosViewModel>();
-                            await Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => JobDetailPage(
-                                  job: trabajo,
-                                  role: widget.role,
-                                  userName: widget.userName,
-                                ),
-                              ),
-                            );
-                            await asignadosVM2.cargarTrabajosAsignados(
-                              widget.empresaId,
-                            );
-                            await context
-                                .read<TrabajosViewModel>()
-                                .cargarTrabajos(widget.empresaId);
-                          },
-                        );
+                    return RefreshIndicator(
+                      onRefresh: () async {
+                        final asignadosVM = context
+                            .read<TrabajosAsignadosViewModel>();
+                        final trabajosVM = context.read<TrabajosViewModel>();
+                        final clientesVM = context.read<ClientesViewModel>();
+                        final usuariosVM = context.read<UsuariosViewModel>();
+                        await Future.wait([
+                          asignadosVM.cargarTrabajosAsignados(widget.empresaId),
+                          trabajosVM.cargarTrabajos(widget.empresaId),
+                          clientesVM.cargarClientes(widget.empresaId),
+                          usuariosVM.cargarUsuarios(widget.empresaId),
+                        ]);
                       },
+                      child: ListView.builder(
+                        itemCount: filtered.length,
+                        itemBuilder: (context, index) {
+                          final trabajo = filtered[index];
+                          return _JobCardOrAccordion(
+                            trabajo: trabajo,
+                            role: widget.role,
+                            onTap: () async {
+                              final asignadosVM2 = context
+                                  .read<TrabajosAsignadosViewModel>();
+                              await Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => JobDetailPage(
+                                    job: trabajo,
+                                    role: widget.role,
+                                    userName: widget.userName,
+                                  ),
+                                ),
+                              );
+                              await asignadosVM2.cargarTrabajosAsignados(
+                                widget.empresaId,
+                              );
+                              await context
+                                  .read<TrabajosViewModel>()
+                                  .cargarTrabajos(widget.empresaId);
+                            },
+                          );
+                        },
+                      ),
                     );
                   },
                 ),

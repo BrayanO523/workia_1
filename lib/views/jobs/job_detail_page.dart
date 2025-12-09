@@ -131,13 +131,49 @@ class _JobDetailPageState extends State<JobDetailPage> {
             ),
             body: TabBarView(
               children: [
-                SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
-                  child: _buildClientsTab(),
+                RefreshIndicator(
+                  onRefresh: () async {
+                    final clientesVM = context.read<ClientesViewModel>();
+                    final asignadosVM = context
+                        .read<TrabajosAsignadosViewModel>();
+                    await Future.wait([
+                      clientesVM.cargarClientes(widget.job.empresaId),
+                      asignadosVM.cargarTrabajosAsignados(widget.job.empresaId),
+                    ]);
+                  },
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(16),
+                    child: _buildClientsTab(),
+                  ),
                 ),
-                SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
-                  child: _buildActivitiesTab(),
+                RefreshIndicator(
+                  onRefresh: () async {
+                    final actividadesVM = context.read<ActividadesViewModel>();
+                    final usuariosVM = context.read<UsuariosViewModel>();
+                    // No hay método específico para cargar todas las actividades de un trabajo
+                    // directamente en el VM actual filtrado por trabajo,
+                    // pero cargarUsuarios ayuda a refrescar nombres.
+                    // La carga de actividades suele ser por asignación.
+                    // Si se desea refrescar todo, habría que iterar asignaciones.
+                    // Por ahora, refrescaremos usuarios y clientes.
+                    // Si _buildActivitiesTab depende de asignaciones, recargar asignaciones tambien.
+                    final asignadosVM = context
+                        .read<TrabajosAsignadosViewModel>();
+                    await Future.wait([
+                      usuariosVM.cargarUsuarios(widget.job.empresaId),
+                      asignadosVM.cargarTrabajosAsignados(widget.job.empresaId),
+                      // Si hubiera un método para cargar actividades por trabajo, iría aquí.
+                      // Actualmente se cargan bajo demanda o filtradas en memoria.
+                    ]);
+                    // Forzar setState para reconstruir la UI
+                    if (context.mounted) setState(() {});
+                  },
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(16),
+                    child: _buildActivitiesTab(),
+                  ),
                 ),
               ],
             ),

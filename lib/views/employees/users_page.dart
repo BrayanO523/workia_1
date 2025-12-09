@@ -290,41 +290,175 @@ class _UsersPageState extends State<UsersPage> {
                   if (_rolFiltro != 'Todos') {
                     list = list.where((u) => u.perfilId == _rolFiltro).toList();
                   }
-                  return ListView.builder(
-                    itemCount: list.length,
-                    itemBuilder: (context, index) {
-                      final user = list[index];
-                      final canEdit = widget.role != 'PERF_TEC';
-                      final canDelete = widget.role == 'PERF_ADMIN';
+                  return RefreshIndicator(
+                    onRefresh: () async {
+                      final usuariosVM = context.read<UsuariosViewModel>();
+                      await usuariosVM.cargarUsuarios(widget.empresaId);
+                    },
+                    child: ListView.builder(
+                      itemCount: list.length,
+                      itemBuilder: (context, index) {
+                        final user = list[index];
+                        final canEdit = widget.role != 'PERF_TEC';
+                        final canDelete = widget.role == 'PERF_ADMIN';
 
-                      return Card(
-                        elevation: 2,
-                        color: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        margin: const EdgeInsets.only(bottom: 12),
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: Theme.of(context).primaryColor,
-                            child: const Icon(
-                              Icons.person,
-                              color: Colors.white,
-                            ),
+                        return Card(
+                          elevation: 2,
+                          color: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
                           ),
-                          title: Text(user.nombre),
-                          subtitle: Text(_roleLabel(user.perfilId)),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // Botón para editar
-                              if (canEdit)
-                                IconButton(
-                                  icon: const Icon(Icons.edit),
-                                  tooltip: AppLocalizations.of(
-                                    context,
-                                  )!.editUserTooltip,
-                                  onPressed: () async {
+                          margin: const EdgeInsets.only(bottom: 12),
+                          child: ListTile(
+                            leading: CircleAvatar(
+                              backgroundColor: Theme.of(context).primaryColor,
+                              child: const Icon(
+                                Icons.person,
+                                color: Colors.white,
+                              ),
+                            ),
+                            title: Text(user.nombre),
+                            subtitle: Text(_roleLabel(user.perfilId)),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                // Botón para editar
+                                if (canEdit)
+                                  IconButton(
+                                    icon: const Icon(Icons.edit),
+                                    tooltip: AppLocalizations.of(
+                                      context,
+                                    )!.editUserTooltip,
+                                    onPressed: () async {
+                                      final usuariosVM = context
+                                          .read<UsuariosViewModel>();
+                                      await Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              UserEditPage(user: user),
+                                        ),
+                                      );
+                                      await usuariosVM.cargarUsuarios(
+                                        widget.empresaId,
+                                      );
+                                      if (!mounted) return;
+                                      // Actualizar lista al volver
+                                      final query = _searchController.text
+                                          .trim();
+                                      final all = usuariosVM.usuarios;
+                                      setState(() {
+                                        if (query.isEmpty) {
+                                          _filteredUsers = all;
+                                        } else {
+                                          final lower = query.toLowerCase();
+                                          _filteredUsers = all
+                                              .where(
+                                                (u) =>
+                                                    u.nombre
+                                                        .toLowerCase()
+                                                        .contains(lower) ||
+                                                    u.email
+                                                        .toLowerCase()
+                                                        .contains(lower) ||
+                                                    u.perfilId
+                                                        .toLowerCase()
+                                                        .contains(lower),
+                                              )
+                                              .toList();
+                                        }
+                                      });
+                                    },
+                                  ),
+                                // Botón para eliminar (solo admin)
+                                if (canDelete)
+                                  IconButton(
+                                    icon: const Icon(Icons.delete),
+                                    tooltip: AppLocalizations.of(
+                                      context,
+                                    )!.deleteUserTooltip,
+                                    onPressed: () async {
+                                      final confirm = await showDialog<bool>(
+                                        context: context,
+                                        builder: (ctx) => AlertDialog(
+                                          title: Text(
+                                            AppLocalizations.of(
+                                              context,
+                                            )!.deleteUserTitle,
+                                          ),
+                                          content: Text(
+                                            AppLocalizations.of(
+                                              context,
+                                            )!.deleteUserConfirmation(
+                                              user.nombre,
+                                            ),
+                                          ),
+                                          actions: [
+                                            TextButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(ctx, false),
+                                              child: Text(
+                                                AppLocalizations.of(
+                                                  context,
+                                                )!.cancelButton,
+                                              ),
+                                            ),
+                                            ElevatedButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(ctx, true),
+                                              child: Text(
+                                                AppLocalizations.of(
+                                                  context,
+                                                )!.deleteButton,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      );
+                                      if (confirm == true) {
+                                        final usuariosVM = context
+                                            .read<UsuariosViewModel>();
+                                        await usuariosVM.inactivar(
+                                          user.id,
+                                          widget.empresaId,
+                                        );
+                                        // Recargar usuarios después de eliminar
+                                        await usuariosVM.cargarUsuarios(
+                                          widget.empresaId,
+                                        );
+                                        if (!mounted) return;
+                                        final query = _searchController.text
+                                            .trim();
+                                        final all = usuariosVM.usuarios;
+                                        setState(() {
+                                          if (query.isEmpty) {
+                                            _filteredUsers = all;
+                                          } else {
+                                            final lower = query.toLowerCase();
+                                            _filteredUsers = all
+                                                .where(
+                                                  (u) =>
+                                                      u.nombre
+                                                          .toLowerCase()
+                                                          .contains(lower) ||
+                                                      u.email
+                                                          .toLowerCase()
+                                                          .contains(lower) ||
+                                                      u.perfilId
+                                                          .toLowerCase()
+                                                          .contains(lower),
+                                                )
+                                                .toList();
+                                          }
+                                        });
+                                      }
+                                    },
+                                  ),
+                              ],
+                            ),
+                            onTap: canEdit
+                                ? null
+                                : () async {
+                                    // Técnicos no tienen botón de editar; abrir detalle
                                     final usuariosVM = context
                                         .read<UsuariosViewModel>();
                                     await Navigator.of(context).push(
@@ -362,136 +496,10 @@ class _UsersPageState extends State<UsersPage> {
                                       }
                                     });
                                   },
-                                ),
-                              // Botón para eliminar (solo admin)
-                              if (canDelete)
-                                IconButton(
-                                  icon: const Icon(Icons.delete),
-                                  tooltip: AppLocalizations.of(
-                                    context,
-                                  )!.deleteUserTooltip,
-                                  onPressed: () async {
-                                    final confirm = await showDialog<bool>(
-                                      context: context,
-                                      builder: (ctx) => AlertDialog(
-                                        title: Text(
-                                          AppLocalizations.of(
-                                            context,
-                                          )!.deleteUserTitle,
-                                        ),
-                                        content: Text(
-                                          AppLocalizations.of(
-                                            context,
-                                          )!.deleteUserConfirmation(
-                                            user.nombre,
-                                          ),
-                                        ),
-                                        actions: [
-                                          TextButton(
-                                            onPressed: () =>
-                                                Navigator.pop(ctx, false),
-                                            child: Text(
-                                              AppLocalizations.of(
-                                                context,
-                                              )!.cancelButton,
-                                            ),
-                                          ),
-                                          ElevatedButton(
-                                            onPressed: () =>
-                                                Navigator.pop(ctx, true),
-                                            child: Text(
-                                              AppLocalizations.of(
-                                                context,
-                                              )!.deleteButton,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                    if (confirm == true) {
-                                      final usuariosVM = context
-                                          .read<UsuariosViewModel>();
-                                      await usuariosVM.inactivar(
-                                        user.id,
-                                        widget.empresaId,
-                                      );
-                                      // Recargar usuarios después de eliminar
-                                      await usuariosVM.cargarUsuarios(
-                                        widget.empresaId,
-                                      );
-                                      if (!mounted) return;
-                                      final query = _searchController.text
-                                          .trim();
-                                      final all = usuariosVM.usuarios;
-                                      setState(() {
-                                        if (query.isEmpty) {
-                                          _filteredUsers = all;
-                                        } else {
-                                          final lower = query.toLowerCase();
-                                          _filteredUsers = all
-                                              .where(
-                                                (u) =>
-                                                    u.nombre
-                                                        .toLowerCase()
-                                                        .contains(lower) ||
-                                                    u.email
-                                                        .toLowerCase()
-                                                        .contains(lower) ||
-                                                    u.perfilId
-                                                        .toLowerCase()
-                                                        .contains(lower),
-                                              )
-                                              .toList();
-                                        }
-                                      });
-                                    }
-                                  },
-                                ),
-                            ],
                           ),
-                          onTap: canEdit
-                              ? null
-                              : () async {
-                                  // Técnicos no tienen botón de editar; abrir detalle
-                                  final usuariosVM = context
-                                      .read<UsuariosViewModel>();
-                                  await Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) => UserEditPage(user: user),
-                                    ),
-                                  );
-                                  await usuariosVM.cargarUsuarios(
-                                    widget.empresaId,
-                                  );
-                                  if (!mounted) return;
-                                  // Actualizar lista al volver
-                                  final query = _searchController.text.trim();
-                                  final all = usuariosVM.usuarios;
-                                  setState(() {
-                                    if (query.isEmpty) {
-                                      _filteredUsers = all;
-                                    } else {
-                                      final lower = query.toLowerCase();
-                                      _filteredUsers = all
-                                          .where(
-                                            (u) =>
-                                                u.nombre.toLowerCase().contains(
-                                                  lower,
-                                                ) ||
-                                                u.email.toLowerCase().contains(
-                                                  lower,
-                                                ) ||
-                                                u.perfilId
-                                                    .toLowerCase()
-                                                    .contains(lower),
-                                          )
-                                          .toList();
-                                    }
-                                  });
-                                },
-                        ),
-                      );
-                    },
+                        );
+                      },
+                    ),
                   );
                 },
               ),
