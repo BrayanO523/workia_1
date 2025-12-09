@@ -96,17 +96,32 @@ class _LoginPageState extends State<LoginPage> {
     context.read<LocaleProvider>().setLocale(Locale(localeCode));
 
     // Guardar sesión en SharedPreferences a través del provider
+    /*
     await context.read<UserSessionProvider>().setSession(
       empresaId: user.idEmpresa,
       userId: user.id,
       userName: userName,
       userRole: role,
     );
+    */
+    // Actualizamos el provider en memoria para uso inmediato
+    context.read<UserSessionProvider>().setSession(
+      empresaId: user.idEmpresa,
+      userId: user.id,
+      userName: userName,
+      userRole: role,
+    );
 
-    // Navegar a home. El redirect del router se encarga de validar,
-    // pero aqu forzamos la navegacin ya que acabamos de loguearnos.
-    // No necesitamos pasar 'extra' porque el provider ya tiene la info.
-    context.go('/home');
+    // Navegar a home pasando credenciales como 'extra'
+    context.go(
+      '/home',
+      extra: {
+        'role': role,
+        'userName': userName,
+        'userId': user.id,
+        'empresaId': user.idEmpresa,
+      },
+    );
   }
 
   @override

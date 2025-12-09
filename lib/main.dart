@@ -126,19 +126,183 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   FirebaseFunctions.instanceFor(region: 'us-central1');
-  runApp(const AppRoot());
+  runApp(const STGFApp());
 }
 
 /// Root widget for the application.
-class AppRoot extends StatelessWidget {
-  const AppRoot({super.key});
+class STGFApp extends StatelessWidget {
+  const STGFApp({super.key});
+
+  /// Defines the custom Workia color scheme used throughout the
+  /// application.  The primary and secondary colors are pulled from
+  /// the Workia branding and used to seed the [ColorScheme].  This
+  /// theme also customizes buttons, cards and other widgets to
+  /// ensure a cohesive look and feel across the entire app.
+  ThemeData _buildWorkiaTheme() {
+    const workiaPrimary = Colors.blue;
+    const workiaSecondary = Colors.blue;
+    const workiaError = Color(0xFFEF4444);
+    const workiaSurface = Color(0xFFF7F9FC);
+    final base = ThemeData.light(useMaterial3: true);
+    final scheme = ColorScheme.fromSeed(
+      seedColor: workiaPrimary,
+      primary: workiaPrimary,
+      secondary: workiaSecondary,
+      error: workiaError,
+      surface: workiaSurface,
+      brightness: Brightness.light,
+      // Semantic Colors Mapping
+      tertiary: const Color(0xFF10B981), // Success Green
+      tertiaryContainer: const Color(0xFFD1FAE5), // Success Light
+      errorContainer: const Color(0xFFFEE2E2), // Error Light
+      surfaceContainerHighest: const Color(
+        0xFFE3F2FD,
+      ), // Tinted Surface (Blue 50 equivalent)
+      outline: Colors.grey, // Border color
+    );
+    return base.copyWith(
+      primaryColor:
+          workiaPrimary, // Explicitly set legacy primary color to ensure consistency
+      colorScheme: scheme,
+      scaffoldBackgroundColor: const Color(
+        0xFFF5F7FA,
+      ), // Light Blue-Grey Background
+      appBarTheme: const AppBarTheme(
+        surfaceTintColor: Colors.transparent,
+        backgroundColor: Color(0xFFF5F7FA), // Match Scaffold Background
+        foregroundColor: Colors.black87,
+        elevation: 0,
+      ),
+      chipTheme: base.chipTheme.copyWith(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        labelStyle: const TextStyle(fontWeight: FontWeight.w600),
+      ),
+      textTheme: base.textTheme.copyWith(
+        headlineSmall: const TextStyle(
+          fontWeight: FontWeight.bold,
+          color: Color(0xFF1E293B), // Slate 800
+        ),
+        titleLarge: const TextStyle(
+          fontWeight: FontWeight.bold,
+          color: Color(0xFF1E293B), // Slate 800
+        ),
+        titleMedium: const TextStyle(
+          fontWeight: FontWeight.w600,
+          color: Color(0xFF334155), // Slate 700
+        ),
+        bodyMedium: const TextStyle(color: Color(0xFF334155)), // Slate 700
+        bodySmall: const TextStyle(color: Color(0xFF64748B)), // Slate 500
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: Colors.white,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: Colors.grey),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(color: Colors.blueGrey.shade200),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(color: workiaPrimary, width: 2),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+        labelStyle: const TextStyle(color: Colors.black54),
+      ),
+      cardTheme:
+          const CardThemeData(
+            color: Colors.white,
+            surfaceTintColor: Colors.white,
+            elevation: 2,
+            margin: EdgeInsets.only(bottom: 12),
+          ).copyWith(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: workiaPrimary,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: workiaPrimary,
+          side: const BorderSide(color: workiaPrimary),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        ),
+      ),
+      listTileTheme: const ListTileThemeData(
+        minLeadingWidth: 24,
+        contentPadding: EdgeInsets.symmetric(horizontal: 12),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    // Proveedores de dependencias.  Se inyectan repositorios,
-    // casos de uso y viewmodels de forma jerárquica.  Cada
-    // viewmodel se inicializa con sus casos de uso y carga los
-    // Repositorios y viewmodels; las vistas cargan datos segn la empresa activa.
+    // Configuración de GoRouter.
+    final GoRouter router = GoRouter(
+      initialLocation: '/login',
+      routes: [
+        GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
+        GoRoute(
+          path: '/register',
+          builder: (context, state) => const RegisterPage(),
+        ),
+        GoRoute(
+          path: '/home',
+          builder: (context, state) {
+            // Recuperamos los datos del usuario pasados como "extra".
+            final extras = state.extra as Map<String, dynamic>;
+            final role = extras['role'] as String;
+            final userName = extras['userName'] as String;
+            final userId = extras['userId'] as String;
+            final empresaId = extras['empresaId'] as String;
+
+            // Mapeo de roles y pginas permitidas
+            final Map<String, List<String>> roleScreens = {
+              'PERF_ADMIN': [
+                'agenda',
+                'clientes',
+                'mis_trabajos',
+                'gastos',
+                'balance',
+                'usuarios',
+                'configuracion',
+              ],
+              'PERF_FIN': ['gastos', 'balance'],
+              'PERF_TEC': ['agenda', 'mis_trabajos'],
+            };
+
+            final allowed = roleScreens[role] ?? [];
+
+            return MainApp(
+              role: role,
+              allowedPages: allowed,
+              userName: userName,
+              userId: userId,
+              empresaId: empresaId,
+            );
+          },
+        ),
+      ],
+    );
+
+    // Proveedores de dependencias.
     return MultiProvider(
       providers: [
         Provider<ClienteRepository>(
@@ -277,227 +441,26 @@ class AppRoot extends StatelessWidget {
           create: (_) => UserSessionProvider(),
         ),
       ],
-      child: const STGFApp(),
-    );
-  }
-}
-
-class STGFApp extends StatelessWidget {
-  const STGFApp({super.key});
-
-  /// Defines the custom Workia color scheme used throughout the
-  /// application.  The primary and secondary colors are pulled from
-  /// the Workia branding and used to seed the [ColorScheme].  This
-  /// theme also customizes buttons, cards and other widgets to
-  /// ensure a cohesive look and feel across the entire app.
-  ThemeData _buildWorkiaTheme() {
-    const workiaPrimary = Colors.blue;
-    const workiaSecondary = Colors.blue;
-    const workiaError = Color(0xFFEF4444);
-    const workiaSurface = Color(0xFFF7F9FC);
-    final base = ThemeData.light(useMaterial3: true);
-    final scheme = ColorScheme.fromSeed(
-      seedColor: workiaPrimary,
-      primary: workiaPrimary,
-      secondary: workiaSecondary,
-      error: workiaError,
-      surface: workiaSurface,
-      brightness: Brightness.light,
-      // Semantic Colors Mapping
-      tertiary: const Color(0xFF10B981), // Success Green
-      tertiaryContainer: const Color(0xFFD1FAE5), // Success Light
-      errorContainer: const Color(0xFFFEE2E2), // Error Light
-      surfaceContainerHighest: const Color(
-        0xFFE3F2FD,
-      ), // Tinted Surface (Blue 50 equivalent)
-      outline: Colors.grey, // Border color
-    );
-    return base.copyWith(
-      primaryColor:
-          workiaPrimary, // Explicitly set legacy primary color to ensure consistency
-      colorScheme: scheme,
-      scaffoldBackgroundColor: const Color(
-        0xFFF5F7FA,
-      ), // Light Blue-Grey Background
-      appBarTheme: const AppBarTheme(
-        surfaceTintColor: Colors.transparent,
-        backgroundColor: Color(0xFFF5F7FA), // Match Scaffold Background
-        foregroundColor: Colors.black87,
-        elevation: 0,
+      child: Consumer<LocaleProvider>(
+        builder: (context, localeProvider, child) {
+          return MaterialApp.router(
+            title: 'Workia',
+            theme: _buildWorkiaTheme(),
+            routerConfig: router,
+            locale: localeProvider.locale,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [
+              Locale('en'), // English
+              Locale('es'), // Spanish
+            ],
+          );
+        },
       ),
-      chipTheme: base.chipTheme.copyWith(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        labelStyle: const TextStyle(fontWeight: FontWeight.w600),
-      ),
-      textTheme: base.textTheme.copyWith(
-        headlineSmall: const TextStyle(
-          fontWeight: FontWeight.bold,
-          color: Color(0xFF1E293B), // Slate 800
-        ),
-        titleLarge: const TextStyle(
-          fontWeight: FontWeight.bold,
-          color: Color(0xFF1E293B), // Slate 800
-        ),
-        titleMedium: const TextStyle(
-          fontWeight: FontWeight.w600,
-          color: Color(0xFF334155), // Slate 700
-        ),
-        bodyMedium: const TextStyle(color: Color(0xFF334155)), // Slate 700
-        bodySmall: const TextStyle(color: Color(0xFF64748B)), // Slate 500
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.grey),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.blueGrey.shade200),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: workiaPrimary, width: 2),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
-        ),
-        labelStyle: const TextStyle(color: Colors.black54),
-      ),
-      cardTheme:
-          const CardThemeData(
-            color: Colors.white,
-            surfaceTintColor: Colors.white,
-            elevation: 2,
-            margin: EdgeInsets.only(bottom: 12),
-          ).copyWith(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: workiaPrimary,
-          foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: workiaPrimary,
-          side: const BorderSide(color: workiaPrimary),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        ),
-      ),
-      listTileTheme: const ListTileThemeData(
-        minLeadingWidth: 24,
-        contentPadding: EdgeInsets.symmetric(horizontal: 12),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // Configuración de GoRouter.  El enrutador gestiona la
-    // navegación entre las pantallas principales (login, registro,
-    // aplicación principal).  Al utilizar `extra` se pueden pasar
-    // parámetros como el rol o el nombre de usuario a la pantalla
-    // principal sin exponerlos en la URL.
-    final GoRouter router = GoRouter(
-      initialLocation: '/home',
-      refreshListenable: context.read<UserSessionProvider>(),
-      redirect: (context, state) {
-        final session = context.read<UserSessionProvider>();
-
-        // Si est cargando, no redirigir an (o mostrar splash)
-        if (session.isLoading) return null;
-
-        final loggingIn = state.uri.toString() == '/login';
-        final registering = state.uri.toString() == '/register';
-        final loggedIn = session.isLoggedIn;
-
-        // Si no est logueado y no est en login ni register, ir a login
-        if (!loggedIn && !loggingIn && !registering) return '/login';
-
-        // Si est logueado y trata de ir a login/register, ir a home
-        if (loggedIn && (loggingIn || registering)) return '/home';
-
-        return null;
-      },
-      routes: [
-        GoRoute(path: '/login', builder: (context, state) => const LoginPage()),
-        GoRoute(
-          path: '/register',
-          builder: (context, state) => const RegisterPage(),
-        ),
-        GoRoute(
-          path: '/home',
-          builder: (context, state) {
-            final session = context.read<UserSessionProvider>();
-            // Si por alguna razn llega aqu sin sesin (por el delay del redirect),
-            // mostramos un loader o el redirect se encargar.
-            if (!session.isLoggedIn) {
-              return const Scaffold(
-                body: Center(child: CircularProgressIndicator()),
-              );
-            }
-
-            // Mapeo de roles y pginas permitidas
-            final Map<String, List<String>> roleScreens = {
-              'PERF_ADMIN': [
-                'agenda',
-                'clientes',
-                'mis_trabajos',
-                'gastos',
-                'balance',
-                'usuarios',
-                'configuracion',
-              ],
-              'PERF_FIN': ['gastos', 'balance'],
-              'PERF_TEC': ['agenda', 'mis_trabajos'],
-            };
-
-            final allowed = roleScreens[session.userRole] ?? [];
-
-            return MainApp(
-              role: session.userRole,
-              allowedPages: allowed,
-              userName: session.userName,
-              userId: session.userId,
-              empresaId: session.empresaId,
-            );
-          },
-        ),
-      ],
-    );
-
-    return Consumer<LocaleProvider>(
-      builder: (context, localeProvider, child) {
-        return MaterialApp.router(
-          title: 'Workia',
-          theme: _buildWorkiaTheme(),
-          routerConfig: router,
-          locale: localeProvider.locale,
-          localizationsDelegates: const [
-            AppLocalizations.delegate,
-            GlobalMaterialLocalizations.delegate,
-            GlobalWidgetsLocalizations.delegate,
-            GlobalCupertinoLocalizations.delegate,
-          ],
-          supportedLocales: const [
-            Locale('en'), // English
-            Locale('es'), // Spanish
-          ],
-        );
-      },
     );
   }
 }
