@@ -55,7 +55,8 @@ class TrabajosViewModel extends ChangeNotifier {
   Future<void> cargarTrabajos(String empresaId) async {
     _cargando = true;
     notifyListeners();
-    _trabajos = await _obtenerTrabajos(empresaId);
+    final todos = await _obtenerTrabajos(empresaId);
+    _trabajos = todos.where((t) => t.activo).toList();
     _filtrados = [];
     _buscando = false;
     _cargando = false;

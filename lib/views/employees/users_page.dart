@@ -40,7 +40,7 @@ class _UsersPageState extends State<UsersPage> {
   String _estadoFiltro = 'Activos';
   String _rolFiltro = 'Todos';
   // Almacena la lista filtrada por búsqueda.  Se combinará con los filtros de estado y rol en build().
-  List<Usuario> _filteredUsers = [];
+  // List<Usuario> _filteredUsers = []; // Removed: unused
 
   /// Construye el panel de filtros para la página de usuarios.  Se
   /// utiliza dentro de un AnimatedSwitcher para animar su aparición
@@ -118,7 +118,10 @@ class _UsersPageState extends State<UsersPage> {
   @override
   void initState() {
     super.initState();
-    _searchController.addListener(_onSearchChanged);
+    // Trigger rebuild on search text change
+    _searchController.addListener(() {
+      setState(() {});
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<UsuariosViewModel>().cargarUsuarios(widget.empresaId);
     });
@@ -130,26 +133,7 @@ class _UsersPageState extends State<UsersPage> {
     super.dispose();
   }
 
-  void _onSearchChanged() {
-    final query = _searchController.text.trim();
-    setState(() {
-      // La búsqueda se maneja filtrando _filteredUsers en build(); aquí solo actualizamos la lista base.
-      final all = context.read<UsuariosViewModel>().usuarios;
-      if (query.isEmpty) {
-        _filteredUsers = all;
-      } else {
-        final lower = query.toLowerCase();
-        _filteredUsers = all
-            .where(
-              (u) =>
-                  u.nombre.toLowerCase().contains(lower) ||
-                  u.email.toLowerCase().contains(lower) ||
-                  u.perfilId.toLowerCase().contains(lower),
-            )
-            .toList();
-      }
-    });
-  }
+  // Se eliminó _onSearchChanged porque el filtrado ahora es reactivo en el método build().
 
   /// Muestra un diálogo para ver problemas y reportar nuevos.  Este método
   /// ya no se utiliza porque la navegación a los problemas se centralizó
@@ -169,8 +153,20 @@ class _UsersPageState extends State<UsersPage> {
   Widget build(BuildContext context) {
     final usuarios = context.watch<UsuariosViewModel>().usuarios;
     final t = AppLocalizations.of(context)!;
-    if (_filteredUsers.isEmpty && _searchController.text.isEmpty) {
-      _filteredUsers = usuarios;
+
+    // Filter logic moved directly to build to ensure reactivity
+    List<Usuario> displayList = List<Usuario>.from(usuarios);
+    final query = _searchController.text.trim().toLowerCase();
+
+    if (query.isNotEmpty) {
+      displayList = displayList
+          .where(
+            (u) =>
+                u.nombre.toLowerCase().contains(query) ||
+                u.email.toLowerCase().contains(query) ||
+                u.perfilId.toLowerCase().contains(query),
+          )
+          .toList();
     }
     return Scaffold(
       appBar: AppBar(
@@ -275,8 +271,9 @@ class _UsersPageState extends State<UsersPage> {
             Expanded(
               child: Consumer<UsuariosViewModel>(
                 builder: (context, usuariosVM, child) {
-                  // Tomar la lista filtrada por búsqueda (_filteredUsers)
-                  var list = List<Usuario>.from(_filteredUsers);
+                  // Use the calculated displayList
+                  var list = List<Usuario>.from(displayList);
+
                   // Aplicar filtro por estado
                   if (_estadoFiltro != 'Todos') {
                     list = list.where((u) {
@@ -296,6 +293,7 @@ class _UsersPageState extends State<UsersPage> {
                       await usuariosVM.cargarUsuarios(widget.empresaId);
                     },
                     child: ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
                       itemCount: list.length,
                       itemBuilder: (context, index) {
                         final user = list[index];
@@ -343,30 +341,9 @@ class _UsersPageState extends State<UsersPage> {
                                       );
                                       if (!mounted) return;
                                       // Actualizar lista al volver
-                                      final query = _searchController.text
-                                          .trim();
-                                      final all = usuariosVM.usuarios;
-                                      setState(() {
-                                        if (query.isEmpty) {
-                                          _filteredUsers = all;
-                                        } else {
-                                          final lower = query.toLowerCase();
-                                          _filteredUsers = all
-                                              .where(
-                                                (u) =>
-                                                    u.nombre
-                                                        .toLowerCase()
-                                                        .contains(lower) ||
-                                                    u.email
-                                                        .toLowerCase()
-                                                        .contains(lower) ||
-                                                    u.perfilId
-                                                        .toLowerCase()
-                                                        .contains(lower),
-                                              )
-                                              .toList();
-                                        }
-                                      });
+                                      if (!mounted) return;
+                                      // Actualizar lista al volver
+                                      setState(() {});
                                     },
                                   ),
                                 // Botón para eliminar (solo admin)
@@ -426,30 +403,9 @@ class _UsersPageState extends State<UsersPage> {
                                           widget.empresaId,
                                         );
                                         if (!mounted) return;
-                                        final query = _searchController.text
-                                            .trim();
-                                        final all = usuariosVM.usuarios;
-                                        setState(() {
-                                          if (query.isEmpty) {
-                                            _filteredUsers = all;
-                                          } else {
-                                            final lower = query.toLowerCase();
-                                            _filteredUsers = all
-                                                .where(
-                                                  (u) =>
-                                                      u.nombre
-                                                          .toLowerCase()
-                                                          .contains(lower) ||
-                                                      u.email
-                                                          .toLowerCase()
-                                                          .contains(lower) ||
-                                                      u.perfilId
-                                                          .toLowerCase()
-                                                          .contains(lower),
-                                                )
-                                                .toList();
-                                          }
-                                        });
+                                        if (!mounted) return;
+                                        // Actualizar lista al volver
+                                        setState(() {});
                                       }
                                     },
                                   ),
@@ -472,29 +428,9 @@ class _UsersPageState extends State<UsersPage> {
                                     );
                                     if (!mounted) return;
                                     // Actualizar lista al volver
-                                    final query = _searchController.text.trim();
-                                    final all = usuariosVM.usuarios;
-                                    setState(() {
-                                      if (query.isEmpty) {
-                                        _filteredUsers = all;
-                                      } else {
-                                        final lower = query.toLowerCase();
-                                        _filteredUsers = all
-                                            .where(
-                                              (u) =>
-                                                  u.nombre
-                                                      .toLowerCase()
-                                                      .contains(lower) ||
-                                                  u.email
-                                                      .toLowerCase()
-                                                      .contains(lower) ||
-                                                  u.perfilId
-                                                      .toLowerCase()
-                                                      .contains(lower),
-                                            )
-                                            .toList();
-                                      }
-                                    });
+                                    if (!mounted) return;
+                                    // Actualizar lista al volver
+                                    setState(() {});
                                   },
                           ),
                         );
@@ -523,48 +459,9 @@ class _UsersPageState extends State<UsersPage> {
           // Recargar la lista de usuarios al volver
           await usuariosVM.cargarUsuarios(widget.empresaId);
           if (!mounted) return;
-          setState(() {
-            _filteredUsers = usuariosVM.usuarios;
-          });
+          setState(() {});
         },
         child: const Icon(Icons.add),
-      ),
-    );
-  }
-}
-
-class _UserItem extends StatelessWidget {
-  const _UserItem({required this.user, required this.onTap});
-  final Usuario user;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    String roleLabel;
-    switch (user.perfilId) {
-      case 'PERF_ADMIN':
-        roleLabel = AppLocalizations.of(context)!.adminRole;
-        break;
-      case 'PERF_FIN':
-        roleLabel = AppLocalizations.of(context)!.financeRole;
-        break;
-      case 'PERF_TEC':
-        roleLabel = AppLocalizations.of(context)!.technicianRole;
-        break;
-      default:
-        roleLabel = user.perfilId;
-    }
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: Theme.of(context).primaryColor,
-          child: const Icon(Icons.person, color: Colors.white),
-        ),
-        title: Text(user.nombre),
-        subtitle: Text(roleLabel),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
       ),
     );
   }

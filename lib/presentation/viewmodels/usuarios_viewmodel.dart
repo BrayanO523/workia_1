@@ -35,7 +35,8 @@ class UsuariosViewModel extends ChangeNotifier {
   Future<void> cargarUsuarios(String empresaId) async {
     _cargando = true;
     notifyListeners();
-    _usuarios = await _obtenerUsuarios(empresaId);
+    final todos = await _obtenerUsuarios(empresaId);
+    _usuarios = todos.where((u) => u.activo).toList();
     _cargando = false;
     notifyListeners();
   }

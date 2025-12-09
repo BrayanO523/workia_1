@@ -586,6 +586,7 @@ class _ProblemsPageState extends State<ProblemsPage> {
                     ]);
                   },
                   child: ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     itemCount: filtered.length,
                     itemBuilder: (context, index) {

@@ -40,7 +40,8 @@ class ClientesViewModel extends ChangeNotifier {
   Future<void> cargarClientes(String empresaId) async {
     _cargando = true;
     notifyListeners();
-    _clientes = await _obtenerClientes(empresaId);
+    final todos = await _obtenerClientes(empresaId);
+    _clientes = todos.where((c) => c.activo).toList();
     _filtrados = [];
     _buscando = false;
     _cargando = false;

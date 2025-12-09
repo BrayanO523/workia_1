@@ -351,6 +351,7 @@ class _JobsPageState extends State<JobsPage> {
                         ]);
                       },
                       child: ListView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
                         itemCount: listaFiltrada.length,
                         itemBuilder: (context, index) {
                           final job = listaFiltrada[index];

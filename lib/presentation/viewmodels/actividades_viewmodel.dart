@@ -61,7 +61,9 @@ class ActividadesViewModel extends ChangeNotifier {
 
     final actividades = await _obtener.call(trabajoAsignadoId, empresaId);
 
-    _actividadesPorAsignacion[trabajoAsignadoId] = actividades;
+    _actividadesPorAsignacion[trabajoAsignadoId] = actividades
+        .where((a) => a.activo)
+        .toList();
     _cargando = false;
     notifyListeners();
   }
@@ -102,6 +104,7 @@ class ActividadesViewModel extends ChangeNotifier {
 
     // Organizar las actividades en el mapa por trabajoAsignadoId
     for (final actividad in actividades) {
+      if (!actividad.activo) continue; // Skip inactive
       if (_actividadesPorAsignacion.containsKey(actividad.trabajoAsignadoId)) {
         final lista = _actividadesPorAsignacion[actividad.trabajoAsignadoId]!;
         if (!lista.any((a) => a.id == actividad.id)) {

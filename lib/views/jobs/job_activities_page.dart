@@ -80,11 +80,72 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
               await actividadesVM.cargarActividades(asig.id, asig.empresaId);
             },
             child: ListView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(16),
               itemCount: actividades.length,
               itemBuilder: (context, index) {
                 final act = actividades[index];
-                return ActivityItem(actividad: act, showClient: false);
+                final canEdit =
+                    widget.role == 'PERF_ADMIN' ||
+                    (widget.role == 'PERF_TEC' &&
+                        act.tecnicoId == widget.userId);
+
+                return ActivityItem(
+                  actividad: act,
+                  showClient: false,
+                  onEdit: canEdit
+                      ? () {
+                          showDialog(
+                            context: context,
+                            builder: (_) => ActivityDialog(
+                              trabajoId: widget.asignacion.trabajoId,
+                              trabajoAsignadoId: widget.asignacion.id,
+                              clienteId: widget.asignacion.clienteId,
+                              empresaId: widget.asignacion.empresaId,
+                              userId: widget.userId,
+                              userName: widget.userId,
+                              existingActivity: act,
+                            ),
+                          );
+                        }
+                      : null,
+                  onDelete: canEdit
+                      ? () {
+                          showDialog(
+                            context: context,
+                            builder: (ctx) => AlertDialog(
+                              title: Text(t.confirmDeleteTitle),
+                              content: Text(
+                                t.confirmDeleteActivityMessage.replaceAll(
+                                  'activdad',
+                                  'actividad',
+                                ),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(ctx),
+                                  child: Text(t.cancelButton),
+                                ),
+                                TextButton(
+                                  onPressed: () async {
+                                    Navigator.pop(ctx);
+                                    await actividadesVM.eliminar(
+                                      act.id,
+                                      widget.asignacion.id,
+                                      widget.asignacion.empresaId,
+                                    );
+                                  },
+                                  child: Text(
+                                    t.deleteButton,
+                                    style: const TextStyle(color: Colors.red),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+                      : null,
+                );
               },
             ),
           );

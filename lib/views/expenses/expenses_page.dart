@@ -129,15 +129,31 @@ class _ExpensesPageState extends State<ExpensesPage> {
                           child: Text(t.cancelButton),
                         ),
                         TextButton(
-                          onPressed: () {
-                            // Start deletion
+                          onPressed: () async {
                             final gastosVM = context.read<GastosViewModel>();
-                            // We need the full Gasto object to delete properly if it requires indices or reloading,
-                            // but the viewmodel usually takes ID or object.
-                            // Checking ViewModel signature...
-                            // Ideally we need: eliminar(String id, String empresaId)
-                            gastosVM.eliminar(expense.id, widget.empresaId);
-                            Navigator.pop(ctx);
+                            try {
+                              await gastosVM.eliminar(
+                                expense.id,
+                                widget.empresaId,
+                              );
+                              if (context.mounted) {
+                                Navigator.pop(ctx);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text('Gasto eliminado'),
+                                  ),
+                                );
+                              }
+                            } catch (e) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Error: $e'),
+                                    backgroundColor: Colors.red,
+                                  ),
+                                );
+                              }
+                            }
                           },
                           child: Text(
                             t.deleteButton,
@@ -307,19 +323,6 @@ class _ExpensesPageState extends State<ExpensesPage> {
           type: tipo.nombre,
         );
       }),
-      ...ExpensesRepository.completed
-          .where((m) => m.amount != null)
-          .map(
-            (m) => Expense(
-              id: '',
-              name: '${m.type}: ${m.description}',
-              date: DateTime.now(),
-              amount: m.amount!,
-              description: m.description,
-              createdBy: 'Sistema',
-              type: m.type,
-            ),
-          ),
     ];
     final List<MaterialExpense> pending = ExpensesRepository.pending;
     final bool showPending =
@@ -384,6 +387,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
           ]);
         },
         child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.all(16),
           children: [
             if (showPending && pending.isNotEmpty) ...[

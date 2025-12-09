@@ -49,7 +49,8 @@ class GastosViewModel extends ChangeNotifier {
   Future<void> cargarGastos(String empresaId) async {
     _cargando = true;
     notifyListeners();
-    _gastos = await _obtenerGastos(empresaId);
+    final todos = await _obtenerGastos(empresaId);
+    _gastos = todos.where((g) => g.activo).toList();
     _cargando = false;
     notifyListeners();
   }
@@ -78,6 +79,8 @@ class GastosViewModel extends ChangeNotifier {
   }
 
   Future<void> eliminar(String id, String empresaId) async {
+    // Usamos el caso de uso de eliminar, que ya implementa el borrado lógico
+    // en el repositorio.
     await _eliminarGasto(id);
     await cargarGastos(empresaId);
   }

@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-
 import '../../domain/repositories/gasto_repository.dart';
 import '../../models/gasto.dart';
 import '../../models/tipo_gasto.dart';
@@ -26,8 +25,10 @@ class GastoRepositoryFirestore implements GastoRepository {
   @override
   Future<List<Gasto>> obtenerGastos(String empresaId) async {
     if (empresaId.isEmpty) throw ArgumentError('empresaId cannot be empty');
+    // Filtrar solo los gastos activos desde Firestore para eficiencia
     final snapshot = await _gastosRef
         .where('empresaId', isEqualTo: empresaId)
+        .where('activo', isEqualTo: true)
         .get();
     final gastos = snapshot.docs
         .map((doc) => Gasto.fromJson({...doc.data(), 'id': doc.id}))
@@ -62,6 +63,13 @@ class GastoRepositoryFirestore implements GastoRepository {
   }
 
   @override
+  Future<void> eliminarGasto(String id) async {
+    if (id.isEmpty) return;
+    // Borrado lógico: update activo = false
+    await _gastosRef.doc(id).update({'activo': false});
+  }
+
+  @override
   Future<void> actualizarGasto(Gasto gasto) async {
     if (gasto.id.isEmpty) return;
     final doc = _gastosRef.doc(gasto.id);
@@ -78,17 +86,11 @@ class GastoRepositoryFirestore implements GastoRepository {
   }
 
   @override
-  Future<void> eliminarGasto(String id) async {
-    if (id.isEmpty) return;
-    // En lugar de borrar físicamente, marcamos el gasto como inactivo
-    await _gastosRef.doc(id).update({'activo': false});
-  }
-
-  @override
   Future<List<Gasto>> gastosPorTipo(String tipoId, String empresaId) async {
     final snapshot = await _gastosRef
         .where('empresaId', isEqualTo: empresaId)
         .where('idTipoGasto', isEqualTo: tipoId)
+        .where('activo', isEqualTo: true)
         .get();
     return snapshot.docs
         .map((doc) => Gasto.fromJson({...doc.data(), 'id': doc.id}))
@@ -101,11 +103,12 @@ class GastoRepositoryFirestore implements GastoRepository {
     DateTime fin,
     String empresaId,
   ) async {
-    // Incluir gastos cuyo fechaGasto esté en el rango [inicio, fin].
+    // Incluir gastos cuyo fechaGasto esté en el rango [inicio, fin] y estén activos
     final snapshot = await _gastosRef
         .where('empresaId', isEqualTo: empresaId)
         .where('fechaGasto', isGreaterThanOrEqualTo: Timestamp.fromDate(inicio))
         .where('fechaGasto', isLessThanOrEqualTo: Timestamp.fromDate(fin))
+        .where('activo', isEqualTo: true)
         .get();
     return snapshot.docs
         .map((doc) => Gasto.fromJson({...doc.data(), 'id': doc.id}))

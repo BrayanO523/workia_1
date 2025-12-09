@@ -1383,4 +1383,7 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get confirmDeleteActivityMessage =>
       '¿Estás seguro de que deseas eliminar esta actividad?';
+
+  @override
+  String get expenseDeleted => 'Gasto eliminado correctamente.';
 }

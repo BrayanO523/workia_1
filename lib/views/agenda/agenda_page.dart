@@ -887,6 +887,7 @@ class _AgendaPageState extends State<AgendaPage> {
                         ),
                         Expanded(
                           child: SingleChildScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -1426,6 +1427,7 @@ class _AgendaPageState extends State<AgendaPage> {
                       // Contenido scrollable: filtros y lista
                       Expanded(
                         child: SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [

@@ -376,6 +376,7 @@ class _ClientsPageState extends State<ClientsPage> {
                   ]);
                 },
                 child: ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.only(bottom: 80),
                   itemCount: filteredClients.length,
                   itemBuilder: (context, index) {

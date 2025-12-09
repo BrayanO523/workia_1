@@ -2743,6 +2743,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to delete this activity?'**
   String get confirmDeleteActivityMessage;
+
+  /// No description provided for @expenseDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Expense deleted successfully.'**
+  String get expenseDeleted;
 }
 
 class _AppLocalizationsDelegate

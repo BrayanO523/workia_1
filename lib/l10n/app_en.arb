@@ -531,5 +531,6 @@
     "technicianRole": "Technician",
     "assignedFilter": "Assigned",
     "unassignedFilter": "Unassigned",
-    "confirmDeleteActivityMessage": "Are you sure you want to delete this activity?"
+    "confirmDeleteActivityMessage": "Are you sure you want to delete this activity?",
+    "expenseDeleted": "Expense deleted successfully."
 }

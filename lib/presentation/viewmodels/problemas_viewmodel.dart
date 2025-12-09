@@ -35,7 +35,8 @@ class ProblemasViewModel extends ChangeNotifier {
   Future<void> cargarProblemas(String empresaId) async {
     _cargando = true;
     notifyListeners();
-    _problemas = await _obtenerProblemas(empresaId);
+    final todos = await _obtenerProblemas(empresaId);
+    _problemas = todos.where((p) => p.activo).toList();
     _cargando = false;
     notifyListeners();
   }

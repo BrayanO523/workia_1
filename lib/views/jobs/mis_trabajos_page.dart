@@ -629,6 +629,7 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                         ]);
                       },
                       child: ListView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
                         itemCount: filtered.length,
                         itemBuilder: (context, index) {
                           final trabajo = filtered[index];
