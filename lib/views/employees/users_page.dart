@@ -280,9 +280,12 @@ class _UsersPageState extends State<UsersPage> {
                   // Aplicar filtro por estado
                   if (_estadoFiltro != 'Todos') {
                     list = list.where((u) {
-                      if (_estadoFiltro == 'Activos' && !u.activo) return false;
-                      if (_estadoFiltro == 'Inactivos' && u.activo)
+                      if (_estadoFiltro == 'Activos' && !u.activo) {
                         return false;
+                      }
+                      if (_estadoFiltro == 'Inactivos' && u.activo) {
+                        return false;
+                      }
                       return true;
                     }).toList();
                   }
@@ -409,6 +412,7 @@ class _UsersPageState extends State<UsersPage> {
                                       ),
                                     );
                                     if (confirm == true) {
+                                      if (!mounted) return;
                                       final usuariosVM = context
                                           .read<UsuariosViewModel>();
                                       await usuariosVM.inactivar(
@@ -520,43 +524,6 @@ class _UsersPageState extends State<UsersPage> {
           });
         },
         child: const Icon(Icons.add),
-      ),
-    );
-  }
-}
-
-class _UserItem extends StatelessWidget {
-  const _UserItem({required this.user, required this.onTap});
-  final Usuario user;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    String roleLabel;
-    switch (user.perfilId) {
-      case 'PERF_ADMIN':
-        roleLabel = AppLocalizations.of(context)!.adminRole;
-        break;
-      case 'PERF_FIN':
-        roleLabel = AppLocalizations.of(context)!.financeRole;
-        break;
-      case 'PERF_TEC':
-        roleLabel = AppLocalizations.of(context)!.technicianRole;
-        break;
-      default:
-        roleLabel = user.perfilId;
-    }
-    return Card(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: Theme.of(context).primaryColor,
-          child: const Icon(Icons.person, color: Colors.white),
-        ),
-        title: Text(user.nombre),
-        subtitle: Text(roleLabel),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
       ),
     );
   }

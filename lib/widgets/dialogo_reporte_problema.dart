@@ -352,6 +352,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
           (a) => a.id == _selectedRefId,
         );
       } catch (_) {
+        // Assignment not found
         asig = null;
       }
       if (asig != null) {
@@ -364,6 +365,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
       try {
         gasto = widget.gastos.firstWhere((g) => g.id == _selectedRefId);
       } catch (_) {
+        // Expense not found
         gasto = null;
       }
       if (gasto != null) {
@@ -390,7 +392,11 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
         );
         nombreReportante = u.nombre;
         rolReportante = u.perfilId;
-      } catch (_) {}
+        nombreReportante = u.nombre;
+        rolReportante = u.perfilId;
+      } catch (_) {
+        // User not found
+      }
     }
 
     final problema = widget.problema != null
@@ -466,7 +472,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                 const SizedBox(height: 8),
                 if ((widget.allowedTipos ?? [_selectedTipo]).length > 1)
                   DropdownButtonFormField<String>(
-                    value: _selectedTipo,
+                    initialValue: _selectedTipo,
                     menuMaxHeight: 300,
                     decoration: InputDecoration(
                       labelText: AppLocalizations.of(
@@ -491,7 +497,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                 const SizedBox(height: 8),
                 if (_selectedTipo != 'Otro')
                   DropdownButtonFormField<String>(
-                    value: _selectedRefId,
+                    initialValue: _selectedRefId,
                     isExpanded: true,
                     itemHeight: null,
                     menuMaxHeight: 300,
@@ -549,7 +555,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                             Consumer<UsuariosViewModel>(
                               builder: (context, usuariosVM, child) {
                                 return DropdownButtonFormField<String>(
-                                  value: _selectedReporterId,
+                                  initialValue: _selectedReporterId,
                                   menuMaxHeight: 300,
                                   decoration: InputDecoration(
                                     labelText: AppLocalizations.of(
@@ -576,7 +582,7 @@ class _DialogoReporteProblemaState extends State<DialogoReporteProblema> {
                             Consumer<UsuariosViewModel>(
                               builder: (context, usuariosVM, child) {
                                 return DropdownButtonFormField<String>(
-                                  value:
+                                  initialValue:
                                       _selectedResolverId != null &&
                                           _selectedResolverId!.isNotEmpty
                                       ? _selectedResolverId

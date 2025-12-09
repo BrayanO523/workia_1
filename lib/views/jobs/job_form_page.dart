@@ -79,11 +79,7 @@ class _JobFormPageState extends State<JobFormPage> {
     // mayúsculas) para evitar colisiones.
     final jobId = widget.job?.id.isNotEmpty == true
         ? widget.job!.id
-        : 'TRB_' +
-              _titleController.text
-                  .trim()
-                  .replaceAll(RegExp(r'\s+'), '_')
-                  .toUpperCase();
+        : 'TRB_${_titleController.text.trim().replaceAll(RegExp(r'\s+'), '_').toUpperCase()}';
 
     // Obtener el id de la empresa asociada al usuario actual.
     final empresaVM = context.read<EmpresaViewModel?>();

@@ -284,10 +284,10 @@ class _ActivityDialogState extends State<ActivityDialog> {
       ),
       actions: [
         TextButton(
-          child: Text(t.cancelButton),
           onPressed: () => Navigator.of(context).pop(),
+          child: Text(t.cancelButton),
         ),
-        ElevatedButton(child: Text(t.saveButton), onPressed: _saveActivity),
+        ElevatedButton(onPressed: _saveActivity, child: Text(t.saveButton)),
       ],
     );
   }

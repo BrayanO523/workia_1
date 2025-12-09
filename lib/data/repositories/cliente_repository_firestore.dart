@@ -38,10 +38,7 @@ class ClienteRepositoryFirestore implements ClienteRepository {
       // Se reemplazan los espacios por guiones bajos y se convierte a mayúsculas
       // anteponiendo el prefijo "CL_" para seguir la nomenclatura solicitada.
       final String id =
-          'CL_' +
-          cliente.nombre.replaceAll(RegExp(r'\s+'), '_').toUpperCase() +
-          '_' +
-          DateTime.now().millisecondsSinceEpoch.toString();
+          'CL_${cliente.nombre.replaceAll(RegExp(r'\s+'), '_').toUpperCase()}_${DateTime.now().millisecondsSinceEpoch}';
       final data = cliente.toJson();
       // Remover el campo 'id' del objeto ya que Firestore usa el ID del documento
       data.remove('id');

@@ -1,0 +1,72 @@
+﻿Analyzing workia...                                             
+
+   info - Don't use 'BuildContext's across async gaps - lib\views\auth\register_company_page.dart:118:7 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\views\clients\client_tabs_page.dart:259:20 - use_build_context_synchronously
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\views\clients\client_tabs_page.dart:382:31 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\views\clients\client_tabs_page.dart:650:61 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\clients\client_tabs_page.dart:661:43 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\clients\client_tabs_page.dart:666:49 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\clients\client_tabs_page.dart:743:7 - use_build_context_synchronously
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\views\clients\client_tabs_page.dart:840:25 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\views\clients\client_tabs_page.dart:1129:7 - use_build_context_synchronously
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\views\clients\client_tabs_page.dart:1225:25 - deprecated_member_use
+   info - The local variable '_localizedStatus' starts with an underscore - lib\views\clients\client_tabs_page.dart:1447:12 - no_leading_underscores_for_local_identifiers
+   info - 'groupValue' is deprecated and shouldn't be used. Use a RadioGroup ancestor to manage group value instead. This feature was deprecated after v3.32.0-0.0.pre - lib\views\clients\client_tabs_page.dart:1477:19 - deprecated_member_use
+   info - 'onChanged' is deprecated and shouldn't be used. Use RadioGroup to handle value change instead. This feature was deprecated after v3.32.0-0.0.pre - lib\views\clients\client_tabs_page.dart:1478:19 - deprecated_member_use
+warning - The declaration '_assignJobs' isn't referenced - lib\views\clients\clients_page.dart:87:8 - unused_element
+   info - Don't use 'BuildContext's across async gaps - lib\views\clients\clients_page.dart:169:47 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\employees\users_page.dart:415:58 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\jobs\job_detail_page.dart:113:42 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\jobs\job_detail_page.dart:114:42 - use_build_context_synchronously
+   info - The local variable '_formatDate' starts with an underscore - lib\views\jobs\job_detail_page.dart:215:12 - no_leading_underscores_for_local_identifiers
+   info - Don't use 'BuildContext's across async gaps - lib\views\jobs\job_detail_page.dart:220:7 - use_build_context_synchronously
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\views\jobs\job_detail_page.dart:346:27 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\views\jobs\job_detail_page.dart:583:36 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\views\jobs\job_detail_page.dart:585:44 - use_build_context_synchronously
+   info - The local variable '_indexOfStatus' starts with an underscore - lib\views\jobs\job_detail_page.dart:776:9 - no_leading_underscores_for_local_identifiers
+   info - The local variable '_addCatalogClient' starts with an underscore - lib\views\jobs\job_detail_page.dart:808:10 - no_leading_underscores_for_local_identifiers
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\views\jobs\job_detail_page.dart:990:25 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\views\jobs\job_detail_page.dart:1419:15 - deprecated_member_use
+   info - Unnecessary use of 'toList' in a spread - lib\views\jobs\job_detail_page.dart:1901:14 - unnecessary_to_list_in_spreads
+   info - Use interpolation to compose strings and values - lib\views\jobs\job_form_page.dart:82:11 - prefer_interpolation_to_compose_strings
+   info - Statements in an if should be enclosed in a block - lib\views\jobs\jobs_page.dart:182:35 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\views\jobs\jobs_page.dart:184:35 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\views\jobs\jobs_page.dart:186:35 - curly_braces_in_flow_control_structures
+   info - Don't use 'BuildContext's across async gaps - lib\views\jobs\mis_trabajos_page.dart:639:35 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\jobs\mis_trabajos_page.dart:753:44 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\jobs\mis_trabajos_page.dart:754:44 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\jobs\mis_trabajos_page.dart:796:46 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\jobs\old_job_detail_page.dart:113:42 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\jobs\old_job_detail_page.dart:114:42 - use_build_context_synchronously
+   info - The local variable '_formatDate' starts with an underscore - lib\views\jobs\old_job_detail_page.dart:214:12 - no_leading_underscores_for_local_identifiers
+   info - Don't use 'BuildContext's across async gaps - lib\views\jobs\old_job_detail_page.dart:219:7 - use_build_context_synchronously
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\views\jobs\old_job_detail_page.dart:345:27 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\views\jobs\old_job_detail_page.dart:580:36 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\views\jobs\old_job_detail_page.dart:582:44 - use_build_context_synchronously
+   info - The local variable '_indexOfStatus' starts with an underscore - lib\views\jobs\old_job_detail_page.dart:751:9 - no_leading_underscores_for_local_identifiers
+   info - The local variable '_addCatalogClient' starts with an underscore - lib\views\jobs\old_job_detail_page.dart:783:10 - no_leading_underscores_for_local_identifiers
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\views\jobs\old_job_detail_page.dart:962:25 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\views\jobs\old_job_detail_page.dart:1391:15 - deprecated_member_use
+   info - Unnecessary use of 'toList' in a spread - lib\views\jobs\old_job_detail_page.dart:1918:14 - unnecessary_to_list_in_spreads
+   info - Statements in an if should be enclosed in a block - lib\views\reports\balance_page.dart:84:7 - curly_braces_in_flow_control_structures
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\reports\balance_page.dart:755:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\reports\balance_page.dart:813:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\reports\balance_page.dart:847:58 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\reports\balance_page.dart:848:58 - deprecated_member_use
+   info - The local variable '_obtenerClientes' starts with an underscore - lib\widgets\agenda_jobs_panel.dart:43:16 - no_leading_underscores_for_local_identifiers
+   info - The local variable '_obtenerTecnicos' starts with an underscore - lib\widgets\agenda_jobs_panel.dart:57:16 - no_leading_underscores_for_local_identifiers
+   info - Don't use 'BuildContext's across async gaps - lib\widgets\agenda_jobs_panel.dart:140:5 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\widgets\agenda_jobs_panel.dart:145:31 - use_build_context_synchronously
+warning - The declaration '_FiltroDropdown' isn't referenced - lib\widgets\agenda_jobs_panel.dart:429:7 - unused_element
+   info - Use interpolation to compose strings and values - lib\widgets\chatbot_sheet.dart:89:11 - prefer_interpolation_to_compose_strings
+   info - Don't use 'BuildContext's across async gaps - lib\widgets\cliente_form.dart:111:7 - use_build_context_synchronously
+   info - The local variable '_searchAddress' starts with an underscore - lib\widgets\cliente_form.dart:124:26 - no_leading_underscores_for_local_identifiers
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\widgets\cliente_form.dart:448:15 - deprecated_member_use
+   info - The local variable '_buildContent' starts with an underscore - lib\widgets\dialogo_reporte_problema.dart:442:12 - no_leading_underscores_for_local_identifiers
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\widgets\dialogo_reporte_problema.dart:475:21 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\widgets\dialogo_reporte_problema.dart:500:21 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\widgets\dialogo_reporte_problema.dart:558:35 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\widgets\dialogo_reporte_problema.dart:585:35 - deprecated_member_use
+   info - Empty catch block - lib\widgets\old_activity_dialog_fixed.dart:460:19 - empty_catches
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\widgets\usuario_form.dart:109:13 - deprecated_member_use
+

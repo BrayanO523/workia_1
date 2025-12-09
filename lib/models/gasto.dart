@@ -128,7 +128,7 @@ class Gasto {
   }
 
   factory Gasto.fromJson(Map<String, dynamic> json) {
-    DateTime? _parseFecha(dynamic valor) {
+    DateTime? parseFecha(dynamic valor) {
       if (valor is DateTime) return valor;
       if (valor is String) return DateTime.tryParse(valor);
       if (valor is Timestamp) return valor.toDate();
@@ -147,7 +147,7 @@ class Gasto {
     return Gasto(
       id: json['id'] as String? ?? '',
       fechaGasto:
-          _parseFecha(json['fechaGasto'] ?? json['fecha_gasto']) ??
+          parseFecha(json['fechaGasto'] ?? json['fecha_gasto']) ??
           DateTime.now(),
       monto: (json['monto'] as num?)?.toDouble() ?? 0.0,
       empresaId:
@@ -170,10 +170,10 @@ class Gasto {
           json['idtipogasto'] as String? ??
           '',
       descripcion: json['descripcion'] as String? ?? '',
-      fechaCreacion: _parseFecha(
+      fechaCreacion: parseFecha(
         json['fechaCreacion'] ?? json['fecha_creacion'],
       ),
-      fechaActualizacion: _parseFecha(
+      fechaActualizacion: parseFecha(
         json['fechaActualizacion'] ?? json['fecha_actualizacion'],
       ),
       creadoPor:

@@ -92,7 +92,7 @@ class Actividad {
   String get empleadoNombre => tecnicoNombre;
 
   factory Actividad.fromJson(Map<String, dynamic> json) {
-    DateTime? _parseFecha(dynamic valor) {
+    DateTime? parseFecha(dynamic valor) {
       if (valor == null) return null;
       if (valor is DateTime) return valor;
       if (valor is String && valor.isNotEmpty) {
@@ -103,35 +103,54 @@ class Actividad {
         final nanos = valor['_nanoseconds'] as int?;
         if (seconds != null && nanos != null) {
           return DateTime.fromMillisecondsSinceEpoch(
-              seconds * 1000 + nanos ~/ 1000000);
+            seconds * 1000 + nanos ~/ 1000000,
+          );
         }
       }
       return null;
     }
+
     return Actividad(
       id: json['id'] as String? ?? '',
       trabajoId: json['trabajoId'] as String? ?? '',
       trabajoAsignadoId:
-          json['trabajoAsignadoId'] as String? ?? json['trabajoAsignadoId'] as String? ?? '',
-      clienteId: json['clienteId'] as String? ?? json['id_cliente'] as String? ?? '',
-      empresaId: json['empresaId'] as String? ?? json['id_empresa'] as String? ?? '',
-      tecnicoId: json['tecnicoId'] as String? ?? json['empleadoId'] as String? ?? '',
-      tecnicoNombre: json['tecnicoNombre'] as String? ?? json['empleadoNombre'] as String? ?? '',
+          json['trabajoAsignadoId'] as String? ??
+          json['trabajoAsignadoId'] as String? ??
+          '',
+      clienteId:
+          json['clienteId'] as String? ?? json['id_cliente'] as String? ?? '',
+      empresaId:
+          json['empresaId'] as String? ?? json['id_empresa'] as String? ?? '',
+      tecnicoId:
+          json['tecnicoId'] as String? ?? json['empleadoId'] as String? ?? '',
+      tecnicoNombre:
+          json['tecnicoNombre'] as String? ??
+          json['empleadoNombre'] as String? ??
+          '',
       fechaActividad:
-          _parseFecha(json['fechaActividad'] ?? json['fechaActividad']) ?? DateTime.now(),
+          parseFecha(json['fechaActividad'] ?? json['fechaActividad']) ??
+          DateTime.now(),
       descripcion: json['descripcion'] as String? ?? '',
-      horasTrabajadas:
-          (json['horasTrabajadas'] as num?)?.toDouble() ?? 0.0,
+      horasTrabajadas: (json['horasTrabajadas'] as num?)?.toDouble() ?? 0.0,
       materialesUsados: json['materialesUsados'] != null
           ? MaterialesUsados.fromJson(
-              json['materialesUsados'] as Map<String, dynamic>)
+              json['materialesUsados'] as Map<String, dynamic>,
+            )
           : null,
       notas: json['notas'] as String? ?? '',
       activo: json['activo'] as bool? ?? true,
-      creadoPor: json['creadoPor'] as String? ?? json['responsable'] as String? ?? '',
-      actualizadoPor: json['actualizadoPor'] as String? ?? json['responsable'] as String? ?? '',
-      fechaCreacion: _parseFecha(json['fechaCreacion'] ?? json['fecha_creacion']),
-      fechaActualizacion: _parseFecha(json['fechaActualizacion'] ?? json['fecha_actualizacion']),
+      creadoPor:
+          json['creadoPor'] as String? ?? json['responsable'] as String? ?? '',
+      actualizadoPor:
+          json['actualizadoPor'] as String? ??
+          json['responsable'] as String? ??
+          '',
+      fechaCreacion: parseFecha(
+        json['fechaCreacion'] ?? json['fecha_creacion'],
+      ),
+      fechaActualizacion: parseFecha(
+        json['fechaActualizacion'] ?? json['fecha_actualizacion'],
+      ),
     );
   }
 
@@ -147,7 +166,8 @@ class Actividad {
       'fechaActividad': fechaActividad.toIso8601String(),
       'descripcion': descripcion,
       'horasTrabajadas': horasTrabajadas,
-      if (materialesUsados != null) 'materialesUsados': materialesUsados!.toJson(),
+      if (materialesUsados != null)
+        'materialesUsados': materialesUsados!.toJson(),
       'notas': notas,
       'activo': activo,
       'creadoPor': creadoPor,
@@ -180,8 +200,7 @@ class MaterialesUsados {
     return MaterialesUsados(
       nombre: json['nombre'] as String? ?? '',
       cantidad: json['cantidad'] as int? ?? 0,
-      precioUnitario:
-          (json['precioUnitario'] as num?)?.toDouble() ?? 0.0,
+      precioUnitario: (json['precioUnitario'] as num?)?.toDouble() ?? 0.0,
     );
   }
 

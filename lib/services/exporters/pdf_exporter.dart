@@ -17,10 +17,9 @@ import '../../l10n/app_localizations.dart';
 class PdfExporter {
   /// Genera el documento PDF a partir de los datos proporcionados.
   ///
-  /// [datos] debe contener:
   /// - resumen: Map con ingresos, gastos, balance
-  /// - trabajos: List<Trabajo> de trabajos completados
-  /// - gastos: List<Gasto>
+  /// - trabajos: List of Trabajo de trabajos completados
+  /// - gastos: List of Gasto
   /// - periodo: Map con inicio y fin (DateTime)
   ///
   /// [nombreRango] es el nombre del rango seleccionado (ej: "Este Mes")

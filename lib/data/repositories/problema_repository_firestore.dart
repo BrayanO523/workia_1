@@ -48,10 +48,7 @@ class ProblemaRepositoryFirestore implements ProblemaRepository {
     );
     // Generar identificador personalizado
     final String id =
-        'PRB_' +
-        problema.title.replaceAll(RegExp(r'\s+'), '_').toUpperCase() +
-        '_' +
-        DateTime.now().millisecondsSinceEpoch.toString();
+        'PRB_${problema.title.replaceAll(RegExp(r'\s+'), '_').toUpperCase()}_${DateTime.now().millisecondsSinceEpoch}';
     await _coleccion.doc(id).set(data);
   }
 

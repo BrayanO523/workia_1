@@ -636,6 +636,7 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                             await asignadosVM2.cargarTrabajosAsignados(
                               widget.empresaId,
                             );
+                            if (!context.mounted) return;
                             await context
                                 .read<TrabajosViewModel>()
                                 .cargarTrabajos(widget.empresaId);
@@ -750,6 +751,7 @@ class _JobCardOrAccordion extends StatelessWidget {
                         await asignadosVM.cargarTrabajosAsignados(
                           trabajo.empresaId,
                         );
+                        if (!context.mounted) return;
                         final trabajosVM = context.read<TrabajosViewModel>();
                         await Navigator.of(context).push(
                           MaterialPageRoute(

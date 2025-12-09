@@ -21,6 +21,7 @@ Future<void> showJobsForDatePanel({
   final DateTime initialDay = DateUtils.dateOnly(date);
   // Carga inicial de trabajos únicamente para el día seleccionado.
   List<Trabajo> trabajos = await loader(initialDay);
+  if (!context.mounted) return;
   // Rango inicial de fechas (solo un día).
   DateTime rangeStart = initialDay;
   DateTime rangeEnd = initialDay;
@@ -40,7 +41,7 @@ Future<void> showJobsForDatePanel({
   bool cargando = false;
 
   /// Devuelve una lista única de todos los clientes presentes en [jobs].
-  List<String> _obtenerClientes(List<Trabajo> jobs) {
+  List<String> obtenerClientes(List<Trabajo> jobs) {
     final set = <String>{};
     for (final t in jobs) {
       if (t.clientesAsignados.isNotEmpty) {
@@ -54,7 +55,7 @@ Future<void> showJobsForDatePanel({
   }
 
   /// Devuelve una lista única de todos los técnicos (empleados asignados) presentes en [jobs].
-  List<String> _obtenerTecnicos(List<Trabajo> jobs) {
+  List<String> obtenerTecnicos(List<Trabajo> jobs) {
     final set = <String>{};
     for (final t in jobs) {
       set.addAll(t.empleadosAsignados);
@@ -141,7 +142,7 @@ Future<void> showJobsForDatePanel({
     isScrollControlled: true,
     enableDrag: false,
     isDismissible: false,
-    barrierColor: Colors.black.withOpacity(0.25),
+    barrierColor: Colors.black.withValues(alpha: 0.25),
     backgroundColor: Theme.of(context).cardColor,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -152,8 +153,8 @@ Future<void> showJobsForDatePanel({
           // Localizations for dynamic strings
           final t = AppLocalizations.of(ctx)!;
           // Recalcular las listas de clientes y técnicos cada vez que los trabajos cambian.
-          final clientesUnicos = _obtenerClientes(trabajos);
-          final tecnicosUnicos = _obtenerTecnicos(trabajos);
+          final clientesUnicos = obtenerClientes(trabajos);
+          final tecnicosUnicos = obtenerTecnicos(trabajos);
           // Normalize default filter value to current locale's 'all' option
           if (estadoFilter == 'Todos' || estadoFilter == 'All') {
             estadoFilter = t.allOption;
@@ -425,55 +426,6 @@ Future<void> showJobsForDatePanel({
   );
 }
 
-/// Widget reutilizable para un filtro desplegable con etiqueta.
-class _FiltroDropdown extends StatelessWidget {
-  final String label;
-  final String value;
-  final List<String> items;
-  final ValueChanged<String> onChanged;
-
-  const _FiltroDropdown({
-    required this.label,
-    required this.value,
-    required this.items,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
-        ),
-        const SizedBox(height: 4),
-        DropdownButtonHideUnderline(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              border: Border.all(color: Theme.of(context).dividerColor),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: DropdownButton<String>(
-              value: items.contains(value) ? value : items.first,
-              items: items
-                  .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                  .toList(),
-              onChanged: (v) {
-                if (v != null) onChanged(v);
-              },
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// Tarjeta con todos los detalles de un trabajo, similar al diseño de la
 /// captura de ejemplo.  Muestra el título, clientes, rango de horas,
 /// técnicos y un chip de estado con color.
@@ -585,7 +537,7 @@ class _EstadoChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: c.withOpacity(.12),
+        color: c.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(

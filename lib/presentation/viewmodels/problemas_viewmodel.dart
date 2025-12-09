@@ -82,6 +82,7 @@ class ProblemasViewModel extends ChangeNotifier {
       await _eliminarProblema(id);
       await cargarProblemas(empresaId);
     } catch (e) {
+      // Ignore error
     } finally {
       _cargando = false;
       notifyListeners();

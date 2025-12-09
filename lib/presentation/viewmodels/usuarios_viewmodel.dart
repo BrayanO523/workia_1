@@ -73,7 +73,9 @@ class UsuariosViewModel extends ChangeNotifier {
         // Actualizar en backend
         await actualizar(usuario);
       }
-    } catch (e) {}
+    } catch (e) {
+      // Ignore error
+    }
   }
 
   /// Limpia el estado del ViewModel.

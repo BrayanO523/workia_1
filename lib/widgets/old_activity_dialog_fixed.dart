@@ -303,10 +303,10 @@ class _ActivityDialogState extends State<ActivityDialog> {
       ),
       actions: [
         TextButton(
-          child: Text(t.cancelButton),
           onPressed: () => Navigator.of(context).pop(),
+          child: Text(t.cancelButton),
         ),
-        ElevatedButton(child: Text(t.saveButton), onPressed: _saveActivity),
+        ElevatedButton(onPressed: _saveActivity, child: Text(t.saveButton)),
       ],
     );
   }
@@ -457,7 +457,9 @@ class _ActivityDialogState extends State<ActivityDialog> {
         );
         tipoGastoId = tipo.id;
         tipoGastoId = tipo.id;
-      } catch (e) {}
+      } catch (e) {
+        // No material expense type found
+      }
 
       if (tipoGastoId.isNotEmpty) {
         final totalMaterial = materiales.cantidad * materiales.precioUnitario;

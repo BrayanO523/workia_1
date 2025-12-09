@@ -157,7 +157,7 @@ class Trabajo {
 
   /// Crea un [Trabajo] desde un JSON.
   factory Trabajo.fromJson(Map<String, dynamic> json) {
-    DateTime? _parseFecha(dynamic valor) {
+    DateTime? parseFecha(dynamic valor) {
       if (valor == null) return null;
       if (valor is DateTime) return valor;
       if (valor is String && valor.isNotEmpty) {
@@ -175,13 +175,13 @@ class Trabajo {
       return null;
     }
 
-    double? _parseDouble(dynamic v) {
+    double? parseDouble(dynamic v) {
       if (v is num) return v.toDouble();
       if (v is String) return double.tryParse(v);
       return null;
     }
 
-    List<String> _parseLista(dynamic v) {
+    List<String> parseLista(dynamic v) {
       if (v is Iterable) {
         return v.map((e) => e.toString()).toList();
       }
@@ -197,28 +197,28 @@ class Trabajo {
       empresaId:
           json['empresaId'] as String? ?? json['empresa_id'] as String? ?? '',
       fechaInicio:
-          _parseFecha(json['fechaInicio'] ?? json['startDate']) ??
+          parseFecha(json['fechaInicio'] ?? json['startDate']) ??
           DateTime.now(),
       fechaFin:
-          _parseFecha(json['fechaFin'] ?? json['endDate']) ?? DateTime.now(),
+          parseFecha(json['fechaFin'] ?? json['endDate']) ?? DateTime.now(),
       estado: json['estado'] as String? ?? json['status'] as String? ?? '',
       descripcion: json['descripcion'] as String? ?? '',
-      costo: _parseDouble(json['costo']) ?? 0.0,
+      costo: parseDouble(json['costo']) ?? 0.0,
       esCiclico: json['esCiclico'] as bool? ?? false,
       frecuenciaCiclico: json['frecuenciaCiclico'] as String?,
-      proximaFecha: _parseFecha(json['proximaFecha'] ?? json['proxima_fecha']),
-      empleadosAsignados: _parseLista(json['empleadosAsignados']),
-      clientesAsignados: _parseLista(json['clientesAsignados']),
-      fechaCreacion: _parseFecha(
+      proximaFecha: parseFecha(json['proximaFecha'] ?? json['proxima_fecha']),
+      empleadosAsignados: parseLista(json['empleadosAsignados']),
+      clientesAsignados: parseLista(json['clientesAsignados']),
+      fechaCreacion: parseFecha(
         json['fechaCreacion'] ?? json['fecha_creacion'],
       ),
-      fechaActualizacion: _parseFecha(
+      fechaActualizacion: parseFecha(
         json['fechaActualizacion'] ?? json['fecha_actualizacion'],
       ),
       creadoPor: json['creadoPor'] as String? ?? '',
       actualizadoPor: json['actualizadoPor'] as String? ?? '',
-      latitud: _parseDouble(json['latitud']),
-      longitud: _parseDouble(json['longitud']),
+      latitud: parseDouble(json['latitud']),
+      longitud: parseDouble(json['longitud']),
       activo: json['activo'] as bool? ?? true,
     );
   }
