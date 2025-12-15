@@ -79,6 +79,11 @@ class TrabajoAsignado {
   /// Puede ser una cadena vacía si no se registra.
   final String actualizadoPor;
 
+  /// Caché de horas acumuladas por técnico.
+  /// Se actualiza automáticamente cuando se cierra una sesión de trabajo.
+  /// { 'techId': totalHoras }
+  final Map<String, double> horasAcumuladas;
+
   const TrabajoAsignado({
     required this.id,
     required this.trabajoId,
@@ -99,6 +104,7 @@ class TrabajoAsignado {
     this.fechaActualizacion,
     required this.creadoPor,
     required this.actualizadoPor,
+    this.horasAcumuladas = const {},
   });
 
   /// Construye una instancia a partir de un mapa de datos. El mapa
@@ -140,6 +146,13 @@ class TrabajoAsignado {
       fechaActualizacion: _parseDate(json['fechaActualizacion']),
       creadoPor: (json['creadoPor'] as String?) ?? '',
       actualizadoPor: (json['actualizadoPor'] as String?) ?? '',
+      horasAcumuladas: json['horasAcumuladas'] != null
+          ? Map<String, double>.from(
+              (json['horasAcumuladas'] as Map).map(
+                (k, v) => MapEntry(k as String, (v as num).toDouble()),
+              ),
+            )
+          : const {},
     );
   }
 
@@ -169,6 +182,7 @@ class TrabajoAsignado {
           : Timestamp.fromDate(DateTime.now()),
       if (creadoPor.isNotEmpty) 'creadoPor': creadoPor,
       if (actualizadoPor.isNotEmpty) 'actualizadoPor': actualizadoPor,
+      'horasAcumuladas': horasAcumuladas,
     };
   }
 
@@ -193,6 +207,7 @@ class TrabajoAsignado {
     DateTime? fechaActualizacion,
     String? creadoPor,
     String? actualizadoPor,
+    Map<String, double>? horasAcumuladas,
   }) {
     return TrabajoAsignado(
       id: id ?? this.id,
@@ -215,6 +230,7 @@ class TrabajoAsignado {
       fechaActualizacion: fechaActualizacion ?? this.fechaActualizacion,
       creadoPor: creadoPor ?? this.creadoPor,
       actualizadoPor: actualizadoPor ?? this.actualizadoPor,
+      horasAcumuladas: horasAcumuladas ?? Map.from(this.horasAcumuladas),
     );
   }
 }

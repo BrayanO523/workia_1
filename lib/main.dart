@@ -23,6 +23,7 @@ import 'package:workia/domain/repositories/usuario_repository.dart';
 import 'package:workia/domain/repositories/trabajo_asignado_repository.dart';
 // Importar repositorio de actividades
 import 'package:workia/domain/repositories/actividad_repository.dart';
+import 'package:workia/domain/repositories/sesion_trabajo_repository.dart';
 
 // Importamos implementaciones de repositorios
 import 'package:workia/data/repositories/cliente_repository_firestore.dart';
@@ -34,6 +35,7 @@ import 'package:workia/data/repositories/problema_repository_firestore.dart';
 import 'package:workia/data/repositories/usuario_repository_firestore.dart';
 import 'package:workia/data/repositories/trabajo_asignado_repository_firestore.dart';
 import 'package:workia/data/repositories/actividad_repository_firestore.dart';
+import 'package:workia/data/repositories/sesion_trabajo_repository_firestore.dart';
 
 // Importamos casos de uso y view models
 import 'package:workia/domain/usecases/clientes/agregar_cliente.dart';
@@ -96,6 +98,7 @@ import 'package:workia/presentation/viewmodels/gastos_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/reportes_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/empresa_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/sesiones_viewmodel.dart';
 
 import 'package:workia/presentation/viewmodels/problemas_viewmodel.dart';
 import 'package:workia/presentation/providers/user_session_provider.dart';
@@ -330,6 +333,9 @@ class STGFApp extends StatelessWidget {
         Provider<ActividadRepository>(
           create: (_) => ActividadRepositoryFirestore(),
         ),
+        Provider<SesionTrabajoRepository>(
+          create: (_) => SesionTrabajoRepositoryFirestore(),
+        ),
         // ViewModels
         ChangeNotifierProvider<ClientesViewModel>(
           create: (context) => ClientesViewModel(
@@ -433,6 +439,11 @@ class STGFApp extends StatelessWidget {
             obtenerTrabajosAsignados: ObtenerTrabajosAsignados(
               context.read<TrabajoAsignadoRepository>(),
             ),
+          ),
+        ),
+        ChangeNotifierProvider<SesionesViewModel>(
+          create: (context) => SesionesViewModel(
+            repository: context.read<SesionTrabajoRepository>(),
           ),
         ),
         ChangeNotifierProvider(create: (_) => LocaleProvider()),

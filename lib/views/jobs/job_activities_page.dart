@@ -17,6 +17,8 @@ class JobActivitiesPage extends StatefulWidget {
     required this.tituloTrabajo,
     required this.role,
     required this.userId,
+    this.technicianId,
+    this.technicianName,
   });
 
   /// Asignación de trabajo sobre la cual se mostrarán y
@@ -32,6 +34,12 @@ class JobActivitiesPage extends StatefulWidget {
 
   /// Identificador del usuario autenticado.
   final String userId;
+
+  /// Identificador del técnico para filtrar actividades (opcional).
+  final String? technicianId;
+
+  /// Nombre del técnico para mostrar en el título (opcional).
+  final String? technicianName;
 
   @override
   State<JobActivitiesPage> createState() => _JobActivitiesPageState();
@@ -63,11 +71,22 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
     final asig = widget.asignacion;
     return Scaffold(
       appBar: AppBar(
-        title: Text(t.activitiesForJobTitle(widget.tituloTrabajo)),
+        title: Text(
+          widget.technicianName != null
+              ? t.activitiesForJobTitle(widget.technicianName!)
+              : t.activitiesForJobTitle(widget.tituloTrabajo),
+        ),
       ),
       body: Consumer<ActividadesViewModel>(
         builder: (context, actividadesVM, _) {
-          final actividades = actividadesVM.obtenerActividades(asig.id);
+          var actividades = actividadesVM.obtenerActividades(asig.id);
+
+          // Filtrar por técnico si se proporciona un ID
+          if (widget.technicianId != null) {
+            actividades = actividades
+                .where((a) => a.tecnicoId == widget.technicianId)
+                .toList();
+          }
 
           if (actividadesVM.cargando) {
             return const Center(child: CircularProgressIndicator());
@@ -182,8 +201,10 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
           clienteId: widget.asignacion.clienteId,
           empresaId: widget.asignacion.empresaId,
           userId: widget.userId,
-          userName: widget
-              .userId, // Usamos userId como nombre si no hay más info disponible aquí
+          // Si estamos filtrando por técnico y el usuario actual no es ese técnico
+          // (ej admin), tal vez deberíamos preseleccionar ese técnico?
+          // Por simplicidad, usamos el usuario actual como creador.
+          userName: widget.userId,
         );
       },
     );

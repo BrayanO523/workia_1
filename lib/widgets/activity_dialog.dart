@@ -46,7 +46,6 @@ class ActivityDialog extends StatefulWidget {
 
 class _ActivityDialogState extends State<ActivityDialog> {
   late TextEditingController _descripcionCtrl;
-  late TextEditingController _horasCtrl;
   late TextEditingController _notasCtrl;
   late TextEditingController _materialNombreCtrl;
   late TextEditingController _materialCantidadCtrl;
@@ -63,13 +62,9 @@ class _ActivityDialogState extends State<ActivityDialog> {
 
     if (activity != null) {
       _descripcionCtrl = TextEditingController(text: activity.descripcion);
-      _horasCtrl = TextEditingController(
-        text: activity.horasTrabajadas.toString(),
-      );
       _notasCtrl = TextEditingController(text: activity.notas);
     } else {
       _descripcionCtrl = TextEditingController();
-      _horasCtrl = TextEditingController();
       _notasCtrl = TextEditingController();
     }
 
@@ -117,7 +112,6 @@ class _ActivityDialogState extends State<ActivityDialog> {
   @override
   void dispose() {
     _descripcionCtrl.dispose();
-    _horasCtrl.dispose();
     _notasCtrl.dispose();
     _materialNombreCtrl.dispose();
     _materialCantidadCtrl.dispose();
@@ -176,13 +170,6 @@ class _ActivityDialogState extends State<ActivityDialog> {
               maxLines: 2,
             ),
             const SizedBox(height: 8),
-            TextField(
-              controller: _horasCtrl,
-              decoration: InputDecoration(labelText: t.hoursWorkedLabel),
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-            ),
             const SizedBox(height: 8),
             TextField(
               controller: _notasCtrl,
@@ -296,13 +283,14 @@ class _ActivityDialogState extends State<ActivityDialog> {
     final t = AppLocalizations.of(context)!;
     final desc = _descripcionCtrl.text.trim();
     final notas = _notasCtrl.text.trim();
-    final horasText = _horasCtrl.text.trim();
 
-    if (desc.isEmpty || horasText.isEmpty) {
+    if (desc.isEmpty) {
       // Validar campos requeridos
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(t.descriptionAndHoursRequired)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${t.activityDescriptionLabel}: ${t.requiredError}'),
+        ),
+      );
       return;
     }
 
@@ -316,7 +304,8 @@ class _ActivityDialogState extends State<ActivityDialog> {
       return;
     }
 
-    final horas = double.tryParse(horasText) ?? 0.0;
+    // Horas automáticas en 0.0 ya que se calculan por asignación de trabajo
+    final horas = 0.0;
 
     // Parsear materiales
     final matNombre = _materialNombreCtrl.text.trim();

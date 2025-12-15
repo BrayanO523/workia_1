@@ -160,7 +160,7 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
       // utilizar el estado del catálogo o 'Pendiente'.
       String consolidatedState = job.estado.isNotEmpty
           ? job.estado.replaceAll('_', ' ')
-          : 'Pendiente';
+          : 'En espera';
       if (jobAssignments.isNotEmpty) {
         int bestIndex = statusOrder.length;
         for (final a in jobAssignments) {

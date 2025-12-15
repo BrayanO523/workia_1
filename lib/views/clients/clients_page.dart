@@ -143,7 +143,7 @@ class _ClientsPageState extends State<ClientsPage> {
                         tituloTrabajo: trabajo.titulo,
                         precioBase: trabajo.costo,
                         precioFinal: trabajo.costo,
-                        estado: 'Pendiente',
+                        estado: 'En espera',
                         fechaInicio: DateTime.now(),
                         fechaFin: DateTime.now(),
                         proximaFecha: trabajo.esCiclico

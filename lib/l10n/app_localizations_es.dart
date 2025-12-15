@@ -202,7 +202,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get registeredHoursMetric => 'Horas Registradas';
 
   @override
-  String get completedJobsMetric => 'Trabajos Completados';
+  String get completedJobsMetric => 'Finalizados / Cerrados / Cancelados';
 
   @override
   String get financialEvolutionTitle => 'Evolución Financiera';
@@ -220,7 +220,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get marginLabel => 'Margen';
 
   @override
-  String get pendingJobsMetric => 'Pend. / En Progreso';
+  String get pendingJobsMetric => 'En Espera / Iniciados';
 
   @override
   String get problemsTooltip => 'Problemas';
@@ -851,7 +851,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get jobStatusCompleted => 'Completado';
 
   @override
-  String get jobStatusCancelled => 'Cancelado';
+  String get jobStatusCancelled => 'CANCELADO';
 
   @override
   String get editButton => 'Editar';

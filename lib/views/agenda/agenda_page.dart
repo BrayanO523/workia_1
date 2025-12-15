@@ -625,7 +625,8 @@ class _AgendaPageState extends State<AgendaPage> {
       case 'en progreso':
       case 'en curso':
       case 'in progress':
-        return t.inProgressStatus;
+      case 'iniciado':
+        return t.jobStatusStarted;
       case 'completo':
       case 'completado':
       case 'completed':
@@ -633,15 +634,18 @@ class _AgendaPageState extends State<AgendaPage> {
       case 'finalizado':
       case 'finalizada':
       case 'finalized':
-        return t.completedStatus;
+        return t.jobStatusFinished;
       case 'pendiente':
       case 'pending':
-        return t.pendingStatus;
+      case 'en espera':
+        return t.jobStatusOnHold;
       case 'cancelado':
       case 'cancelada':
       case 'cancelled':
       case 'canceled':
-        return t.cancelledStatus;
+        return t.jobStatusCancelled;
+      case 'cerrado':
+        return t.jobStatusClosed;
       default:
         return status;
     }
@@ -655,19 +659,27 @@ class _AgendaPageState extends State<AgendaPage> {
         normalized == 'complete' ||
         normalized == 'finalizado' ||
         normalized == 'finalizada' ||
-        normalized == 'finalized';
+        normalized == 'finalized' ||
+        normalized == 'cerrado' ||
+        normalized == 'cancelado' ||
+        normalized == 'cancelada' ||
+        normalized == 'cancelled' ||
+        normalized == 'canceled';
   }
 
   bool _isPendingStatus(String status) {
     final normalized = _normalizeStatus(status);
-    return normalized == 'pendiente' || normalized == 'pending';
+    return normalized == 'pendiente' ||
+        normalized == 'pending' ||
+        normalized == 'en espera';
   }
 
   bool _isInProgressStatus(String status) {
     final normalized = _normalizeStatus(status);
     return normalized == 'en progreso' ||
         normalized == 'en curso' ||
-        normalized == 'in progress';
+        normalized == 'in progress' ||
+        normalized == 'iniciado';
   }
 
   /// Devuelve un color para el estado de un trabajo.  Se extrae de la
@@ -681,6 +693,7 @@ class _AgendaPageState extends State<AgendaPage> {
       case 'en progreso':
       case 'en curso':
       case 'in progress':
+      case 'iniciado':
         return Colors.orange;
       case 'completo':
       case 'completado':
@@ -692,12 +705,15 @@ class _AgendaPageState extends State<AgendaPage> {
         return Colors.green;
       case 'pendiente':
       case 'pending':
+      case 'en espera':
         return Theme.of(context).primaryColor;
       case 'cancelado':
       case 'cancelada':
       case 'cancelled':
       case 'canceled':
         return Colors.red;
+      case 'cerrado':
+        return Colors.grey.shade700;
       default:
         return Colors.grey;
     }
@@ -1755,9 +1771,8 @@ class _AgendaPageState extends State<AgendaPage> {
     return GridView.count(
       crossAxisCount: 2,
       // Ajustar el aspect ratio para hacer las tarjetas más anchas
-      // que altas, reduciendo su altura para que el calendario sea
-      // completamente visible.
-      childAspectRatio: 2.4,
+      // que altas, pero con suficiente altura para textos largos.
+      childAspectRatio: 1.5,
       crossAxisSpacing: 8,
       mainAxisSpacing: 8,
       shrinkWrap: true,
