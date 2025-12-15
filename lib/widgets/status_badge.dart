@@ -20,30 +20,43 @@ class StatusBadge extends StatelessWidget {
 
     switch (normalized) {
       case 'pendiente':
-        backgroundColor = Theme.of(context).primaryColor.withOpacity(0.2);
-        textColor = Theme.of(context).primaryColor;
-        label = 'Pendiente';
+      case 'en espera':
+      case 'on hold':
+        backgroundColor = Colors.blue.shade100;
+        textColor = Colors.blue.shade800;
+        label = 'EN ESPERA';
         break;
       case 'en progreso':
+      case 'iniciado':
+      case 'started':
         backgroundColor = Colors.orange.shade100;
         textColor = Colors.orange.shade800;
-        label = 'En Progreso';
+        label = 'INICIADO';
         break;
       case 'finalizado':
       case 'completo':
+      case 'finished':
+      case 'completed':
         backgroundColor = Colors.green.shade100;
         textColor = Colors.green.shade800;
-        label = 'Finalizado';
+        label = 'FINALIZADO';
+        break;
+      case 'cerrado':
+      case 'closed':
+        backgroundColor = Colors.grey.shade300;
+        textColor = Colors.grey.shade900;
+        label = 'CERRADO';
         break;
       case 'cancelado':
+      case 'cancelled':
         backgroundColor = Colors.red.shade100;
         textColor = Colors.red.shade800;
-        label = 'Cancelado';
+        label = 'CANCELADO';
         break;
       default:
         backgroundColor = Colors.grey.shade200;
         textColor = Colors.grey.shade800;
-        label = status;
+        label = status.toUpperCase();
     }
 
     return Container(

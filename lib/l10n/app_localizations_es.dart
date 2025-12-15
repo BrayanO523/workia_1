@@ -36,9 +36,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nameLabel => 'Nombre';
 
   @override
-  String get roleLabel => 'Rol';
-
-  @override
   String get logoutButton => 'Cerrar sesión';
 
   @override
@@ -155,9 +152,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No hay trabajos que coincidan con los filtros.';
 
   @override
-  String get statusLabel => 'Estado';
-
-  @override
   String get clientLabel => 'Cliente';
 
   @override
@@ -272,12 +266,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get inactiveFilter => 'Inactivos';
-
-  @override
-  String get assignedFilter => 'Asignados';
-
-  @override
-  String get unassignedFilter => 'No asignados';
 
   @override
   String assignJobsTitle(String name) {
@@ -464,12 +452,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get administratorRole => 'Administrador';
-
-  @override
-  String get financeRole => 'Finanzas';
-
-  @override
-  String get technicianRole => 'Técnico';
 
   @override
   String get registerButtonLabel => 'Registrar';
@@ -810,10 +792,22 @@ class AppLocalizationsEs extends AppLocalizations {
   String get jobStatusComplete => 'Completo';
 
   @override
-  String get jobStatusInProgress => 'En progreso';
+  String get jobStatusInProgress => 'En Progreso';
 
   @override
   String get jobStatusPending => 'Pendiente';
+
+  @override
+  String get jobStatusOnHold => 'EN ESPERA';
+
+  @override
+  String get jobStatusStarted => 'INICIADO';
+
+  @override
+  String get jobStatusFinished => 'FINALIZADO';
+
+  @override
+  String get jobStatusClosed => 'CERRADO';
 
   @override
   String get saveDraftButton => 'Guardar borrador';
@@ -1378,7 +1372,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get selectFilesButton => 'Seleccionar Archivos';
 
   @override
+  String get statusLabel => 'Estado';
+
+  @override
+  String get roleLabel => 'Rol';
+
+  @override
   String get adminRole => 'Administrador';
+
+  @override
+  String get financeRole => 'Finanzas';
+
+  @override
+  String get technicianRole => 'Técnico';
+
+  @override
+  String get assignedFilter => 'Asignados';
+
+  @override
+  String get unassignedFilter => 'No asignados';
+
+  @override
+  String get startButton => 'INICIAR';
+
+  @override
+  String get finishButton => 'FINALIZAR';
 
   @override
   String get confirmDeleteActivityMessage =>

@@ -142,10 +142,13 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
     // Definir la prioridad de los estados para consolidar múltiples
     // asignaciones en un único estado.  Índice menor = mayor prioridad.
     final List<String> statusOrder = [
+      'iniciado',
       'en progreso',
+      'en espera',
       'pendiente',
-      'completo',
       'finalizado',
+      'completo',
+      'cerrado',
       'cancelado',
     ];
     for (final job in catalogo) {
@@ -307,10 +310,13 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
     // Definir el orden de prioridad de los estados.  Se comparan en
     // minúsculas para evitar problemas por mayúsculas o guiones.
     final List<String> statusOrder = [
+      'iniciado',
       'en progreso',
+      'en espera',
       'pendiente',
-      'completo',
       'finalizado',
+      'completo',
+      'cerrado',
       'cancelado',
     ];
     for (final t in trabajos) {
@@ -584,9 +590,12 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                         final assignmentsForJob = asignadosVM.trabajos.where(
                           (a) => a.trabajoId == t.id && a.activo,
                         );
-                        return assignmentsForJob.any(
-                          (a) => a.tecnicosAsignados.contains(currentUserId),
-                        );
+                        return assignmentsForJob.any((a) {
+                          final e = a.estado.toLowerCase();
+                          return a.tecnicosAsignados.contains(currentUserId) &&
+                              e != 'cerrado' &&
+                              e != 'closed';
+                        });
                       });
                     }
                     // Aplicar filtros de estado, cliente y técnico

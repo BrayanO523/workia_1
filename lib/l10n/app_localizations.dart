@@ -152,12 +152,6 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get nameLabel;
 
-  /// No description provided for @roleLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Role'**
-  String get roleLabel;
-
   /// No description provided for @logoutButton.
   ///
   /// In en, this message translates to:
@@ -379,12 +373,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No jobs match the filters.'**
   String get noJobsFilterMessage;
-
-  /// No description provided for @statusLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Status'**
-  String get statusLabel;
 
   /// No description provided for @clientLabel.
   ///
@@ -613,18 +601,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Inactive'**
   String get inactiveFilter;
-
-  /// No description provided for @assignedFilter.
-  ///
-  /// In en, this message translates to:
-  /// **'Assigned'**
-  String get assignedFilter;
-
-  /// No description provided for @unassignedFilter.
-  ///
-  /// In en, this message translates to:
-  /// **'Unassigned'**
-  String get unassignedFilter;
 
   /// No description provided for @assignJobsTitle.
   ///
@@ -985,18 +961,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Administrator'**
   String get administratorRole;
-
-  /// No description provided for @financeRole.
-  ///
-  /// In en, this message translates to:
-  /// **'Finance'**
-  String get financeRole;
-
-  /// No description provided for @technicianRole.
-  ///
-  /// In en, this message translates to:
-  /// **'Technician'**
-  String get technicianRole;
 
   /// No description provided for @registerButtonLabel.
   ///
@@ -1657,6 +1621,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pending'**
   String get jobStatusPending;
+
+  /// No description provided for @jobStatusOnHold.
+  ///
+  /// In en, this message translates to:
+  /// **'ON HOLD'**
+  String get jobStatusOnHold;
+
+  /// No description provided for @jobStatusStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'STARTED'**
+  String get jobStatusStarted;
+
+  /// No description provided for @jobStatusFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'FINISHED'**
+  String get jobStatusFinished;
+
+  /// No description provided for @jobStatusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'CLOSED'**
+  String get jobStatusClosed;
 
   /// No description provided for @saveDraftButton.
   ///
@@ -2732,11 +2720,59 @@ abstract class AppLocalizations {
   /// **'Select Files'**
   String get selectFilesButton;
 
+  /// No description provided for @statusLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get statusLabel;
+
+  /// No description provided for @roleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get roleLabel;
+
   /// No description provided for @adminRole.
   ///
   /// In en, this message translates to:
   /// **'Administrator'**
   String get adminRole;
+
+  /// No description provided for @financeRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance'**
+  String get financeRole;
+
+  /// No description provided for @technicianRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Technician'**
+  String get technicianRole;
+
+  /// No description provided for @assignedFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Assigned'**
+  String get assignedFilter;
+
+  /// No description provided for @unassignedFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Unassigned'**
+  String get unassignedFilter;
+
+  /// No description provided for @startButton.
+  ///
+  /// In en, this message translates to:
+  /// **'START'**
+  String get startButton;
+
+  /// No description provided for @finishButton.
+  ///
+  /// In en, this message translates to:
+  /// **'FINISH'**
+  String get finishButton;
 
   /// No description provided for @confirmDeleteActivityMessage.
   ///

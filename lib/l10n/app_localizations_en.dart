@@ -36,9 +36,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nameLabel => 'Name';
 
   @override
-  String get roleLabel => 'Role';
-
-  @override
   String get logoutButton => 'Logout';
 
   @override
@@ -152,9 +149,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noJobsFilterMessage => 'No jobs match the filters.';
-
-  @override
-  String get statusLabel => 'Status';
 
   @override
   String get clientLabel => 'Client';
@@ -271,12 +265,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inactiveFilter => 'Inactive';
-
-  @override
-  String get assignedFilter => 'Assigned';
-
-  @override
-  String get unassignedFilter => 'Unassigned';
 
   @override
   String assignJobsTitle(String name) {
@@ -463,12 +451,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get administratorRole => 'Administrator';
-
-  @override
-  String get financeRole => 'Finance';
-
-  @override
-  String get technicianRole => 'Technician';
 
   @override
   String get registerButtonLabel => 'Register';
@@ -811,6 +793,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get jobStatusPending => 'Pending';
+
+  @override
+  String get jobStatusOnHold => 'ON HOLD';
+
+  @override
+  String get jobStatusStarted => 'STARTED';
+
+  @override
+  String get jobStatusFinished => 'FINISHED';
+
+  @override
+  String get jobStatusClosed => 'CLOSED';
 
   @override
   String get saveDraftButton => 'Save draft';
@@ -1366,7 +1360,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectFilesButton => 'Select Files';
 
   @override
+  String get statusLabel => 'Status';
+
+  @override
+  String get roleLabel => 'Role';
+
+  @override
   String get adminRole => 'Administrator';
+
+  @override
+  String get financeRole => 'Finance';
+
+  @override
+  String get technicianRole => 'Technician';
+
+  @override
+  String get assignedFilter => 'Assigned';
+
+  @override
+  String get unassignedFilter => 'Unassigned';
+
+  @override
+  String get startButton => 'START';
+
+  @override
+  String get finishButton => 'FINISH';
 
   @override
   String get confirmDeleteActivityMessage =>

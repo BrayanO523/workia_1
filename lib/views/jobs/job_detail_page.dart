@@ -593,7 +593,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                           precioBase: widget.job.costo,
                           precioFinal: finalPrice,
                           clienteId: client.id,
-                          estado: 'Pendiente',
+                          estado: 'EN ESPERA',
                           fechaInicio: inicio,
                           fechaFin: fin,
                           proximaFecha: proxima,
@@ -802,17 +802,21 @@ class _JobDetailPageState extends State<JobDetailPage> {
     int _indexOfStatus(String status) {
       final normalized = status.replaceAll('_', ' ').toLowerCase();
       switch (normalized) {
-        case 'en progreso':
+        case 'iniciado':
+        case 'en progreso': // Legacy
           return 0;
-        case 'pendiente':
+        case 'en espera':
+        case 'pendiente': // Legacy
           return 1;
-        case 'completo':
         case 'finalizado':
+        case 'completo': // Legacy
           return 2;
-        case 'cancelado':
+        case 'cerrado':
           return 3;
-        default:
+        case 'cancelado':
           return 4;
+        default:
+          return 5;
       }
     }
 
@@ -849,7 +853,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
           precioBase: 0.0,
           precioFinal: 0.0,
           clienteId: resolvedId,
-          estado: 'Pendiente',
+          estado: 'EN ESPERA',
           fechaInicio: DateTime.now(),
           fechaFin: DateTime.now(),
           proximaFecha: null,
@@ -863,7 +867,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
           creadoPor: '',
           actualizadoPor: '',
         );
-        rankingIndexByClient[resolvedId] = _indexOfStatus('Pendiente');
+        rankingIndexByClient[resolvedId] = _indexOfStatus('EN ESPERA');
       }
     }
 
@@ -1022,19 +1026,23 @@ class _JobDetailPageState extends State<JobDetailPage> {
                             child: Text(t.allOption),
                           ),
                           DropdownMenuItem(
-                            value: 'Pendiente',
-                            child: Text(t.jobStatusPending),
+                            value: 'EN ESPERA',
+                            child: Text(t.jobStatusOnHold),
                           ),
                           DropdownMenuItem(
-                            value: 'En_progreso',
-                            child: Text(t.jobStatusInProgress),
+                            value: 'INICIADO',
+                            child: Text(t.jobStatusStarted),
                           ),
                           DropdownMenuItem(
-                            value: 'Finalizado',
-                            child: Text(t.jobStatusCompleted),
+                            value: 'FINALIZADO',
+                            child: Text(t.jobStatusFinished),
                           ),
                           DropdownMenuItem(
-                            value: 'Cancelado',
+                            value: 'CERRADO',
+                            child: Text(t.jobStatusClosed),
+                          ),
+                          DropdownMenuItem(
+                            value: 'CANCELADO',
                             child: Text(t.jobStatusCancelled),
                           ),
                         ],
@@ -1191,27 +1199,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                         ),
                       ),
                       if (widget.role == 'PERF_TEC')
-                        // Vista estática para técnicos
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              assignment.estado.replaceAll('_', ' '),
-                              style: TextStyle(
-                                color: _getStatusColor(assignment.estado),
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            // Icono fijo sin función, solo visual o se quita
-                            Icon(
-                              Icons.circle,
-                              size: 8,
-                              color: _getStatusColor(assignment.estado),
-                            ),
-                          ],
-                        )
+                        _buildTechnicianStatusAction(context, assignment)
                       else
                         // Menú desplegable para otros roles
                         PopupMenuButton<String>(
@@ -1229,36 +1217,45 @@ class _JobDetailPageState extends State<JobDetailPage> {
                           itemBuilder: (BuildContext context) =>
                               <PopupMenuEntry<String>>[
                                 PopupMenuItem<String>(
-                                  value: 'PENDIENTE',
+                                  value: 'EN ESPERA',
                                   child: Text(
-                                    'Pendiente',
+                                    t.jobStatusOnHold,
                                     style: TextStyle(
-                                      color: _getStatusColor('PENDIENTE'),
+                                      color: _getStatusColor('EN ESPERA'),
                                     ),
                                   ),
                                 ),
                                 PopupMenuItem<String>(
-                                  value: 'EN_PROGRESO',
+                                  value: 'INICIADO',
                                   child: Text(
-                                    'En Progreso',
+                                    t.jobStatusStarted,
                                     style: TextStyle(
-                                      color: _getStatusColor('EN_PROGRESO'),
+                                      color: _getStatusColor('INICIADO'),
                                     ),
                                   ),
                                 ),
                                 PopupMenuItem<String>(
                                   value: 'FINALIZADO',
                                   child: Text(
-                                    'Finalizado',
+                                    t.jobStatusFinished,
                                     style: TextStyle(
                                       color: _getStatusColor('FINALIZADO'),
                                     ),
                                   ),
                                 ),
                                 PopupMenuItem<String>(
+                                  value: 'CERRADO',
+                                  child: Text(
+                                    t.jobStatusClosed,
+                                    style: TextStyle(
+                                      color: _getStatusColor('CERRADO'),
+                                    ),
+                                  ),
+                                ),
+                                PopupMenuItem<String>(
                                   value: 'CANCELADO',
                                   child: Text(
-                                    'Cancelado',
+                                    t.jobStatusCancelled,
                                     style: TextStyle(
                                       color: _getStatusColor('CANCELADO'),
                                     ),
@@ -1312,19 +1309,79 @@ class _JobDetailPageState extends State<JobDetailPage> {
   /// disponibles.  Utiliza el widget [ClienteMiniMapSection] para
   /// mostrar la ubicación y presenta los datos básicos en un
   /// formato legible.
+  Widget _buildTechnicianStatusAction(
+    BuildContext context,
+    TrabajoAsignado assignment,
+  ) {
+    final t = AppLocalizations.of(context)!;
+    final normalized = assignment.estado.replaceAll('_', ' ').toLowerCase();
+
+    if (normalized == 'en espera' || normalized == 'pendiente') {
+      return ElevatedButton.icon(
+        onPressed: () {
+          final updated = assignment.copyWith(estado: 'INICIADO');
+          context.read<TrabajosAsignadosViewModel>().actualizar(updated);
+        },
+        icon: const Icon(Icons.play_arrow, size: 16),
+        label: Text(t.startButton), // INICIAR
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.orange,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        ),
+      );
+    } else if (normalized == 'iniciado' || normalized == 'en progreso') {
+      return ElevatedButton.icon(
+        onPressed: () {
+          final updated = assignment.copyWith(estado: 'FINALIZADO');
+          context.read<TrabajosAsignadosViewModel>().actualizar(updated);
+        },
+        icon: const Icon(Icons.check, size: 16),
+        label: Text(t.finishButton), // FINALIZAR
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.green,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        ),
+      );
+    } else {
+      // Finalizado or Closed
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: _getStatusColor(assignment.estado).withOpacity(0.2),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: _getStatusColor(assignment.estado)),
+        ),
+        child: Text(
+          assignment.estado.toUpperCase(),
+          style: TextStyle(
+            color: _getStatusColor(assignment.estado),
+            fontWeight: FontWeight.bold,
+            fontSize: 12,
+          ),
+        ),
+      );
+    }
+  }
+
   Color _getStatusColor(String status) {
     final e = status.replaceAll('_', ' ').toLowerCase();
     final scheme = Theme.of(context).colorScheme;
     switch (e) {
+      case 'en espera':
       case 'pendiente':
-        return scheme.error;
+        return scheme.primary.withOpacity(0.5); // Blue-ish implies waiting
+      case 'iniciado':
       case 'en progreso':
-        return scheme.primary;
-      case 'completo':
+        return Colors.orange;
       case 'finalizado':
+      case 'completo':
         return Colors.green;
+      case 'cerrado':
+        return Colors.grey.shade700;
       case 'cancelado':
-        return Colors.grey;
+        return Colors.red;
       default:
         return Colors.grey;
     }
