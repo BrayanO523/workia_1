@@ -636,6 +636,8 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                           return _JobCardOrAccordion(
                             trabajo: trabajo,
                             role: widget.role,
+                            userId: widget.userId,
+                            empresaId: widget.empresaId,
                             onTap: () async {
                               final asignadosVM2 = context
                                   .read<TrabajosAsignadosViewModel>();
@@ -695,11 +697,15 @@ class _JobCardOrAccordion extends StatelessWidget {
   const _JobCardOrAccordion({
     required this.trabajo,
     required this.role,
+    required this.userId,
+    required this.empresaId,
     required this.onTap,
   });
 
   final Trabajo trabajo;
   final String role;
+  final String userId;
+  final String empresaId;
   final VoidCallback onTap;
 
   @override
@@ -812,10 +818,11 @@ class _JobCardOrAccordion extends StatelessWidget {
                           final trabajosVM = context.read<TrabajosViewModel>();
                           await trabajosVM.cancelar(
                             trabajo.id,
-                            trabajo.empresaId,
+                            empresaId,
+                            userId,
                           );
                           // Recargar la lista
-                          await trabajosVM.cargarTrabajos(trabajo.empresaId);
+                          await trabajosVM.cargarTrabajos(empresaId);
                         }
                       },
                     ),

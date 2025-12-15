@@ -5,6 +5,6 @@ abstract class TrabajoRepository {
   Future<List<Trabajo>> obtenerTrabajos(String empresaId);
   Future<void> agregarTrabajo(Trabajo trabajo);
   Future<void> actualizarTrabajo(Trabajo trabajo);
-  Future<void> cancelarTrabajo(String id);
+  Future<void> cancelarTrabajo(String id, String actualizadoPor);
   Future<List<Trabajo>> buscarTrabajos(String consulta, String empresaId);
 }

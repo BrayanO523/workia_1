@@ -4,6 +4,7 @@ import 'package:workia/presentation/viewmodels/empresa_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/trabajos_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:workia/l10n/app_localizations.dart';
+import 'package:workia/presentation/providers/user_session_provider.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -124,8 +125,12 @@ class _JobFormPageState extends State<JobFormPage> {
       empresaId: empresaIdActual,
       fechaCreacion: widget.job?.fechaCreacion ?? DateTime.now(),
       fechaActualizacion: DateTime.now(),
-      creadoPor: widget.job?.creadoPor ?? '',
-      actualizadoPor: widget.job?.actualizadoPor ?? '',
+      creadoPor: widget.job?.creadoPor.isNotEmpty == true
+          ? widget.job!.creadoPor
+          : (empresaVM?.empresa?.id != null
+                ? (context.read<UserSessionProvider>().userId)
+                : ''),
+      actualizadoPor: context.read<UserSessionProvider>().userId,
       activo: widget.job?.activo ?? true,
     );
     final trabajosVM = context.read<TrabajosViewModel>();

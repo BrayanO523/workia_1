@@ -29,6 +29,9 @@ class Expense {
   final double amount;
   final String description;
   final String createdBy;
+  // Added audit fields to preserve data during edits
+  final DateTime? createdAt;
+  final String createdById;
   final String type;
 
   Expense({
@@ -38,6 +41,8 @@ class Expense {
     required this.amount,
     this.description = '',
     this.createdBy = '',
+    this.createdAt,
+    this.createdById = '',
     this.type = '',
   });
 
@@ -318,6 +323,9 @@ class _ExpensesPageState extends State<ExpensesPage> {
           amount: g.monto,
           description: g.descripcion,
           createdBy: createdByName,
+          // Map audit fields
+          createdAt: g.fechaCreacion,
+          createdById: g.creadoPor,
           type: tipo.nombre,
         );
       }),
@@ -495,6 +503,13 @@ class _ExpensesPageState extends State<ExpensesPage> {
         originalGasto = gastosViewModel.gastos.firstWhere(
           (g) => g.id == existingExpense.id,
         );
+      } catch (_) {
+        // Fallback: If not found in current list (e.g. filter), use data from existingExpense
+        // This prevents overwriting audit fields
+      }
+
+      // Setup initial values
+      if (originalGasto != null) {
         selectedTypeId = originalGasto.idTipoGasto;
         selectedClienteId = originalGasto.clienteId.isNotEmpty
             ? originalGasto.clienteId
@@ -512,7 +527,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
                   : null);
 
         date = originalGasto.fechaGasto;
-      } catch (_) {}
+      }
     }
 
     showDialog(
@@ -712,12 +727,19 @@ class _ExpensesPageState extends State<ExpensesPage> {
                         idTipoGasto: selectedTypeId,
                         urlComprobante: '',
                         descripcion: descriptionController.text,
+                        // AUDIT FIX: Use original creator if editing, otherwise current user
                         creadoPor: existingExpense != null
-                            ? (originalGasto?.creadoPor ?? widget.userId)
+                            ? (originalGasto?.creadoPor ??
+                                  (existingExpense.createdById.isNotEmpty
+                                      ? existingExpense.createdById
+                                      : widget.userId))
                             : widget.userId,
                         actualizadoPor: widget.userId,
+                        // AUDIT FIX: Use original creation date if editing, otherwise now
                         fechaCreacion: existingExpense != null
-                            ? (originalGasto?.fechaCreacion ?? DateTime.now())
+                            ? (originalGasto?.fechaCreacion ??
+                                  existingExpense.createdAt ??
+                                  DateTime.now())
                             : DateTime.now(),
                         fechaActualizacion: DateTime.now(),
                         activo: true,

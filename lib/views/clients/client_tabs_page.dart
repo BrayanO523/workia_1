@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:url_launcher/url_launcher.dart';
+// Fallback para obtener usuario autenticado
+import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:workia/models/cliente.dart';
 import 'package:workia/models/job.dart';
@@ -10,6 +12,7 @@ import 'package:workia/models/usuario.dart';
 
 import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/trabajos_viewmodel.dart';
+import 'package:workia/presentation/providers/user_session_provider.dart';
 import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
 
@@ -17,15 +20,10 @@ import 'package:workia/views/clients/client_edit_page.dart';
 import 'package:workia/views/jobs/job_activities_page.dart';
 import 'package:workia/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
-// Importar calendario compacto con rango de fechas.  Se utiliza en los
-// diálogos de asignación y edición para permitir seleccionar un rango
-// de fechas en un cuadro de diálogo pequeño.
 
-// Mini mapa
 import 'package:workia/widgets/mini_map.dart';
 import 'package:workia/widgets/status_badge.dart';
 
-// DropdownSearch para selección con búsqueda en el diálogo de asignación
 import 'package:dropdown_search/dropdown_search.dart';
 
 /// Vista detallada de un cliente con pestañas para mostrar la
@@ -252,11 +250,30 @@ class _ClientTabsPageState extends State<ClientTabsPage>
         );
       },
     );
+
     if (confirm ?? false) {
+      // Fix: Ensure we use the current session ID for audit
+      String currentUserId = widget.userId;
+      try {
+        // 1. Try Session Provider
+        final session = context.read<UserSessionProvider>();
+        if (session.userId.isNotEmpty) {
+          currentUserId = session.userId;
+        }
+      } catch (_) {}
+
+      // 2. Fallback to FirebaseAuth if still empty
+      if (currentUserId.isEmpty) {
+        final firebaseUser = FirebaseAuth.instance.currentUser;
+        if (firebaseUser != null) {
+          currentUserId = firebaseUser.uid;
+        }
+      }
+
       await clientesVM.eliminar(
         _currentClient.id,
         widget.empresaId,
-        widget.userId,
+        currentUserId,
       );
       if (!context.mounted) return;
       Navigator.of(context).pop();
@@ -474,239 +491,262 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                 label: Text(t.newAssignedJobButton),
               ),
               const SizedBox(height: 16),
-              if (lista.isEmpty) Text(t.noAssignedJobsMessage),
-              if (lista.isNotEmpty)
-                Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: () async {
-                      final trabajosAsignadosVM = context
-                          .read<TrabajosAsignadosViewModel>();
-                      final trabajosVM = context.read<TrabajosViewModel>();
-                      final usuariosVM = context.read<UsuariosViewModel>();
-                      // Recargar la data necesaria
-                      await Future.wait([
-                        trabajosAsignadosVM.cargarTrabajosAsignados(
-                          widget.empresaId,
-                        ),
-                        trabajosVM.cargarTrabajos(widget.empresaId),
-                        usuariosVM.cargarUsuarios(widget.empresaId),
-                      ]);
-                    },
-                    child: ListView.builder(
-                      itemCount: lista.length,
-                      itemBuilder: (context, index) {
-                        final a = lista[index];
-                        final trabajo = trabajosVM.trabajos.firstWhere(
-                          (t) => t.id == a.trabajoId,
-                          orElse: () => Trabajo(
-                            id: a.trabajoId,
-                            titulo: a.trabajoId,
-                            cliente: '',
-                            clienteId: '',
-                            fechaInicio: a.fechaInicio,
-                            fechaFin: a.fechaFin,
-                            estado: a.estado,
-                            descripcion: '',
-                            costo: 0,
-                            empleadosAsignados: const [],
-                            clientesAsignados: const [],
-                            esCiclico: a.esCiclico,
-                            frecuenciaCiclico: a.frecuenciaCiclico,
-                            proximaFecha: a.proximaFecha,
-                            empresaId: a.empresaId,
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: () async {
+                    final trabajosAsignadosVM = context
+                        .read<TrabajosAsignadosViewModel>();
+                    final trabajosVM = context.read<TrabajosViewModel>();
+                    final usuariosVM = context.read<UsuariosViewModel>();
+                    // Recargar la data necesaria
+                    await Future.wait([
+                      trabajosAsignadosVM.cargarTrabajosAsignados(
+                        widget.empresaId,
+                      ),
+                      trabajosVM.cargarTrabajos(widget.empresaId),
+                      usuariosVM.cargarUsuarios(widget.empresaId),
+                    ]);
+                  },
+                  child: lista.isEmpty
+                      ? SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          child: SizedBox(
+                            height: MediaQuery.of(context).size.height * 0.5,
+                            child: Center(child: Text(t.noAssignedJobsMessage)),
                           ),
-                        );
+                        )
+                      : ListView.builder(
+                          itemCount: lista.length,
+                          itemBuilder: (context, index) {
+                            final a = lista[index];
+                            final trabajo = trabajosVM.trabajos.firstWhere(
+                              (t) => t.id == a.trabajoId,
+                              orElse: () => Trabajo(
+                                id: a.trabajoId,
+                                titulo: a.trabajoId,
+                                cliente: '',
+                                clienteId: '',
+                                fechaInicio: a.fechaInicio,
+                                fechaFin: a.fechaFin,
+                                estado: a.estado,
+                                descripcion: '',
+                                costo: 0,
+                                empleadosAsignados: const [],
+                                clientesAsignados: const [],
+                                esCiclico: a.esCiclico,
+                                frecuenciaCiclico: a.frecuenciaCiclico,
+                                proximaFecha: a.proximaFecha,
+                                empresaId: a.empresaId,
+                              ),
+                            );
 
-                        return Card(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          color: Colors.white,
-                          elevation: 2,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.all(16.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  trabajo.titulo,
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.titleMedium,
-                                ),
-                                const SizedBox(height: 4),
-                                Row(
+                            return Card(
+                              margin: const EdgeInsets.only(bottom: 12),
+                              color: Colors.white,
+                              elevation: 2,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(16.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      '${AppLocalizations.of(context)!.statusLabel}: ',
+                                      trabajo.titulo,
                                       style: Theme.of(
                                         context,
-                                      ).textTheme.bodyMedium,
+                                      ).textTheme.titleMedium,
                                     ),
-                                    GestureDetector(
-                                      onTap: () => _showChangeStatusDialog(a),
-                                      child: StatusBadge(
-                                        status: a.estado,
-                                        showDropdownIcon: true,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                Text(
-                                  '${AppLocalizations.of(context)!.exportStartDate}: ${_formatDate(a.fechaInicio)}',
-                                ),
-                                Text(
-                                  '${AppLocalizations.of(context)!.exportEndDate}: ${_formatDate(a.fechaFin)}',
-                                ),
-                                if (widget.role == 'PERF_ADMIN')
-                                  Text(
-                                    '${AppLocalizations.of(context)!.pricePrefix}${a.precioFinal.toStringAsFixed(2)}',
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.tertiary,
-                                    ),
-                                  ),
-                                if (a.proximaFecha != null)
-                                  Text(
-                                    '${AppLocalizations.of(context)!.nextDatePrefix}${_formatDate(a.proximaFecha!)}',
-                                  ),
-                                // Mostrar los nombres de los t?cnicos asignados.  Si
-                                // Mostrar los nombres de los técnicos asignados.  Si
-                                // alguno no se encuentra en la lista de usuarios,
-                                // se muestra su id como nombre.
-                                Builder(
-                                  builder: (context) {
-                                    final usuariosVM = context
-                                        .read<UsuariosViewModel>();
-                                    final nombresTecs = a.tecnicosAsignados.map(
-                                      (id) {
-                                        final u = usuariosVM.usuarios
-                                            .firstWhere(
-                                              (user) => user.id == id,
-                                              orElse: () => Usuario(
-                                                id: '',
-                                                authUid: '',
-                                                nombre: id,
-                                                email: '',
-                                                idEmpresa: '',
-                                                perfilId: '',
-                                              ),
-                                            );
-                                        return u.nombre;
-                                      },
-                                    ).toList();
-                                    return Text(
-                                      '${t.techniciansLabel}: ${nombresTecs.join(', ')}',
-                                    );
-                                  },
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    IconButton(
-                                      icon: const Icon(Icons.edit),
-                                      tooltip: AppLocalizations.of(
-                                        context,
-                                      )!.editButton,
-                                      onPressed: () {
-                                        _showEditAssignmentDialog(a);
-                                      },
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(Icons.list_alt),
-                                      tooltip: AppLocalizations.of(
-                                        context,
-                                      )!.viewActivitiesTooltip,
-                                      onPressed: () {
-                                        Navigator.of(context).push(
-                                          MaterialPageRoute(
-                                            builder: (_) => JobActivitiesPage(
-                                              asignacion: a,
-                                              tituloTrabajo: trabajo.titulo,
-                                              role: widget.role,
-                                              userId: widget.userId,
-                                            ),
+                                    const SizedBox(height: 4),
+                                    Row(
+                                      children: [
+                                        Text(
+                                          '${AppLocalizations.of(context)!.statusLabel}: ',
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.bodyMedium,
+                                        ),
+                                        GestureDetector(
+                                          onTap: () =>
+                                              _showChangeStatusDialog(a),
+                                          child: StatusBadge(
+                                            status: a.estado,
+                                            showDropdownIcon: true,
                                           ),
+                                        ),
+                                      ],
+                                    ),
+                                    Text(
+                                      '${AppLocalizations.of(context)!.exportStartDate}: ${_formatDate(a.fechaInicio)}',
+                                    ),
+                                    Text(
+                                      '${AppLocalizations.of(context)!.exportEndDate}: ${_formatDate(a.fechaFin)}',
+                                    ),
+                                    if (widget.role == 'PERF_ADMIN')
+                                      Text(
+                                        '${AppLocalizations.of(context)!.pricePrefix}${a.precioFinal.toStringAsFixed(2)}',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.tertiary,
+                                        ),
+                                      ),
+                                    if (a.proximaFecha != null)
+                                      Text(
+                                        '${AppLocalizations.of(context)!.nextDatePrefix}${_formatDate(a.proximaFecha!)}',
+                                      ),
+                                    // Mostrar los nombres de los t?cnicos asignados.  Si
+                                    // Mostrar los nombres de los técnicos asignados.  Si
+                                    // alguno no se encuentra en la lista de usuarios,
+                                    // se muestra su id como nombre.
+                                    Builder(
+                                      builder: (context) {
+                                        final usuariosVM = context
+                                            .read<UsuariosViewModel>();
+                                        final nombresTecs = a.tecnicosAsignados
+                                            .map((id) {
+                                              final u = usuariosVM.usuarios
+                                                  .firstWhere(
+                                                    (user) => user.id == id,
+                                                    orElse: () => Usuario(
+                                                      id: '',
+                                                      authUid: '',
+                                                      nombre: id,
+                                                      email: '',
+                                                      idEmpresa: '',
+                                                      perfilId: '',
+                                                    ),
+                                                  );
+                                              return u.nombre;
+                                            })
+                                            .toList();
+                                        return Text(
+                                          '${t.techniciansLabel}: ${nombresTecs.join(', ')}',
                                         );
                                       },
                                     ),
-                                    // Button to unassign (cancel) the assigned job.
-                                    IconButton(
-                                      icon: const Icon(Icons.delete),
-                                      tooltip: AppLocalizations.of(
-                                        context,
-                                      )!.unassignTooltip,
-                                      onPressed: () async {
-                                        final confirm = await showDialog<bool>(
-                                          context: context,
-                                          builder: (ctx) {
-                                            final t = AppLocalizations.of(ctx)!;
-                                            return AlertDialog(
-                                              title: Text(t.unassignTooltip),
-                                              content: Text(
-                                                t.unassignConfirmation(
-                                                  trabajo.titulo,
-                                                ),
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        IconButton(
+                                          icon: const Icon(Icons.edit),
+                                          tooltip: AppLocalizations.of(
+                                            context,
+                                          )!.editButton,
+                                          onPressed: () {
+                                            _showEditAssignmentDialog(a);
+                                          },
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(Icons.list_alt),
+                                          tooltip: AppLocalizations.of(
+                                            context,
+                                          )!.viewActivitiesTooltip,
+                                          onPressed: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    JobActivitiesPage(
+                                                      asignacion: a,
+                                                      tituloTrabajo:
+                                                          trabajo.titulo,
+                                                      role: widget.role,
+                                                      userId: widget.userId,
+                                                    ),
                                               ),
-                                              actions: [
-                                                TextButton(
-                                                  onPressed: () =>
-                                                      Navigator.pop(ctx, false),
-                                                  child: Text(t.cancelButton),
-                                                ),
-                                                ElevatedButton(
-                                                  onPressed: () =>
-                                                      Navigator.pop(ctx, true),
-                                                  child: Text(
-                                                    t.unassignTooltip,
-                                                  ),
-                                                ),
-                                              ],
                                             );
                                           },
-                                        );
-                                        if (confirm == true) {
-                                          final asignadosVM = context
-                                              .read<
-                                                TrabajosAsignadosViewModel
-                                              >();
-                                          await asignadosVM.cancelar(
-                                            a.id,
-                                            widget.empresaId,
-                                            widget.userId,
-                                          );
-                                          await asignadosVM
-                                              .cargarTrabajosAsignados(
-                                                widget.empresaId,
-                                              );
-                                          ScaffoldMessenger.of(
+                                        ),
+                                        // Button to unassign (cancel) the assigned job.
+                                        IconButton(
+                                          icon: const Icon(Icons.delete),
+                                          tooltip: AppLocalizations.of(
                                             context,
-                                          ).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                AppLocalizations.of(
-                                                  context,
-                                                )!.jobUnassignedSuccessfullyMessage,
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      },
+                                          )!.unassignTooltip,
+                                          onPressed: () async {
+                                            final confirm =
+                                                await showDialog<bool>(
+                                                  context: context,
+                                                  builder: (ctx) {
+                                                    final t =
+                                                        AppLocalizations.of(
+                                                          ctx,
+                                                        )!;
+                                                    return AlertDialog(
+                                                      title: Text(
+                                                        t.unassignTooltip,
+                                                      ),
+                                                      content: Text(
+                                                        t.unassignConfirmation(
+                                                          trabajo.titulo,
+                                                        ),
+                                                      ),
+                                                      actions: [
+                                                        TextButton(
+                                                          onPressed: () =>
+                                                              Navigator.pop(
+                                                                ctx,
+                                                                false,
+                                                              ),
+                                                          child: Text(
+                                                            t.cancelButton,
+                                                          ),
+                                                        ),
+                                                        ElevatedButton(
+                                                          onPressed: () =>
+                                                              Navigator.pop(
+                                                                ctx,
+                                                                true,
+                                                              ),
+                                                          child: Text(
+                                                            t.unassignTooltip,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    );
+                                                  },
+                                                );
+                                            if (confirm == true) {
+                                              final asignadosVM = context
+                                                  .read<
+                                                    TrabajosAsignadosViewModel
+                                                  >();
+                                              await asignadosVM.cancelar(
+                                                a.id,
+                                                widget.empresaId,
+                                                widget.userId,
+                                              );
+                                              await asignadosVM
+                                                  .cargarTrabajosAsignados(
+                                                    widget.empresaId,
+                                                  );
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                SnackBar(
+                                                  content: Text(
+                                                    AppLocalizations.of(
+                                                      context,
+                                                    )!.jobUnassignedSuccessfullyMessage,
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                          },
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
+                              ),
+                            );
+                          },
+                        ),
                 ),
+              ),
             ],
           ),
         );

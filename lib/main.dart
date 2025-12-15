@@ -519,9 +519,6 @@ class _MainAppState extends State<MainApp> {
     super.initState();
 
     // Inicializar la sesión del usuario en el Provider global
-    // Ya no es necesario setearlo aqu manualmente porque el provider lo carga
-    // de SharedPreferences o se setea en el Login.
-    /*
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<UserSessionProvider>().setSession(
         empresaId: widget.empresaId,
@@ -530,7 +527,6 @@ class _MainAppState extends State<MainApp> {
         userRole: widget.role,
       );
     });
-    */
     // Determine which pages go in the bottom nav and which go in
     // the overflow (Más) menu.  We limit the bottom nav to at
     // most three items; remaining pages go to overflow.

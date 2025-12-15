@@ -73,7 +73,18 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
             return const Center(child: CircularProgressIndicator());
           }
           if (actividades.isEmpty) {
-            return Center(child: Text(t.noActivitiesMessage));
+            return RefreshIndicator(
+              onRefresh: () async {
+                await actividadesVM.cargarActividades(asig.id, asig.empresaId);
+              },
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.8,
+                  child: Center(child: Text(t.noActivitiesMessage)),
+                ),
+              ),
+            );
           }
           return RefreshIndicator(
             onRefresh: () async {

@@ -5,7 +5,7 @@ class CancelarTrabajo {
   final TrabajoRepository _repository;
   CancelarTrabajo(this._repository);
 
-  Future<void> call(String id) {
-    return _repository.cancelarTrabajo(id);
+  Future<void> call(String id, String actualizadoPor) {
+    return _repository.cancelarTrabajo(id, actualizadoPor);
   }
 }

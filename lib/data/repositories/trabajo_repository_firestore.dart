@@ -52,10 +52,14 @@ class TrabajoRepositoryFirestore implements TrabajoRepository {
   }
 
   @override
-  Future<void> cancelarTrabajo(String id) async {
+  Future<void> cancelarTrabajo(String id, String actualizadoPor) async {
     if (id.isEmpty) return;
-    // Eliminado lógico: establecer activo = false
-    await _coleccion.doc(id).update({'activo': false});
+    // Eliminado lógico: establecer activo = false y auditoría
+    await _coleccion.doc(id).update({
+      'activo': false,
+      'actualizadoPor': actualizadoPor,
+      'fechaActualizacion': Timestamp.now(),
+    });
   }
 
   @override

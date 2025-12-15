@@ -82,11 +82,15 @@ class TrabajoRepositoryImpl implements TrabajoRepository {
   }
 
   @override
-  Future<void> cancelarTrabajo(String id) async {
+  Future<void> cancelarTrabajo(String id, String actualizadoPor) async {
     final index = _trabajos.indexWhere((j) => j.id == id);
     if (index != -1) {
       final trabajo = _trabajos[index];
-      _trabajos[index] = trabajo.copyWith(activo: false);
+      _trabajos[index] = trabajo.copyWith(
+        activo: false,
+        actualizadoPor: actualizadoPor,
+        fechaActualizacion: DateTime.now(),
+      );
     }
   }
 
