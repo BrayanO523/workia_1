@@ -9,6 +9,7 @@ class SesionTrabajo {
   final DateTime inicio;
   final DateTime? fin; // Null means currently active
   final double horas; // Calculated hours (0.0 if active)
+  final String empresaId;
 
   const SesionTrabajo({
     required this.id,
@@ -17,6 +18,7 @@ class SesionTrabajo {
     required this.inicio,
     this.fin,
     this.horas = 0.0,
+    required this.empresaId,
   });
 
   factory SesionTrabajo.fromJson(Map<String, dynamic> json) {
@@ -33,6 +35,7 @@ class SesionTrabajo {
       inicio: toDate(json['inicio']) ?? DateTime.now(),
       fin: toDate(json['fin']),
       horas: (json['horas'] as num?)?.toDouble() ?? 0.0,
+      empresaId: json['empresaId'] as String? ?? '',
     );
   }
 
@@ -43,6 +46,7 @@ class SesionTrabajo {
       'inicio': Timestamp.fromDate(inicio),
       'fin': fin != null ? Timestamp.fromDate(fin!) : null,
       'horas': horas,
+      'empresaId': empresaId,
     };
   }
 
@@ -53,6 +57,7 @@ class SesionTrabajo {
     DateTime? inicio,
     DateTime? fin,
     double? horas,
+    String? empresaId,
   }) {
     return SesionTrabajo(
       id: id ?? this.id,
@@ -61,6 +66,7 @@ class SesionTrabajo {
       inicio: inicio ?? this.inicio,
       fin: fin ?? this.fin,
       horas: horas ?? this.horas,
+      empresaId: empresaId ?? this.empresaId,
     );
   }
 }

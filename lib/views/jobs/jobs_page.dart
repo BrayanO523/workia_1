@@ -170,11 +170,10 @@ class _JobsPageState extends State<JobsPage> {
                             DropdownSearch<String>(
                               items: (filter, _) => [
                                 'Todos',
-                                'En espera',
+                                'En espera', // Changed from Pendiente
                                 'Iniciado',
                                 'Finalizado',
                                 'Cerrado',
-                                'Cancelado',
                               ],
                               itemAsString: (item) {
                                 if (item == 'Todos') return t.allOption;
@@ -185,8 +184,6 @@ class _JobsPageState extends State<JobsPage> {
                                 if (item == 'Finalizado')
                                   return t.jobStatusFinished;
                                 if (item == 'Cerrado') return t.jobStatusClosed;
-                                if (item == 'Cancelado')
-                                  return t.jobStatusCancelled;
                                 return item;
                               },
                               selectedItem: _statusFilter == 'Todos'

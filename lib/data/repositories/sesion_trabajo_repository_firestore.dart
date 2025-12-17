@@ -45,6 +45,7 @@ class SesionTrabajoRepositoryFirestore implements SesionTrabajoRepository {
     String tecnicoId,
     String trabajoId, {
     String? sesionId,
+    required String empresaId,
   }) async {
     final batch = _firestore.batch();
     // Usar ID proporcionado o generar uno nuevo
@@ -57,6 +58,7 @@ class SesionTrabajoRepositoryFirestore implements SesionTrabajoRepository {
       trabajoAsignadoId: trabajoAsignadoId,
       tecnicoId: tecnicoId,
       inicio: DateTime.now(),
+      empresaId: empresaId,
     );
 
     batch.set(newSessionRef, sesion.toJson());
@@ -171,5 +173,45 @@ class SesionTrabajoRepositoryFirestore implements SesionTrabajoRepository {
     final data = snapshot.docs.first.data() as Map<String, dynamic>;
     data['id'] = snapshot.docs.first.id;
     return SesionTrabajo.fromJson(data);
+  }
+
+  @override
+  Future<List<SesionTrabajo>> obtenerSesionesPorEmpresaYFecha(
+    String empresaId,
+    DateTime fecha,
+  ) async {
+    final start = DateTime(fecha.year, fecha.month, fecha.day);
+    final end = start.add(const Duration(days: 1));
+
+    // Note: This requires a composite index on [empresaId, inicio] in Firestore.
+    // If not present, it will throw an error with the link to create it.
+    final snapshot = await _sesionesCollection
+        .where('empresaId', isEqualTo: empresaId)
+        .where('inicio', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
+        .where('inicio', isLessThan: Timestamp.fromDate(end))
+        .get();
+
+    return snapshot.docs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      data['id'] = doc.id;
+      return SesionTrabajo.fromJson(data);
+    }).toList();
+  }
+
+  @override
+  Future<List<SesionTrabajo>> obtenerTodasSesionesPorEmpresa(
+    String empresaId,
+  ) async {
+    // Busca todas las sesiones de la empresa, ordenadas por inicio descendente
+    final snapshot = await _sesionesCollection
+        .where('empresaId', isEqualTo: empresaId)
+        .orderBy('inicio', descending: true)
+        .get();
+
+    return snapshot.docs.map((doc) {
+      final data = doc.data() as Map<String, dynamic>;
+      data['id'] = doc.id;
+      return SesionTrabajo.fromJson(data);
+    }).toList();
   }
 }

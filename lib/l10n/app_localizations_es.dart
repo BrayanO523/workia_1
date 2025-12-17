@@ -202,7 +202,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get registeredHoursMetric => 'Horas Registradas';
 
   @override
-  String get completedJobsMetric => 'Finalizados / Cerrados / Cancelados';
+  String get completedJobsMetric => 'Finalizados / Cerrados';
 
   @override
   String get financialEvolutionTitle => 'Evolución Financiera';

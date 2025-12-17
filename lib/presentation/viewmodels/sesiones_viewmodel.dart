@@ -19,6 +19,18 @@ class SesionesViewModel extends ChangeNotifier {
   // Key: tecnicoId, Value: SesionTrabajo (activa)
   final Map<String, SesionTrabajo> _activeSessions = {};
 
+  // Mapa para horas diarias por técnico
+  Map<String, double> _dailyHours = {};
+  Map<String, double> get dailyHours => _dailyHours;
+
+  // Lista de sesiones diarias
+  List<SesionTrabajo> _dailySessions = [];
+  List<SesionTrabajo> get dailySessions => _dailySessions;
+
+  // Lista de TODAS las sesiones (historial completo)
+  List<SesionTrabajo> _allHistorySessions = [];
+  List<SesionTrabajo> get allHistorySessions => _allHistorySessions;
+
   bool isSessionActiveFor(String tecnicoId) {
     return _activeSessions.containsKey(tecnicoId);
   }
@@ -38,12 +50,6 @@ class SesionesViewModel extends ChangeNotifier {
     _subscription = _repository.getSesionesPorAsignacion(trabajoAsignadoId).listen((
       data,
     ) {
-      print('DEBUG: Sesiones cargadas: ${data.length}');
-      for (var s in data) {
-        print(
-          'DEBUG: Sesion cargada: ID="${s.id}", Tecnico="${s.tecnicoId}", Fin="${s.fin}"',
-        );
-      }
       _sesiones = data;
       _updateActiveSessions();
       _isLoading = false;
@@ -75,6 +81,7 @@ class SesionesViewModel extends ChangeNotifier {
     String trabajoAsignadoId,
     String tecnicoId,
     String trabajoId,
+    String empresaId,
   ) async {
     // Optimistic Update: Generar ID real para uso inmediato
     final newSessionId = _repository.generateId();
@@ -83,6 +90,7 @@ class SesionesViewModel extends ChangeNotifier {
       trabajoAsignadoId: trabajoAsignadoId,
       tecnicoId: tecnicoId,
       inicio: DateTime.now(),
+      empresaId: empresaId,
     );
     _sesiones.insert(0, tempSession);
     _updateActiveSessions();
@@ -94,6 +102,7 @@ class SesionesViewModel extends ChangeNotifier {
         tecnicoId,
         trabajoId,
         sesionId: newSessionId,
+        empresaId: empresaId,
       );
       // El stream actualizará la lista real, pero el ID ya coincide
     } catch (e) {
@@ -133,6 +142,83 @@ class SesionesViewModel extends ChangeNotifier {
         notifyListeners();
       }
       rethrow;
+    }
+  }
+
+  Future<void> loadRegisteredHoursForDate(
+    String empresaId,
+    DateTime date,
+  ) async {
+    try {
+      final sessions = await _repository.obtenerSesionesPorEmpresaYFecha(
+        empresaId,
+        date,
+      );
+      _dailySessions = sessions;
+
+      final Map<String, double> hoursByTech = {};
+      final now = DateTime.now();
+      // Check if the requested date is "today" (same year, month, day)
+      final isToday =
+          date.year == now.year &&
+          date.month == now.month &&
+          date.day == now.day;
+
+      for (var s in sessions) {
+        double horas = s.horas;
+        if (s.fin == null) {
+          // If the session is still open...
+          if (isToday) {
+            // If viewing today, calc duration until now
+            final duration = now.difference(s.inicio);
+            horas = double.parse(
+              (duration.inMinutes / 60.0).toStringAsFixed(2),
+            );
+          } else {
+            // If viewing a past date and it's still open,
+            // it means it's a long running session or error.
+            // We'll show duration until now for consistency,
+            // or maybe we should cap it?
+            // Let's stick to "Current Duration" to be safe.
+            final duration = now.difference(s.inicio);
+            horas = double.parse(
+              (duration.inMinutes / 60.0).toStringAsFixed(2),
+            );
+          }
+        }
+        hoursByTech.update(
+          s.tecnicoId,
+          (val) => val + horas,
+          ifAbsent: () => horas,
+        );
+      }
+      _dailyHours = hoursByTech;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error loading registered hours: $e');
+      // Set empty state on error to avoid stale data
+      _dailySessions = [];
+      _dailyHours = {};
+    }
+  }
+
+  Future<void> loadAllRegisteredHours(String empresaId) async {
+    try {
+      _isLoading = true;
+      notifyListeners();
+
+      final sessions = await _repository.obtenerTodasSesionesPorEmpresa(
+        empresaId,
+      );
+      _allHistorySessions = sessions;
+
+      _isLoading = false;
+      notifyListeners();
+    } catch (e) {
+      debugPrint('Error loading all registered hours: $e');
+      _allHistorySessions = [];
+      _isLoading = false;
+      notifyListeners();
     }
   }
 }

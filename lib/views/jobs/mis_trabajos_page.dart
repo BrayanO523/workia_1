@@ -143,13 +143,12 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
     // asignaciones en un único estado.  Índice menor = mayor prioridad.
     final List<String> statusOrder = [
       'iniciado',
-      'en progreso',
+      'en progreso', // Legacy support
       'en espera',
-      'pendiente',
+      'pendiente', // Legacy
       'finalizado',
-      'completo',
+      'completo', // Legacy
       'cerrado',
-      'cancelado',
     ];
     for (final job in catalogo) {
       // Obtener asignaciones de este trabajo
@@ -157,19 +156,33 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
           .where((a) => a.trabajoId == job.id && a.activo)
           .toList();
       // Determinar el estado consolidado.  Si no hay asignaciones
-      // utilizar el estado del catálogo o 'Pendiente'.
+      // utilizar el estado del catálogo o 'En espera'.
       String consolidatedState = job.estado.isNotEmpty
           ? job.estado.replaceAll('_', ' ')
           : 'En espera';
+
       if (jobAssignments.isNotEmpty) {
         int bestIndex = statusOrder.length;
         for (final a in jobAssignments) {
           final s = a.estado.replaceAll('_', ' ').toLowerCase();
-          final idx = statusOrder.indexWhere((e) => e == s);
+          // Normalización rápida local
+          String normalized = s;
+          if (s == 'pendiente') normalized = 'en espera';
+          if (s == 'completo' || s == 'completado') normalized = 'finalizado';
+
+          final idx = statusOrder.indexWhere((e) => e == normalized);
           final index = idx == -1 ? statusOrder.length : idx;
           if (index < bestIndex) {
             bestIndex = index;
-            consolidatedState = a.estado.replaceAll('_', ' ');
+            // Guardamos el estado "bonito" (capitalized) basado en el normalizado
+            if (normalized == 'en espera')
+              consolidatedState = 'En espera';
+            else if (normalized == 'iniciado')
+              consolidatedState = 'Iniciado';
+            else if (normalized == 'finalizado')
+              consolidatedState = 'Finalizado';
+            else
+              consolidatedState = a.estado.replaceAll('_', ' ');
           }
         }
       }

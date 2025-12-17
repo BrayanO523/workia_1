@@ -22,7 +22,6 @@ import 'package:workia/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
 import 'package:workia/widgets/mini_map.dart';
-import 'package:workia/widgets/status_badge.dart';
 
 import 'package:dropdown_search/dropdown_search.dart';
 
@@ -78,6 +77,36 @@ class _ClientTabsPageState extends State<ClientTabsPage>
     _tabController.dispose();
     _jobSearchController.dispose();
     super.dispose();
+  }
+
+  String _normalizeStatus(String status) {
+    // Normalizamos cadenas para comparaciones seguras.
+    final lower = status.replaceAll('_', ' ').toLowerCase().trim();
+    if (lower == 'pendiente' ||
+        lower == 'pending' ||
+        lower == 'on hold' ||
+        lower == 'en espera')
+      return 'en espera';
+    if (lower == 'iniciado' || lower == 'started') return 'iniciado';
+    if (lower == 'finalizado' || lower == 'finished') return 'finalizado';
+    if (lower == 'cerrado' || lower == 'closed') return 'cerrado';
+    return lower;
+  }
+
+  Color _getStatusColor(String status) {
+    final normalized = _normalizeStatus(status);
+    switch (normalized) {
+      case 'iniciado':
+        return Colors.orange;
+      case 'finalizado':
+        return Colors.green;
+      case 'en espera':
+        return Theme.of(context).primaryColor;
+      case 'cerrado':
+        return Colors.grey.shade700;
+      default:
+        return Colors.grey;
+    }
   }
 
   @override
@@ -427,8 +456,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                   child: Text(t.jobStatusClosed),
                                 ),
                                 DropdownMenuItem(
-                                  value: 'Cancelado',
-                                  child: Text(t.jobStatusCancelled),
+                                  value: 'Cerrado',
+                                  child: Text(t.jobStatusClosed),
                                 ),
                               ],
                               onChanged: (val) {
@@ -566,17 +595,113 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                     Row(
                                       children: [
                                         Text(
-                                          '${AppLocalizations.of(context)!.statusLabel}: ',
+                                          '${t.statusLabel}: ',
                                           style: Theme.of(
                                             context,
                                           ).textTheme.bodyMedium,
                                         ),
-                                        GestureDetector(
-                                          onTap: () =>
-                                              _showChangeStatusDialog(a),
-                                          child: StatusBadge(
-                                            status: a.estado,
-                                            showDropdownIcon: true,
+                                        PopupMenuButton<String>(
+                                          initialValue: a.estado,
+                                          onSelected: (String newStatus) {
+                                            if (newStatus != a.estado) {
+                                              final updatedAssignment = a
+                                                  .copyWith(estado: newStatus);
+                                              context
+                                                  .read<
+                                                    TrabajosAsignadosViewModel
+                                                  >()
+                                                  .actualizar(
+                                                    updatedAssignment,
+                                                  );
+                                            }
+                                          },
+                                          itemBuilder: (BuildContext context) =>
+                                              <PopupMenuEntry<String>>[
+                                                PopupMenuItem<String>(
+                                                  value: 'EN ESPERA',
+                                                  child: Text(
+                                                    t.jobStatusOnHold,
+                                                    style: TextStyle(
+                                                      color: _getStatusColor(
+                                                        'EN ESPERA',
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                PopupMenuItem<String>(
+                                                  value: 'INICIADO',
+                                                  child: Text(
+                                                    t.jobStatusStarted,
+                                                    style: TextStyle(
+                                                      color: _getStatusColor(
+                                                        'INICIADO',
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                PopupMenuItem<String>(
+                                                  value: 'FINALIZADO',
+                                                  child: Text(
+                                                    t.jobStatusFinished,
+                                                    style: TextStyle(
+                                                      color: _getStatusColor(
+                                                        'FINALIZADO',
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                PopupMenuItem<String>(
+                                                  value: 'CERRADO',
+                                                  child: Text(
+                                                    t.jobStatusClosed,
+                                                    style: TextStyle(
+                                                      color: _getStatusColor(
+                                                        'CERRADO',
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 4,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: _getStatusColor(
+                                                a.estado,
+                                              ).withOpacity(0.1),
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                              border: Border.all(
+                                                color: _getStatusColor(
+                                                  a.estado,
+                                                ),
+                                              ),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Text(
+                                                  a.estado.replaceAll('_', ' '),
+                                                  style: TextStyle(
+                                                    color: _getStatusColor(
+                                                      a.estado,
+                                                    ),
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                                const SizedBox(width: 4),
+                                                Icon(
+                                                  Icons.arrow_drop_down,
+                                                  size: 16,
+                                                  color: _getStatusColor(
+                                                    a.estado,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ],
@@ -1463,78 +1588,6 @@ class _ClientTabsPageState extends State<ClientTabsPage>
               ],
             );
           },
-        );
-      },
-    );
-  }
-
-  void _showChangeStatusDialog(TrabajoAsignado assignment) {
-    final statuses = [
-      'En espera',
-      'Iniciado',
-      'Finalizado',
-      'Cerrado',
-      'Cancelado',
-    ];
-    final t = AppLocalizations.of(context)!;
-    String _localizedStatus(String s) {
-      switch (s.toLowerCase()) {
-        case 'en espera':
-          return t.jobStatusOnHold;
-        case 'iniciado':
-          return t.jobStatusStarted;
-        case 'finalizado':
-          return t.jobStatusFinished;
-        case 'cerrado':
-          return t.jobStatusClosed;
-        case 'cancelado':
-          return t.jobStatusCancelled;
-        default:
-          return s;
-      }
-    }
-
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(t.changeStatusTooltip),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: statuses.map((status) {
-              return ListTile(
-                title: Text(_localizedStatus(status)),
-                leading: Radio<String>(
-                  value: status,
-                  groupValue: assignment.estado,
-                  onChanged: (value) {
-                    if (value != null) {
-                      final updated = assignment.copyWith(
-                        estado: value,
-                        actualizadoPor: widget.userId,
-                        fechaActualizacion: DateTime.now(),
-                      );
-                      context.read<TrabajosAsignadosViewModel>().actualizar(
-                        updated,
-                      );
-                      Navigator.pop(context);
-                    }
-                  },
-                ),
-                onTap: () {
-                  final updated = assignment.copyWith(
-                    estado: status,
-                    actualizadoPor: widget.userId,
-                    fechaActualizacion: DateTime.now(),
-                  );
-                  context.read<TrabajosAsignadosViewModel>().actualizar(
-                    updated,
-                  );
-                  Navigator.pop(context);
-                },
-              );
-            }).toList(),
-          ),
         );
       },
     );

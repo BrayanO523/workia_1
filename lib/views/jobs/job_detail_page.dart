@@ -26,6 +26,7 @@ import 'package:flutter/material.dart';
 import 'package:workia/presentation/providers/user_session_provider.dart';
 import 'package:workia/views/jobs/job_activities_page.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:geolocator/geolocator.dart';
 
 class JobDetailPage extends StatefulWidget {
   const JobDetailPage({
@@ -1073,15 +1074,6 @@ class _JobDetailPageState extends State<JobDetailPage> {
                                     ),
                                   ),
                                 ),
-                                PopupMenuItem<String>(
-                                  value: 'CANCELADO',
-                                  child: Text(
-                                    t.jobStatusCancelled,
-                                    style: TextStyle(
-                                      color: _getStatusColor('CANCELADO'),
-                                    ),
-                                  ),
-                                ),
                               ],
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -1161,16 +1153,14 @@ class _JobDetailPageState extends State<JobDetailPage> {
       return _buildStatusBadge(context, assignment.estado);
     }
 
-    // Si está FINALIZADO o CERRADO o CANCELADO, y NO tengo sesión, no muestro nada activo.
-    if (normalized == 'cerrado' ||
-        normalized == 'cancelado' ||
-        normalized == 'finalizado') {
+    // Si está FINALIZADO o CERRADO, y NO tengo sesión, no muestro nada activo.
+    if (normalized == 'cerrado' || normalized == 'finalizado') {
       if (!isSessionActive)
         return _buildStatusBadge(context, assignment.estado);
     }
 
     // Si llego aquí: O está INICIADO, o tengo una sesión activa que debo cerrar.
-    if (normalized == 'cerrado' || normalized == 'cancelado') {
+    if (normalized == 'cerrado') {
       return _buildStatusBadge(context, assignment.estado);
     }
 
@@ -1179,11 +1169,8 @@ class _JobDetailPageState extends State<JobDetailPage> {
         onPressed: () {
           final session = sesionesVM.getActiveSessionFor(userId);
           if (session != null) {
-            print('DEBUG: Click Finalizar. Sesion encontrada: "${session.id}"');
             sesionesVM.finalizarSesion(session.id, assignment.id);
-          } else {
-            print('DEBUG: Click Finalizar. Session es NULL');
-          }
+          } else {}
         },
         icon: const Icon(Icons.stop, size: 16),
         label: Text(t.finishButton), // FINALIZAR
@@ -1195,8 +1182,88 @@ class _JobDetailPageState extends State<JobDetailPage> {
       );
     } else {
       return ElevatedButton.icon(
-        onPressed: () {
-          sesionesVM.iniciarSesion(assignment.id, userId, assignment.trabajoId);
+        onPressed: () async {
+          // Verify Location
+          final lat = widget.job.latitud;
+          final lng = widget.job.longitud;
+
+          if (lat != null && lng != null && lat != 0 && lng != 0) {
+            bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+            if (!serviceEnabled) {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Por favor activa el GPS')),
+                );
+              }
+              return;
+            }
+
+            LocationPermission permission = await Geolocator.checkPermission();
+            if (permission == LocationPermission.denied) {
+              permission = await Geolocator.requestPermission();
+              if (permission == LocationPermission.denied) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Permiso de ubicación denegado'),
+                    ),
+                  );
+                }
+                return;
+              }
+            }
+
+            if (permission == LocationPermission.deniedForever) {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Permisos de ubicación denegados permanentemente',
+                    ),
+                  ),
+                );
+              }
+              return;
+            }
+
+            // Check distance
+            final position = await Geolocator.getCurrentPosition();
+            final distance = Geolocator.distanceBetween(
+              lat,
+              lng,
+              position.latitude,
+              position.longitude,
+            );
+
+            const double maxDistance = 200; // meters
+            if (distance > maxDistance) {
+              if (context.mounted) {
+                showDialog(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: const Text('Fuera de rango'),
+                    content: Text(
+                      'Estás a ${distance.toStringAsFixed(0)} metros del trabajo. Debes estar a menos de ${maxDistance.toInt()}m.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('OK'),
+                      ),
+                    ],
+                  ),
+                );
+              }
+              return;
+            }
+          }
+
+          sesionesVM.iniciarSesion(
+            assignment.id,
+            userId,
+            assignment.trabajoId,
+            widget.job.empresaId,
+          );
         },
         icon: const Icon(Icons.play_arrow, size: 16),
         label: Text(t.startButton), // INICIAR
@@ -1691,7 +1758,7 @@ class _TechnicianSearchListState extends State<_TechnicianSearchList> {
                     : null,
               ),
             );
-          }).toList(),
+          }),
       ],
     );
   }

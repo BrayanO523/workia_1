@@ -251,7 +251,7 @@ class DashboardPage extends StatelessWidget {
           subtitle: 'Instalación eléctrica completa',
           timeRange: '08:00 - 12:00',
           status: AppLocalizations.of(context)!.jobStatusStarted,
-          statusColor: Colors.blue,
+          statusColor: Colors.orange, // Iniciado = Naranja
           buttonLabel: 'Registrar Actividad',
         ),
         const SizedBox(height: 8),
@@ -260,7 +260,7 @@ class DashboardPage extends StatelessWidget {
           subtitle: 'Mantenimiento preventivo',
           timeRange: '13:00 - 16:00',
           status: AppLocalizations.of(context)!.jobStatusOnHold,
-          statusColor: Colors.orange,
+          statusColor: Theme.of(context).primaryColor, // En Espera = Primary
           buttonLabel: AppLocalizations.of(context)!.startJobButton,
         ),
         const SizedBox(height: 8),
