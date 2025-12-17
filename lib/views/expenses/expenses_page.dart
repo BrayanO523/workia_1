@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:workia/utils/ui_utils.dart';
 
 import 'package:workia/views/settings/user_settings_page.dart';
 import 'package:workia/models/expenses_repository.dart';
@@ -83,16 +84,33 @@ class _ExpensesPageState extends State<ExpensesPage> {
 
   void _showExpenseDetails(Expense expense) {
     final gastosVM = context.read<GastosViewModel>();
-    showDialog(
+    showWorkiaBottomSheet(
       context: context,
       builder: (context) {
         final t = AppLocalizations.of(context)!;
-        return AlertDialog(
-          title: Text(t.expenseDetailsTitle),
-          content: Column(
+        return Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    t.expenseDetailsTitle,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+              const Divider(),
+              const SizedBox(height: 16),
               _detailRow(
                 t.amountLabel,
                 '\$${expense.amount.toStringAsFixed(2)}',
@@ -109,82 +127,165 @@ class _ExpensesPageState extends State<ExpensesPage> {
               ],
               const SizedBox(height: 8),
               _detailRow(t.reportedByLabel, expense.createdBy),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(t.closeButton),
-            ),
-            if (widget.role != 'PERF_TEC' ||
-                expense.createdBy == widget.userName) ...[
-              TextButton(
-                onPressed: () {
-                  // Show confirm delete dialog
-                  showDialog(
-                    context: context,
-                    builder: (ctx2) => AlertDialog(
-                      title: Text(t.confirmDeleteTitle),
-                      content: Text(
-                        t.confirmDeleteActivityMessage
-                            .replaceAll('actividad', 'gasto')
-                            .replaceAll('activity', 'expense'),
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx2),
-                          child: Text(t.cancelButton),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        TextButton(
-                          onPressed: () async {
-                            try {
-                              await gastosVM.eliminar(
-                                expense.id,
-                                widget.empresaId,
-                                widget
-                                    .userId, // Using userId for consistency with other modules
-                              );
-                              if (ctx2.mounted) {
-                                Navigator.pop(ctx2); // Close confirm
-                                Navigator.pop(context); // Close details
-                                ScaffoldMessenger.of(ctx2).showSnackBar(
-                                  SnackBar(content: Text(t.expenseDeleted)),
-                                );
-                              }
-                            } catch (e) {
-                              if (ctx2.mounted) {
-                                ScaffoldMessenger.of(ctx2).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Error: $e'),
-                                    backgroundColor: Colors.red,
+                      ),
+                      child: Text(t.closeButton),
+                    ),
+                  ),
+                  if (widget.role != 'PERF_TEC' ||
+                      expense.createdBy == widget.userName) ...[
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () {
+                          // Show confirm delete dialog
+                          showWorkiaBottomSheet(
+                            context: context,
+                            builder: (ctx2) => Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
+                                    t.confirmDeleteTitle,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(fontWeight: FontWeight.bold),
                                   ),
-                                );
-                              }
-                            }
-                          },
-                          child: Text(
-                            t.deleteButton,
-                            style: const TextStyle(color: Colors.red),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    t.confirmDeleteActivityMessage
+                                        .replaceAll('actividad', 'gasto')
+                                        .replaceAll('activity', 'expense'),
+                                  ),
+                                  const SizedBox(height: 24),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: OutlinedButton(
+                                          onPressed: () => Navigator.pop(ctx2),
+                                          style: OutlinedButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 16,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                          ),
+                                          child: Text(t.cancelButton),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: ElevatedButton(
+                                          onPressed: () async {
+                                            try {
+                                              await gastosVM.eliminar(
+                                                expense.id,
+                                                widget.empresaId,
+                                                widget
+                                                    .userId, // Using userId for consistency with other modules
+                                              );
+                                              if (ctx2.mounted) {
+                                                Navigator.pop(
+                                                  ctx2,
+                                                ); // Close confirm
+                                                if (context.mounted) {
+                                                  Navigator.pop(
+                                                    context,
+                                                  ); // Close details
+                                                }
+                                                ScaffoldMessenger.of(
+                                                  ctx2,
+                                                ).showSnackBar(
+                                                  SnackBar(
+                                                    content: Text(
+                                                      t.expenseDeleted,
+                                                    ),
+                                                  ),
+                                                );
+                                              }
+                                            } catch (e) {
+                                              if (ctx2.mounted) {
+                                                ScaffoldMessenger.of(
+                                                  ctx2,
+                                                ).showSnackBar(
+                                                  SnackBar(
+                                                    content: Text('Error: $e'),
+                                                    backgroundColor: Colors.red,
+                                                  ),
+                                                );
+                                              }
+                                            }
+                                          },
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Colors.red,
+                                            foregroundColor: Colors.white,
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 16,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                          ),
+                                          child: Text(t.deleteButton),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.red,
+                          side: const BorderSide(color: Colors.red),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                      ],
+                        child: Text(t.deleteButton),
+                      ),
                     ),
-                  );
-                },
-                child: Text(
-                  t.deleteButton,
-                  style: const TextStyle(color: Colors.red),
-                ),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  _showAddExpenseDialog(expense);
-                },
-                child: Text(t.editButton),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: ElevatedButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                          _showAddExpenseDialog(expense);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Theme.of(context).primaryColor,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Text(t.editButton),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ],
-          ],
+          ),
         );
       },
     );
@@ -225,59 +326,105 @@ class _ExpensesPageState extends State<ExpensesPage> {
 
   void _showAssignAmountDialog(int index) {
     final amountController = TextEditingController();
-    showDialog(
+    showWorkiaBottomSheet(
       context: context,
-      barrierDismissible: false,
       builder: (context) {
         final t = AppLocalizations.of(context)!;
-        return AlertDialog(
-          title: Text(t.assignAmountTitle),
-          content: TextField(
-            controller: amountController,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: t.amountLabel),
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            MediaQuery.of(context).viewInsets.bottom + 16,
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(t.cancelButton),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                final value = double.tryParse(amountController.text.trim());
-                if (value != null) {
-                  ExpensesRepository.completeExpense(index, value);
-                  final trabajosAsignadosVM = context
-                      .read<TrabajosAsignadosViewModel>();
-                  final List<TrabajoAsignado> asignaciones =
-                      trabajosAsignadosVM.trabajos;
-                  TrabajoAsignado? asig;
-                  if (asignaciones.isNotEmpty) {
-                    asig = asignaciones.first;
-                  }
-                  context.read<GastosViewModel>().agregar(
-                    Gasto(
-                      fechaGasto: DateTime.now(),
-                      monto: value,
-                      empresaId: asig?.empresaId ?? '',
-                      trabajoAsignadoId: asig?.id ?? '',
-                      trabajoId: asig?.trabajoId ?? '',
-                      clienteId: asig?.clienteId ?? '',
-                      idTipoGasto: 'TG001',
-                      urlComprobante: '',
-                      creadoPor: widget.userId,
-                      actualizadoPor: widget.userId,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                t.assignAmountTitle,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: amountController,
+                autofocus: true,
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                decoration: InputDecoration(labelText: t.amountLabel),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: Text(t.cancelButton),
                     ),
-                  );
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(t.assignExpenseSuccessMessage)),
-                  );
-                }
-              },
-              child: Text(t.assignButton),
-            ),
-          ],
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        final value = double.tryParse(
+                          amountController.text.trim(),
+                        );
+                        if (value != null) {
+                          ExpensesRepository.completeExpense(index, value);
+                          final trabajosAsignadosVM = context
+                              .read<TrabajosAsignadosViewModel>();
+                          final List<TrabajoAsignado> asignaciones =
+                              trabajosAsignadosVM.trabajos;
+                          TrabajoAsignado? asig;
+                          if (asignaciones.isNotEmpty) {
+                            asig = asignaciones.first;
+                          }
+                          context.read<GastosViewModel>().agregar(
+                            Gasto(
+                              fechaGasto: DateTime.now(),
+                              monto: value,
+                              empresaId: asig?.empresaId ?? '',
+                              trabajoAsignadoId: asig?.id ?? '',
+                              trabajoId: asig?.trabajoId ?? '',
+                              clienteId: asig?.clienteId ?? '',
+                              idTipoGasto: 'TG001',
+                              urlComprobante: '',
+                              creadoPor: widget.userId,
+                              actualizadoPor: widget.userId,
+                            ),
+                          );
+                          Navigator.pop(context);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(t.assignExpenseSuccessMessage),
+                            ),
+                          );
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Theme.of(context).primaryColor,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: Text(t.assignButton),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         );
       },
     );
@@ -530,242 +677,318 @@ class _ExpensesPageState extends State<ExpensesPage> {
       }
     }
 
-    showDialog(
+    showWorkiaBottomSheet(
       context: context,
-      barrierDismissible: false,
       builder: (context) {
         final t = AppLocalizations.of(context)!;
         return StatefulBuilder(
           builder: (context, setStateModal) {
-            return AlertDialog(
-              title: Text(
-                existingExpense != null
-                    ? t.expenseDetailsTitle
-                    : t.newExpenseTitle,
-              ), // Reusing title or needing "Edit Expense"
-              content: SingleChildScrollView(
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                MediaQuery.of(context).viewInsets.bottom + 16,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.85,
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    if (clientes.isNotEmpty)
-                      DropdownSearch<Cliente>(
-                        items: (String? filter, LoadProps? props) => clientes,
-                        itemAsString: (Cliente c) => c.nombre,
-                        selectedItem: clientes.firstWhere(
-                          (c) => c.id == selectedClienteId,
-                          orElse: () => clientes.isNotEmpty
-                              ? clientes.first
-                              : Cliente(
-                                  nombre: '',
-                                  razonSocial: '',
-                                  personaContacto: '',
-                                  telefono: '',
-                                  correo: '',
-                                  direccion: '',
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          existingExpense != null
+                              ? t.expenseDetailsTitle
+                              : t.newExpenseTitle,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () => Navigator.of(context).pop(),
+                        ),
+                      ],
+                    ),
+                    const Divider(),
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            if (clientes.isNotEmpty)
+                              DropdownSearch<Cliente>(
+                                items: (String? filter, LoadProps? props) =>
+                                    clientes,
+                                itemAsString: (Cliente c) => c.nombre,
+                                selectedItem: clientes.firstWhere(
+                                  (c) => c.id == selectedClienteId,
+                                  orElse: () => clientes.isNotEmpty
+                                      ? clientes.first
+                                      : Cliente(
+                                          nombre: '',
+                                          razonSocial: '',
+                                          personaContacto: '',
+                                          telefono: '',
+                                          correo: '',
+                                          direccion: '',
+                                        ),
                                 ),
-                        ),
-                        compareFn: (Cliente? a, Cliente? b) =>
-                            (a == null || b == null) ? false : a.id == b.id,
-                        popupProps: const PopupProps.menu(showSearchBox: true),
-                        decoratorProps: DropDownDecoratorProps(
-                          decoration: InputDecoration(labelText: t.clientLabel),
-                        ),
-                        onChanged: (Cliente? selected) {
-                          if (selected == null) return;
-                          setStateModal(() {
-                            selectedClienteId = selected.id;
-                            asignacionesCliente = asignaciones
-                                .where((a) => a.clienteId == selectedClienteId)
-                                .toList();
-                            selectedAsignadoId = asignacionesCliente.isNotEmpty
-                                ? asignacionesCliente.first.id
-                                : null;
-                          });
-                        },
-                      ),
-                    if (clientes.isNotEmpty) const SizedBox(height: 12),
-                    if (asignacionesCliente.isNotEmpty)
-                      DropdownSearch<TrabajoAsignado>(
-                        items: (String? filter, LoadProps? props) =>
-                            asignacionesCliente,
-                        itemAsString: (TrabajoAsignado t) =>
-                            t.tituloTrabajo.isNotEmpty
-                            ? t.tituloTrabajo
-                            : t.trabajoId,
-                        selectedItem: asignacionesCliente.firstWhere(
-                          (a) => a.id == selectedAsignadoId,
-                          orElse: () => asignacionesCliente.first,
-                        ),
-                        compareFn: (TrabajoAsignado? a, TrabajoAsignado? b) =>
-                            (a == null || b == null) ? false : a.id == b.id,
-                        popupProps: const PopupProps.menu(showSearchBox: true),
-                        decoratorProps: DropDownDecoratorProps(
-                          decoration: InputDecoration(
-                            labelText: t.assignmentLabel,
-                          ),
-                        ),
-                        onChanged: (TrabajoAsignado? selected) {
-                          setStateModal(() {
-                            selectedAsignadoId = selected?.id;
-                          });
-                        },
-                      ),
-                    if (asignacionesCliente.isNotEmpty)
-                      const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      initialValue: selectedTypeId.isNotEmpty
-                          ? selectedTypeId
-                          : null,
-                      decoration: InputDecoration(
-                        labelText: t.expenseTypeLabel,
-                      ),
-                      items: gastosViewModel.tipos
-                          .map(
-                            (gTipo) => DropdownMenuItem(
-                              value: gTipo.id,
-                              child: Text(gTipo.nombre),
+                                compareFn: (Cliente? a, Cliente? b) =>
+                                    (a == null || b == null)
+                                    ? false
+                                    : a.id == b.id,
+                                popupProps: const PopupProps.menu(
+                                  showSearchBox: true,
+                                ),
+                                decoratorProps: DropDownDecoratorProps(
+                                  decoration: InputDecoration(
+                                    labelText: t.clientLabel,
+                                  ),
+                                ),
+                                onChanged: (Cliente? selected) {
+                                  if (selected == null) return;
+                                  setStateModal(() {
+                                    selectedClienteId = selected.id;
+                                    asignacionesCliente = asignaciones
+                                        .where(
+                                          (a) =>
+                                              a.clienteId == selectedClienteId,
+                                        )
+                                        .toList();
+                                    selectedAsignadoId =
+                                        asignacionesCliente.isNotEmpty
+                                        ? asignacionesCliente.first.id
+                                        : null;
+                                  });
+                                },
+                              ),
+                            if (clientes.isNotEmpty) const SizedBox(height: 12),
+                            if (asignacionesCliente.isNotEmpty)
+                              DropdownSearch<TrabajoAsignado>(
+                                items: (String? filter, LoadProps? props) =>
+                                    asignacionesCliente,
+                                itemAsString: (TrabajoAsignado t) =>
+                                    t.tituloTrabajo.isNotEmpty
+                                    ? t.tituloTrabajo
+                                    : t.trabajoId,
+                                selectedItem: asignacionesCliente.firstWhere(
+                                  (a) => a.id == selectedAsignadoId,
+                                  orElse: () => asignacionesCliente.first,
+                                ),
+                                compareFn:
+                                    (TrabajoAsignado? a, TrabajoAsignado? b) =>
+                                        (a == null || b == null)
+                                        ? false
+                                        : a.id == b.id,
+                                popupProps: const PopupProps.menu(
+                                  showSearchBox: true,
+                                ),
+                                decoratorProps: DropDownDecoratorProps(
+                                  decoration: InputDecoration(
+                                    labelText: t.assignmentLabel,
+                                  ),
+                                ),
+                                onChanged: (TrabajoAsignado? selected) {
+                                  setStateModal(() {
+                                    selectedAsignadoId = selected?.id;
+                                  });
+                                },
+                              ),
+                            if (asignacionesCliente.isNotEmpty)
+                              const SizedBox(height: 12),
+                            DropdownButtonFormField<String>(
+                              initialValue: selectedTypeId.isNotEmpty
+                                  ? selectedTypeId
+                                  : null,
+                              decoration: InputDecoration(
+                                labelText: t.expenseTypeLabel,
+                              ),
+                              items: gastosViewModel.tipos.map((gTipo) {
+                                return DropdownMenuItem(
+                                  value: gTipo.id,
+                                  child: Text(gTipo.nombre),
+                                );
+                              }).toList(),
+                              onChanged: (val) {
+                                if (val != null) {
+                                  setStateModal(() => selectedTypeId = val);
+                                }
+                              },
                             ),
-                          )
-                          .toList(),
-                      onChanged: (val) {
-                        if (val != null) {
-                          setStateModal(() => selectedTypeId = val);
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: descriptionController,
-                      decoration: InputDecoration(
-                        labelText: t.descriptionOptionalLabel,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    GestureDetector(
-                      onTap: () async {
-                        final picked = await showDatePicker(
-                          context: context,
-                          initialDate: date ?? DateTime.now(),
-                          firstDate: DateTime(DateTime.now().year - 1),
-                          lastDate: DateTime(DateTime.now().year + 2),
-                        );
-                        if (picked != null) {
-                          setStateModal(() => date = picked);
-                        }
-                      },
-                      child: AbsorbPointer(
-                        child: TextFormField(
-                          decoration: InputDecoration(
-                            labelText: t.dateLabel,
-                            suffixIcon: const Icon(Icons.calendar_today),
-                          ),
-                          controller: TextEditingController(
-                            text: date == null
-                                ? ''
-                                : '${date!.day}/${date!.month}/${date!.year}',
-                          ),
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: descriptionController,
+                              decoration: InputDecoration(
+                                labelText: t.descriptionOptionalLabel,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            GestureDetector(
+                              onTap: () async {
+                                final picked = await showDatePicker(
+                                  context: context,
+                                  initialDate: date ?? DateTime.now(),
+                                  firstDate: DateTime(DateTime.now().year - 1),
+                                  lastDate: DateTime(DateTime.now().year + 2),
+                                );
+                                if (picked != null) {
+                                  setStateModal(() => date = picked);
+                                }
+                              },
+                              child: AbsorbPointer(
+                                child: TextFormField(
+                                  decoration: InputDecoration(
+                                    labelText: t.dateLabel,
+                                    suffixIcon: const Icon(
+                                      Icons.calendar_today,
+                                    ),
+                                  ),
+                                  controller: TextEditingController(
+                                    text: date == null
+                                        ? ''
+                                        : '${date!.day}/${date!.month}/${date!.year}',
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: amountController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              decoration: InputDecoration(
+                                labelText: t.amountLabel,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                          ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: amountController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: InputDecoration(labelText: t.amountLabel),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.pop(context),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(t.cancelButton),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              final amountText = amountController.text.trim();
+                              final amount = double.tryParse(amountText);
+                              if (date != null &&
+                                  amount != null &&
+                                  selectedTypeId.isNotEmpty) {
+                                TrabajoAsignado? asig;
+                                if (selectedAsignadoId != null) {
+                                  try {
+                                    asig = asignaciones.firstWhere(
+                                      (a) => a.id == selectedAsignadoId,
+                                    );
+                                  } catch (_) {
+                                    asig = null;
+                                  }
+                                }
+                                Cliente? cli;
+                                if (selectedClienteId != null) {
+                                  try {
+                                    cli = clientes.firstWhere(
+                                      (c) => c.id == selectedClienteId,
+                                    );
+                                  } catch (_) {
+                                    cli = null;
+                                  }
+                                }
+
+                                final gastoToSave = Gasto(
+                                  id:
+                                      existingExpense?.id ??
+                                      '', // Use existing ID if edit
+                                  fechaGasto: date!,
+                                  monto: amount,
+                                  empresaId:
+                                      asig?.empresaId ??
+                                      cli?.empresaId ??
+                                      widget.empresaId,
+                                  trabajoAsignadoId: asig?.id ?? '',
+                                  trabajoId: asig?.trabajoId ?? '',
+                                  clienteId: cli?.id ?? '',
+                                  idTipoGasto: selectedTypeId,
+                                  urlComprobante: '',
+                                  descripcion: descriptionController.text,
+                                  // AUDIT FIX: Use original creator if editing, otherwise current user
+                                  creadoPor: existingExpense != null
+                                      ? (originalGasto?.creadoPor ??
+                                            (existingExpense
+                                                    .createdById
+                                                    .isNotEmpty
+                                                ? existingExpense.createdById
+                                                : widget.userId))
+                                      : widget.userId,
+                                  actualizadoPor: widget.userId,
+                                  // AUDIT FIX: Use original creation date if editing, otherwise now
+                                  fechaCreacion: existingExpense != null
+                                      ? (originalGasto?.fechaCreacion ??
+                                            existingExpense.createdAt ??
+                                            DateTime.now())
+                                      : DateTime.now(),
+                                  fechaActualizacion: DateTime.now(),
+                                  activo: true,
+                                );
+
+                                if (existingExpense != null) {
+                                  context.read<GastosViewModel>().actualizar(
+                                    gastoToSave,
+                                  );
+                                } else {
+                                  context.read<GastosViewModel>().agregar(
+                                    gastoToSave,
+                                  );
+                                }
+
+                                Navigator.pop(context);
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      existingExpense != null
+                                          ? t.dataSavedMessage
+                                          : t.expenseAddedSuccessMessage,
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Theme.of(context).primaryColor,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(t.saveButton),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(t.cancelButton),
-                ),
-                ElevatedButton(
-                  onPressed: () {
-                    final amountText = amountController.text.trim();
-                    final amount = double.tryParse(amountText);
-                    if (date != null &&
-                        amount != null &&
-                        selectedTypeId.isNotEmpty) {
-                      TrabajoAsignado? asig;
-                      if (selectedAsignadoId != null) {
-                        try {
-                          asig = asignaciones.firstWhere(
-                            (a) => a.id == selectedAsignadoId,
-                          );
-                        } catch (_) {
-                          asig = null;
-                        }
-                      }
-                      Cliente? cli;
-                      if (selectedClienteId != null) {
-                        try {
-                          cli = clientes.firstWhere(
-                            (c) => c.id == selectedClienteId,
-                          );
-                        } catch (_) {
-                          cli = null;
-                        }
-                      }
-
-                      final gastoToSave = Gasto(
-                        id:
-                            existingExpense?.id ??
-                            '', // Use existing ID if edit
-                        fechaGasto: date!,
-                        monto: amount,
-                        empresaId:
-                            asig?.empresaId ??
-                            cli?.empresaId ??
-                            widget.empresaId,
-                        trabajoAsignadoId: asig?.id ?? '',
-                        trabajoId: asig?.trabajoId ?? '',
-                        clienteId: cli?.id ?? '',
-                        idTipoGasto: selectedTypeId,
-                        urlComprobante: '',
-                        descripcion: descriptionController.text,
-                        // AUDIT FIX: Use original creator if editing, otherwise current user
-                        creadoPor: existingExpense != null
-                            ? (originalGasto?.creadoPor ??
-                                  (existingExpense.createdById.isNotEmpty
-                                      ? existingExpense.createdById
-                                      : widget.userId))
-                            : widget.userId,
-                        actualizadoPor: widget.userId,
-                        // AUDIT FIX: Use original creation date if editing, otherwise now
-                        fechaCreacion: existingExpense != null
-                            ? (originalGasto?.fechaCreacion ??
-                                  existingExpense.createdAt ??
-                                  DateTime.now())
-                            : DateTime.now(),
-                        fechaActualizacion: DateTime.now(),
-                        activo: true,
-                      );
-
-                      if (existingExpense != null) {
-                        context.read<GastosViewModel>().actualizar(gastoToSave);
-                      } else {
-                        context.read<GastosViewModel>().agregar(gastoToSave);
-                      }
-
-                      Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            existingExpense != null
-                                ? t.dataSavedMessage
-                                : t.expenseAddedSuccessMessage,
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                  child: Text(t.saveButton),
-                ),
-              ],
             );
           },
         );

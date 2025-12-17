@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:workia/utils/ui_utils.dart';
 import 'package:provider/provider.dart';
 
 import 'package:workia/models/trabajo_asignado.dart';
@@ -125,7 +126,7 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
                   showClient: false,
                   onEdit: canEdit
                       ? () {
-                          showDialog(
+                          showWorkiaBottomSheet(
                             context: context,
                             builder: (_) => ActivityDialog(
                               trabajoId: widget.asignacion.trabajoId,
@@ -141,37 +142,76 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
                       : null,
                   onDelete: canEdit
                       ? () {
-                          showDialog(
+                          showWorkiaBottomSheet(
                             context: context,
-                            builder: (ctx) => AlertDialog(
-                              title: Text(t.confirmDeleteTitle),
-                              content: Text(
-                                t.confirmDeleteActivityMessage.replaceAll(
-                                  'activdad',
-                                  'actividad',
-                                ),
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(ctx),
-                                  child: Text(t.cancelButton),
-                                ),
-                                TextButton(
-                                  onPressed: () async {
-                                    Navigator.pop(ctx);
-                                    await actividadesVM.eliminar(
-                                      act.id,
-                                      widget.asignacion.id,
-                                      widget.asignacion.empresaId,
-                                      widget.userId,
-                                    );
-                                  },
-                                  child: Text(
-                                    t.deleteButton,
-                                    style: const TextStyle(color: Colors.red),
+                            builder: (ctx) => Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
+                                    t.confirmDeleteTitle,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(fontWeight: FontWeight.bold),
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    t.confirmDeleteActivityMessage.replaceAll(
+                                      'activdad',
+                                      'actividad',
+                                    ),
+                                  ),
+                                  const SizedBox(height: 24),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: OutlinedButton(
+                                          onPressed: () => Navigator.pop(ctx),
+                                          style: OutlinedButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 16,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                          ),
+                                          child: Text(t.cancelButton),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: ElevatedButton(
+                                          onPressed: () async {
+                                            Navigator.pop(ctx);
+                                            await actividadesVM.eliminar(
+                                              act.id,
+                                              widget.asignacion.id,
+                                              widget.asignacion.empresaId,
+                                              widget.userId,
+                                            );
+                                          },
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Colors.red,
+                                            foregroundColor: Colors.white,
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 16,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                          ),
+                                          child: Text(t.deleteButton),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           );
                         }
@@ -192,7 +232,7 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
   /// Muestra un cuadro de diálogo para registrar una nueva actividad
   /// vinculada al trabajo asignado.
   void _showAddActivityDialog(BuildContext context) {
-    showDialog(
+    showWorkiaBottomSheet(
       context: context,
       builder: (context) {
         return ActivityDialog(

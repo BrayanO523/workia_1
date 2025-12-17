@@ -27,6 +27,7 @@ import 'package:workia/presentation/providers/user_session_provider.dart';
 import 'package:workia/views/jobs/job_activities_page.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:workia/utils/ui_utils.dart';
 
 class JobDetailPage extends StatefulWidget {
   const JobDetailPage({
@@ -192,355 +193,446 @@ class _JobDetailPageState extends State<JobDetailPage> {
       return '${date.day}/${date.month}/${date.year}';
     }
 
-    await showDialog(
+    await showWorkiaBottomSheet(
       context: context,
-      barrierDismissible: false,
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setStateDialog) {
-            return AlertDialog(
-              scrollable: true,
-              title: Text(t.manageAssignmentsTitle),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Selección de Clientes
-                  if (assignment == null)
-                    // MODO CREACIÓN: Multi Selección
-                    DropdownSearch<Cliente>.multiSelection(
-                      items: (String? filter, LoadProps? props) =>
-                          availableClients,
-                      itemAsString: (Cliente c) => c.nombre,
-                      selectedItems: selectedClients,
-                      popupProps: PopupPropsMultiSelection.menu(
-                        showSearchBox: true,
-                        searchFieldProps: TextFieldProps(
-                          decoration: InputDecoration(
-                            labelText: t.searchClientsLabel,
-                          ),
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                MediaQuery.of(context).viewInsets.bottom + 16,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.9,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Header
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          t.manageAssignmentsTitle,
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.bold),
                         ),
-                      ),
-                      decoratorProps: DropDownDecoratorProps(
-                        decoration: InputDecoration(labelText: t.clientsTab),
-                      ),
-                      compareFn: (item, selectedItem) =>
-                          item.id == selectedItem.id,
-                      onChanged: (List<Cliente> data) {
-                        setStateDialog(() {
-                          selectedClients = data;
-                        });
-                      },
-                    )
-                  else
-                    // MODO EDICIÓN: Selección Simple
-                    DropdownSearch<Cliente>(
-                      items: (String? filter, LoadProps? props) =>
-                          availableClients,
-                      itemAsString: (Cliente c) => c.nombre,
-                      selectedItem: selectedClients.isNotEmpty
-                          ? selectedClients.first
-                          : null,
-                      popupProps: PopupProps.menu(
-                        showSearchBox: true,
-                        searchFieldProps: TextFieldProps(
-                          decoration: InputDecoration(
-                            labelText: t.searchClientsLabel,
-                          ),
-                        ),
-                      ),
-                      decoratorProps: DropDownDecoratorProps(
-                        decoration: InputDecoration(labelText: t.clientsTab),
-                      ),
-                      compareFn: (item, selectedItem) =>
-                          item.id == selectedItem.id,
-                      onChanged: (Cliente? data) {
-                        setStateDialog(() {
-                          selectedClients = data != null ? [data] : [];
-                        });
-                      },
-                    ),
-                  const SizedBox(height: 12),
-
-                  // Selección de Técnicos (Multi Selection)
-                  DropdownSearch<Usuario>.multiSelection(
-                    items: (String? filter, LoadProps? props) => tecnicos,
-                    itemAsString: (Usuario u) => u.nombre,
-                    selectedItems: tecnicos
-                        .where((t) => selectedTechIds.contains(t.id))
-                        .toList(),
-                    popupProps: const PopupPropsMultiSelection.menu(
-                      showSearchBox: true,
-                    ),
-                    decoratorProps: DropDownDecoratorProps(
-                      decoration: InputDecoration(
-                        labelText: t.selectTechniciansLabel,
-                      ),
-                    ),
-                    compareFn: (item, selectedItem) =>
-                        item.id == selectedItem.id,
-                    onChanged: (List<Usuario> data) {
-                      setStateDialog(() {
-                        selectedTechIds = data.map((u) => u.id).toList();
-                      });
-                    },
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Campo de precio final
-                  TextField(
-                    controller: priceController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    decoration: InputDecoration(
-                      labelText: t.finalPriceLabel,
-                      hintText: t.emptyForBasePriceHint,
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-
-                  // Opciones Cíclicas
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(t.cyclicalJobLabel),
-                    value: isCyclic,
-                    onChanged: (val) {
-                      setStateDialog(() {
-                        isCyclic = val;
-                      });
-                    },
-                  ),
-                  if (isCyclic)
-                    DropdownButtonFormField<String>(
-                      value: frequency,
-                      decoration: InputDecoration(labelText: t.frequencyLabel),
-                      items: [
-                        DropdownMenuItem(
-                          value: 'mensual',
-                          child: Text(t.monthlyFrequency),
-                        ),
-                        DropdownMenuItem(
-                          value: 'trimestral',
-                          child: Text(t.quarterlyFrequency),
-                        ),
-                        DropdownMenuItem(
-                          value: 'semestral',
-                          child: Text(t.semiannualFrequency),
-                        ),
-                        DropdownMenuItem(
-                          value: 'anual',
-                          child: Text(t.annualFrequency),
+                        IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: () => Navigator.of(context).pop(),
                         ),
                       ],
-                      onChanged: (val) {
-                        if (val != null) {
-                          setStateDialog(() {
-                            frequency = val;
-                          });
-                        }
-                      },
                     ),
-                  const SizedBox(height: 12),
+                    const Divider(),
+                    // Content
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Selección de Clientes
+                            if (assignment == null)
+                              // MODO CREACIÓN: Multi Selección
+                              DropdownSearch<Cliente>.multiSelection(
+                                items: (String? filter, LoadProps? props) =>
+                                    availableClients,
+                                itemAsString: (Cliente c) => c.nombre,
+                                selectedItems: selectedClients,
+                                popupProps: PopupPropsMultiSelection.menu(
+                                  showSearchBox: true,
+                                  searchFieldProps: TextFieldProps(
+                                    decoration: InputDecoration(
+                                      labelText: t.searchClientsLabel,
+                                    ),
+                                  ),
+                                ),
+                                decoratorProps: DropDownDecoratorProps(
+                                  decoration: InputDecoration(
+                                    labelText: t.clientsTab,
+                                  ),
+                                ),
+                                compareFn: (item, selectedItem) =>
+                                    item.id == selectedItem.id,
+                                onChanged: (List<Cliente> data) {
+                                  setStateDialog(() {
+                                    selectedClients = data;
+                                  });
+                                },
+                              )
+                            else
+                              // MODO EDICIÓN: Selección Simple
+                              DropdownSearch<Cliente>(
+                                items: (String? filter, LoadProps? props) =>
+                                    availableClients,
+                                itemAsString: (Cliente c) => c.nombre,
+                                selectedItem: selectedClients.isNotEmpty
+                                    ? selectedClients.first
+                                    : null,
+                                popupProps: PopupProps.menu(
+                                  showSearchBox: true,
+                                  searchFieldProps: TextFieldProps(
+                                    decoration: InputDecoration(
+                                      labelText: t.searchClientsLabel,
+                                    ),
+                                  ),
+                                ),
+                                decoratorProps: DropDownDecoratorProps(
+                                  decoration: InputDecoration(
+                                    labelText: t.clientsTab,
+                                  ),
+                                ),
+                                compareFn: (item, selectedItem) =>
+                                    item.id == selectedItem.id,
+                                onChanged: (Cliente? data) {
+                                  setStateDialog(() {
+                                    selectedClients = data != null
+                                        ? [data]
+                                        : [];
+                                  });
+                                },
+                              ),
+                            const SizedBox(height: 12),
 
-                  // Selección de fecha única (Inicio)
-                  ElevatedButton(
-                    onPressed: () async {
-                      final List<DateTime?> initialValues = [];
-                      if (startDate != null) initialValues.add(startDate);
+                            // Selección de Técnicos (Multi Selection)
+                            DropdownSearch<Usuario>.multiSelection(
+                              items: (String? filter, LoadProps? props) =>
+                                  tecnicos,
+                              itemAsString: (Usuario u) => u.nombre,
+                              selectedItems: tecnicos
+                                  .where((t) => selectedTechIds.contains(t.id))
+                                  .toList(),
+                              popupProps: const PopupPropsMultiSelection.menu(
+                                showSearchBox: true,
+                              ),
+                              decoratorProps: DropDownDecoratorProps(
+                                decoration: InputDecoration(
+                                  labelText: t.selectTechniciansLabel,
+                                ),
+                              ),
+                              compareFn: (item, selectedItem) =>
+                                  item.id == selectedItem.id,
+                              onChanged: (List<Usuario> data) {
+                                setStateDialog(() {
+                                  selectedTechIds = data
+                                      .map((u) => u.id)
+                                      .toList();
+                                });
+                              },
+                            ),
+                            const SizedBox(height: 12),
 
-                      final config = CalendarDatePicker2WithActionButtonsConfig(
-                        calendarType: CalendarDatePicker2Type.single,
-                      );
+                            // Campo de precio final
+                            TextField(
+                              controller: priceController,
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
+                              decoration: InputDecoration(
+                                labelText: t.finalPriceLabel,
+                                hintText: t.emptyForBasePriceHint,
+                                border: const OutlineInputBorder(),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
 
-                      final results = await showCalendarDatePicker2Dialog(
-                        context: context,
-                        config: config,
-                        dialogSize: const Size(325, 400),
-                        value: initialValues,
-                      );
+                            // Opciones Cíclicas
+                            SwitchListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(t.cyclicalJobLabel),
+                              value: isCyclic,
+                              onChanged: (val) {
+                                setStateDialog(() {
+                                  isCyclic = val;
+                                });
+                              },
+                            ),
+                            if (isCyclic)
+                              DropdownButtonFormField<String>(
+                                value: frequency,
+                                decoration: InputDecoration(
+                                  labelText: t.frequencyLabel,
+                                ),
+                                items: [
+                                  DropdownMenuItem(
+                                    value: 'mensual',
+                                    child: Text(t.monthlyFrequency),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'trimestral',
+                                    child: Text(t.quarterlyFrequency),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'semestral',
+                                    child: Text(t.semiannualFrequency),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'anual',
+                                    child: Text(t.annualFrequency),
+                                  ),
+                                ],
+                                onChanged: (val) {
+                                  if (val != null) {
+                                    setStateDialog(() {
+                                      frequency = val;
+                                    });
+                                  }
+                                },
+                              ),
+                            const SizedBox(height: 12),
 
-                      if (results != null && results.isNotEmpty) {
-                        setStateDialog(() {
-                          startDate = results[0];
-                        });
-                      }
-                    },
-                    child: Text(
-                      startDate != null
-                          ? '${t.startDateLabel} ${_formatDate(startDate!)}'
-                          : t.selectStartDateLabel,
+                            // Selección de fecha única (Inicio)
+                            ElevatedButton(
+                              onPressed: () async {
+                                final List<DateTime?> initialValues = [];
+                                if (startDate != null) {
+                                  initialValues.add(startDate);
+                                }
+
+                                final config =
+                                    CalendarDatePicker2WithActionButtonsConfig(
+                                      calendarType:
+                                          CalendarDatePicker2Type.single,
+                                    );
+
+                                final results =
+                                    await showCalendarDatePicker2Dialog(
+                                      context: context,
+                                      config: config,
+                                      dialogSize: const Size(325, 400),
+                                      value: initialValues,
+                                    );
+
+                                if (results != null && results.isNotEmpty) {
+                                  setStateDialog(() {
+                                    startDate = results[0];
+                                  });
+                                }
+                              },
+                              child: Text(
+                                startDate != null
+                                    ? '${t.startDateLabel} ${_formatDate(startDate!)}'
+                                    : t.selectStartDateLabel,
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                    const Divider(),
+                    // Actions
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(t.cancelButton),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () async {
+                              if (selectedClients.isEmpty) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      t.selectAtLeastOneClientError,
+                                    ),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              // Validaciones de fecha
+                              if (startDate == null) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      isCyclic
+                                          ? 'Seleccione una fecha de inicio'
+                                          : 'Seleccione la fecha de trabajo',
+                                    ),
+                                  ),
+                                );
+                                return;
+                              }
+
+                              // Calcular fechas
+                              final inicio = DateTime(
+                                startDate!.year,
+                                startDate!.month,
+                                startDate!.day,
+                                12,
+                              );
+                              final fin = DateTime(
+                                startDate!.year,
+                                startDate!.month,
+                                startDate!.day,
+                                12,
+                              );
+
+                              DateTime? proxima;
+                              if (isCyclic) {
+                                switch (frequency) {
+                                  case 'mensual':
+                                    proxima = DateTime(
+                                      inicio.year,
+                                      inicio.month + 1,
+                                      inicio.day,
+                                      12,
+                                    );
+                                    break;
+                                  case 'trimestral':
+                                    proxima = DateTime(
+                                      inicio.year,
+                                      inicio.month + 3,
+                                      inicio.day,
+                                      12,
+                                    );
+                                    break;
+                                  case 'semestral':
+                                    proxima = DateTime(
+                                      inicio.year,
+                                      inicio.month + 6,
+                                      inicio.day,
+                                      12,
+                                    );
+                                    break;
+                                  case 'anual':
+                                    proxima = DateTime(
+                                      inicio.year + 1,
+                                      inicio.month,
+                                      inicio.day,
+                                      12,
+                                    );
+                                    break;
+                                  default:
+                                    proxima = DateTime(
+                                      inicio.year,
+                                      inicio.month + 1,
+                                      inicio.day,
+                                      12,
+                                    );
+                                }
+                              }
+
+                              // Determinar precio manual
+                              double? manualPrice;
+                              final txt = priceController.text.trim();
+                              if (txt.isNotEmpty) {
+                                manualPrice = double.tryParse(txt);
+                              }
+
+                              int processedCount = 0;
+                              final currentAssignments = asignadosVM.trabajos
+                                  .where((a) => a.trabajoId == widget.job.id)
+                                  .toList();
+
+                              // Procesar asignaciones
+                              for (final client in selectedClients) {
+                                TrabajoAsignado? existingAssignment;
+                                try {
+                                  existingAssignment = currentAssignments
+                                      .firstWhere(
+                                        (a) => a.clienteId == client.id,
+                                      );
+                                } catch (_) {}
+
+                                final finalPrice =
+                                    manualPrice ?? widget.job.costo;
+
+                                if (existingAssignment != null) {
+                                  // Actualizar
+                                  final updated = existingAssignment.copyWith(
+                                    fechaInicio: inicio,
+                                    fechaFin: fin,
+                                    esCiclico: isCyclic,
+                                    frecuenciaCiclico: isCyclic
+                                        ? frequency
+                                        : null,
+                                    proximaFecha: proxima,
+                                    tecnicosAsignados: selectedTechIds,
+                                    precioFinal: finalPrice,
+                                    fechaActualizacion: DateTime.now(),
+                                    actualizadoPor: widget.userName,
+                                  );
+                                  await asignadosVM.actualizar(updated);
+                                } else {
+                                  // Crear nuevo
+                                  final newAssignment = TrabajoAsignado(
+                                    id: '',
+                                    trabajoId: widget.job.id,
+                                    tituloTrabajo: widget.job.titulo,
+                                    precioBase: widget.job.costo,
+                                    precioFinal: finalPrice,
+                                    clienteId: client.id,
+                                    estado: 'EN ESPERA',
+                                    fechaInicio: inicio,
+                                    fechaFin: fin,
+                                    proximaFecha: proxima,
+                                    esCiclico: isCyclic,
+                                    frecuenciaCiclico: isCyclic
+                                        ? frequency
+                                        : null,
+                                    tecnicosAsignados: selectedTechIds,
+                                    empresaId: widget.job.empresaId,
+                                    activo: true,
+                                    fechaCreacion: DateTime.now(),
+                                    fechaActualizacion: DateTime.now(),
+                                    creadoPor: widget.userName,
+                                    actualizadoPor: widget.userName,
+                                  );
+                                  await asignadosVM.agregar(newAssignment);
+                                }
+                                processedCount++;
+                              }
+
+                              if (mounted) {
+                                Navigator.of(context).pop();
+                                asignadosVM.cargarTrabajosAsignados(
+                                  widget.job.empresaId,
+                                );
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      t.assignmentsProcessedMessage(
+                                        processedCount,
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Theme.of(context).primaryColor,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(t.saveButton),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: Text(t.cancelButton),
-                ),
-                ElevatedButton(
-                  onPressed: () async {
-                    if (selectedClients.isEmpty) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(t.selectAtLeastOneClientError)),
-                      );
-                      return;
-                    }
-
-                    // Validaciones de fecha
-                    if (startDate == null) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            isCyclic
-                                ? 'Seleccione una fecha de inicio'
-                                : 'Seleccione la fecha de trabajo',
-                          ),
-                        ),
-                      );
-                      return;
-                    }
-
-                    // Calcular fechas
-                    final inicio = DateTime(
-                      startDate!.year,
-                      startDate!.month,
-                      startDate!.day,
-                      12,
-                    );
-                    final fin = DateTime(
-                      startDate!.year,
-                      startDate!.month,
-                      startDate!.day,
-                      12,
-                    );
-
-                    DateTime? proxima;
-                    if (isCyclic) {
-                      switch (frequency) {
-                        case 'mensual':
-                          proxima = DateTime(
-                            inicio.year,
-                            inicio.month + 1,
-                            inicio.day,
-                            12,
-                          );
-                          break;
-                        case 'trimestral':
-                          proxima = DateTime(
-                            inicio.year,
-                            inicio.month + 3,
-                            inicio.day,
-                            12,
-                          );
-                          break;
-                        case 'semestral':
-                          proxima = DateTime(
-                            inicio.year,
-                            inicio.month + 6,
-                            inicio.day,
-                            12,
-                          );
-                          break;
-                        case 'anual':
-                          proxima = DateTime(
-                            inicio.year + 1,
-                            inicio.month,
-                            inicio.day,
-                            12,
-                          );
-                          break;
-                        default:
-                          proxima = DateTime(
-                            inicio.year,
-                            inicio.month + 1,
-                            inicio.day,
-                            12,
-                          );
-                      }
-                    }
-
-                    // Determinar precio manual
-                    double? manualPrice;
-                    final txt = priceController.text.trim();
-                    if (txt.isNotEmpty) {
-                      manualPrice = double.tryParse(txt);
-                    }
-
-                    int processedCount = 0;
-                    final currentAssignments = asignadosVM.trabajos
-                        .where((a) => a.trabajoId == widget.job.id)
-                        .toList();
-
-                    // Procesar asignaciones
-                    for (final client in selectedClients) {
-                      TrabajoAsignado? existingAssignment;
-                      try {
-                        existingAssignment = currentAssignments.firstWhere(
-                          (a) => a.clienteId == client.id,
-                        );
-                      } catch (_) {}
-
-                      final finalPrice = manualPrice ?? widget.job.costo;
-
-                      if (existingAssignment != null) {
-                        // Actualizar
-                        final updated = existingAssignment.copyWith(
-                          fechaInicio: inicio,
-                          fechaFin: fin,
-                          esCiclico: isCyclic,
-                          frecuenciaCiclico: isCyclic ? frequency : null,
-                          proximaFecha: proxima,
-                          tecnicosAsignados: selectedTechIds,
-                          precioFinal: finalPrice,
-                          fechaActualizacion: DateTime.now(),
-                          actualizadoPor: widget.userName,
-                        );
-                        await asignadosVM.actualizar(updated);
-                      } else {
-                        // Crear nuevo
-                        final newAssignment = TrabajoAsignado(
-                          id: '',
-                          trabajoId: widget.job.id,
-                          tituloTrabajo: widget.job.titulo,
-                          precioBase: widget.job.costo,
-                          precioFinal: finalPrice,
-                          clienteId: client.id,
-                          estado: 'EN ESPERA',
-                          fechaInicio: inicio,
-                          fechaFin: fin,
-                          proximaFecha: proxima,
-                          esCiclico: isCyclic,
-                          frecuenciaCiclico: isCyclic ? frequency : null,
-                          tecnicosAsignados: selectedTechIds,
-                          empresaId: widget.job.empresaId,
-                          activo: true,
-                          fechaCreacion: DateTime.now(),
-                          fechaActualizacion: DateTime.now(),
-                          creadoPor: widget.userName,
-                          actualizadoPor: widget.userName,
-                        );
-                        await asignadosVM.agregar(newAssignment);
-                      }
-                      processedCount++;
-                    }
-
-                    if (mounted) {
-                      Navigator.of(context).pop();
-                      asignadosVM.cargarTrabajosAsignados(widget.job.empresaId);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            t.assignmentsProcessedMessage(processedCount),
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                  child: Text(t.saveButton),
-                ),
-              ],
             );
           },
         );
@@ -1238,19 +1330,36 @@ class _JobDetailPageState extends State<JobDetailPage> {
             const double maxDistance = 200; // meters
             if (distance > maxDistance) {
               if (context.mounted) {
-                showDialog(
+                showWorkiaBottomSheet(
                   context: context,
-                  builder: (context) => AlertDialog(
-                    title: const Text('Fuera de rango'),
-                    content: Text(
-                      'Estás a ${distance.toStringAsFixed(0)} metros del trabajo. Debes estar a menos de ${maxDistance.toInt()}m.',
+                  builder: (context) => Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'Fuera de rango',
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          'Estás a ${distance.toStringAsFixed(0)} metros del trabajo. Debes estar a menos de ${maxDistance.toInt()}m.',
+                        ),
+                        const SizedBox(height: 24),
+                        ElevatedButton(
+                          onPressed: () => Navigator.pop(context),
+                          style: ElevatedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text('OK'),
+                        ),
+                      ],
                     ),
-                    actions: [
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: const Text('OK'),
-                      ),
-                    ],
                   ),
                 );
               }

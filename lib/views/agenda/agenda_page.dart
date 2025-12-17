@@ -1,4 +1,5 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:workia/utils/ui_utils.dart';
 
 import 'package:workia/views/settings/user_settings_page.dart';
 import 'package:workia/models/material_expense.dart';
@@ -288,93 +289,145 @@ class _AgendaPageState extends State<AgendaPage> {
     final t = AppLocalizations.of(context)!;
     String selectedType = t.materialsExpenseLabel;
     final descriptionController = TextEditingController();
-    showDialog(
+
+    showWorkiaBottomSheet(
       context: context,
-      barrierDismissible: false,
       builder: (context) {
         return StatefulBuilder(
           builder: (context, setStateModal) {
-            return AlertDialog(
-              title: Text(
-                AppLocalizations.of(context)!.registerMaterialExpenseTitle,
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                MediaQuery.of(context).viewInsets.bottom + 16,
               ),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Dropdown for expense type.  In a real app this
-                    // list should come from Firestore (tipos de gastos).
-                    DropdownButtonFormField<String>(
-                      initialValue: selectedType,
-                      decoration: InputDecoration(
-                        labelText: AppLocalizations.of(
-                          context,
-                        )!.expenseTypeLabel,
-                      ),
-                      items: [
-                        DropdownMenuItem(
-                          value: t.materialsExpenseLabel,
-                          child: Text(t.materialsExpenseLabel),
-                        ),
-                        DropdownMenuItem(
-                          value: t.fuelExpenseLabel,
-                          child: Text(t.fuelExpenseLabel),
-                        ),
-                        DropdownMenuItem(
-                          value: t.salariesExpenseLabel,
-                          child: Text(t.salariesExpenseLabel),
-                        ),
-                        DropdownMenuItem(
-                          value: t.officeExpenseLabel,
-                          child: Text(t.officeExpenseLabel),
-                        ),
-                      ],
-                      onChanged: (value) {
-                        if (value != null) {
-                          setStateModal(() => selectedType = value);
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: descriptionController,
-                      decoration: InputDecoration(
-                        labelText: AppLocalizations.of(
-                          context,
-                        )!.expenseDescriptionLabel,
-                      ),
-                    ),
-                  ],
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: MediaQuery.of(context).size.height * 0.8,
                 ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: Text(AppLocalizations.of(context)!.cancelButton),
-                ),
-                ElevatedButton(
-                  onPressed: () {
-                    final desc = descriptionController.text.trim();
-                    if (desc.isNotEmpty) {
-                      // Create a pending expense without amount.
-                      ExpensesRepository.addPending(
-                        MaterialExpense(type: selectedType, description: desc),
-                      );
-                      Navigator.pop(context);
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            AppLocalizations.of(
-                              context,
-                            )!.expenseRegisteredMessage,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Header
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            t.registerMaterialExpenseTitle,
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(fontWeight: FontWeight.bold),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ],
+                      ),
+                      const Divider(),
+                      const SizedBox(height: 12),
+
+                      DropdownButtonFormField<String>(
+                        value: selectedType,
+                        decoration: InputDecoration(
+                          labelText: t.expenseTypeLabel,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                      );
-                    }
-                  },
-                  child: Text(AppLocalizations.of(context)!.registerButton),
+                        items: [
+                          DropdownMenuItem(
+                            value: t.materialsExpenseLabel,
+                            child: Text(t.materialsExpenseLabel),
+                          ),
+                          DropdownMenuItem(
+                            value: t.fuelExpenseLabel,
+                            child: Text(t.fuelExpenseLabel),
+                          ),
+                          DropdownMenuItem(
+                            value: t.salariesExpenseLabel,
+                            child: Text(t.salariesExpenseLabel),
+                          ),
+                          DropdownMenuItem(
+                            value: t.officeExpenseLabel,
+                            child: Text(t.officeExpenseLabel),
+                          ),
+                        ],
+                        onChanged: (value) {
+                          if (value != null) {
+                            setStateModal(() => selectedType = value);
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 16),
+                      TextField(
+                        controller: descriptionController,
+                        decoration: InputDecoration(
+                          labelText: t.expenseDescriptionLabel,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        maxLines: 3,
+                      ),
+                      const SizedBox(height: 24),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () => Navigator.pop(context),
+                              style: OutlinedButton.styleFrom(
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
+                              ),
+                              child: Text(t.cancelButton),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: () {
+                                final desc = descriptionController.text.trim();
+                                if (desc.isNotEmpty) {
+                                  ExpensesRepository.addPending(
+                                    MaterialExpense(
+                                      type: selectedType,
+                                      description: desc,
+                                    ),
+                                  );
+                                  Navigator.pop(context);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(t.expenseRegisteredMessage),
+                                    ),
+                                  );
+                                }
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Theme.of(context).primaryColor,
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
+                              ),
+                              child: Text(t.registerButton),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ],
+              ),
             );
           },
         );

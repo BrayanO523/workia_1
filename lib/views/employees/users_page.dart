@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:workia/utils/ui_utils.dart';
 import 'package:provider/provider.dart';
 import 'package:workia/models/usuario.dart';
 import 'package:workia/views/employees/user_edit_page.dart';
@@ -354,42 +355,95 @@ class _UsersPageState extends State<UsersPage> {
                                       context,
                                     )!.deleteUserTooltip,
                                     onPressed: () async {
-                                      final confirm = await showDialog<bool>(
+                                      final confirm = await showWorkiaBottomSheet<bool>(
                                         context: context,
-                                        builder: (ctx) => AlertDialog(
-                                          title: Text(
-                                            AppLocalizations.of(
-                                              context,
-                                            )!.deleteUserTitle,
-                                          ),
-                                          content: Text(
-                                            AppLocalizations.of(
-                                              context,
-                                            )!.deleteUserConfirmation(
-                                              user.nombre,
+                                        builder: (ctx) {
+                                          final t = AppLocalizations.of(ctx)!;
+                                          return Padding(
+                                            padding: const EdgeInsets.all(16.0),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.stretch,
+                                              children: [
+                                                Text(
+                                                  t.deleteUserTitle,
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .titleLarge
+                                                      ?.copyWith(
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                ),
+                                                const SizedBox(height: 16),
+                                                Text(
+                                                  t.deleteUserConfirmation(
+                                                    user.nombre,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 24),
+                                                Row(
+                                                  children: [
+                                                    Expanded(
+                                                      child: OutlinedButton(
+                                                        onPressed: () =>
+                                                            Navigator.pop(
+                                                              ctx,
+                                                              false,
+                                                            ),
+                                                        style: OutlinedButton.styleFrom(
+                                                          padding:
+                                                              const EdgeInsets.symmetric(
+                                                                vertical: 16,
+                                                              ),
+                                                          shape: RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius.circular(
+                                                                  12,
+                                                                ),
+                                                          ),
+                                                        ),
+                                                        child: Text(
+                                                          t.cancelButton,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 12),
+                                                    Expanded(
+                                                      child: ElevatedButton(
+                                                        onPressed: () =>
+                                                            Navigator.pop(
+                                                              ctx,
+                                                              true,
+                                                            ),
+                                                        style: ElevatedButton.styleFrom(
+                                                          backgroundColor:
+                                                              Colors.red,
+                                                          foregroundColor:
+                                                              Colors.white,
+                                                          padding:
+                                                              const EdgeInsets.symmetric(
+                                                                vertical: 16,
+                                                              ),
+                                                          shape: RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius.circular(
+                                                                  12,
+                                                                ),
+                                                          ),
+                                                        ),
+                                                        child: Text(
+                                                          t.deleteButton,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ],
                                             ),
-                                          ),
-                                          actions: [
-                                            TextButton(
-                                              onPressed: () =>
-                                                  Navigator.pop(ctx, false),
-                                              child: Text(
-                                                AppLocalizations.of(
-                                                  context,
-                                                )!.cancelButton,
-                                              ),
-                                            ),
-                                            ElevatedButton(
-                                              onPressed: () =>
-                                                  Navigator.pop(ctx, true),
-                                              child: Text(
-                                                AppLocalizations.of(
-                                                  context,
-                                                )!.deleteButton,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
+                                          );
+                                        },
                                       );
                                       if (confirm == true) {
                                         final usuariosVM = context

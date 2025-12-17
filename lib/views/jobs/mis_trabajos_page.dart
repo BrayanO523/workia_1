@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:workia/utils/ui_utils.dart';
 
 import 'package:workia/views/settings/user_settings_page.dart';
 import 'package:workia/models/job.dart';
@@ -808,30 +809,65 @@ class _JobCardOrAccordion extends StatelessWidget {
                       icon: const Icon(Icons.delete),
                       tooltip: AppLocalizations.of(context)!.deleteButton,
                       onPressed: () async {
-                        final confirm = await showDialog<bool>(
+                        final confirm = await showWorkiaBottomSheet<bool>(
                           context: context,
                           builder: (ctx) {
-                            return AlertDialog(
-                              title: Text(
-                                AppLocalizations.of(ctx)!.confirmDeleteTitle,
-                              ),
-                              content: Text(
-                                AppLocalizations.of(ctx)!.confirmDeleteMessage,
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.of(ctx).pop(false),
-                                  child: Text(
-                                    AppLocalizations.of(ctx)!.noButton,
+                            final t = AppLocalizations.of(ctx)!;
+                            return Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
+                                    t.confirmDeleteTitle,
+                                    style: Theme.of(ctx).textTheme.titleLarge
+                                        ?.copyWith(fontWeight: FontWeight.bold),
                                   ),
-                                ),
-                                TextButton(
-                                  onPressed: () => Navigator.of(ctx).pop(true),
-                                  child: Text(
-                                    AppLocalizations.of(ctx)!.yesButton,
+                                  const SizedBox(height: 16),
+                                  Text(t.confirmDeleteMessage),
+                                  const SizedBox(height: 24),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: OutlinedButton(
+                                          onPressed: () =>
+                                              Navigator.of(ctx).pop(false),
+                                          style: OutlinedButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 16,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                          ),
+                                          child: Text(t.noButton),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: ElevatedButton(
+                                          onPressed: () =>
+                                              Navigator.of(ctx).pop(true),
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: Colors.red,
+                                            foregroundColor: Colors.white,
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 16,
+                                            ),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
+                                            ),
+                                          ),
+                                          child: Text(t.yesButton),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             );
                           },
                         );

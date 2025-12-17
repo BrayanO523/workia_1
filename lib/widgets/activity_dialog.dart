@@ -126,156 +126,228 @@ class _ActivityDialogState extends State<ActivityDialog> {
 
     final t = AppLocalizations.of(context)!;
 
-    return AlertDialog(
-      title: Text(t.registerJobActivityTitle),
-      content: SingleChildScrollView(
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        16,
+        16,
+        MediaQuery.of(context).viewInsets.bottom + 16,
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Selector de cliente (si hay múltiples clientes disponibles)
-            if (showClientSelector) ...[
-              DropdownSearch<Cliente>(
-                items: (String? filter, LoadProps? loadProps) {
-                  // Debug: imprimir cuántos clientes hay
-                  // Debug logs removed
-
-                  return widget.availableClients!;
-                },
-                itemAsString: (Cliente c) => c.nombre,
-                selectedItem: _selectedCliente,
-                popupProps: PopupProps.menu(
-                  showSearchBox: true,
-                  searchFieldProps: TextFieldProps(
-                    decoration: InputDecoration(labelText: t.searchClientLabel),
-                  ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  t.registerJobActivityTitle,
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
                 ),
-                decoratorProps: DropDownDecoratorProps(
-                  decoration: InputDecoration(labelText: '${t.clientLabel} *'),
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () => Navigator.of(context).pop(),
                 ),
-                compareFn: (item, selectedItem) => item.id == selectedItem.id,
-                onChanged: (Cliente? data) {
-                  setState(() {
-                    _selectedCliente = data;
-                  });
-                },
-              ),
-              const SizedBox(height: 12),
-            ],
-            TextField(
-              controller: _descripcionCtrl,
-              decoration: InputDecoration(
-                labelText: t.activityDescriptionLabel,
-              ),
-              maxLines: 2,
+              ],
             ),
-            const SizedBox(height: 8),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _notasCtrl,
-              decoration: InputDecoration(labelText: t.notesLabel),
-              maxLines: 2,
-            ),
-            const SizedBox(height: 16),
-            // Sección de materiales con diseño más limpio e integrado
-            Container(
-              decoration: BoxDecoration(
-                color: Theme.of(
-                  context,
-                ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: Theme.of(context).dividerColor.withValues(alpha: 0.1),
-                ),
-              ),
-              child: Theme(
-                data: Theme.of(
-                  context,
-                ).copyWith(dividerColor: Colors.transparent),
-                child: ExpansionTile(
-                  tilePadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 0,
-                  ),
-                  childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  leading: Icon(
-                    Icons.construction_outlined,
-                    color: _materialsExpanded
-                        ? Theme.of(context).primaryColor
-                        : Theme.of(context).hintColor,
-                  ),
-                  title: Text(
-                    t.materialsOptionalLabel,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w500,
-                      color: _materialsExpanded
-                          ? Theme.of(context).primaryColor
-                          : Theme.of(context).textTheme.bodyLarge?.color,
-                    ),
-                  ),
-                  initiallyExpanded: _materialsExpanded,
-                  onExpansionChanged: (bool expanded) {
-                    setState(() {
-                      _materialsExpanded = expanded;
-                    });
-                  },
+            const Divider(),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const SizedBox(height: 12),
+                    // Selector de cliente (si hay múltiples clientes disponibles)
+                    if (showClientSelector) ...[
+                      DropdownSearch<Cliente>(
+                        items: (String? filter, LoadProps? loadProps) {
+                          return widget.availableClients!;
+                        },
+                        itemAsString: (Cliente c) => c.nombre,
+                        selectedItem: _selectedCliente,
+                        popupProps: PopupProps.menu(
+                          showSearchBox: true,
+                          searchFieldProps: TextFieldProps(
+                            decoration: InputDecoration(
+                              labelText: t.searchClientLabel,
+                            ),
+                          ),
+                        ),
+                        decoratorProps: DropDownDecoratorProps(
+                          decoration: InputDecoration(
+                            labelText: '${t.clientLabel} *',
+                          ),
+                        ),
+                        compareFn: (item, selectedItem) =>
+                            item.id == selectedItem.id,
+                        onChanged: (Cliente? data) {
+                          setState(() {
+                            _selectedCliente = data;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 12),
+                    ],
                     TextField(
-                      controller: _materialNombreCtrl,
+                      controller: _descripcionCtrl,
                       decoration: InputDecoration(
-                        labelText: t.materialNameLabel,
-                        isDense: true,
-                        filled: true,
-                        fillColor: Theme.of(context).canvasColor,
+                        labelText: t.activityDescriptionLabel,
+                      ),
+                      maxLines: 2,
+                    ),
+                    const SizedBox(height: 8),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _notasCtrl,
+                      decoration: InputDecoration(labelText: t.notesLabel),
+                      maxLines: 2,
+                    ),
+                    const SizedBox(height: 16),
+                    // Sección de materiales con diseño más limpio e integrado
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest
+                            .withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Theme.of(
+                            context,
+                          ).dividerColor.withValues(alpha: 0.1),
+                        ),
+                      ),
+                      child: Theme(
+                        data: Theme.of(
+                          context,
+                        ).copyWith(dividerColor: Colors.transparent),
+                        child: ExpansionTile(
+                          tilePadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 0,
+                          ),
+                          childrenPadding: const EdgeInsets.fromLTRB(
+                            16,
+                            0,
+                            16,
+                            16,
+                          ),
+                          leading: Icon(
+                            Icons.construction_outlined,
+                            color: _materialsExpanded
+                                ? Theme.of(context).primaryColor
+                                : Theme.of(context).hintColor,
+                          ),
+                          title: Text(
+                            t.materialsOptionalLabel,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              color: _materialsExpanded
+                                  ? Theme.of(context).primaryColor
+                                  : Theme.of(
+                                      context,
+                                    ).textTheme.bodyLarge?.color,
+                            ),
+                          ),
+                          initiallyExpanded: _materialsExpanded,
+                          onExpansionChanged: (bool expanded) {
+                            setState(() {
+                              _materialsExpanded = expanded;
+                            });
+                          },
+                          children: [
+                            const SizedBox(height: 12),
+                            TextField(
+                              controller: _materialNombreCtrl,
+                              decoration: InputDecoration(
+                                labelText: t.materialNameLabel,
+                                isDense: true,
+                                filled: true,
+                                fillColor: Theme.of(context).canvasColor,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: TextField(
+                                    controller: _materialCantidadCtrl,
+                                    decoration: InputDecoration(
+                                      labelText: t.quantityLabel,
+                                      isDense: true,
+                                      filled: true,
+                                      fillColor: Theme.of(context).canvasColor,
+                                    ),
+                                    keyboardType: TextInputType.number,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: TextField(
+                                    controller: _materialCostoCtrl,
+                                    decoration: InputDecoration(
+                                      labelText: t.unitCostLabel,
+                                      isDense: true,
+                                      filled: true,
+                                      fillColor: Theme.of(context).canvasColor,
+                                    ),
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                          decimal: true,
+                                        ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _materialCantidadCtrl,
-                            decoration: InputDecoration(
-                              labelText: t.quantityLabel,
-                              isDense: true,
-                              filled: true,
-                              fillColor: Theme.of(context).canvasColor,
-                            ),
-                            keyboardType: TextInputType.number,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: TextField(
-                            controller: _materialCostoCtrl,
-                            decoration: InputDecoration(
-                              labelText: t.unitCostLabel,
-                              isDense: true,
-                              filled: true,
-                              fillColor: Theme.of(context).canvasColor,
-                            ),
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                    const SizedBox(height: 24),
                   ],
                 ),
               ),
             ),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Text(t.cancelButton),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: _saveActivity,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context).primaryColor,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: Text(t.saveButton),
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          child: Text(t.cancelButton),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        ElevatedButton(child: Text(t.saveButton), onPressed: _saveActivity),
-      ],
     );
   }
 
