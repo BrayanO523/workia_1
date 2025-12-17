@@ -605,10 +605,8 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                           (a) => a.trabajoId == t.id && a.activo,
                         );
                         return assignmentsForJob.any((a) {
-                          final e = a.estado.toLowerCase();
-                          return a.tecnicosAsignados.contains(currentUserId) &&
-                              e != 'cerrado' &&
-                              e != 'closed';
+                          // final e = a.estado.toLowerCase();
+                          return a.tecnicosAsignados.contains(currentUserId);
                         });
                       });
                     }

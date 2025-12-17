@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:workia/models/trabajo_asignado.dart';
 import 'package:workia/presentation/viewmodels/actividades_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:workia/presentation/viewmodels/sesiones_viewmodel.dart';
 import 'package:workia/widgets/activity_item.dart';
 import 'package:workia/widgets/activity_dialog.dart';
 import 'package:workia/l10n/app_localizations.dart';
@@ -232,6 +233,47 @@ class _JobActivitiesPageState extends State<JobActivitiesPage> {
   /// Muestra un cuadro de diálogo para registrar una nueva actividad
   /// vinculada al trabajo asignado.
   void _showAddActivityDialog(BuildContext context) {
+    // 1. Validar estado del trabajo (Admin enable)
+    final estado = widget.asignacion.estado.toLowerCase().replaceAll('_', ' ');
+    final isAdminStarted = estado == 'iniciado' || estado == 'en progreso';
+
+    if (!isAdminStarted) {
+      String message;
+      if (estado == 'pendiente' || estado == 'en espera') {
+        message = 'El trabajo aún no ha sido iniciado por el administrador.';
+      } else {
+        message = 'El trabajo ya está finalizado o cerrado.';
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: Colors.orange,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
+    // 2. Validar sesión activa del técnico (Technician started)
+    // El técnico debe tener una sesión activa para ESTA asignación (cronómetro corriendo).
+    final sesionesVM = context.read<SesionesViewModel>();
+    final activeSession = sesionesVM.getActiveSessionFor(widget.userId);
+    final isWorkingOnThis =
+        activeSession != null &&
+        activeSession.trabajoAsignadoId == widget.asignacion.id;
+
+    if (!isWorkingOnThis) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Debes iniciar el trabajo para registrar actividades.'),
+          backgroundColor: Colors.orange,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
     showWorkiaBottomSheet(
       context: context,
       builder: (context) {

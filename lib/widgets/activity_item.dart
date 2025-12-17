@@ -26,7 +26,6 @@ class ActivityItem extends StatelessWidget {
     final fecha = actividad.fechaActividad;
     final material = actividad.materialesUsados;
     final notas = actividad.notas;
-    final horas = actividad.horasTrabajadas;
     final tecnicoNombre = actividad.tecnicoNombre.isNotEmpty
         ? actividad.tecnicoNombre
         : t.unknownTechnicianLabel;
@@ -58,25 +57,7 @@ class ActivityItem extends StatelessWidget {
                       fontWeight: FontWeight.w500,
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.green.shade50,
-                      borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: Colors.green.shade100),
-                    ),
-                    child: Text(
-                      '${horas.toStringAsFixed(1)} h',
-                      style: TextStyle(
-                        color: Colors.green.shade700,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
+                  // Container con horas eliminado por solicitud del usuario
                   if (onEdit != null || onDelete != null)
                     PopupMenuButton<String>(
                       onSelected: (value) {
