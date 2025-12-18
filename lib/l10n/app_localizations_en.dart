@@ -1259,6 +1259,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextDatePrefix => 'Next date: ';
 
   @override
+  String get nextLabel => 'Next:';
+
+  @override
+  String get outOfRangeTitle => 'Out of range';
+
+  @override
+  String outOfRangeMessage(String distance, String maxDistance) {
+    return 'You are $distance meters from the job. You must be within ${maxDistance}m.';
+  }
+
+  @override
+  String get gpsRequiredMessage => 'Please activate GPS';
+
+  @override
+  String get locationPermissionDeniedMessage => 'Location permission denied';
+
+  @override
+  String get locationPermissionDeniedForeverMessage =>
+      'Location permissions permanently denied';
+
+  @override
+  String get okButton => 'OK';
+
+  @override
   String get dateRangePrefix => 'Range: ';
 
   @override

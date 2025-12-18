@@ -1102,7 +1102,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                             ),
                             if (assignment.proximaFecha != null)
                               Text(
-                                'Próxima: ${assignment.proximaFecha!.day}/${assignment.proximaFecha!.month}/${assignment.proximaFecha!.year}',
+                                '${t.nextLabel} ${assignment.proximaFecha!.day}/${assignment.proximaFecha!.month}/${assignment.proximaFecha!.year}',
                                 style: const TextStyle(
                                   fontSize: 11,
                                   color: Colors.black87,
@@ -1339,13 +1339,16 @@ class _JobDetailPageState extends State<JobDetailPage> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          'Fuera de rango',
+                          AppLocalizations.of(context)!.outOfRangeTitle,
                           style: Theme.of(context).textTheme.titleLarge
                               ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          'Estás a ${distance.toStringAsFixed(0)} metros del trabajo. Debes estar a menos de ${maxDistance.toInt()}m.',
+                          AppLocalizations.of(context)!.outOfRangeMessage(
+                            distance.toStringAsFixed(0),
+                            maxDistance.toInt().toString(),
+                          ),
                         ),
                         const SizedBox(height: 24),
                         ElevatedButton(
@@ -1356,7 +1359,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          child: const Text('OK'),
+                          child: Text(AppLocalizations.of(context)!.okButton),
                         ),
                       ],
                     ),

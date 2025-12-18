@@ -481,6 +481,23 @@
     "businessNamePrefix": "Business name: ",
     "periodPrefix": "Period: ",
     "nextDatePrefix": "Next date: ",
+    "nextLabel": "Next:",
+    "outOfRangeTitle": "Out of range",
+    "outOfRangeMessage": "You are {distance} meters from the job. You must be within {maxDistance}m.",
+    "@outOfRangeMessage": {
+        "placeholders": {
+            "distance": {
+                "type": "String"
+            },
+            "maxDistance": {
+                "type": "String"
+            }
+        }
+    },
+    "gpsRequiredMessage": "Please activate GPS",
+    "locationPermissionDeniedMessage": "Location permission denied",
+    "locationPermissionDeniedForeverMessage": "Location permissions permanently denied",
+    "okButton": "OK",
     "dateRangePrefix": "Range: ",
     "selectStartDateError": "Select a start date",
     "fileSavedSuccess": "✓ File saved successfully",
@@ -514,7 +531,6 @@
     "breakMinutesHint": "Break (minutes)",
     "materialLabel": "Material",
     "materialExampleHint": "E.g: 12 AWG electrical cable",
-    "quantityLabel": "Quantity",
     "unitLabel": "Unit",
     "unitPieces": "pieces",
     "unitMeters": "meters",

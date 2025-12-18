@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:workia/l10n/app_localizations.dart';
 
 class StatusBadge extends StatelessWidget {
   const StatusBadge({
@@ -12,6 +13,7 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     Color backgroundColor;
     Color textColor;
     String label;
@@ -24,14 +26,14 @@ class StatusBadge extends StatelessWidget {
       case 'on hold':
         backgroundColor = Colors.blue.shade100;
         textColor = Colors.blue.shade800;
-        label = 'EN ESPERA';
+        label = t.jobStatusOnHold;
         break;
       case 'en progreso':
       case 'iniciado':
       case 'started':
         backgroundColor = Colors.orange.shade100;
         textColor = Colors.orange.shade800;
-        label = 'INICIADO';
+        label = t.jobStatusStarted;
         break;
       case 'finalizado':
       case 'completo':
@@ -39,19 +41,19 @@ class StatusBadge extends StatelessWidget {
       case 'completed':
         backgroundColor = Colors.green.shade100;
         textColor = Colors.green.shade800;
-        label = 'FINALIZADO';
+        label = t.jobStatusFinished;
         break;
       case 'cerrado':
       case 'closed':
         backgroundColor = Colors.grey.shade300;
         textColor = Colors.grey.shade900;
-        label = 'CERRADO';
+        label = t.jobStatusClosed;
         break;
       case 'cancelado':
       case 'cancelled':
         backgroundColor = Colors.red.shade100;
         textColor = Colors.red.shade800;
-        label = 'CANCELADO';
+        label = t.jobStatusCancelled;
         break;
       default:
         backgroundColor = Colors.grey.shade200;

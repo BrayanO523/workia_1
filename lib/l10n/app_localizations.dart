@@ -2522,6 +2522,48 @@ abstract class AppLocalizations {
   /// **'Next date: '**
   String get nextDatePrefix;
 
+  /// No description provided for @nextLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Next:'**
+  String get nextLabel;
+
+  /// No description provided for @outOfRangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of range'**
+  String get outOfRangeTitle;
+
+  /// No description provided for @outOfRangeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You are {distance} meters from the job. You must be within {maxDistance}m.'**
+  String outOfRangeMessage(String distance, String maxDistance);
+
+  /// No description provided for @gpsRequiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please activate GPS'**
+  String get gpsRequiredMessage;
+
+  /// No description provided for @locationPermissionDeniedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission denied'**
+  String get locationPermissionDeniedMessage;
+
+  /// No description provided for @locationPermissionDeniedForeverMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permissions permanently denied'**
+  String get locationPermissionDeniedForeverMessage;
+
+  /// No description provided for @okButton.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get okButton;
+
   /// No description provided for @dateRangePrefix.
   ///
   /// In en, this message translates to:
