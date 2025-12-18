@@ -33,7 +33,7 @@ export const onUserCreate = onDocumentWritten('usuarios/{userId}', async (event)
         const password = '123456';
         const credentials = Buffer.from(`${username}:${password}`).toString('base64');
 
-        const response = await fetch('https://prueba2mesea.app.n8n.cloud/webhook/nuevo-usuario', {
+        const response = await fetch('https://chatbot523.app.n8n.cloud/webhook-test/nuevo-usuario', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

@@ -1170,7 +1170,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    'Próxima: ${assignment.proximaFecha!.day}/${assignment.proximaFecha!.month}/${assignment.proximaFecha!.year}',
+                                    '${t.nextLabel} ${assignment.proximaFecha!.day}/${assignment.proximaFecha!.month}/${assignment.proximaFecha!.year}',
                                     style: const TextStyle(
                                       fontSize: 12,
                                       color: Colors.black54,

@@ -481,6 +481,23 @@
     "businessNamePrefix": "Razón social: ",
     "periodPrefix": "Período: ",
     "nextDatePrefix": "Próxima fecha: ",
+    "nextLabel": "Próxima:",
+    "outOfRangeTitle": "Fuera de rango",
+    "outOfRangeMessage": "Estás a {distance} metros del trabajo. Debes estar a menos de {maxDistance}m.",
+    "@outOfRangeMessage": {
+        "placeholders": {
+            "distance": {
+                "type": "String"
+            },
+            "maxDistance": {
+                "type": "String"
+            }
+        }
+    },
+    "gpsRequiredMessage": "Por favor activa el GPS",
+    "locationPermissionDeniedMessage": "Permiso de ubicación denegado",
+    "locationPermissionDeniedForeverMessage": "Permisos de ubicación denegados permanentemente",
+    "okButton": "OK",
     "dateRangePrefix": "Rango: ",
     "selectStartDateError": "Seleccione una fecha de inicio",
     "fileSavedSuccess": "✓ Archivo guardado exitosamente",
@@ -514,7 +531,6 @@
     "breakMinutesHint": "Descanso (minutos)",
     "materialLabel": "Material",
     "materialExampleHint": "Ej: Cable eléctrico 12 AWG",
-    "quantityLabel": "Cantidad",
     "unitLabel": "Unidad",
     "unitPieces": "piezas",
     "unitMeters": "metros",

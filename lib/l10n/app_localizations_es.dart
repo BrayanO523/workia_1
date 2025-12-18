@@ -1269,6 +1269,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nextDatePrefix => 'Próxima fecha: ';
 
   @override
+  String get nextLabel => 'Próxima:';
+
+  @override
+  String get outOfRangeTitle => 'Fuera de rango';
+
+  @override
+  String outOfRangeMessage(String distance, String maxDistance) {
+    return 'Estás a $distance metros del trabajo. Debes estar a menos de ${maxDistance}m.';
+  }
+
+  @override
+  String get gpsRequiredMessage => 'Por favor activa el GPS';
+
+  @override
+  String get locationPermissionDeniedMessage => 'Permiso de ubicación denegado';
+
+  @override
+  String get locationPermissionDeniedForeverMessage =>
+      'Permisos de ubicación denegados permanentemente';
+
+  @override
+  String get okButton => 'OK';
+
+  @override
   String get dateRangePrefix => 'Rango: ';
 
   @override
