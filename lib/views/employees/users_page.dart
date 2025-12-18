@@ -347,6 +347,130 @@ class _UsersPageState extends State<UsersPage> {
                                       setState(() {});
                                     },
                                   ),
+                                // Boton para restablecer contraseña
+                                if (canDelete)
+                                  IconButton(
+                                    icon: const Icon(Icons.lock_reset),
+                                    tooltip: t.resetPasswordAction,
+                                    onPressed: () async {
+                                      final confirm =
+                                          await showWorkiaBottomSheet<bool>(
+                                            context: context,
+                                            builder: (ctx) {
+                                              return Padding(
+                                                padding: const EdgeInsets.all(
+                                                  16.0,
+                                                ),
+                                                child: Column(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment
+                                                          .stretch,
+                                                  children: [
+                                                    Text(
+                                                      t.resetPasswordConfirmTitle,
+                                                      style: Theme.of(context)
+                                                          .textTheme
+                                                          .titleLarge
+                                                          ?.copyWith(
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                          ),
+                                                    ),
+                                                    const SizedBox(height: 16),
+                                                    Text(
+                                                      t.resetPasswordConfirmMessage(
+                                                        user.email,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(height: 24),
+                                                    Row(
+                                                      children: [
+                                                        Expanded(
+                                                          child: OutlinedButton(
+                                                            onPressed: () =>
+                                                                Navigator.pop(
+                                                                  ctx,
+                                                                  false,
+                                                                ),
+                                                            child: Text(
+                                                              t.cancelButton,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                        const SizedBox(
+                                                          width: 12,
+                                                        ),
+                                                        Expanded(
+                                                          child: ElevatedButton(
+                                                            onPressed: () =>
+                                                                Navigator.pop(
+                                                                  ctx,
+                                                                  true,
+                                                                ),
+                                                            child: Text(
+                                                              t.sendButton,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ],
+                                                ),
+                                              );
+                                            },
+                                          );
+
+                                      if (confirm == true) {
+                                        try {
+                                          await context
+                                              .read<UsuariosViewModel>()
+                                              .recuperarPassword(user.email);
+                                          if (!mounted) return;
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).clearSnackBars();
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                t.resetPasswordSuccessMessage,
+                                              ),
+                                              backgroundColor: Colors.green,
+                                              duration: const Duration(
+                                                milliseconds: 1500,
+                                              ),
+                                            ),
+                                          );
+                                        } catch (e) {
+                                          if (!mounted) return;
+                                          String errorMsg = t
+                                              .resetPasswordErrorMessage(
+                                                e.toString(),
+                                              );
+                                          if (e == 'user-not-found') {
+                                            errorMsg = t.emailNotFoundError;
+                                          }
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).clearSnackBars();
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            SnackBar(
+                                              content: Text(errorMsg),
+                                              backgroundColor: Colors.red,
+                                              duration: const Duration(
+                                                milliseconds: 1500,
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                      }
+                                    },
+                                  ),
                                 // Botón para eliminar (solo admin)
                                 if (canDelete)
                                   IconButton(

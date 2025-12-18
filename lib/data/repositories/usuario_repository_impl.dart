@@ -61,6 +61,13 @@ class UsuarioRepositoryImpl implements UsuarioRepository {
     final normalized = email.trim();
     return _usuarios.any((u) => u.usuario.email == normalized);
   }
+
+  @override
+  Future<void> recuperarPassword(String email) async {
+    // Mock implementation
+    print('Enviando correo de recuperación a $email');
+    await Future.delayed(const Duration(milliseconds: 500));
+  }
 }
 
 /// Clase interna para asociar un [Usuario] con su contraseña.

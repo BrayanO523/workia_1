@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:workia/l10n/app_localizations.dart';
 import 'package:workia/widgets/language_selector.dart';
+import 'package:workia/utils/ui_utils.dart';
 
 import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:workia/providers/locale_provider.dart';
@@ -173,6 +174,140 @@ class _LoginPageState extends State<LoginPage> {
                         onPressed: () {
                           setState(() => _obscure = !_obscure);
                         },
+                      ),
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: const Size(0, 0),
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed: () async {
+                        final t = AppLocalizations.of(context)!;
+                        final bottomSheetEmailController =
+                            TextEditingController();
+
+                        await showWorkiaBottomSheet(
+                          context: context,
+                          builder: (context) {
+                            return Padding(
+                              padding: EdgeInsets.only(
+                                left: 24,
+                                right: 24,
+                                top: 24,
+                                bottom:
+                                    MediaQuery.of(context).viewInsets.bottom +
+                                    24,
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Text(
+                                    t.resetPasswordConfirmTitle,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(fontWeight: FontWeight.bold),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    t.forgotPasswordDescription,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium,
+                                  ),
+                                  const SizedBox(height: 24),
+                                  TextField(
+                                    controller: bottomSheetEmailController,
+                                    keyboardType: TextInputType.emailAddress,
+                                    decoration: InputDecoration(
+                                      labelText: t.emailLabel,
+                                      border: const OutlineInputBorder(),
+                                    ),
+                                    autofocus: true,
+                                  ),
+                                  const SizedBox(height: 24),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(context),
+                                        child: Text(t.cancelButton),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      ElevatedButton(
+                                        onPressed: () async {
+                                          final email =
+                                              bottomSheetEmailController.text
+                                                  .trim();
+                                          if (email.isEmpty) return;
+
+                                          Navigator.pop(context);
+
+                                          try {
+                                            await _usuariosVM.recuperarPassword(
+                                              email,
+                                            );
+                                            if (!mounted) return;
+                                            ScaffoldMessenger.of(
+                                              this.context,
+                                            ).clearSnackBars();
+                                            ScaffoldMessenger.of(
+                                              this.context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  t.resetPasswordSuccessMessage,
+                                                ),
+                                                backgroundColor: Colors.green,
+                                                duration: const Duration(
+                                                  milliseconds: 1500,
+                                                ),
+                                              ),
+                                            );
+                                          } catch (e) {
+                                            if (!mounted) return;
+                                            String errorMsg = t
+                                                .resetPasswordErrorMessage(
+                                                  e.toString(),
+                                                );
+                                            if (e == 'user-not-found') {
+                                              errorMsg = t.emailNotFoundError;
+                                            }
+                                            ScaffoldMessenger.of(
+                                              this.context,
+                                            ).clearSnackBars();
+                                            ScaffoldMessenger.of(
+                                              this.context,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(errorMsg),
+                                                backgroundColor: Colors.red,
+                                                duration: const Duration(
+                                                  milliseconds: 1500,
+                                                ),
+                                              ),
+                                            );
+                                          }
+                                        },
+                                        child: Text(t.sendButton),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        );
+                        bottomSheetEmailController.dispose();
+                      },
+                      child: Text(
+                        AppLocalizations.of(context)!.forgotPasswordLink,
+                        style: const TextStyle(fontSize: 13),
                       ),
                     ),
                   ),

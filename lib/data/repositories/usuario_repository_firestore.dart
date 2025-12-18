@@ -161,4 +161,9 @@ class UsuarioRepositoryFirestore implements UsuarioRepository {
         .get();
     return snap2.docs.isNotEmpty;
   }
+
+  @override
+  Future<void> recuperarPassword(String email) async {
+    await _auth.sendPasswordResetEmail(email: email.trim());
+  }
 }

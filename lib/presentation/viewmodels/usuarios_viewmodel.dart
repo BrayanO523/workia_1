@@ -6,6 +6,7 @@ import '../../domain/usecases/usuarios/actualizar_usuario.dart';
 import '../../domain/usecases/usuarios/inactivar_usuario.dart';
 import '../../domain/usecases/usuarios/login_usuario.dart';
 import '../../domain/usecases/usuarios/email_existente.dart';
+import '../../domain/usecases/usuarios/recuperar_password.dart';
 import '../../models/usuario.dart';
 
 /// ViewModel para gestionar cuentas de usuarios y autenticación.
@@ -16,6 +17,7 @@ class UsuariosViewModel extends ChangeNotifier {
   final InactivarUsuario _inactivarUsuario;
   final LoginUsuario _loginUsuario;
   final EmailExistente _emailExistente;
+  final RecuperarPassword _recuperarPasswordUseCase;
 
   UsuariosViewModel(
     this._obtenerUsuarios,
@@ -24,6 +26,7 @@ class UsuariosViewModel extends ChangeNotifier {
     this._inactivarUsuario,
     this._loginUsuario,
     this._emailExistente,
+    this._recuperarPasswordUseCase,
   );
 
   List<Usuario> _usuarios = [];
@@ -62,6 +65,10 @@ class UsuariosViewModel extends ChangeNotifier {
 
   Future<bool> emailExistente(String email) {
     return _emailExistente(email);
+  }
+
+  Future<void> recuperarPassword(String email) {
+    return _recuperarPasswordUseCase(email);
   }
 
   Future<void> actualizarIdioma(String userId, String nuevoIdioma) async {

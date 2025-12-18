@@ -82,6 +82,7 @@ import 'package:workia/domain/usecases/usuarios/inactivar_usuario.dart';
 import 'package:workia/domain/usecases/usuarios/obtener_usuarios.dart';
 import 'package:workia/domain/usecases/usuarios/login_usuario.dart';
 import 'package:workia/domain/usecases/usuarios/email_existente.dart';
+import 'package:workia/domain/usecases/usuarios/recuperar_password.dart';
 
 import 'package:workia/domain/usecases/problemas/agregar_problema.dart';
 import 'package:workia/domain/usecases/problemas/ignorar_problema.dart';
@@ -401,6 +402,7 @@ class STGFApp extends StatelessWidget {
             InactivarUsuario(context.read<UsuarioRepository>()),
             LoginUsuario(context.read<UsuarioRepository>()),
             EmailExistente(context.read<UsuarioRepository>()),
+            RecuperarPassword(context.read<UsuarioRepository>()),
           ),
         ),
 

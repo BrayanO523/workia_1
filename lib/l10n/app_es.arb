@@ -553,5 +553,27 @@
     "chatbotErrorNoResponse": "Lo siento, no pude obtener una respuesta. ¿Puedes intentarlo de nuevo?",
     "chatbotErrorException": "Lo siento, se produjo un error al consultar al bot.",
     "chatbotAssistantTitle": "Asistente Workia",
-    "chatbotInputPlaceholder": "Escribe aquí tu mensaje..."
+    "chatbotInputPlaceholder": "Escribe aquí tu mensaje...",
+    "resetPasswordAction": "Restablecer contraseña",
+    "resetPasswordSuccessMessage": "Correo de restablecimiento enviado correctamente.",
+    "resetPasswordErrorMessage": "Error al enviar el correo de restablecimiento: {error}",
+    "@resetPasswordErrorMessage": {
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "resetPasswordConfirmTitle": "Restablecer contraseña",
+    "resetPasswordConfirmMessage": "¿Está seguro de que desea enviar un correo de restablecimiento a {email}?",
+    "@resetPasswordConfirmMessage": {
+        "placeholders": {
+            "email": {
+                "type": "String"
+            }
+        }
+    },
+    "forgotPasswordLink": "¿Olvidó su contraseña?",
+    "forgotPasswordDescription": "Ingrese su correo electrónico para recibir un enlace de restablecimiento.",
+    "emailNotFoundError": "El correo no existe"
 }

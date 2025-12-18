@@ -553,5 +553,27 @@
     "chatbotErrorNoResponse": "Sorry, I couldn't get a response. Can you try again?",
     "chatbotErrorException": "Sorry, an error occurred while querying the bot.",
     "chatbotAssistantTitle": "Workia Assistant",
-    "chatbotInputPlaceholder": "Type your message here..."
+    "chatbotInputPlaceholder": "Type your message here...",
+    "resetPasswordAction": "Reset Password",
+    "resetPasswordSuccessMessage": "Password reset email sent successfully.",
+    "resetPasswordErrorMessage": "Error sending password reset email: {error}",
+    "@resetPasswordErrorMessage": {
+        "placeholders": {
+            "error": {
+                "type": "String"
+            }
+        }
+    },
+    "resetPasswordConfirmTitle": "Reset Password",
+    "resetPasswordConfirmMessage": "Are you sure you want to send a reset email to {email}?",
+    "@resetPasswordConfirmMessage": {
+        "placeholders": {
+            "email": {
+                "type": "String"
+            }
+        }
+    },
+    "forgotPasswordLink": "Forgot password?",
+    "forgotPasswordDescription": "Enter your email to receive a reset link.",
+    "emailNotFoundError": "The email doesn't exist"
 }

@@ -2857,6 +2857,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Type your message here...'**
   String get chatbotInputPlaceholder;
+
+  /// No description provided for @resetPasswordAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get resetPasswordAction;
+
+  /// No description provided for @resetPasswordSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset email sent successfully.'**
+  String get resetPasswordSuccessMessage;
+
+  /// No description provided for @resetPasswordErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Error sending password reset email: {error}'**
+  String resetPasswordErrorMessage(String error);
+
+  /// No description provided for @resetPasswordConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Password'**
+  String get resetPasswordConfirmTitle;
+
+  /// No description provided for @resetPasswordConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to send a reset email to {email}?'**
+  String resetPasswordConfirmMessage(String email);
+
+  /// No description provided for @forgotPasswordLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPasswordLink;
+
+  /// No description provided for @forgotPasswordDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email to receive a reset link.'**
+  String get forgotPasswordDescription;
+
+  /// No description provided for @emailNotFoundError.
+  ///
+  /// In en, this message translates to:
+  /// **'The email doesn\'t exist'**
+  String get emailNotFoundError;
 }
 
 class _AppLocalizationsDelegate

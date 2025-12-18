@@ -1446,4 +1446,34 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get chatbotInputPlaceholder => 'Escribe aquí tu mensaje...';
+
+  @override
+  String get resetPasswordAction => 'Restablecer contraseña';
+
+  @override
+  String get resetPasswordSuccessMessage =>
+      'Correo de restablecimiento enviado correctamente.';
+
+  @override
+  String resetPasswordErrorMessage(String error) {
+    return 'Error al enviar el correo de restablecimiento: $error';
+  }
+
+  @override
+  String get resetPasswordConfirmTitle => 'Restablecer contraseña';
+
+  @override
+  String resetPasswordConfirmMessage(String email) {
+    return '¿Está seguro de que desea enviar un correo de restablecimiento a $email?';
+  }
+
+  @override
+  String get forgotPasswordLink => '¿Olvidó su contraseña?';
+
+  @override
+  String get forgotPasswordDescription =>
+      'Ingrese su correo electrónico para recibir un enlace de restablecimiento.';
+
+  @override
+  String get emailNotFoundError => 'El correo no existe';
 }
