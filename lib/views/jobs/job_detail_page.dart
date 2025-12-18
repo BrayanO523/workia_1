@@ -28,6 +28,7 @@ import 'package:workia/views/jobs/job_activities_page.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:workia/utils/ui_utils.dart';
+import 'package:workia/widgets/tech_sessions_modal.dart';
 
 class JobDetailPage extends StatefulWidget {
   const JobDetailPage({
@@ -1853,6 +1854,10 @@ class _ClientInfoModalContentState extends State<_ClientInfoModalContent> {
                           userRole: context
                               .read<UserSessionProvider>()
                               .userRole,
+                          trabajoAsignadoId: widget.asigs.first.id,
+                          empresaId: context
+                              .read<UserSessionProvider>()
+                              .empresaId,
                           onViewActivities: (tech) {
                             // Buscar la asignación correspondiente
                             TrabajoAsignado? assignment;
@@ -1949,6 +1954,8 @@ class _TechnicianSearchList extends StatefulWidget {
   final Function(Usuario)? onViewActivities;
   final String currentUserId;
   final String userRole;
+  final String trabajoAsignadoId;
+  final String empresaId;
 
   const _TechnicianSearchList({
     required this.techs,
@@ -1956,6 +1963,8 @@ class _TechnicianSearchList extends StatefulWidget {
     this.onViewActivities,
     required this.currentUserId,
     required this.userRole,
+    required this.trabajoAsignadoId,
+    required this.empresaId,
   });
 
   @override
@@ -2001,78 +2010,49 @@ class _TechnicianSearchListState extends State<_TechnicianSearchList> {
 
             return Card(
               margin: const EdgeInsets.symmetric(vertical: 4),
-              child: ListTile(
-                leading: const Icon(Icons.person),
-                title: Text(tech.nombre),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (tech.email.isNotEmpty)
-                      Text(
-                        '${t.emailPrefix}${tech.email}',
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    if (tech.telefono.isNotEmpty)
-                      Text(
-                        '${t.phonePrefix}${tech.telefono}',
-                        style: const TextStyle(fontSize: 12),
-                      ),
-                    // Mostrar horas SOLO si tengo permisos
-                    if (canViewDetails)
-                      Builder(
-                        builder: (context) {
-                          final log = widget.executionLogs[tech.id];
-                          if (log != null && log['horas'] != null) {
-                            return Padding(
-                              padding: const EdgeInsets.only(top: 4.0),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 2,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.green.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(4),
-                                  border: Border.all(
-                                    color: Colors.green.withOpacity(0.5),
-                                  ),
-                                ),
-                                child: Text(
-                                  '${t.hoursPrefix}${_formatHours(log['horas'])}',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.green,
-                                  ),
-                                ),
-                              ),
-                            );
-                          }
-                          return const SizedBox.shrink();
-                        },
-                      ),
-                  ],
+              child: InkWell(
+                onTap: () {
+                  showWorkiaBottomSheet(
+                    context: context,
+                    builder: (context) => TechnicianSessionsModal(
+                      tecnicoId: tech.id,
+                      tecnicoNombre: tech.nombre,
+                      trabajoAsignadoId: widget.trabajoAsignadoId,
+                      empresaId: widget.empresaId,
+                    ),
+                  );
+                },
+                child: ListTile(
+                  leading: const Icon(Icons.person),
+                  title: Text(tech.nombre),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (tech.email.isNotEmpty)
+                        Text(
+                          '${t.emailPrefix}${tech.email}',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                      if (tech.telefono.isNotEmpty)
+                        Text(
+                          '${t.phonePrefix}${tech.telefono}',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                    ],
+                  ),
+                  // Mostrar botón de actividades SOLO si tengo permisos
+                  trailing: (widget.onViewActivities != null && canViewDetails)
+                      ? IconButton(
+                          icon: const Icon(Icons.list_alt),
+                          tooltip: t.viewActivitiesTooltip,
+                          onPressed: () => widget.onViewActivities!(tech),
+                        )
+                      : null,
                 ),
-                // Mostrar botón de actividades SOLO si tengo permisos
-                trailing: (widget.onViewActivities != null && canViewDetails)
-                    ? IconButton(
-                        icon: const Icon(Icons.list_alt),
-                        tooltip: t.viewActivitiesTooltip,
-                        onPressed: () => widget.onViewActivities!(tech),
-                      )
-                    : null,
               ),
             );
           }),
       ],
     );
-  }
-
-  String _formatHours(dynamic hours) {
-    if (hours == null) return '0h 0m';
-    final double h = (hours is num) ? hours.toDouble() : 0.0;
-    final int hoursPart = h.floor();
-    final int minutesPart = ((h - hoursPart) * 60).round();
-    return '${hoursPart}h ${minutesPart}m';
   }
 }
