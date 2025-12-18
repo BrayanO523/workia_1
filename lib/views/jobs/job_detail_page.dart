@@ -1081,34 +1081,104 @@ class _JobDetailPageState extends State<JobDetailPage> {
                                 color: Colors.black87,
                               ),
                             ),
-                            if (client.telefono.isNotEmpty) ...[
-                              const SizedBox(height: 2),
-                              Text(
-                                client.telefono,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Theme.of(context).primaryColor,
-                                  fontWeight: FontWeight.w500,
+                            if (assignment.esCiclico)
+                              Container(
+                                margin: const EdgeInsets.only(top: 4),
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 2,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Theme.of(
+                                        context,
+                                      ).primaryColor.withOpacity(0.1),
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: Theme.of(context).primaryColor,
+                                        width: 1,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(Icons.loop, size: 10),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          'Cíclico',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            color: Theme.of(
+                                              context,
+                                            ).primaryColor,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
+                              ),
+                            if (client.telefono.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.phone,
+                                    size: 14,
+                                    color: Colors.black54,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    client.telefono,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.black54,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
-                            const SizedBox(height: 2),
-                            Text(
-                              '${assignment.fechaInicio.day}/${assignment.fechaInicio.month}/${assignment.fechaInicio.year} - ${assignment.fechaFin.day}/${assignment.fechaFin.month}/${assignment.fechaFin.year}',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: Colors.black54,
-                              ),
-                            ),
-                            if (assignment.proximaFecha != null)
-                              Text(
-                                'Próxima: ${assignment.proximaFecha!.day}/${assignment.proximaFecha!.month}/${assignment.proximaFecha!.year}',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: Colors.black87,
-                                  fontWeight: FontWeight.w600,
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                const Icon(
+                                  Icons.calendar_today,
+                                  size: 14,
+                                  color: Colors.black54,
                                 ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '${assignment.fechaInicio.day}/${assignment.fechaInicio.month}/${assignment.fechaInicio.year}',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.black54,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (assignment.proximaFecha != null) ...[
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.event_repeat,
+                                    size: 14,
+                                    color: Colors.black54,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Próxima: ${assignment.proximaFecha!.day}/${assignment.proximaFecha!.month}/${assignment.proximaFecha!.year}',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.black54,
+                                    ),
+                                  ),
+                                ],
                               ),
+                            ],
                           ],
                         ),
                       ),

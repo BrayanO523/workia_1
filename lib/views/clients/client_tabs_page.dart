@@ -627,6 +627,49 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                         context,
                                       ).textTheme.titleMedium,
                                     ),
+                                    if (a.esCiclico)
+                                      Container(
+                                        margin: const EdgeInsets.only(top: 4),
+                                        child: Align(
+                                          alignment: Alignment.centerLeft,
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 2,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: Theme.of(
+                                                context,
+                                              ).primaryColor.withOpacity(0.1),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                              border: Border.all(
+                                                color: Theme.of(
+                                                  context,
+                                                ).primaryColor,
+                                                width: 1,
+                                              ),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(Icons.loop, size: 10),
+                                                const SizedBox(width: 4),
+                                                Text(
+                                                  'Cíclico',
+                                                  style: TextStyle(
+                                                    fontSize: 10,
+                                                    color: Theme.of(
+                                                      context,
+                                                    ).primaryColor,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
                                     const SizedBox(height: 4),
                                     Row(
                                       children: [
@@ -742,11 +785,21 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                         ),
                                       ],
                                     ),
-                                    Text(
-                                      '${AppLocalizations.of(context)!.exportStartDate}: ${_formatDate(a.fechaInicio)}',
-                                    ),
-                                    Text(
-                                      '${AppLocalizations.of(context)!.exportEndDate}: ${_formatDate(a.fechaFin)}',
+                                    Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.calendar_today_outlined,
+                                          size: 14,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          '${_formatDate(a.fechaInicio)}',
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            color: Colors.black87,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                     if (widget.role == 'PERF_ADMIN')
                                       Text(

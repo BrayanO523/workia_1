@@ -485,29 +485,82 @@ class _ClientsPageState extends State<ClientsPage> {
                                 ),
                               ),
                             if (client.direccion.isNotEmpty)
-                              Text(client.direccion),
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.location_on_outlined,
+                                      size: 14,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Expanded(
+                                      child: Text(
+                                        client.direccion,
+                                        style: const TextStyle(
+                                          color: Colors.black54,
+                                          fontSize: 12,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
                             if (client.personaContacto.isNotEmpty)
-                              Text(
-                                '${AppLocalizations.of(context)!.contactPrefix}${client.personaContacto}',
-                                style: const TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 12,
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.person_outline, size: 14),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      client.personaContacto,
+                                      style: const TextStyle(
+                                        color: Colors.black54,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             if (client.telefono.isNotEmpty)
-                              Text(
-                                '${AppLocalizations.of(context)!.phonePrefix}${client.telefono}',
-                                style: const TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 12,
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.phone_outlined, size: 14),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      client.telefono,
+                                      style: const TextStyle(
+                                        color: Colors.black54,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             if (client.correo.isNotEmpty)
-                              Text(
-                                '${AppLocalizations.of(context)!.emailPrefix}${client.correo}',
-                                style: const TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 12,
+                              Padding(
+                                padding: const EdgeInsets.only(top: 2),
+                                child: Row(
+                                  children: [
+                                    const Icon(Icons.email_outlined, size: 14),
+                                    const SizedBox(width: 4),
+                                    Expanded(
+                                      child: Text(
+                                        client.correo,
+                                        style: const TextStyle(
+                                          color: Colors.black54,
+                                          fontSize: 12,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                           ],
