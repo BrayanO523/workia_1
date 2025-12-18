@@ -40,7 +40,7 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
 
   /// Endpoint de tu flujo de n8n para el chatbot.
   static const String _genkitEndpoint =
-      'https://prueba2mesea.app.n8n.cloud/webhook/chat';
+      'https://chatbot523.app.n8n.cloud/webhook/chat';
 
   /// Credenciales de Basic Auth del webhook (usuario y contraseña).
   static const String _webhookUser = 'anubis';
@@ -98,19 +98,34 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
           'Basic ' +
           base64Encode(utf8.encode('$_webhookUser:$_webhookPassword'));
 
+      final payload = {
+        'message': message,
+        'userId': widget.userId,
+        'empresaId': widget.empresaId,
+        'role': widget.role,
+      };
+
+      debugPrint('Chatbot request to $_genkitEndpoint');
+      debugPrint('Payload: $payload');
+
+      if (widget.userId.isEmpty ||
+          widget.empresaId.isEmpty ||
+          widget.role.isEmpty) {
+        debugPrint('Chatbot Error: Missing required fields');
+        return 'Error: Missing user information (userId/empresaId/role)';
+      }
+
       final response = await http.post(
         Uri.parse(_genkitEndpoint),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': basicAuth,
         },
-        body: jsonEncode({
-          'message': message,
-          'userId': widget.userId,
-          'empresaId': widget.empresaId,
-          'role': widget.role,
-        }),
+        body: jsonEncode(payload),
       );
+
+      debugPrint('Chatbot response status: ${response.statusCode}');
+      debugPrint('Chatbot response body: ${response.body}');
 
       if (response.statusCode >= 200 && response.statusCode < 300) {
         final Map<String, dynamic> data = jsonDecode(response.body);
@@ -118,8 +133,9 @@ class _ChatbotSheetState extends State<ChatbotSheet> {
           return data['reply'] as String;
         }
       }
-      return l10n.chatbotErrorNoResponse;
+      return '${l10n.chatbotErrorNoResponse} (Status: ${response.statusCode})';
     } catch (e) {
+      debugPrint('Chatbot exception: $e');
       return l10n.chatbotErrorException;
     }
   }
