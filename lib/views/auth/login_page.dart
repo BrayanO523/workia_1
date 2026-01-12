@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'package:workia/l10n/app_localizations.dart';
@@ -9,7 +9,7 @@ import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:workia/providers/locale_provider.dart';
 import 'package:workia/presentation/providers/user_session_provider.dart';
 
-/// A simple login page that demonstrates role‑based navigation.
+/// A simple login page that demonstrates roleâ€‘based navigation.
 ///
 /// Users enter an email and password.  Based on the text of the
 /// email (containing 'admin', 'fin' or 'tec') a role is assigned.
@@ -28,8 +28,8 @@ class _LoginPageState extends State<LoginPage> {
   bool _obscure = true;
   String? _error;
 
-  // Referencia al ViewModel de usuarios.  Se obtendrá en
-  // initState mediante Provider.  No se inicializa aquí porque
+  // Referencia al ViewModel de usuarios.  Se obtendrÃ¡ en
+  // initState mediante Provider.  No se inicializa aquÃ­ porque
   // depende del contexto de Flutter.
   late UsuariosViewModel _usuariosVM;
 
@@ -37,18 +37,18 @@ class _LoginPageState extends State<LoginPage> {
   void initState() {
     super.initState();
     // Inicializamos el viewmodel de usuarios una vez que el widget
-    // está montado y se pueden acceder a los providers.  Si no
+    // estÃ¡ montado y se pueden acceder a los providers.  Si no
     // existen usuarios, sembramos algunos ejemplos para fines de
-    // demostración.  Utilizamos un callback post-frame para
-    // asegurar que `context` está disponible.
+    // demostraciÃ³n.  Utilizamos un callback post-frame para
+    // asegurar que `context` estÃ¡ disponible.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      // Obtener el viewmodel de usuarios para manejar la autenticación.
+      // Obtener el viewmodel de usuarios para manejar la autenticaciÃ³n.
       _usuariosVM = context.read<UsuariosViewModel>();
-      // Ya no sembramos usuarios de demostración aquí.  Todas las
-      // cuentas deben registrarse mediante Firebase Auth a través de
-      // la pantalla de registro.  La colección de usuarios en
+      // Ya no sembramos usuarios de demostraciÃ³n aquÃ­.  Todas las
+      // cuentas deben registrarse mediante Firebase Auth a travÃ©s de
+      // la pantalla de registro.  La colecciÃ³n de usuarios en
       // Firestore se puebla cuando los administradores crean
-      // usuarios desde el módulo de administración o cuando los
+      // usuarios desde el mÃ³dulo de administraciÃ³n o cuando los
       // usuarios se registran manualmente.
     });
   }
@@ -96,7 +96,7 @@ class _LoginPageState extends State<LoginPage> {
     final localeCode = _normalizeLocale(user.idioma);
     context.read<LocaleProvider>().setLocale(Locale(localeCode));
 
-    // Guardar sesión en SharedPreferences a través del provider
+    // Guardar sesiÃ³n en SharedPreferences a travÃ©s del provider
     /*
     await context.read<UserSessionProvider>().setSession(
       empresaId: user.idEmpresa,
@@ -186,124 +186,10 @@ class _LoginPageState extends State<LoginPage> {
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       onPressed: () async {
-                        final t = AppLocalizations.of(context)!;
-                        final bottomSheetEmailController =
-                            TextEditingController();
-
                         await showWorkiaBottomSheet(
                           context: context,
-                          builder: (context) {
-                            return Padding(
-                              padding: EdgeInsets.only(
-                                left: 24,
-                                right: 24,
-                                top: 24,
-                                bottom:
-                                    MediaQuery.of(context).viewInsets.bottom +
-                                    24,
-                              ),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  Text(
-                                    t.resetPasswordConfirmTitle,
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleLarge
-                                        ?.copyWith(fontWeight: FontWeight.bold),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    t.forgotPasswordDescription,
-                                    style: Theme.of(
-                                      context,
-                                    ).textTheme.bodyMedium,
-                                  ),
-                                  const SizedBox(height: 24),
-                                  TextField(
-                                    controller: bottomSheetEmailController,
-                                    keyboardType: TextInputType.emailAddress,
-                                    decoration: InputDecoration(
-                                      labelText: t.emailLabel,
-                                      border: const OutlineInputBorder(),
-                                    ),
-                                    autofocus: true,
-                                  ),
-                                  const SizedBox(height: 24),
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      TextButton(
-                                        onPressed: () => Navigator.pop(context),
-                                        child: Text(t.cancelButton),
-                                      ),
-                                      const SizedBox(width: 12),
-                                      ElevatedButton(
-                                        onPressed: () async {
-                                          final email =
-                                              bottomSheetEmailController.text
-                                                  .trim();
-                                          if (email.isEmpty) return;
-
-                                          Navigator.pop(context);
-
-                                          try {
-                                            await _usuariosVM.recuperarPassword(
-                                              email,
-                                            );
-                                            if (!mounted) return;
-                                            ScaffoldMessenger.of(
-                                              this.context,
-                                            ).clearSnackBars();
-                                            ScaffoldMessenger.of(
-                                              this.context,
-                                            ).showSnackBar(
-                                              SnackBar(
-                                                content: Text(
-                                                  t.resetPasswordSuccessMessage,
-                                                ),
-                                                backgroundColor: Colors.green,
-                                                duration: const Duration(
-                                                  milliseconds: 1500,
-                                                ),
-                                              ),
-                                            );
-                                          } catch (e) {
-                                            if (!mounted) return;
-                                            String errorMsg = t
-                                                .resetPasswordErrorMessage(
-                                                  e.toString(),
-                                                );
-                                            if (e == 'user-not-found') {
-                                              errorMsg = t.emailNotFoundError;
-                                            }
-                                            ScaffoldMessenger.of(
-                                              this.context,
-                                            ).clearSnackBars();
-                                            ScaffoldMessenger.of(
-                                              this.context,
-                                            ).showSnackBar(
-                                              SnackBar(
-                                                content: Text(errorMsg),
-                                                backgroundColor: Colors.red,
-                                                duration: const Duration(
-                                                  milliseconds: 1500,
-                                                ),
-                                              ),
-                                            );
-                                          }
-                                        },
-                                        child: Text(t.sendButton),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            );
-                          },
+                          builder: (context) => const ForgotPasswordModal(),
                         );
-                        bottomSheetEmailController.dispose();
                       },
                       child: Text(
                         AppLocalizations.of(context)!.forgotPasswordLink,
@@ -325,7 +211,7 @@ class _LoginPageState extends State<LoginPage> {
                   // Registration link
                   TextButton(
                     onPressed: () {
-                      // Navegar a la página de registro utilizando go_router
+                      // Navegar a la pÃ¡gina de registro utilizando go_router
                       context.go('/register');
                     },
                     child: Text(AppLocalizations.of(context)!.registerLink),
@@ -342,7 +228,7 @@ class _LoginPageState extends State<LoginPage> {
 
   /// Normaliza un string de idioma proveniente de Firebase a 'es' o 'en'.
   /// Soporta variantes como 'en', 'en_US', 'en-ingles', 'english', 'es',
-  /// 'es_ES', 'es-espanol', 'spanish'. Cualquier otro valor cae en español.
+  /// 'es_ES', 'es-espanol', 'spanish'. Cualquier otro valor cae en espaÃ±ol.
   String _normalizeLocale(String raw) {
     final code = raw.trim().toLowerCase();
     if (code.isEmpty) return 'es';
@@ -353,5 +239,119 @@ class _LoginPageState extends State<LoginPage> {
       return 'es';
     }
     return 'es';
+  }
+}
+
+class ForgotPasswordModal extends StatefulWidget {
+  const ForgotPasswordModal({super.key});
+
+  @override
+  State<ForgotPasswordModal> createState() => _ForgotPasswordModalState();
+}
+
+class _ForgotPasswordModalState extends State<ForgotPasswordModal> {
+  final TextEditingController _emailController = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+
+    return Padding(
+      padding: EdgeInsets.only(
+        left: 24,
+        right: 24,
+        top: 24,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            t.resetPasswordConfirmTitle,
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            t.forgotPasswordDescription,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          const SizedBox(height: 24),
+          TextField(
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+            decoration: InputDecoration(
+              labelText: t.emailLabel,
+              border: const OutlineInputBorder(),
+            ),
+            autofocus: true,
+          ),
+          const SizedBox(height: 24),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(t.cancelButton),
+              ),
+              const SizedBox(width: 12),
+              ElevatedButton(
+                onPressed: () => _submit(context),
+                child: Text(t.sendButton),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _submit(BuildContext context) async {
+    final t = AppLocalizations.of(context)!;
+    final email = _emailController.text.trim();
+    if (email.isEmpty) return;
+
+    // Cerrar el modal
+    Navigator.pop(context);
+
+    try {
+      final usuariosVM = context.read<UsuariosViewModel>();
+      await usuariosVM.recuperarPassword(email);
+
+      if (!context.mounted) return;
+
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(t.resetPasswordSuccessMessage),
+          backgroundColor: Colors.green,
+          duration: const Duration(milliseconds: 1500),
+        ),
+      );
+    } catch (e) {
+      if (!context.mounted) return;
+
+      String errorMsg = t.resetPasswordErrorMessage(e.toString());
+      if (e == 'user-not-found') {
+        errorMsg = t.emailNotFoundError;
+      }
+
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMsg),
+          backgroundColor: Colors.red,
+          duration: const Duration(milliseconds: 1500),
+        ),
+      );
+    }
   }
 }
