@@ -4,6 +4,7 @@ import 'package:workia/l10n/app_localizations.dart';
 import 'package:workia/models/cliente.dart';
 import 'package:provider/provider.dart';
 import 'package:workia/views/clients/client_edit_page.dart';
+import 'package:workia/widgets/currency_text.dart';
 import 'package:workia/presentation/viewmodels/trabajos_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 import 'package:workia/models/job.dart';
@@ -225,8 +226,9 @@ class ClientDetailPage extends StatelessWidget {
                           final job = trabajos[index];
                           return CheckboxListTile(
                             title: Text(job.titulo),
-                            subtitle: Text(
-                              '${t.jobCostPrefix}\$${job.costo.toStringAsFixed(2)}',
+                            subtitle: CurrencyText(
+                              job.costo,
+                              prefix: t.jobCostPrefix,
                             ),
                             value: tempSelected.contains(job.id),
                             onChanged: (checked) {

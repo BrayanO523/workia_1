@@ -10,7 +10,7 @@ import 'package:workia/presentation/viewmodels/trabajos_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/gastos_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
-import 'package:workia/presentation/viewmodels/actividades_viewmodel.dart';
+import 'package:workia/features/activities/presentation/viewmodels/actividades_viewmodel.dart';
 
 /// Page that shows the current user's information and allows
 /// logging out of the application.  The user name and role

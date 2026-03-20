@@ -15,9 +15,11 @@ import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:workia/views/problems/problems_page.dart';
 import 'package:workia/models/usuario.dart';
+import 'package:workia/presentation/viewmodels/empresa_viewmodel.dart';
 
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:workia/l10n/app_localizations.dart';
+import 'package:workia/widgets/currency_text.dart';
 
 class MisTrabajosPage extends StatefulWidget {
   const MisTrabajosPage({
@@ -383,6 +385,7 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
     _searchController.addListener(_onSearchChanged);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<EmpresaViewModel>().cargarEmpresa(widget.empresaId);
       // Cargar trabajos asignados para obtener el estado actual de cada trabajo
       context.read<TrabajosAsignadosViewModel>().cargarTrabajosAsignados(
         widget.empresaId,
@@ -674,6 +677,7 @@ class _MisTrabajosPageState extends State<MisTrabajosPage> {
                               await asignadosVM2.cargarTrabajosAsignados(
                                 widget.empresaId,
                               );
+                              if (!context.mounted) return;
                               await context
                                   .read<TrabajosViewModel>()
                                   .cargarTrabajos(widget.empresaId);
@@ -769,8 +773,10 @@ class _JobCardOrAccordion extends StatelessWidget {
                     ],
                     if (showCost) ...[
                       const SizedBox(height: 4),
-                      Text(
-                        '${t.pricePrefix}\$${trabajo.costo.toStringAsFixed(2)}',
+                      const SizedBox(height: 4),
+                      CurrencyText(
+                        trabajo.costo,
+                        prefix: t.pricePrefix,
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,

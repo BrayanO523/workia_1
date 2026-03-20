@@ -6,7 +6,7 @@ import '../../domain/usecases/trabajos/actualizar_trabajo.dart';
 import '../../domain/usecases/trabajos/cancelar_trabajo.dart';
 import '../../domain/usecases/trabajos/buscar_trabajos.dart';
 import '../../models/job.dart';
-import '../../models/actividad.dart';
+import '../../features/activities/domain/entities/actividad.dart';
 
 /// ViewModel para gestionar operaciones sobre trabajos.
 class TrabajosViewModel extends ChangeNotifier {

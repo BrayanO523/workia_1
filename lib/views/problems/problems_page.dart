@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:workia/utils/ui_utils.dart';
+
+import 'package:workia/widgets/currency_text.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/problem.dart';
 import '../../presentation/viewmodels/problemas_viewmodel.dart';
 import '../../presentation/viewmodels/trabajos_viewmodel.dart';
+import 'package:workia/utils/ui_utils.dart';
 import '../../presentation/viewmodels/gastos_viewmodel.dart';
 import '../../widgets/dialogo_reporte_problema.dart';
 import '../../models/job.dart';
@@ -1063,8 +1065,10 @@ class _ProblemCard extends StatelessWidget {
     final nombreReportante = reportante?.nombre ?? problem.nombreReportante;
     final rolReportante = reportante?.perfilId ?? problem.rolReportante;
 
+    Widget refWidget;
     String refText =
         '${AppLocalizations.of(context)!.typeLabel}: ${problem.referenciaTipo}';
+    refWidget = Text(refText, style: const TextStyle(fontSize: 12));
 
     if (problem.referenciaTipo == 'Trabajo' && problem.referenciaId != null) {
       final info = _ProblemsPageState._resolveJobInfo(
@@ -1072,7 +1076,7 @@ class _ProblemCard extends StatelessWidget {
         problem.trabajoId,
         trabajosAsignados,
         trabajos,
-        [], // No necesitamos clientes aquí para la tarjeta simple, o podríamos pasarlos si queremos nombre de cliente
+        [],
       );
 
       String titulo = info.titulo;
@@ -1085,16 +1089,15 @@ class _ProblemCard extends StatelessWidget {
           refText = '${AppLocalizations.of(context)!.jobLabel}: $titulo';
         }
       } else {
-        // Fallback debug
         refText =
             '${AppLocalizations.of(context)!.jobIdLabel} ${problem.referenciaId}';
       }
 
-      // Fallback si sigue vacío
       if (titulo.isEmpty) {
         refText =
             '${AppLocalizations.of(context)!.jobIdLabel} ${problem.referenciaId}';
       }
+      refWidget = Text(refText, style: const TextStyle(fontSize: 12));
     } else if (problem.referenciaTipo == 'Gasto' &&
         problem.referenciaId != null) {
       final matching = gastos
@@ -1102,11 +1105,20 @@ class _ProblemCard extends StatelessWidget {
           .toList();
       if (matching.isNotEmpty) {
         final gasto = matching.first;
-        refText =
-            '${AppLocalizations.of(context)!.expenseLabel}: \$${gasto.monto.toStringAsFixed(2)}';
+        refWidget = Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '${AppLocalizations.of(context)!.expenseLabel}: ',
+              style: const TextStyle(fontSize: 12),
+            ),
+            CurrencyText(gasto.monto, style: const TextStyle(fontSize: 12)),
+          ],
+        );
       } else {
         refText =
             '${AppLocalizations.of(context)!.expenseIdLabel} ${problem.referenciaId}';
+        refWidget = Text(refText, style: const TextStyle(fontSize: 12));
       }
     }
 
@@ -1147,10 +1159,7 @@ class _ProblemCard extends StatelessWidget {
                         problem.referenciaId != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: Text(
-                          refText,
-                          style: const TextStyle(fontSize: 12),
-                        ),
+                        child: refWidget,
                       ),
                     if (problem.resuelto)
                       Padding(

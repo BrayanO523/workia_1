@@ -101,6 +101,7 @@ class _ClienteFormState extends State<ClienteForm> {
   Future<void> _openMapModal() async {
     // Asegurarse de tener la ubicación actual antes de abrir el modal.
     await _determineCurrentPosition();
+    if (!mounted) return;
     // Variables locales para la selección dentro del modal.
     LatLng? modalSelected = _selectedLatLng;
     GoogleMapController? mapController;

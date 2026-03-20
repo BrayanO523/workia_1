@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:workia/models/actividad.dart';
+import 'package:workia/features/activities/domain/entities/actividad.dart';
 import 'package:workia/models/gasto.dart';
 import 'package:workia/models/cliente.dart';
 import 'package:workia/models/trabajo_asignado.dart';
-import 'package:workia/presentation/viewmodels/actividades_viewmodel.dart';
+import 'package:workia/features/activities/presentation/viewmodels/actividades_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/gastos_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart';

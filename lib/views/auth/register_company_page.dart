@@ -109,6 +109,7 @@ class _RegisterCompanyPageState extends State<RegisterCompanyPage> {
 
   Future<void> _openMapModal() async {
     await _determineCurrentPosition();
+    if (!mounted) return;
     LatLng? modalSelected = _selectedLatLng;
     GoogleMapController? mapController;
 

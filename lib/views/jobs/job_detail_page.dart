@@ -1,4 +1,4 @@
-﻿import 'package:workia/models/usuario.dart';
+import 'package:workia/models/usuario.dart';
 
 import 'package:provider/provider.dart';
 
@@ -11,7 +11,7 @@ import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart
 import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
 // Importar ViewModel y modelos para gestionar actividades.
-import 'package:workia/presentation/viewmodels/actividades_viewmodel.dart';
+import 'package:workia/features/activities/presentation/viewmodels/actividades_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/sesiones_viewmodel.dart';
 
 import 'package:workia/models/cliente.dart';
@@ -104,6 +104,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                     builder: (_) => JobFormPage(job: job, role: widget.role),
                   ),
                 );
+                if (!mounted) return;
                 await trabajosVM.cargarTrabajos(widget.job.empresaId);
                 setState(() {});
               },
@@ -409,6 +410,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                                       dialogSize: const Size(325, 400),
                                       value: initialValues,
                                     );
+                                if (!context.mounted) return;
 
                                 if (results != null && results.isNotEmpty) {
                                   setStateDialog(() {
@@ -983,6 +985,7 @@ class _JobDetailPageState extends State<JobDetailPage> {
                               _clientFilterEndDate,
                             ],
                           );
+                          if (!mounted) return;
                           if (results != null && results.length >= 2) {
                             setState(() {
                               _clientFilterStartDate = results[0];
@@ -1623,6 +1626,7 @@ class _TechnicianSearchListState extends State<_TechnicianSearchList> {
     );
   }
 }
+
 class JobClientCard extends StatelessWidget {
   final Cliente client;
   final TrabajoAsignado assignment;
@@ -1648,9 +1652,7 @@ class JobClientCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       elevation: 2,
       color: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         onTap: () => onShowInfo(client),
         borderRadius: BorderRadius.circular(16),
@@ -1663,7 +1665,9 @@ class JobClientCard extends StatelessWidget {
                 radius: 20,
                 backgroundColor: Theme.of(context).primaryColor,
                 child: Text(
-                  client.nombre.isNotEmpty ? client.nombre[0].toUpperCase() : '?',
+                  client.nombre.isNotEmpty
+                      ? client.nombre[0].toUpperCase()
+                      : '?',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 18,
@@ -1695,7 +1699,9 @@ class JobClientCard extends StatelessWidget {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: Theme.of(context).primaryColor.withOpacity(0.1),
+                              color: Theme.of(
+                                context,
+                              ).primaryColor.withOpacity(0.1),
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
                                 color: Theme.of(context).primaryColor,
@@ -1724,7 +1730,11 @@ class JobClientCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(Icons.phone, size: 14, color: Colors.black54),
+                          const Icon(
+                            Icons.phone,
+                            size: 14,
+                            color: Colors.black54,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             client.telefono,
@@ -1739,7 +1749,11 @@ class JobClientCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(
                       children: [
-                        const Icon(Icons.calendar_today, size: 14, color: Colors.black54),
+                        const Icon(
+                          Icons.calendar_today,
+                          size: 14,
+                          color: Colors.black54,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           '//',
@@ -1754,7 +1768,11 @@ class JobClientCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(Icons.event_repeat, size: 14, color: Colors.black54),
+                          const Icon(
+                            Icons.event_repeat,
+                            size: 14,
+                            color: Colors.black54,
+                          ),
                           const SizedBox(width: 4),
                           Text(
                             ' //',
@@ -1769,7 +1787,7 @@ class JobClientCard extends StatelessWidget {
                   ],
                 ),
               ),
-               if (role == 'PERF_TEC')
+              if (role == 'PERF_TEC')
                 _buildTechnicianStatusAction(context)
               else
                 PopupMenuButton<String>(
@@ -1779,41 +1797,50 @@ class JobClientCard extends StatelessWidget {
                       final updatedAssignment = assignment.copyWith(
                         estado: newStatus,
                       );
-                      context
-                          .read<TrabajosAsignadosViewModel>()
-                          .actualizar(updatedAssignment);
+                      context.read<TrabajosAsignadosViewModel>().actualizar(
+                        updatedAssignment,
+                      );
                     }
                   },
-                  itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                    PopupMenuItem<String>(
-                      value: 'EN ESPERA',
-                      child: Text(
-                        t.jobStatusOnHold,
-                        style: TextStyle(color: _getStatusColor(context, 'EN ESPERA')),
-                      ),
-                    ),
-                    PopupMenuItem<String>(
-                      value: 'INICIADO',
-                      child: Text(
-                        t.jobStatusStarted,
-                        style: TextStyle(color: _getStatusColor(context, 'INICIADO')),
-                      ),
-                    ),
-                    PopupMenuItem<String>(
-                      value: 'FINALIZADO',
-                      child: Text(
-                        t.jobStatusFinished,
-                        style: TextStyle(color: _getStatusColor(context, 'FINALIZADO')),
-                      ),
-                    ),
-                    PopupMenuItem<String>(
-                      value: 'CERRADO',
-                      child: Text(
-                        t.jobStatusClosed,
-                        style: TextStyle(color: _getStatusColor(context, 'CERRADO')),
-                      ),
-                    ),
-                  ],
+                  itemBuilder: (BuildContext context) =>
+                      <PopupMenuEntry<String>>[
+                        PopupMenuItem<String>(
+                          value: 'EN ESPERA',
+                          child: Text(
+                            t.jobStatusOnHold,
+                            style: TextStyle(
+                              color: _getStatusColor(context, 'EN ESPERA'),
+                            ),
+                          ),
+                        ),
+                        PopupMenuItem<String>(
+                          value: 'INICIADO',
+                          child: Text(
+                            t.jobStatusStarted,
+                            style: TextStyle(
+                              color: _getStatusColor(context, 'INICIADO'),
+                            ),
+                          ),
+                        ),
+                        PopupMenuItem<String>(
+                          value: 'FINALIZADO',
+                          child: Text(
+                            t.jobStatusFinished,
+                            style: TextStyle(
+                              color: _getStatusColor(context, 'FINALIZADO'),
+                            ),
+                          ),
+                        ),
+                        PopupMenuItem<String>(
+                          value: 'CERRADO',
+                          child: Text(
+                            t.jobStatusClosed,
+                            style: TextStyle(
+                              color: _getStatusColor(context, 'CERRADO'),
+                            ),
+                          ),
+                        ),
+                      ],
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -1870,7 +1897,7 @@ class JobClientCard extends StatelessWidget {
         return _buildStatusBadge(context, assignment.estado);
       }
     }
-    
+
     // Si llego aquí: O está INICIADO, o tengo una sesión activa que debo cerrar.
     if (normalized == 'cerrado') {
       return _buildStatusBadge(context, assignment.estado);
@@ -1925,10 +1952,12 @@ class JobClientCard extends StatelessWidget {
             }
 
             if (permission == LocationPermission.deniedForever) {
-               if (context.mounted) {
+              if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Permisos de ubicación denegados permanentemente'),
+                    content: Text(
+                      'Permisos de ubicación denegados permanentemente',
+                    ),
                   ),
                 );
               }
@@ -1943,7 +1972,7 @@ class JobClientCard extends StatelessWidget {
               position.longitude,
             );
 
-            const double maxDistance = 200; 
+            const double maxDistance = 200;
             if (distance > maxDistance) {
               if (context.mounted) {
                 showWorkiaBottomSheet(

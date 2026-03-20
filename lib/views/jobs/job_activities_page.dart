@@ -3,7 +3,7 @@ import 'package:workia/utils/ui_utils.dart';
 import 'package:provider/provider.dart';
 
 import 'package:workia/models/trabajo_asignado.dart';
-import 'package:workia/presentation/viewmodels/actividades_viewmodel.dart';
+import 'package:workia/features/activities/presentation/viewmodels/actividades_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/sesiones_viewmodel.dart';
 import 'package:workia/widgets/activity_item.dart';

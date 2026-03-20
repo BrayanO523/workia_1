@@ -6,7 +6,7 @@ import '../../domain/usecases/trabajos_asignados/actualizar_trabajo_asignado.dar
 import '../../domain/usecases/trabajos_asignados/cancelar_trabajo_asignado.dart';
 import '../../domain/usecases/trabajos_asignados/buscar_trabajos_asignados.dart';
 import '../../models/trabajo_asignado.dart';
-import '../../models/actividad.dart';
+import '../../features/activities/domain/entities/actividad.dart';
 
 /// ViewModel para gestionar operaciones sobre trabajos asignados.
 class TrabajosAsignadosViewModel extends ChangeNotifier {

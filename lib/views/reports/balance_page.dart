@@ -7,6 +7,8 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:workia/services/export_service.dart';
 import 'package:workia/widgets/export_format_dialog.dart';
 import 'package:workia/l10n/app_localizations.dart';
+import 'package:workia/widgets/currency_text.dart';
+import 'package:workia/presentation/viewmodels/empresa_viewmodel.dart';
 
 /// Page summarizing financial performance such as income,
 /// expenses and net balance over a selected period.  This simple
@@ -198,6 +200,15 @@ class _BalancePageState extends State<BalancePage> {
     final balance = reportes.balance;
     final margin = reportes.margen;
     final t = AppLocalizations.of(context)!;
+
+    // Currency Logic
+    final empresaVM = context.watch<EmpresaViewModel>();
+    final tasa = empresaVM.empresa?.tasaCambio;
+    final locale = Localizations.localeOf(context);
+    final isSpanish = locale.languageCode == 'es';
+    final currencySymbol = (isSpanish && tasa != null && tasa > 0) ? 'L' : '\$';
+    final exchangeRate = (isSpanish && tasa != null && tasa > 0) ? tasa : 1.0;
+
     return Scaffold(
       appBar: AppBar(
         title: Text(t.balanceTitle),
@@ -274,25 +285,53 @@ class _BalancePageState extends State<BalancePage> {
               children: [
                 _SummaryCard(
                   label: AppLocalizations.of(context)!.incomesLabel,
-                  value: '\$${incomes.toStringAsFixed(2)}',
+                  value: CurrencyText(
+                    incomes,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.tertiary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   color: Theme.of(context).colorScheme.tertiary,
                   icon: Icons.arrow_upward,
                 ),
                 _SummaryCard(
                   label: AppLocalizations.of(context)!.expensesLabel,
-                  value: '\$${expenses.toStringAsFixed(2)}',
+                  value: CurrencyText(
+                    expenses,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   color: Theme.of(context).colorScheme.error,
                   icon: Icons.arrow_downward,
                 ),
                 _SummaryCard(
                   label: AppLocalizations.of(context)!.netBalanceLabel,
-                  value: '\$${balance.toStringAsFixed(2)}',
+                  value: CurrencyText(
+                    balance,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.primary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   color: Theme.of(context).colorScheme.primary,
                   icon: Icons.account_balance_wallet,
                 ),
                 _SummaryCard(
                   label: t.marginLabel,
-                  value: '${margin.toStringAsFixed(1)}%',
+                  value: Text(
+                    '${margin.toStringAsFixed(1)}%',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.secondary,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                   color: Theme.of(context).colorScheme.secondary,
                   icon: Icons.percent,
                 ),
@@ -385,7 +424,7 @@ class _BalancePageState extends State<BalancePage> {
                                     ],
                                   ),
                                   child: Text(
-                                    '${AppLocalizations.of(context)!.incomesLabel}\n\$${incomes.toStringAsFixed(2)}',
+                                    '${AppLocalizations.of(context)!.incomesLabel}\n$currencySymbol${(incomes * exchangeRate).toStringAsFixed(2)}',
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
                                       color: Colors.green,
@@ -426,7 +465,7 @@ class _BalancePageState extends State<BalancePage> {
                                     ],
                                   ),
                                   child: Text(
-                                    '${AppLocalizations.of(context)!.expensesLabel}\n\$${expenses.toStringAsFixed(2)}',
+                                    '${AppLocalizations.of(context)!.expensesLabel}\n$currencySymbol${(expenses * exchangeRate).toStringAsFixed(2)}',
                                     textAlign: TextAlign.center,
                                     style: const TextStyle(
                                       color: Colors.red,
@@ -450,6 +489,8 @@ class _BalancePageState extends State<BalancePage> {
                   gastosPorFecha: reportes.gastosPorFecha,
                   showBarChart: true,
                   showLineChart: false,
+                  currencySymbol: currencySymbol,
+                  exchangeRate: exchangeRate,
                 ),
               if (_selectedChart.contains('cumulative'))
                 _BalanceCharts(
@@ -457,6 +498,8 @@ class _BalancePageState extends State<BalancePage> {
                   gastosPorFecha: reportes.gastosPorFecha,
                   showBarChart: false,
                   showLineChart: true,
+                  currencySymbol: currencySymbol,
+                  exchangeRate: exchangeRate,
                 ),
             ] else
               Text(
@@ -478,7 +521,7 @@ class _SummaryCard extends StatelessWidget {
     required this.icon,
   });
   final String label;
-  final String value;
+  final Widget value;
   final Color color;
   final IconData icon;
 
@@ -511,13 +554,15 @@ class _SummaryCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Text(
-              value,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                color: color,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+            DefaultTextStyle(
+              style:
+                  Theme.of(context).textTheme.headlineSmall?.copyWith(
+                    color: color,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ) ??
+                  const TextStyle(),
+              child: value,
             ),
           ],
         ),
@@ -532,12 +577,16 @@ class _BalanceCharts extends StatefulWidget {
     required this.gastosPorFecha,
     this.showBarChart = true,
     this.showLineChart = true,
+    this.currencySymbol = '\$',
+    this.exchangeRate = 1.0,
   });
 
   final Map<DateTime, double> ingresosPorFecha;
   final Map<DateTime, double> gastosPorFecha;
   final bool showBarChart;
   final bool showLineChart;
+  final String currencySymbol;
+  final double exchangeRate;
 
   @override
   State<_BalanceCharts> createState() => _BalanceChartsState();
@@ -545,6 +594,10 @@ class _BalanceCharts extends StatefulWidget {
 
 class _BalanceChartsState extends State<_BalanceCharts> {
   int _touchedIndex = -1;
+
+  double convert(double value) {
+    return value * widget.exchangeRate;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -591,7 +644,8 @@ class _BalanceChartsState extends State<_BalanceCharts> {
                         ),
                         children: <TextSpan>[
                           TextSpan(
-                            text: '$tipo: \$${rod.toY.toStringAsFixed(2)}',
+                            text:
+                                '$tipo: ${widget.currencySymbol}${convert(rod.toY).toStringAsFixed(2)}',
                             style: TextStyle(
                               color: rodIndex == 0
                                   ? Colors.greenAccent
@@ -662,7 +716,7 @@ class _BalanceChartsState extends State<_BalanceCharts> {
                       getTitlesWidget: (value, meta) {
                         if (value == 0) return const SizedBox.shrink();
                         return Text(
-                          '\$${value.toInt()}',
+                          '${widget.currencySymbol}${convert(value).toInt()}',
                           style: const TextStyle(
                             fontSize: 10,
                             color: Colors.black54,
@@ -738,7 +792,7 @@ class _BalanceChartsState extends State<_BalanceCharts> {
                         if (index < 0 || index >= fechas.length) return null;
                         final fecha = fechas[index];
                         return LineTooltipItem(
-                          '${fecha.day}/${fecha.month}\n\$${flSpot.y.toStringAsFixed(2)}',
+                          '${fecha.day}/${fecha.month}\n${widget.currencySymbol}${convert(flSpot.y).toStringAsFixed(2)}',
                           const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
@@ -797,7 +851,7 @@ class _BalanceChartsState extends State<_BalanceCharts> {
                       showTitles: true,
                       getTitlesWidget: (value, meta) {
                         return Text(
-                          '\$${value.toInt()}',
+                          '${widget.currencySymbol}${convert(value).toInt()}',
                           style: const TextStyle(
                             fontSize: 10,
                             color: Colors.black54,

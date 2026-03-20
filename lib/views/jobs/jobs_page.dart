@@ -6,6 +6,7 @@ import 'package:workia/views/jobs/job_form_page.dart';
 import 'package:workia/views/jobs/job_detail_page.dart';
 import 'package:workia/views/problems/problems_page.dart';
 import 'package:workia/l10n/app_localizations.dart';
+import 'package:workia/widgets/currency_text.dart';
 
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
@@ -463,8 +464,10 @@ class _JobListItem extends StatelessWidget {
                 ),
               ),
             if (showCost)
-              Text(
-                '${t.pricePrefix}\$${job.costo.toStringAsFixed(2)}',
+              CurrencyText(
+                job.costo,
+                prefix:
+                    '${t.pricePrefix} ', // Add space as prefix might not have it
                 style: const TextStyle(
                   color: Colors.green,
                   fontWeight: FontWeight.bold,

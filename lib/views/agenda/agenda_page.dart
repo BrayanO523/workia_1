@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:workia/utils/ui_utils.dart';
 
 import 'package:workia/views/settings/user_settings_page.dart';
@@ -14,7 +14,7 @@ import 'package:workia/models/sesion_trabajo.dart';
 import 'package:workia/presentation/viewmodels/problemas_viewmodel.dart';
 
 import 'package:workia/presentation/viewmodels/gastos_viewmodel.dart';
-import 'package:workia/presentation/viewmodels/actividades_viewmodel.dart';
+import 'package:workia/features/activities/presentation/viewmodels/actividades_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/trabajos_viewmodel.dart';
 // Importar ViewModel de trabajos asignados para obtener el estado desde la colecciÃ³n
 import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
@@ -34,6 +34,7 @@ import 'package:workia/domain/repositories/trabajo_asignado_repository.dart';
 import 'package:workia/models/cliente.dart';
 import 'package:workia/l10n/app_localizations.dart';
 import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
+import 'package:workia/widgets/currency_text.dart';
 import 'package:intl/intl.dart';
 
 /// PÃ¡gina de agenda que combina un resumen del tablero con un
@@ -787,6 +788,7 @@ class _AgendaPageState extends State<AgendaPage> {
     final allAssignments = await asignadosRepo.obtenerTrabajosAsignados(
       widget.empresaId,
     );
+    if (!mounted) return;
 
     final trabajosVM = context.read<TrabajosViewModel>();
 
@@ -857,6 +859,7 @@ class _AgendaPageState extends State<AgendaPage> {
       final sesionesVM = context.read<SesionesViewModel>();
       // Load ALL History for the company
       await sesionesVM.loadAllRegisteredHours(widget.empresaId);
+      if (!mounted) return;
       final sessions = sesionesVM.allHistorySessions;
 
       _showRegisteredHoursModal(sessions);
@@ -885,6 +888,7 @@ class _AgendaPageState extends State<AgendaPage> {
     final asignadosRepo = context.read<TrabajoAsignadoRepository>();
     final List<TrabajoAsignado> allAssignmentsInfo = await asignadosRepo
         .obtenerTrabajosAsignados(widget.empresaId);
+    if (!mounted) return;
 
     // To avoid repeated lookups, we can create a lightweight structure or just look up
     // We need to support filtering.
@@ -1759,13 +1763,24 @@ class _AgendaPageState extends State<AgendaPage> {
                                     final timeRange =
                                         '${timeFormatter.format(job.fechaInicio)} - ${timeFormatter.format(job.fechaFin)}';
                                     final extra = extraInfo?[job.id];
-                                    final secondaryText =
-                                        extra ??
-                                        (widget.role == 'PERF_ADMIN'
-                                            ? '\$${job.costo.toStringAsFixed(2)}'
-                                            : widget.role == 'PERF_TEC'
-                                            ? dateRange
-                                            : timeRange);
+                                    Widget secondaryWidget;
+                                    if (extra != null) {
+                                      secondaryWidget = Text(extra);
+                                    } else if (widget.role == 'PERF_ADMIN') {
+                                      secondaryWidget = CurrencyText(
+                                        job.costo,
+                                        style: const TextStyle(
+                                          color: Colors.green,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      );
+                                    } else {
+                                      final text = widget.role == 'PERF_TEC'
+                                          ? dateRange
+                                          : timeRange;
+                                      secondaryWidget = Text(text);
+                                    }
+
                                     final usuariosModal = context
                                         .read<UsuariosViewModel>();
                                     final techNames =
@@ -1800,18 +1815,7 @@ class _AgendaPageState extends State<AgendaPage> {
                                                 ? clientNames
                                                 : t.withoutClient,
                                           ),
-                                          Text(
-                                            secondaryText,
-                                            style: TextStyle(
-                                              color: widget.role == 'PERF_ADMIN'
-                                                  ? Colors.green
-                                                  : null,
-                                              fontWeight:
-                                                  widget.role == 'PERF_ADMIN'
-                                                  ? FontWeight.bold
-                                                  : null,
-                                            ),
-                                          ),
+                                          secondaryWidget,
                                           if (techNames.isNotEmpty)
                                             Text(
                                               '${t.techniciansPrefix}$techNames',

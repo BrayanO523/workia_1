@@ -146,8 +146,8 @@ class _RegisterPageState extends State<RegisterPage> {
       // Validar existencia de la empresa
       final empresaVM = context.read<EmpresaViewModel>();
       final existe = await empresaVM.existeEmpresa(targetEmpresaId);
+      if (!mounted) return;
       if (!existe) {
-        if (!mounted) return;
         setState(() {
           _error = AppLocalizations.of(context)!.invalidCompanyIdError;
           _isLoading = false;

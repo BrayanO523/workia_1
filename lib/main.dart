@@ -22,7 +22,7 @@ import 'package:workia/domain/repositories/usuario_repository.dart';
 // Importar repositorio de trabajos asignados
 import 'package:workia/domain/repositories/trabajo_asignado_repository.dart';
 // Importar repositorio de actividades
-import 'package:workia/domain/repositories/actividad_repository.dart';
+import 'package:workia/features/activities/domain/repositories/actividad_repository.dart';
 import 'package:workia/domain/repositories/sesion_trabajo_repository.dart';
 
 // Importamos implementaciones de repositorios
@@ -34,7 +34,7 @@ import 'package:workia/data/repositories/empresa_repository_firestore.dart';
 import 'package:workia/data/repositories/problema_repository_firestore.dart';
 import 'package:workia/data/repositories/usuario_repository_firestore.dart';
 import 'package:workia/data/repositories/trabajo_asignado_repository_firestore.dart';
-import 'package:workia/data/repositories/actividad_repository_firestore.dart';
+import 'package:workia/features/activities/data/repositories/actividad_repository_firestore.dart';
 import 'package:workia/data/repositories/sesion_trabajo_repository_firestore.dart';
 
 // Importamos casos de uso y view models
@@ -56,11 +56,11 @@ import 'package:workia/domain/usecases/trabajos_asignados/actualizar_trabajo_asi
 import 'package:workia/domain/usecases/trabajos_asignados/cancelar_trabajo_asignado.dart';
 import 'package:workia/domain/usecases/trabajos_asignados/buscar_trabajos_asignados.dart';
 // Casos de uso para actividades
-import 'package:workia/domain/usecases/actividades/obtener_actividades.dart';
-import 'package:workia/domain/usecases/actividades/obtener_todas_actividades.dart';
-import 'package:workia/domain/usecases/actividades/agregar_actividad.dart';
-import 'package:workia/domain/usecases/actividades/actualizar_actividad.dart';
-import 'package:workia/domain/usecases/actividades/eliminar_actividad.dart';
+import 'package:workia/features/activities/domain/usecases/obtener_actividades.dart';
+import 'package:workia/features/activities/domain/usecases/obtener_todas_actividades.dart';
+import 'package:workia/features/activities/domain/usecases/agregar_actividad.dart';
+import 'package:workia/features/activities/domain/usecases/actualizar_actividad.dart';
+import 'package:workia/features/activities/domain/usecases/eliminar_actividad.dart';
 
 import 'package:workia/domain/usecases/gastos/agregar_gasto.dart';
 import 'package:workia/domain/usecases/gastos/actualizar_gasto.dart';
@@ -94,7 +94,7 @@ import 'package:workia/domain/usecases/problemas/eliminar_problema.dart';
 import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/trabajos_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart';
-import 'package:workia/presentation/viewmodels/actividades_viewmodel.dart';
+import 'package:workia/features/activities/presentation/viewmodels/actividades_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/gastos_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/reportes_viewmodel.dart';
 import 'package:workia/presentation/viewmodels/empresa_viewmodel.dart';

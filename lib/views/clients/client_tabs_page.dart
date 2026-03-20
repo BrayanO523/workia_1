@@ -20,6 +20,7 @@ import 'package:workia/presentation/viewmodels/usuarios_viewmodel.dart';
 import 'package:workia/views/clients/client_edit_page.dart';
 import 'package:workia/views/jobs/job_activities_page.dart';
 import 'package:workia/l10n/app_localizations.dart';
+import 'package:workia/widgets/currency_text.dart';
 import 'package:intl/intl.dart';
 
 import 'package:workia/widgets/mini_map.dart';
@@ -248,6 +249,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
         ),
       ),
     );
+    if (!mounted) return;
     await clientesVM.cargarClientes(widget.empresaId);
     final updated = clientesVM.clientes.firstWhere(
       (c) => c.id == _currentClient.id,
@@ -317,6 +319,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
     );
 
     if (confirm ?? false) {
+      if (!mounted) return;
       // Fix: Ensure we use the current session ID for audit
       String currentUserId = widget.userId;
       try {
@@ -517,6 +520,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                   dialogSize: const Size(325, 400),
                                   value: [_filterStartDate, _filterEndDate],
                                 );
+                                if (!mounted) return;
                                 if (results != null && results.length >= 2) {
                                   setState(() {
                                     _filterStartDate = results[0];
@@ -802,8 +806,11 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                       ],
                                     ),
                                     if (widget.role == 'PERF_ADMIN')
-                                      Text(
-                                        '${AppLocalizations.of(context)!.pricePrefix}${a.precioFinal.toStringAsFixed(2)}',
+                                      CurrencyText(
+                                        a.precioFinal,
+                                        prefix: AppLocalizations.of(
+                                          context,
+                                        )!.pricePrefix,
                                         style: TextStyle(
                                           fontWeight: FontWeight.bold,
                                           color: Theme.of(
@@ -992,6 +999,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                               },
                                             );
                                             if (confirm == true) {
+                                              if (!mounted) return;
                                               final asignadosVM = context
                                                   .read<
                                                     TrabajosAsignadosViewModel
@@ -1049,6 +1057,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
     // el diálogo.
     await trabajosVM.cargarTrabajos(widget.empresaId);
     await usuariosVM.cargarUsuarios(widget.empresaId);
+    if (!mounted) return;
 
     List<Trabajo> trabajos = List<Trabajo>.from(trabajosVM.trabajos);
     trabajos = trabajos
@@ -1272,6 +1281,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                       dialogSize: const Size(325, 400),
                                       value: initialValues,
                                     );
+
+                                if (!context.mounted) return;
 
                                 if (results != null && results.isNotEmpty) {
                                   setStateDialog(() {
@@ -1501,6 +1512,7 @@ class _ClientTabsPageState extends State<ClientTabsPage>
     // Cargar trabajos antes de mostrar el diálogo
     await trabajosVM.cargarTrabajos(widget.empresaId);
     await usuariosVM.cargarUsuarios(widget.empresaId);
+    if (!mounted) return;
 
     List<Trabajo> trabajos = List<Trabajo>.from(trabajosVM.trabajos);
     trabajos = trabajos
@@ -1719,6 +1731,8 @@ class _ClientTabsPageState extends State<ClientTabsPage>
                                       dialogSize: const Size(325, 400),
                                       value: initialValues,
                                     );
+
+                                if (!context.mounted) return;
 
                                 if (results != null && results.isNotEmpty) {
                                   setStateDialog(() {

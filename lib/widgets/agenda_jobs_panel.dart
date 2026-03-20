@@ -135,6 +135,7 @@ Future<void> showJobsForDatePanel({
     });
   }
 
+  if (!context.mounted) return;
   // Mostrar el panel.
   await showModalBottomSheet(
     context: context,
@@ -423,55 +424,6 @@ Future<void> showJobsForDatePanel({
       );
     },
   );
-}
-
-/// Widget reutilizable para un filtro desplegable con etiqueta.
-class _FiltroDropdown extends StatelessWidget {
-  final String label;
-  final String value;
-  final List<String> items;
-  final ValueChanged<String> onChanged;
-
-  const _FiltroDropdown({
-    required this.label,
-    required this.value,
-    required this.items,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
-        ),
-        const SizedBox(height: 4),
-        DropdownButtonHideUnderline(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              border: Border.all(color: Theme.of(context).dividerColor),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: DropdownButton<String>(
-              value: items.contains(value) ? value : items.first,
-              items: items
-                  .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                  .toList(),
-              onChanged: (v) {
-                if (v != null) onChanged(v);
-              },
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 /// Tarjeta con todos los detalles de un trabajo, similar al diseño de la

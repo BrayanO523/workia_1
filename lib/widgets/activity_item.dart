@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:workia/models/actividad.dart';
+import 'package:workia/features/activities/domain/entities/actividad.dart';
 import 'package:workia/l10n/app_localizations.dart';
 
 class ActivityItem extends StatelessWidget {

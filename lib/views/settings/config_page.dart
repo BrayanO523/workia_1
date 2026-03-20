@@ -5,6 +5,7 @@ import 'package:workia/models/empresa.dart';
 import 'package:provider/provider.dart';
 import 'package:workia/presentation/viewmodels/empresa_viewmodel.dart';
 import 'package:workia/l10n/app_localizations.dart';
+import 'package:workia/widgets/currency_text.dart';
 
 /// Settings page allowing an administrator to configure company
 /// information.  Fields are static in this example and not bound to
@@ -33,8 +34,7 @@ class _ConfigPageState extends State<ConfigPage> {
   late TextEditingController _addressController;
   late TextEditingController _emailController;
   late TextEditingController _logoUrlController;
-  // Temporarily holds the last saved company information for display.
-  Empresa? _savedCompany;
+  late TextEditingController _exchangeRateController;
 
   /// Compute the initials of the current user's name.
   String _initials() {
@@ -54,6 +54,7 @@ class _ConfigPageState extends State<ConfigPage> {
     _addressController.dispose();
     _emailController.dispose();
     _logoUrlController.dispose();
+    _exchangeRateController.dispose();
     super.dispose();
   }
 
@@ -70,6 +71,7 @@ class _ConfigPageState extends State<ConfigPage> {
     _addressController = TextEditingController();
     _emailController = TextEditingController();
     _logoUrlController = TextEditingController();
+    _exchangeRateController = TextEditingController();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       // cargar la empresa desde el repositorio a través del view model
       final empresaViewModel = context.read<EmpresaViewModel>();
@@ -83,6 +85,8 @@ class _ConfigPageState extends State<ConfigPage> {
       _addressController.text = empresa?.direccion ?? '';
       _emailController.text = empresa?.email ?? '';
       _logoUrlController.text = empresa?.logoUrl ?? '';
+      _exchangeRateController.text =
+          empresa?.tasaCambio?.toStringAsFixed(2) ?? '';
     });
   }
 
@@ -169,6 +173,14 @@ class _ConfigPageState extends State<ConfigPage> {
                   label: t.logoUrlLabel,
                   keyboardType: TextInputType.url,
                 ),
+                const SizedBox(height: 12),
+                _buildTextField(
+                  controller: _exchangeRateController,
+                  label: t.exchangeRateLabel,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                ),
                 const SizedBox(height: 24),
                 SizedBox(
                   width: double.infinity,
@@ -177,6 +189,14 @@ class _ConfigPageState extends State<ConfigPage> {
                       // Capturar Navigator/ScaffoldMessenger y ViewModel al inicio para no usar context después de await
                       final empresaVM = context.read<EmpresaViewModel>();
                       final scaffoldMessenger = ScaffoldMessenger.of(context);
+
+                      double? tasaCambio;
+                      if (_exchangeRateController.text.isNotEmpty) {
+                        tasaCambio = double.tryParse(
+                          _exchangeRateController.text.replaceAll(',', '.'),
+                        );
+                      }
+
                       // Recopilar valores y actualizar la empresa a través del view model.
                       final Empresa nuevaEmpresa = Empresa(
                         id: empresaVM.empresa?.id ?? '',
@@ -186,14 +206,13 @@ class _ConfigPageState extends State<ConfigPage> {
                         direccion: _addressController.text.trim(),
                         email: _emailController.text.trim(),
                         logoUrl: _logoUrlController.text.trim(),
+                        tasaCambio: tasaCambio,
                       );
                       // Guardar usando el view model y esperar a que finalice
                       await empresaVM.guardar(nuevaEmpresa);
                       if (!mounted) return;
                       // Actualizar estado local y mostrar mensaje
-                      setState(() {
-                        _savedCompany = nuevaEmpresa;
-                      });
+
                       scaffoldMessenger.showSnackBar(
                         SnackBar(content: Text(t.dataSavedMessage)),
                       );
@@ -201,41 +220,6 @@ class _ConfigPageState extends State<ConfigPage> {
                     child: Text(t.saveChangesButton),
                   ),
                 ),
-                if (_savedCompany != null) ...[
-                  const SizedBox(height: 24),
-                  Text(
-                    t.savedDataTitle,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${t.commercialNamePrefix}${_savedCompany!.nombreComercial}',
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${t.legalNamePrefix}${_savedCompany!.razonSocial}',
-                          ),
-                          const SizedBox(height: 4),
-                          Text('${t.phonePrefix}${_savedCompany!.telefono}'),
-                          const SizedBox(height: 4),
-                          Text('${t.addressPrefix}${_savedCompany!.direccion}'),
-                          const SizedBox(height: 4),
-                          Text('${t.emailPrefix}${_savedCompany!.email}'),
-                          if (_savedCompany!.logoUrl.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Text('${t.logoUrlPrefix}${_savedCompany!.logoUrl}'),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:workia/widgets/currency_text.dart';
 import 'package:workia/utils/ui_utils.dart';
 
 import 'package:workia/views/settings/user_settings_page.dart';
@@ -16,6 +17,7 @@ import 'package:workia/presentation/viewmodels/trabajos_asignados_viewmodel.dart
 import 'package:workia/models/trabajo_asignado.dart';
 // Importar viewmodel y modelo de clientes para seleccionar el cliente al registrar gastos.
 import 'package:workia/presentation/viewmodels/clientes_viewmodel.dart';
+
 import 'package:workia/models/cliente.dart';
 // Importar dropdown_search para búsqueda en los desplegables
 import 'package:dropdown_search/dropdown_search.dart';
@@ -113,7 +115,15 @@ class _ExpensesPageState extends State<ExpensesPage> {
               const SizedBox(height: 16),
               _detailRow(
                 t.amountLabel,
-                '\$${expense.amount.toStringAsFixed(2)}',
+                '',
+                valueWidget: CurrencyText(
+                  expense.amount,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.red,
+                    fontSize: 18,
+                  ),
+                ),
                 isBold: true,
                 color: Colors.red,
               ),
@@ -296,6 +306,7 @@ class _ExpensesPageState extends State<ExpensesPage> {
     String value, {
     bool isBold = false,
     Color? color,
+    Widget? valueWidget,
   }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -311,14 +322,16 @@ class _ExpensesPageState extends State<ExpensesPage> {
           ),
         ),
         Expanded(
-          child: Text(
-            value,
-            style: TextStyle(
-              fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-              color: color,
-              fontSize: isBold ? 18 : 14,
-            ),
-          ),
+          child:
+              valueWidget ??
+              Text(
+                value,
+                style: TextStyle(
+                  fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+                  color: color,
+                  fontSize: isBold ? 18 : 14,
+                ),
+              ),
         ),
       ],
     );
@@ -1017,8 +1030,9 @@ class _ExpenseItem extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         subtitle: Text(expense.dateFormatted),
-        trailing: Text(
-          '- \$${expense.amount.toStringAsFixed(2)}',
+        trailing: CurrencyText(
+          expense.amount,
+          prefix: '- ',
           style: const TextStyle(
             color: Colors.red,
             fontWeight: FontWeight.bold,

@@ -423,11 +423,12 @@ class _UsersPageState extends State<UsersPage> {
                                           );
 
                                       if (confirm == true) {
+                                        if (!context.mounted) return;
                                         try {
                                           await context
                                               .read<UsuariosViewModel>()
                                               .recuperarPassword(user.email);
-                                          if (!mounted) return;
+                                          if (!context.mounted) return;
                                           ScaffoldMessenger.of(
                                             context,
                                           ).clearSnackBars();
@@ -570,6 +571,7 @@ class _UsersPageState extends State<UsersPage> {
                                         },
                                       );
                                       if (confirm == true) {
+                                        if (!context.mounted) return;
                                         final usuariosVM = context
                                             .read<UsuariosViewModel>();
                                         await usuariosVM.inactivar(
