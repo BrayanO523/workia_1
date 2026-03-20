@@ -45,10 +45,7 @@ class GastoRepositoryFirestore implements GastoRepository {
     // prefijo "GST_", seguido del identificador del tipo de gasto y un
     // timestamp en milisegundos para asegurar unicidad.
     final String id =
-        'GST_' +
-        gasto.idTipoGasto +
-        '_' +
-        DateTime.now().millisecondsSinceEpoch.toString();
+        'GST_${gasto.idTipoGasto}_${DateTime.now().millisecondsSinceEpoch}';
     // Convertir DateTime a Timestamp para Firestore
     data['fechaGasto'] = Timestamp.fromDate(gasto.fechaGasto);
     if (gasto.fechaCreacion != null) {

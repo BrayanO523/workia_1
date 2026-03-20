@@ -22,6 +22,7 @@
     "navCompanyData": "Company Data",
     "navMore": "More",
     "languageLabel": "Language",
+    "exchangeRateLabel": "Exchange Rate (USD -> HNL)",
     "agendaTitle": "My Work Agenda",
     "agendaSubtitle": "Manage your assigned jobs and register daily activities",
     "assignTaskTitle": "Assign Task",

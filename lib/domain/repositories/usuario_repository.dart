@@ -8,5 +8,5 @@ abstract class UsuarioRepository {
   Future<void> inactivarUsuario(String id, String actualizadoPor);
   Future<Usuario?> login(String email, String password);
   Future<bool> emailExistente(String email);
-  Future<void> recuperarPassword(String email);
+  Future<void> recuperarPassword(String email, [String? languageCode]);
 }

@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:workia/domain/repositories/sesion_trabajo_repository.dart';
 import 'package:workia/models/sesion_trabajo.dart';
 
@@ -79,7 +80,9 @@ class SesionTrabajoRepositoryFirestore implements SesionTrabajoRepository {
     String trabajoAsignadoId,
   ) async {
     return _firestore.runTransaction((transaction) async {
-      print('DEBUG: Intentando finalizar sesión ID: "$sesionId"'); // LOG DEBUG
+      debugPrint(
+        'DEBUG: Intentando finalizar sesión ID: "$sesionId"',
+      ); // LOG DEBUG
       final sessionRef = _sesionesCollection.doc(sesionId);
       final asigRef = _asignacionesCollection.doc(trabajoAsignadoId);
 

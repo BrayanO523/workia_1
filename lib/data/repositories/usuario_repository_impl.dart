@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import '../../domain/repositories/usuario_repository.dart';
 import '../../models/usuario.dart';
 
@@ -63,9 +64,11 @@ class UsuarioRepositoryImpl implements UsuarioRepository {
   }
 
   @override
-  Future<void> recuperarPassword(String email) async {
+  Future<void> recuperarPassword(String email, [String? languageCode]) async {
     // Mock implementation
-    print('Enviando correo de recuperación a $email');
+    debugPrint(
+      'Enviando correo de recuperación a $email (lang: $languageCode)',
+    );
     await Future.delayed(const Duration(milliseconds: 500));
   }
 }

@@ -67,8 +67,8 @@ class UsuariosViewModel extends ChangeNotifier {
     return _emailExistente(email);
   }
 
-  Future<void> recuperarPassword(String email) {
-    return _recuperarPasswordUseCase(email);
+  Future<void> recuperarPassword(String email, [String? languageCode]) {
+    return _recuperarPasswordUseCase(email, languageCode);
   }
 
   Future<void> actualizarIdioma(String userId, String nuevoIdioma) async {

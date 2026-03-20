@@ -44,6 +44,7 @@ class Empresa {
   /// nulas.
   final double? latitud;
   final double? longitud;
+  final double? tasaCambio;
 
   const Empresa({
     this.id = '',
@@ -61,6 +62,7 @@ class Empresa {
     this.actualizadoPor = '',
     this.latitud,
     this.longitud,
+    this.tasaCambio,
   });
 
   /// Creates a new [Empresa] from a JSON map.  Missing keys will
@@ -100,6 +102,9 @@ class Empresa {
       longitud: json['longitud'] != null
           ? (json['longitud'] as num).toDouble()
           : (json['lng'] != null ? (json['lng'] as num).toDouble() : null),
+      tasaCambio: json['tasaCambio'] != null
+          ? (json['tasaCambio'] as num).toDouble()
+          : null,
     );
   }
 
@@ -124,6 +129,7 @@ class Empresa {
       if (actualizadoPor.isNotEmpty) 'actualizadoPor': actualizadoPor,
       if (latitud != null) 'latitud': latitud,
       if (longitud != null) 'longitud': longitud,
+      if (tasaCambio != null) 'tasaCambio': tasaCambio,
     };
     return data;
   }
@@ -145,6 +151,7 @@ class Empresa {
     String? actualizadoPor,
     double? latitud,
     double? longitud,
+    double? tasaCambio,
   }) {
     return Empresa(
       id: id ?? this.id,
@@ -162,6 +169,7 @@ class Empresa {
       actualizadoPor: actualizadoPor ?? this.actualizadoPor,
       latitud: latitud ?? this.latitud,
       longitud: longitud ?? this.longitud,
+      tasaCambio: tasaCambio ?? this.tasaCambio,
     );
   }
 }

@@ -53,6 +53,10 @@ class Usuario {
     this.actualizadoPor = '',
   });
 
+  /// Factory constructor para crear un Usuario vacío (usado como fallback en orElse).
+  factory Usuario.empty() =>
+      const Usuario(id: '', nombre: '', email: '', idEmpresa: '', perfilId: '');
+
   /// Devuelve una copia del usuario con campos modificados.
   ///
   /// Este método permite actualizar parcialmente un usuario de

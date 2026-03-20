@@ -22,6 +22,7 @@
     "navCompanyData": "Datos Empresa",
     "navMore": "Más",
     "languageLabel": "Idioma",
+    "exchangeRateLabel": "Tasa de Cambio (USD -> HNL)",
     "agendaTitle": "Mi Agenda de Trabajo",
     "agendaSubtitle": "Gestiona tus trabajos asignados y registra actividades diarias",
     "assignTaskTitle": "Asignar tarea",

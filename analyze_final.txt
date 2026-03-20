@@ -1,0 +1,125 @@
+﻿Analyzing workia...                                             
+
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\agenda\presentation\views\agenda_screen.dart:214:21 - use_build_context_synchronously
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\features\auth\presentation\views\register_screen.dart:223:25 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\features\auth\presentation\views\register_screen.dart:249:23 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\balance\presentation\widgets\balance_charts.dart:188:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\balance\presentation\widgets\balance_charts.dart:232:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\balance\presentation\widgets\balance_summary_card.dart:41:41 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\features\clients\presentation\views\client_detail_screen.dart:251:29 - use_build_context_synchronously
+   info - Statements in an if should be enclosed in a block - lib\features\clients\presentation\views\client_detail_screen.dart:342:35 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\features\clients\presentation\views\client_detail_screen.dart:344:35 - curly_braces_in_flow_control_structures
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\features\clients\presentation\views\client_detail_screen.dart:442:19 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\clients\presentation\views\clients_screen.dart:179:17 - use_build_context_synchronously
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\features\expenses\presentation\views\expenses_screen.dart:157:21 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\jobs\presentation\views\job_detail_screen.dart:127:24 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\jobs\presentation\views\job_detail_screen.dart:128:24 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\jobs\presentation\views\jobs_screen.dart:154:25 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\features\jobs\presentation\views\mis_trabajos_screen.dart:209:25 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\features\jobs\presentation\views\mis_trabajos_screen.dart:459:13 - use_build_context_synchronously
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\features\jobs\presentation\widgets\assign_client_sheet.dart:255:7 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\jobs\presentation\widgets\job_client_card.dart:161:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\jobs\presentation\widgets\job_client_card.dart:274:31 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\jobs\presentation\widgets\job_client_card.dart:414:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\features\jobs\presentation\widgets\job_client_card.dart:435:31 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\features\jobs\presentation\widgets\job_clients_list.dart:123:21 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\features\problems\presentation\views\problems_screen.dart:214:17 - deprecated_member_use
+   info - The local variable '_parseFecha' starts with an underscore - lib\models\actividad.dart:95:15 - no_leading_underscores_for_local_identifiers
+   info - The local variable '_parseFecha' starts with an underscore - lib\models\gasto.dart:131:15 - no_leading_underscores_for_local_identifiers
+   info - The local variable '_parseFecha' starts with an underscore - lib\models\job.dart:172:15 - no_leading_underscores_for_local_identifiers
+   info - The local variable '_parseDouble' starts with an underscore - lib\models\job.dart:190:13 - no_leading_underscores_for_local_identifiers
+   info - The local variable '_parseLista' starts with an underscore - lib\models\job.dart:196:18 - no_leading_underscores_for_local_identifiers
+   info - The local variable '_parseFecha' starts with an underscore - lib\models\old_actividad.dart:95:15 - no_leading_underscores_for_local_identifiers
+   info - The local variable '_parseDate' starts with an underscore - lib\models\trabajo_asignado.dart:115:15 - no_leading_underscores_for_local_identifiers
+   info - Empty catch block - lib\presentation\viewmodels\problemas_viewmodel.dart:89:17 - empty_catches
+warning - The '!' will have no effect because the receiver can't be null - lib\presentation\viewmodels\reportes_viewmodel.dart:80:56 - unnecessary_non_null_assertion
+warning - The '!' will have no effect because the receiver can't be null - lib\presentation\viewmodels\reportes_viewmodel.dart:107:40 - unnecessary_non_null_assertion
+   info - Empty catch block - lib\presentation\viewmodels\usuarios_viewmodel.dart:84:17 - empty_catches
+   info - Angle brackets will be interpreted as HTML - lib\services\exporters\csv_exporter.dart:19:23 - unintended_html_in_doc_comment
+   info - Angle brackets will be interpreted as HTML - lib\services\exporters\csv_exporter.dart:20:21 - unintended_html_in_doc_comment
+   info - Unnecessary use of string interpolation - lib\services\exporters\csv_exporter.dart:72:20 - unnecessary_string_interpolations
+   info - Unnecessary use of string interpolation - lib\services\exporters\csv_exporter.dart:91:20 - unnecessary_string_interpolations
+   info - Angle brackets will be interpreted as HTML - lib\services\exporters\pdf_exporter.dart:22:23 - unintended_html_in_doc_comment
+   info - Angle brackets will be interpreted as HTML - lib\services\exporters\pdf_exporter.dart:23:21 - unintended_html_in_doc_comment
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\utils\ui_utils.dart:22:32 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\views\agenda\agenda_page.dart:333:25 - deprecated_member_use
+   info - Statements in an if should be enclosed in a block - lib\views\agenda\agenda_page.dart:1060:19 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\views\agenda\agenda_page.dart:1065:19 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\views\agenda\agenda_page.dart:1184:37 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\views\agenda\agenda_page.dart:1229:37 - curly_braces_in_flow_control_structures
+   info - Empty catch block - lib\views\auth\register_company_page.dart:107:17 - empty_catches
+   info - Don't use 'BuildContext's across async gaps - lib\views\auth\register_page.dart:162:23 - use_build_context_synchronously
+   info - Statements in an if should be enclosed in a block - lib\views\clients\client_tabs_page.dart:90:7 - curly_braces_in_flow_control_structures
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\views\clients\client_tabs_page.dart:346:20 - use_build_context_synchronously
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\views\clients\client_tabs_page.dart:469:31 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\clients\client_tabs_page.dart:646:62 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\clients\client_tabs_page.dart:755:49 - deprecated_member_use
+   info - Unnecessary use of string interpolation - lib\views\clients\client_tabs_page.dart:799:43 - unnecessary_string_interpolations
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\views\clients\client_tabs_page.dart:999:67 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\clients\client_tabs_page.dart:1013:49 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\clients\client_tabs_page.dart:1018:55 - use_build_context_synchronously
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\views\clients\client_tabs_page.dart:1227:33 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\views\clients\client_tabs_page.dart:1675:33 - deprecated_member_use
+warning - The declaration '_assignJobs' isn't referenced - lib\views\clients\clients_page.dart:88:8 - unused_element
+   info - Don't use 'BuildContext's across async gaps - lib\views\clients\clients_page.dart:221:39 - use_build_context_synchronously
+   info - Statements in an if should be enclosed in a block - lib\views\clients\clients_page.dart:319:9 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\views\clients\clients_page.dart:321:9 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\views\employees\users_page.dart:283:25 - curly_braces_in_flow_control_structures
+   info - Don't use 'BuildContext's across async gaps - lib\views\employees\users_page.dart:427:49 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\views\employees\users_page.dart:432:45 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\views\employees\users_page.dart:435:45 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\views\employees\users_page.dart:457:45 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\views\employees\users_page.dart:460:45 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\employees\users_page.dart:573:60 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\jobs\job_detail_page.dart:101:36 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\jobs\job_detail_page.dart:102:36 - use_build_context_synchronously
+   info - The local variable '_formatDate' starts with an underscore - lib\views\jobs\job_detail_page.dart:194:12 - no_leading_underscores_for_local_identifiers
+   info - Don't use 'BuildContext's across async gaps - lib\views\jobs\job_detail_page.dart:199:7 - use_build_context_synchronously
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\views\jobs\job_detail_page.dart:360:33 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\views\jobs\job_detail_page.dart:608:46 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\views\jobs\job_detail_page.dart:612:54 - use_build_context_synchronously
+   info - The local variable '_indexOfStatus' starts with an underscore - lib\views\jobs\job_detail_page.dart:719:9 - no_leading_underscores_for_local_identifiers
+   info - The local variable '_addCatalogClient' starts with an underscore - lib\views\jobs\job_detail_page.dart:755:10 - no_leading_underscores_for_local_identifiers
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\views\jobs\job_detail_page.dart:934:25 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\jobs\job_detail_page.dart:1704:46 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\jobs\job_detail_page.dart:2037:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\jobs\job_detail_page.dart:2058:31 - deprecated_member_use
+   info - Statements in an if should be enclosed in a block - lib\views\jobs\jobs_page.dart:181:35 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\views\jobs\jobs_page.dart:183:35 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\views\jobs\jobs_page.dart:185:35 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\views\jobs\mis_trabajos_page.dart:180:15 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\views\jobs\mis_trabajos_page.dart:182:15 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\views\jobs\mis_trabajos_page.dart:184:15 - curly_braces_in_flow_control_structures
+   info - Statements in an if should be enclosed in a block - lib\views\jobs\mis_trabajos_page.dart:186:15 - curly_braces_in_flow_control_structures
+   info - Don't use 'BuildContext's across async gaps - lib\views\jobs\mis_trabajos_page.dart:677:37 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\jobs\mis_trabajos_page.dart:796:44 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\jobs\mis_trabajos_page.dart:797:44 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps - lib\views\jobs\mis_trabajos_page.dart:874:46 - use_build_context_synchronously
+   info - Statements in an if should be enclosed in a block - lib\views\reports\balance_page.dart:84:7 - curly_braces_in_flow_control_structures
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\reports\balance_page.dart:510:41 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\reports\balance_page.dart:711:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\reports\balance_page.dart:755:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\reports\balance_page.dart:813:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\reports\balance_page.dart:847:58 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\views\reports\balance_page.dart:848:58 - deprecated_member_use
+   info - The local variable '_obtenerClientes' starts with an underscore - lib\widgets\agenda_jobs_panel.dart:43:16 - no_leading_underscores_for_local_identifiers
+   info - The local variable '_obtenerTecnicos' starts with an underscore - lib\widgets\agenda_jobs_panel.dart:57:16 - no_leading_underscores_for_local_identifiers
+   info - Don't use 'BuildContext's across async gaps - lib\widgets\agenda_jobs_panel.dart:140:5 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\agenda_jobs_panel.dart:144:32 - deprecated_member_use
+   info - Don't use 'BuildContext's across async gaps - lib\widgets\agenda_jobs_panel.dart:145:31 - use_build_context_synchronously
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\agenda_jobs_panel.dart:539:18 - deprecated_member_use
+   info - Use interpolation to compose strings and values - lib\widgets\chatbot_sheet.dart:98:11 - prefer_interpolation_to_compose_strings
+   info - Empty catch block - lib\widgets\cliente_form.dart:86:17 - empty_catches
+   info - The local variable '_searchAddress' starts with an underscore - lib\widgets\cliente_form.dart:123:26 - no_leading_underscores_for_local_identifiers
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\widgets\cliente_form.dart:467:15 - deprecated_member_use
+   info - The local variable '_buildContent' starts with an underscore - lib\widgets\dialogo_reporte_problema.dart:436:12 - no_leading_underscores_for_local_identifiers
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\widgets\dialogo_reporte_problema.dart:469:21 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\widgets\dialogo_reporte_problema.dart:494:21 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\widgets\dialogo_reporte_problema.dart:552:35 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\widgets\dialogo_reporte_problema.dart:579:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\export_format_dialog.dart:111:34 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\widgets\language_selector.dart:27:27 - deprecated_member_use
+   info - The 'child' argument should be last in widget constructor invocations - lib\widgets\old_activity_dialog_fixed.dart:309:24 - sort_child_properties_last
+   info - Empty catch block - lib\widgets\old_activity_dialog_fixed.dart:460:19 - empty_catches
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\widgets\usuario_form.dart:111:13 - deprecated_member_use
+

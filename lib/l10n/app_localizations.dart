@@ -230,6 +230,12 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get languageLabel;
 
+  /// No description provided for @exchangeRateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange Rate (USD -> HNL)'**
+  String get exchangeRateLabel;
+
   /// No description provided for @agendaTitle.
   ///
   /// In en, this message translates to:

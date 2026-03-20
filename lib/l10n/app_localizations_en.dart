@@ -75,6 +75,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageLabel => 'Language';
 
   @override
+  String get exchangeRateLabel => 'Exchange Rate (USD -> HNL)';
+
+  @override
   String get agendaTitle => 'My Work Agenda';
 
   @override

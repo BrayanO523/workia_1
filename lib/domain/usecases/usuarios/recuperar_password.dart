@@ -6,11 +6,11 @@ class RecuperarPassword {
 
   RecuperarPassword(this._repository);
 
-  Future<void> call(String email) async {
+  Future<void> call(String email, [String? languageCode]) async {
     final existe = await _repository.emailExistente(email);
     if (!existe) {
       throw 'user-not-found';
     }
-    return _repository.recuperarPassword(email);
+    return _repository.recuperarPassword(email, languageCode);
   }
 }

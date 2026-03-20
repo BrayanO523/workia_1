@@ -99,6 +99,18 @@ class Trabajo {
     this.activo = true,
   });
 
+  /// Factory constructor para crear un Trabajo vacío (usado como fallback en orElse).
+  factory Trabajo.empty() => Trabajo(
+    id: '',
+    titulo: '',
+    cliente: '',
+    fechaInicio: DateTime.now(),
+    fechaFin: DateTime.now(),
+    estado: '',
+    descripcion: '',
+    empresaId: '',
+  );
+
   /// Devuelve una copia del trabajo con algunos campos modificados.
   Trabajo copyWith({
     String? id,

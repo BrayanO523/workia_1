@@ -163,7 +163,10 @@ class UsuarioRepositoryFirestore implements UsuarioRepository {
   }
 
   @override
-  Future<void> recuperarPassword(String email) async {
+  Future<void> recuperarPassword(String email, [String? languageCode]) async {
+    if (languageCode != null) {
+      _auth.setLanguageCode(languageCode);
+    }
     await _auth.sendPasswordResetEmail(email: email.trim());
   }
 }
